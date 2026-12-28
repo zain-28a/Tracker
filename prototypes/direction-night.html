@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 46px; border: 1px solid #34343A; background: var(--s0);
   font-family: var(--ui); font-variant-numeric: tabular-nums; line-height: 1.4;
 }
-.scr { position: absolute; inset: 0; padding: 22px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
+.scr { position: absolute; inset: 0; padding: 84px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
 .sub { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 .who { width: 32px; height: 32px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
 .big-title { font-size: 31px; font-weight: 700; margin: -6px 0 2px; }
@@ -158,6 +158,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .quick b { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 10px -3px #000; }
 .nav { border: 0; background: rgba(18,18,20,.9); }
 .sheet { background: #0E0E10; }
+.appbar {
+  position: absolute; inset-inline: 14px; top: 14px; height: 54px; border-radius: 27px; padding-inline: 18px 11px;
+  display: flex; align-items: center; gap: 10px; background: rgba(18,18,20,.9);
+}
+.appbar .name { font-size: 21px; font-weight: 700; }
+.appbar .when { font-size: 12.5px; color: var(--muted); margin-inline-end: auto; }
+.ph.scrolled .scr { padding-top: 44px; }
 .clock { display: flex; align-items: center; gap: 14px; }
 .clock .read { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
@@ -173,13 +180,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <span class="sample">بيانات تجريبية</span>
     <button type="button" class="replay" id="replay">عيد حركة الأرقام</button>
   </div>
-  <p class="lead">أسود صافي بدل الرمادي. البلاطات مجسّمة كأنها قطع مضوّاية من فوق، والزجاج السائل رجع للعناصر العايمة بس: الشريط السفلي وورقة الإضافة.</p>
+  <p class="lead">أسود صافي بدل الرمادي. البلاطات مجسّمة كأنها قطع مضوّاية من فوق، والزجاج السائل للعناصر العايمة بس: الشريط العلوي، الشريط السفلي، وورقة الإضافة. الاسم «خيط» اقتراح مؤقت.</p>
 
   <div class="grid">
     <article class="opt">
       <div class="ph" aria-label="شاشة اليوم"><div class="scr">
-        <div class="sub"><span>الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
-        <div class="big-title">اليوم</div>
         <div class="tile strip-t"><div class="strip">
           <span class="ln"></span>
           <span class="bar" style="inset-inline-start:8.3%;width:3.2%;background:var(--run)"></span>
@@ -209,15 +214,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div class="li"><span class="dot" style="background:var(--phone)"></span><span class="nm">الموبايل<span class="meta">الحد ساعتين</span></span><span class="val">1:20</span></div>
         </div>
       </div>
+      <div class="appbar"><span class="name">خيط</span><span class="when">الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
       <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
       <h2>اليوم</h2>
-      <p>عنوان كبير، بلاطات بأحجام مختلفة حسب الأهمية، والمتتبعات بقائمة مجمّعة وحدة.</p>
+      <p>اسم التطبيق بالشريط العلوي بدل كلمة «اليوم»، وتحته بلاطات بأحجام حسب الأهمية.</p>
     </article>
 
     <article class="opt">
-      <div class="ph" aria-label="شاشة التحليل"><div class="scr">
-        <div class="sub"><span>22 لـ 28 كانون الأول</span><span class="who">ز</span></div>
-        <div class="big-title">التحليل</div>
+      <div class="ph scrolled" aria-label="شاشة التحليل"><div class="scr">
         <div class="seg"><span>يوم</span><span class="on">أسبوع</span><span>شهر</span><span>سنة</span></div>
         <div class="tile hero">
           <div class="cap">الالتزام العام</div>
@@ -235,17 +239,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div class="tile mini" style="min-height:84px"><div class="cap">أطول سلسلة</div><div class="n">12 <span style="font-family:var(--ui);font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted)">يوم</span></div></div>
         </div>
       </div>
+      <div class="appbar"><span class="name">خيط</span><span class="when">22 لـ 28 كانون الأول</span><span class="who">ز</span></div>
       <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
       <h2>التحليل</h2>
-      <p>الالتزام العام أول شي، تحته الأصناف، وكل صف بينفتح لتفاصيله.</p>
+      <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
     </article>
 
     <article class="opt">
       <div class="ph" aria-label="ورقة الإضافة السريعة"><div class="scr">
-        <div class="sub"><span>الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
-        <div class="big-title">اليوم</div>
         <div class="tile hero"><div class="cap">التزام اليوم</div><div class="big"><span class="pc">%</span><span class="n">78</span></div></div>
       </div>
+      <div class="appbar"><span class="name">خيط</span><span class="when">الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
       <div class="dim"></div>
       <div class="sheet">
         <span class="grab"></span>
@@ -268,7 +272,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   <div class="notes">
     <section><h2>الزجاج السائل</h2><ul>
-      <li>للعناصر العايمة بس: الشريط السفلي وورقة الإضافة.</li>
+      <li>للعناصر العايمة بس: الشريط العلوي، الشريط السفلي، وورقة الإضافة.</li>
       <li>بيكسر اللي وراه عند الحواف، وبيبين أكتر لما المحتوى الملون يمر تحته.</li>
       <li>المحتوى نفسه (أرقام، رسوم، قوائم) ما بينحط على زجاج.</li>
     </ul></section>
@@ -279,7 +283,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     </ul></section>
     <section><h2>Bento وآيفون</h2><ul>
       <li>بلاطات بأحجام حسب الأهمية ومسافات متساوية.</li>
-      <li>زوايا ناعمة، عنوان كبير، قوائم مجمّعة، وأوراق بتنسحب.</li>
+      <li>زوايا ناعمة، قوائم مجمّعة، وأوراق بتنسحب.</li>
     </ul></section>
   </div>
 </div>
@@ -336,7 +340,8 @@ setInterval(() => {
 // load, the bar and sheet keep their solid dark surfaces.
 import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
-  const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet');
+  const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
+  if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
   if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
   if (sheet) createLiquidGlass(sheet, { preset: 'frosted', source: scr, tint: '8 8 10', opacity: 0.62, blur: 14 });
 });
