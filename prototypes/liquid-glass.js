@@ -26,7 +26,7 @@ const DEFAULTS = {
   lightAngle: -135, // degrees, screen space; -135 = light from top-left
   lift: true, // tiny hover/press scale (uses the `scale` property, never `transform`)
   clearBackground: true, // drop the host's own opaque background / old blur
-  bump: null, // { r, rise, smooth }: fuse a circle into the top edge (see buildBumpMaps)
+  bump: null, // { r, rise, smooth, cy, dip }: fuse a circle onto the top edge, or sag the edge under one (see buildBumpMaps)
 };
 
 // Glass cross-section, x ∈ [0,1]: 0 = outer edge, 1 = where the bezel meets the flat top.
@@ -241,12 +241,17 @@ export function buildBumpMaps({ width, height, bezel, bump, profile = 'squircle'
 
   const rise = bump.rise, r = bump.r, k = bump.smooth, barH = h - rise;
   const cx = w / 2, cy = bump.cy ?? r, bx = w / 2, by = rise + barH / 2, hw = w / 2, hh = barH / 2, rad = Math.min(hh, hw);
+  const smin = (a, b) => {
+    const m = Math.max(k - Math.abs(a - b), 0) / k;
+    return Math.min(a, b) - m * m * k * 0.25;
+  };
   const sdf = (x, y) => {
     const qx = Math.abs(x - bx) - (hw - rad), qy = Math.abs(y - by) - (hh - rad);
     const d1 = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
     const d2 = Math.hypot(x - cx, y - cy) - r;
-    const m = Math.max(k - Math.abs(d1 - d2), 0) / k;
-    return Math.min(d1, d2) - m * m * k * 0.25;
+    // dip: carve the circle out of the bar with a smooth subtraction, so the top edge sags
+    // under the button in one soft curve. Otherwise fuse it on with a smooth union.
+    return bump.dip ? -smin(-d1, d2) : smin(d1, d2);
   };
   const bz = Math.max(1, bezel);
   const la = (lightAngle * Math.PI) / 180, lx = Math.cos(la), ly = Math.sin(la);
