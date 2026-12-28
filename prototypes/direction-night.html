@@ -177,18 +177,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* One whole glass bar. Where the add button sits, the bar's top edge swells up and flows
-   around it, like a drop fused into the bar: no notch, no groove. The white dome rests
-   on that swell. */
-.nav { height: 86px; padding: 20px 6px 0; border-radius: 0; background: none; box-shadow: none; }
-.nav .gap { flex: none; width: 84px; }
-.fab { position: absolute; left: 50%; top: 9px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+/* One whole glass bar with all its edges. Under the add button the top edge sags in a
+   single soft curve, and the button hovers in that hollow with an even gap. No groove,
+   no cut corners. The button is a quiet polished bead, not a toy: a faint gradient, a
+   hairline of light on top, thin strokes for the plus. */
+.nav { height: 90px; padding: 24px 6px 0; border-radius: 0; background: none; box-shadow: none; }
+.nav .gap { flex: none; width: 88px; }
+.fab { position: absolute; left: 50%; top: -19px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; }
 .fab .add {
-  width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
-  font-size: 29px; font-weight: 500; line-height: 1; color: #000; text-shadow: 0 1px 0 rgba(255,255,255,.9);
-  background: radial-gradient(circle at 50% 20%, #FFFFFF 0%, #F3F3F5 38%, #CDCDD2 78%, #A6A6AC 100%);
-  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 rgba(0,0,0,.22), inset 0 -12px 13px -8px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.5);
+  position: relative; width: 100%; height: 100%; border-radius: 50%; display: block; font-size: 0;
+  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #F6F6F8 45%, #E4E4E8 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -6px 9px -6px rgba(0,0,0,.16), 0 0 0 .5px rgba(255,255,255,.6);
+  text-shadow: none;
 }
+.fab .add::before, .fab .add::after { content: ""; position: absolute; left: 50%; top: 50%; background: #0B0B0C; border-radius: 2px; }
+.fab .add::before { width: 20px; height: 2.4px; margin: -1.2px 0 0 -10px; }
+.fab .add::after { width: 2.4px; height: 20px; margin: -10px 0 0 -1.2px; }
 /* Geometry runs left to right in both languages: lines, bars, charts, the bar order.
    Arabic text itself still reads right to left. */
 .strip, .pr, .nav, .seg { direction: ltr; }
@@ -367,7 +371,7 @@ import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
-  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 24, lift: false, bump: { r: 39, rise: 20, smooth: 26 } });
+  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 24, lift: false, bump: { r: 41, rise: 24, smooth: 30, cy: 0, dip: true } });
   if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
