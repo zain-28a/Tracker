@@ -164,7 +164,7 @@ infrastructure before any screen:
 ## Commit rules
 
 - Small commits with English imperative subjects. End every commit message with these two lines:
-  `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` and
+  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>` and
   `Claude-Session: https://claude.ai/code/session_01B1KmCnYFK2kjT4jbPrJZzG`.
 - Work on branch `claude/clever-noether-z8rryq`. Do not push; the coordinator pushes.
 - Flutter is at `/opt/flutter/bin` (add it to `PATH`). `pub.dev` is reachable. Chromium and
