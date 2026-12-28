@@ -3,8 +3,8 @@
 The root of the app and the scope that carries its services.
 
 - `app.dart`: `DiscilineApp`, the root widget (scope, locale, theme, motion policy, shell).
-- `app_scope.dart`: `AppServices` (clock, feedback, settings, repositories, `logicalDay`,
-  `today`) and `AppScope` (`AppScope.of(context)`, `AppScope.settingsOf(context)`).
+- `app_scope.dart`: `AppServices` (clock, feedback, settings, repositories, ids, the data
+  services, `logicalDay`, `today`) and `AppScope` (`AppScope.of(context)`, `AppScope.settingsOf(context)`).
 - `app_scroll_behavior.dart`: `AppScrollBehavior`, bouncing scroll with no glow on every platform.
 - `bootstrap.dart`: `bootstrap()`, where the service implementations are chosen.
 
