@@ -1,5 +1,8 @@
 import 'clock.dart';
 
+/// The first day of the week everywhere in the app.
+const int kWeekStart = DateTime.sunday;
+
 /// A calendar date with no time and no zone: the name of one logical day.
 ///
 /// Arithmetic is done on the calendar, so adding a day is always the next
