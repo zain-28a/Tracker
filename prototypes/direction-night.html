@@ -177,22 +177,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* One whole glass bar with all its edges. Under the add button the top edge sags in a
-   single soft curve, and the button hovers in that hollow with an even gap. No groove,
-   no cut corners. The button is a quiet polished bead, not a toy: a faint gradient, a
-   hairline of light on top, thin strokes for the plus. */
-.nav { height: 90px; padding: 24px 6px 0; border-radius: 0; background: none; box-shadow: none; }
-.nav .gap { flex: none; width: 88px; }
-.fab { position: absolute; left: 50%; top: -19px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; }
+/* One whole glass bar that bends down under the add button and carries on: it keeps its
+   edges and its thickness, and the button rests in the bend. The button is a small lamp:
+   it glows white, and that light falls on the glass around it and along the bend's rim. */
+.nav { height: 112px; bottom: 6px; padding: 26px 6px 24px; border-radius: 0; background: none; box-shadow: none; }
+.nav .gap { flex: none; width: 98px; }
+.nav .shine, .nav .edge { position: absolute; inset: 0; pointer-events: none; }
+.nav .shine { background: radial-gradient(circle 96px at 50% 38px, rgba(255,255,255,.36), rgba(255,255,255,.12) 45%, rgba(255,255,255,0) 100%); }
+.nav .edge { background: radial-gradient(circle 120px at 50% 38px, rgba(255,255,255,1), rgba(255,255,255,0) 100%); }
+.fab { position: absolute; left: 50%; top: 10px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; }
 .fab .add {
-  position: relative; width: 100%; height: 100%; border-radius: 50%; display: block; font-size: 0;
-  background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #F6F6F8 45%, #E4E4E8 100%);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -6px 9px -6px rgba(0,0,0,.16), 0 0 0 .5px rgba(255,255,255,.6);
-  text-shadow: none;
+  position: relative; width: 100%; height: 100%; border-radius: 50%; display: block; font-size: 0; text-shadow: none;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFFFFF 46%, #ECECEF 100%);
+  box-shadow: 0 0 14px rgba(255,255,255,.7), 0 0 38px rgba(255,255,255,.34), 0 0 80px rgba(255,255,255,.14), inset 0 -3px 6px -3px rgba(0,0,0,.14);
 }
-.fab .add::before, .fab .add::after { content: ""; position: absolute; left: 50%; top: 50%; background: #0B0B0C; border-radius: 2px; }
-.fab .add::before { width: 20px; height: 2.4px; margin: -1.2px 0 0 -10px; }
-.fab .add::after { width: 2.4px; height: 20px; margin: -10px 0 0 -1.2px; }
+.fab .add::before, .fab .add::after { content: ""; position: absolute; left: 50%; top: 50%; background: #0A0A0B; border-radius: 2px; }
+.fab .add::before { width: 18px; height: 3px; margin: -1.5px 0 0 -9px; }
+.fab .add::after { width: 3px; height: 18px; margin: -9px 0 0 -1.5px; }
 /* Geometry runs left to right in both languages: lines, bars, charts, the bar order.
    Arabic text itself still reads right to left. */
 .strip, .pr, .nav, .seg { direction: ltr; }
@@ -243,7 +244,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span>التحليل<i></i></span><span>المكتبة<i></i></span><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
+      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span>التحليل<i></i></span><span>المكتبة<i></i></span><i class="shine" aria-hidden="true"></i><i class="edge" aria-hidden="true"></i><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
       <h2>اليوم</h2>
       <p>الشريط العلوي نازل من فوق الشاشة متل وفر: بلا حافة علوية، وبس حافته السفلية زجاج.</p>
     </article>
@@ -268,7 +269,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
+      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span><i class="shine" aria-hidden="true"></i><i class="edge" aria-hidden="true"></i><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
       <h2>التحليل</h2>
       <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
     </article>
@@ -371,7 +372,14 @@ import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
-  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 24, lift: false, bump: { r: 41, rise: 24, smooth: 30, cy: 0, dip: true } });
+  if (nav) {
+    const g = createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 22, lift: false,
+      bump: { rise: 26, sag: 24, sigma: 40, r: 35, cy: 38, smooth: 18, dip: true } });
+    // the button's light lands only on the glass, and runs brighter along its rim
+    const cut = (el, img) => { if (el && img) el.style.webkitMask = el.style.mask = `url("${img}") 0 0 / 100% 100% no-repeat`; };
+    cut(nav.querySelector('.shine'), g.maps && g.maps.mask);
+    cut(nav.querySelector('.edge'), g.maps && g.maps.rim);
+  }
   if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);

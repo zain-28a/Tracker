@@ -239,16 +239,22 @@ export function buildBumpMaps({ width, height, bezel, bump, profile = 'squircle'
   }
   for (let i = 0; i < N; i++) mag[i] /= max || 1;
 
-  const rise = bump.rise, r = bump.r, k = bump.smooth, barH = h - rise;
+  const rise = bump.rise, r = bump.r, k = bump.smooth, sag = bump.sag || 0, sig = bump.sigma || 30, barH = h - rise - sag;
   const cx = w / 2, cy = bump.cy ?? r, bx = w / 2, by = rise + barH / 2, hw = w / 2, hh = barH / 2, rad = Math.min(hh, hw);
   const smin = (a, b) => {
     const m = Math.max(k - Math.abs(a - b), 0) / k;
     return Math.min(a, b) - m * m * k * 0.25;
   };
+  // sag: the whole bar is bent downwards around the centre (a domain warp), so it passes
+  // under the button and keeps its thickness there.
   const sdf = (x, y) => {
+    if (sag) y -= sag * Math.exp(-((x - cx) ** 2) / (2 * sig * sig));
+    return field(x, y, y + (sag ? sag * Math.exp(-((x - cx) ** 2) / (2 * sig * sig)) : 0));
+  };
+  const field = (x, y, y0) => {
     const qx = Math.abs(x - bx) - (hw - rad), qy = Math.abs(y - by) - (hh - rad);
     const d1 = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
-    const d2 = Math.hypot(x - cx, y - cy) - r;
+    const d2 = Math.hypot(x - cx, y0 - cy) - r; // the circle is not warped
     // dip: carve the circle out of the bar with a smooth subtraction, so the top edge sags
     // under the button in one soft curve. Otherwise fuse it on with a smooth union.
     return bump.dip ? -smin(-d1, d2) : smin(d1, d2);
@@ -262,15 +268,17 @@ export function buildBumpMaps({ width, height, bezel, bump, profile = 'squircle'
   const D = disp.data, S = spec.data, M = mask.data, R = rim.data;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const px = x + 0.5, py = y + 0.5, inside = -sdf(px, py), o = (y * w + x) * 4;
+      const px = x + 0.5, py = y + 0.5, raw = sdf(px, py), o = (y * w + x) * 4;
+      if (raw > 3) continue;
+      // the warped field is not an exact distance: divide by its slope to get one
+      let gx = sdf(px + 0.5, py) - sdf(px - 0.5, py), gy = sdf(px, py + 0.5) - sdf(px, py - 0.5);
+      const gl = Math.hypot(gx, gy) || 1, inside = -raw / gl;
+      gx /= gl; gy /= gl; // outward normal of the outline
       if (inside <= -0.5) continue;
       const cover = Math.min(1, inside + 0.5);
       M[o] = M[o + 1] = M[o + 2] = 255;
       M[o + 3] = cover * 255;
       if (inside >= bz) continue;
-      let gx = sdf(px + 0.5, py) - sdf(px - 0.5, py), gy = sdf(px, py + 0.5) - sdf(px, py - 0.5);
-      const gl = Math.hypot(gx, gy) || 1;
-      gx /= gl; gy /= gl; // outward normal of the outline
       const t = Math.max(0, inside) / bz, i = Math.round(t * (N - 1));
       D[o] = 128 - gx * mag[i] * 127;
       D[o + 1] = 128 - gy * mag[i] * 127;
