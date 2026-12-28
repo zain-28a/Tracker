@@ -175,7 +175,7 @@ canvas.over { cursor: pointer; }
 (() => {
 'use strict';
 const H = 3600e3, D = 24 * H, DAY_START = 5; // the day turns over at 05:00
-const DIR = -1;                               // Arabic: time runs right to left
+const DIR = 1;                                // time runs left to right in both languages
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const stage = document.getElementById('stage'), card = document.getElementById('card');
 const tip = document.getElementById('tip'), rangeEl = document.getElementById('range');
