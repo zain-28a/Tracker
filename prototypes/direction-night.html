@@ -177,19 +177,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* Apple's own pattern for a primary action beside a tab bar: two separate glass
-   shapes with a gap, never one shape cut into another. The bar holds the four tabs;
-   the add button is its own glass disc carrying a raised white dome. */
-.nav { inset-inline: auto; left: 14px; right: 90px; padding: 0 6px; }
-.fab {
-  position: absolute; right: 14px; bottom: 16px; width: 66px; height: 66px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(18,18,20,.9);
+/* The add button stays in the middle, but the two shapes never touch: the bar has a
+   round notch cut out of its top edge and the dome floats in it with an even gap, so
+   glass is not laid on glass and the button still rises above the bar. */
+.nav {
+  padding: 0 6px;
+  -webkit-mask: radial-gradient(circle 37px at 50% 10px, transparent 36.5px, #000 37.5px);
+  mask: radial-gradient(circle 37px at 50% 10px, transparent 36.5px, #000 37.5px);
+}
+.nav .gap { flex: none; width: 82px; }
+.fab { position: absolute; left: 50%; bottom: 42px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+/* the lit lip of the notch, only where it runs through the bar */
+.fab::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(255,255,255,.16); border-bottom-color: rgba(255,255,255,.5);
+  clip-path: inset(28px 0 0 0);
 }
 .fab .add {
-  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 27px; font-weight: 500; line-height: 1; color: #000; text-shadow: 0 1px 0 rgba(255,255,255,.9);
-  background: radial-gradient(circle at 50% 22%, #FFFFFF 0%, #F2F2F4 40%, #CBCBD0 80%, #ADADB3 100%);
-  box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.2), inset 0 -10px 11px -7px rgba(0,0,0,.26), inset 0 0 0 1px rgba(255,255,255,.5);
+  width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+  font-size: 29px; font-weight: 500; line-height: 1; color: #000; text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  background: radial-gradient(circle at 50% 20%, #FFFFFF 0%, #F3F3F5 38%, #CDCDD2 78%, #A6A6AC 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 rgba(0,0,0,.22), inset 0 -12px 13px -8px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.5);
 }
 /* Geometry runs left to right in both languages: lines, bars, charts, the bar order.
    Arabic text itself still reads right to left. */
@@ -241,7 +249,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div>
+      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div>
       <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
       <h2>اليوم</h2>
       <p>الشريط العلوي نازل من فوق الشاشة متل وفر: بلا حافة علوية، وبس حافته السفلية زجاج.</p>
@@ -267,7 +275,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div>
+      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div>
       <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
       <h2>التحليل</h2>
       <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
@@ -372,8 +380,6 @@ const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
   if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52 });
-  const fab = ph.querySelector('.fab');
-  if (fab) createLiquidGlass(fab, { preset: 'liquid', source: scr, thickness: 22, refraction: 46 });
   if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
