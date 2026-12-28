@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 46px; border: 1px solid #34343A; background: var(--s0);
   font-family: var(--ui); font-variant-numeric: tabular-nums; line-height: 1.4;
 }
-.scr { position: absolute; inset: 0; padding: 84px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
+.scr { position: absolute; inset: 0; padding: 94px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
 .sub { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 .who { width: 32px; height: 32px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
 .big-title { font-size: 31px; font-weight: 700; margin: -6px 0 2px; }
@@ -159,12 +159,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nav { border: 0; background: rgba(18,18,20,.9); }
 .sheet { background: #0E0E10; }
 .appbar {
-  position: absolute; inset-inline: 14px; top: 14px; height: 54px; border-radius: 27px; padding-inline: 18px 11px;
-  display: flex; align-items: center; gap: 10px; background: rgba(18,18,20,.9);
+  position: absolute; inset-inline: 0; top: 0; height: 78px; border-radius: 0 0 28px 28px; padding: 18px 16px 0 22px;
+  display: flex; align-items: center; justify-content: space-between; background: rgba(18,18,20,.9);
 }
-.appbar .name { font-size: 21px; font-weight: 700; }
-.appbar .when { font-size: 12.5px; color: var(--muted); margin-inline-end: auto; }
-.ph.scrolled .scr { padding-top: 44px; }
+.appbar .name { font-size: 23px; font-weight: 700; }
+.ph.scrolled .scr { padding-top: 52px; }
 .clock { display: flex; align-items: center; gap: 14px; }
 .clock .read { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
@@ -214,10 +213,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div class="li"><span class="dot" style="background:var(--phone)"></span><span class="nm">الموبايل<span class="meta">الحد ساعتين</span></span><span class="val">1:20</span></div>
         </div>
       </div>
-      <div class="appbar"><span class="name">خيط</span><span class="when">الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
+      <div class="appbar"><span class="name">خيط</span><span class="who">ز</span></div>
       <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
       <h2>اليوم</h2>
-      <p>اسم التطبيق بالشريط العلوي بدل كلمة «اليوم»، وتحته بلاطات بأحجام حسب الأهمية.</p>
+      <p>الشريط العلوي موصول بأعلى الشاشة متل وفر، وفيه اسم التطبيق بس.</p>
     </article>
 
     <article class="opt">
@@ -239,7 +238,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div class="tile mini" style="min-height:84px"><div class="cap">أطول سلسلة</div><div class="n">12 <span style="font-family:var(--ui);font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted)">يوم</span></div></div>
         </div>
       </div>
-      <div class="appbar"><span class="name">خيط</span><span class="when">22 لـ 28 كانون الأول</span><span class="who">ز</span></div>
+      <div class="appbar"><span class="name">خيط</span><span class="who">ز</span></div>
       <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
       <h2>التحليل</h2>
       <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
@@ -249,7 +248,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <div class="ph" aria-label="ورقة الإضافة السريعة"><div class="scr">
         <div class="tile hero"><div class="cap">التزام اليوم</div><div class="big"><span class="pc">%</span><span class="n">78</span></div></div>
       </div>
-      <div class="appbar"><span class="name">خيط</span><span class="when">الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
+      <div class="appbar"><span class="name">خيط</span><span class="who">ز</span></div>
       <div class="dim"></div>
       <div class="sheet">
         <span class="grab"></span>
@@ -341,7 +340,7 @@ setInterval(() => {
 import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
-  if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
+  if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, radius: 28, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
   if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
   if (sheet) createLiquidGlass(sheet, { preset: 'frosted', source: scr, tint: '8 8 10', opacity: 0.62, blur: 14 });
 });
