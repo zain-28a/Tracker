@@ -177,22 +177,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* The add button stays in the middle, but the two shapes never touch: the bar has a
-   round notch cut out of its top edge and the dome floats in it with an even gap, so
-   glass is not laid on glass and the button still rises above the bar. */
-.nav {
-  padding: 0 6px;
-  -webkit-mask: radial-gradient(circle 37px at 50% 10px, transparent 36.5px, #000 37.5px);
-  mask: radial-gradient(circle 37px at 50% 10px, transparent 36.5px, #000 37.5px);
-}
-.nav .gap { flex: none; width: 82px; }
-.fab { position: absolute; left: 50%; bottom: 42px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
-/* the lit lip of the notch, only where it runs through the bar */
-.fab::after {
-  content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
-  border: 1px solid rgba(255,255,255,.16); border-bottom-color: rgba(255,255,255,.5);
-  clip-path: inset(28px 0 0 0);
-}
+/* One whole glass bar. Where the add button sits, the bar's top edge swells up and flows
+   around it, like a drop fused into the bar: no notch, no groove. The white dome rests
+   on that swell. */
+.nav { height: 86px; padding: 20px 6px 0; border-radius: 0; background: none; box-shadow: none; }
+.nav .gap { flex: none; width: 84px; }
+.fab { position: absolute; left: 50%; top: 9px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
 .fab .add {
   width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
   font-size: 29px; font-weight: 500; line-height: 1; color: #000; text-shadow: 0 1px 0 rgba(255,255,255,.9);
@@ -249,8 +239,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div>
-      <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
+      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span>التحليل<i></i></span><span>المكتبة<i></i></span><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
       <h2>اليوم</h2>
       <p>الشريط العلوي نازل من فوق الشاشة متل وفر: بلا حافة علوية، وبس حافته السفلية زجاج.</p>
     </article>
@@ -275,8 +264,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div>
-      <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
+      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="gap"></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span><div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div></div>
       <h2>التحليل</h2>
       <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
     </article>
@@ -379,7 +367,7 @@ import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
-  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52 });
+  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 24, lift: false, bump: { r: 39, rise: 20, smooth: 26 } });
   if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);

@@ -26,6 +26,7 @@ const DEFAULTS = {
   lightAngle: -135, // degrees, screen space; -135 = light from top-left
   lift: true, // tiny hover/press scale (uses the `scale` property, never `transform`)
   clearBackground: true, // drop the host's own opaque background / old blur
+  bump: null, // { r, rise, smooth }: fuse a circle into the top edge (see buildBumpMaps)
 };
 
 // Glass cross-section, x ∈ [0,1]: 0 = outer edge, 1 = where the bezel meets the flat top.
@@ -215,6 +216,78 @@ export function buildMaps({ width, height, radius, bezel, profile = 'squircle', 
     return c.toDataURL('image/png');
   };
   return { width: w, height: h, displacement: toURL(disp), specular: toURL(spec) };
+}
+
+/**
+ * Same optics as buildMaps, for a bar with a raised hump: a rounded rectangle fused with a
+ * circle by a smooth union, so the outline flows around the circle with no crease. The
+ * outline comes from one signed distance field; its gradient is the surface normal.
+ * Returns the displacement and specular maps plus a coverage mask and a lit rim image.
+ */
+export function buildBumpMaps({ width, height, bezel, bump, profile = 'squircle', ior = 1.5, lightAngle = -135 }) {
+  const w = Math.max(2, Math.round(width)), h = Math.max(2, Math.round(height));
+  const f = PROFILES[profile] || PROFILES.squircle;
+  const N = 256, mag = new Float32Array(N), slope = new Float32Array(N), e = 1e-3;
+  let max = 0;
+  for (let i = 0; i < N; i++) {
+    const x = Math.min(Math.max(i / (N - 1), e), 1 - e);
+    const sl = (f(x + e) - f(x - e)) / (2 * e);
+    const t1 = Math.atan(sl), t2 = Math.asin(Math.sin(t1) / ior);
+    mag[i] = Math.tan(t1 - t2) * (0.35 + f(x));
+    slope[i] = Math.min(sl * 0.6, 6);
+    max = Math.max(max, mag[i]);
+  }
+  for (let i = 0; i < N; i++) mag[i] /= max || 1;
+
+  const rise = bump.rise, r = bump.r, k = bump.smooth, barH = h - rise;
+  const cx = w / 2, cy = bump.cy ?? r, bx = w / 2, by = rise + barH / 2, hw = w / 2, hh = barH / 2, rad = Math.min(hh, hw);
+  const sdf = (x, y) => {
+    const qx = Math.abs(x - bx) - (hw - rad), qy = Math.abs(y - by) - (hh - rad);
+    const d1 = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
+    const d2 = Math.hypot(x - cx, y - cy) - r;
+    const m = Math.max(k - Math.abs(d1 - d2), 0) / k;
+    return Math.min(d1, d2) - m * m * k * 0.25;
+  };
+  const bz = Math.max(1, bezel);
+  const la = (lightAngle * Math.PI) / 180, lx = Math.cos(la), ly = Math.sin(la);
+  const L1 = norm3(lx, ly, 0.9), L2 = norm3(-lx, -ly, 0.9);
+  const flat1 = Math.pow(L1[2], 6), flat2 = Math.pow(L2[2], 6);
+  const disp = new ImageData(w, h), spec = new ImageData(w, h), mask = new ImageData(w, h), rim = new ImageData(w, h);
+  new Uint32Array(disp.data.buffer).fill(0xff808080);
+  const D = disp.data, S = spec.data, M = mask.data, R = rim.data;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + 0.5, py = y + 0.5, inside = -sdf(px, py), o = (y * w + x) * 4;
+      if (inside <= -0.5) continue;
+      const cover = Math.min(1, inside + 0.5);
+      M[o] = M[o + 1] = M[o + 2] = 255;
+      M[o + 3] = cover * 255;
+      if (inside >= bz) continue;
+      let gx = sdf(px + 0.5, py) - sdf(px - 0.5, py), gy = sdf(px, py + 0.5) - sdf(px, py - 0.5);
+      const gl = Math.hypot(gx, gy) || 1;
+      gx /= gl; gy /= gl; // outward normal of the outline
+      const t = Math.max(0, inside) / bz, i = Math.round(t * (N - 1));
+      D[o] = 128 - gx * mag[i] * 127;
+      D[o + 1] = 128 - gy * mag[i] * 127;
+      const sx = gx * slope[i], sy = gy * slope[i], nl = Math.hypot(sx, sy, 1), nx = sx / nl, ny = sy / nl, nz = 1 / nl;
+      const i1 = Math.max(0, Math.pow(Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]), 6) - flat1);
+      const i2 = Math.max(0, Math.pow(Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]), 6) - flat2);
+      S[o] = S[o + 1] = S[o + 2] = 255;
+      S[o + 3] = Math.min(255, (i1 * 0.95 + i2 * 0.4 + Math.pow(1 - t, 3) * 0.22) * 255 * cover);
+      // rim: a hairline along the outline, bright facing the light, faint on the far side
+      const band = cover * Math.max(0, 1 - Math.max(0, inside - 0.4) / 1.1);
+      const facing = gx * lx + gy * ly;
+      R[o] = R[o + 1] = R[o + 2] = 255;
+      R[o + 3] = Math.min(255, band * (0.12 + 0.6 * Math.max(0, facing) + 0.3 * Math.max(0, -facing)) * 255);
+    }
+  }
+  const toURL = (img) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').putImageData(img, 0, 0);
+    return c.toDataURL('image/png');
+  };
+  return { width: w, height: h, displacement: toURL(disp), specular: toURL(spec), mask: toURL(mask), rim: toURL(rim) };
 }
 
 class Spring {
@@ -414,11 +487,26 @@ class LiquidGlass {
     const p = this.params;
     const radius = this.resolveRadius(w, ht);
     const bezel = Math.min(p.thickness, Math.min(w, ht) / 2 - 1);
-    const key = [w, ht, radius, bezel, p.profile, this.opts.ior, this.opts.lightAngle].join();
+    const bump = this.opts.bump;
+    const key = [w, ht, radius, bezel, p.profile, this.opts.ior, this.opts.lightAngle, bump && JSON.stringify(bump)].join();
     if (key !== this.mapKey) {
-      this.maps = buildMaps({ width: w, height: ht, radius, bezel, profile: p.profile, ior: this.opts.ior, lightAngle: this.opts.lightAngle });
+      const common = { width: w, height: ht, bezel, profile: p.profile, ior: this.opts.ior, lightAngle: this.opts.lightAngle };
+      this.maps = bump ? buildBumpMaps({ ...common, bezel: Math.min(p.thickness, (ht - bump.rise) / 2 - 1), bump }) : buildMaps({ ...common, radius });
       this.mapKey = key;
       this.layers.spec.style.setProperty('--lg-spec-map', `url("${this.maps.specular}")`);
+      if (bump) {
+        // every layer is cut to the fused outline; the rim is drawn from the field itself
+        for (const [name, el] of Object.entries(this.layers)) {
+          if (name === 'rim') continue;
+          el.style.webkitMask = el.style.mask = `url("${this.maps.mask}") 0 0 / 100% 100% no-repeat`;
+          el.style.borderRadius = '0';
+        }
+        const rim = this.layers.rim.style;
+        rim.padding = '0';
+        rim.webkitMask = rim.mask = 'none';
+        rim.background = `url("${this.maps.rim}") 0 0 / 100% 100% no-repeat`;
+        rim.opacity = String(Math.min(1, 0.55 + p.specular * 0.5));
+      }
     }
     this.size = { w, h: ht };
     if (this.mode !== 'fallback') this.writeFilter();
