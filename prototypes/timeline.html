@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نموذج التايملاين المتفرّع</title>
-<meta name="claude:search" content="نموذج تفاعلي أولي لخط زمن متفرّع بتطبيق تتبع شخصي. خط أساسي عليه مواعيد ومهام ومواعيد نهائية وتسجيلات، والمهام المأجلة بتطلع منه كفروع. بينسحب وبيتكبّر من ساعات لسنة، والضغط على عنصر بيفتح بطاقة تفاصيل. أسود مع أبيض وبيانات تجريبية. Branching timeline prototype, zoomable planner.">
+<meta name="claude:search" content="نموذج تفاعلي أولي لخط زمن متفرّع بتطبيق تتبع شخصي. خط أساسي عليه مواعيد ومهام ومواعيد نهائية وتسجيلات، والمهام المأجلة بتطلع منه كفروع. بينسحب وبيتكبّر من ساعات لسنة، والضغط على عنصر بيفتح بطاقة تفاصيل. أساس أسود وأبيض، والألوان للبيانات بس. بيانات تجريبية. Branching timeline prototype, zoomable planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,10 @@
   --hair: #25252A;
   --accent: #FFFFFF;
   --critical: #E8675C;
-  --warn: #C4C4CC;
+  --warn: #E3B25A;
+  --study: #7FA2FF;
+  --sleep: #A99BF5;
+  --run: #62D2A2;
   --font: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
   --radius: 14px;
 }
@@ -70,7 +73,9 @@ canvas.over { cursor: pointer; }
 .k-event { width: 9px; height: 9px; background: var(--ink); transform: rotate(45deg); }
 .k-task { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; }
 .k-dead { width: 0; height: 0; border-inline: 5px solid transparent; border-top: 10px solid var(--critical); }
-.k-log { width: 18px; height: 8px; border-radius: 4px; background: var(--accent); }
+.k-log { width: 18px; height: 8px; border-radius: 4px; background: var(--study); }
+.k-log.sleep { background: var(--sleep); }
+.k-log.run { background: var(--run); }
 .k-branch { width: 18px; height: 10px; border: 2px solid var(--warn); border-bottom: 0; border-radius: 10px 10px 0 0; }
 
 .hint {
@@ -157,7 +162,9 @@ canvas.over { cursor: pointer; }
     <span><i class="k-event"></i>موعد</span>
     <span><i class="k-task"></i>مهمة</span>
     <span><i class="k-dead"></i>موعد نهائي</span>
-    <span><i class="k-log"></i>شي صار فعلاً</span>
+    <span><i class="k-log"></i>دراسة</span>
+    <span><i class="k-log sleep"></i>نوم</span>
+    <span><i class="k-log run"></i>ركض</span>
     <span><i class="k-branch"></i>مهمة تأجلت</span>
   </div>
   <div class="tip" id="tip"></div>
@@ -281,7 +288,8 @@ const anchor = (it, now) => it.type === 'task' ? (it.done ? it.doneAt : isOverdu
 function css() {
   const s = getComputedStyle(document.documentElement), g = (n) => s.getPropertyValue(n).trim();
   return { bg: g('--bg'), surface: g('--surface'), ink: g('--ink'), muted: g('--muted'), hair: g('--hair'),
-    accent: g('--accent'), critical: g('--critical'), warn: g('--warn') };
+    accent: g('--accent'), critical: g('--critical'), warn: g('--warn'),
+    study: g('--study'), sleep: g('--sleep'), run: g('--run') };
 }
 function resize() {
   const r = stage.getBoundingClientRect(), keepSpan = W ? view.mpp * W : 0;
@@ -370,10 +378,9 @@ function draw() {
     if (it.type !== 'log' || it.end < tmin || it.start > tmax) continue;
     const a = X(it.start), b = X(it.end), x = Math.min(a, b), w = Math.max(Math.abs(b - a), 3);
     const sleep = it.title === 'النوم', run = it.title === 'الركض';
-    ctx.fillStyle = sleep ? c.muted : run ? c.bg : c.accent;
-    ctx.globalAlpha = sleep ? 0.55 : 1;
-    rr(x, mid - 6, w, 12, 6); ctx.fill(); ctx.globalAlpha = 1;
-    if (run) { ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.stroke(); }
+    // colour belongs to the tracker, the way the user will pick one per tracker
+    ctx.fillStyle = sleep ? c.sleep : run ? c.run : c.study;
+    rr(x, mid - 6, w, 12, 6); ctx.fill();
     if (selected === it) { ctx.strokeStyle = c.ink; ctx.lineWidth = 2; rr(x - 3, mid - 9, w + 6, 18, 9); ctx.stroke(); }
     hits.push({ x, y: mid - 12, w, h: 24, it });
     if (w > 74) below.push({ x: x + w / 2, text: it.title + ' · ' + span(it.end - it.start), dim: true, y: mid + 24 });
