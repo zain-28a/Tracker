@@ -59,6 +59,10 @@ class SpringController extends ChangeNotifier implements ValueListenable<double>
   /// The value as an [Animation], for widgets that need one.
   Animation<double> get animation => _controller.view;
 
+  /// The value kept within 0 to 1, for fades: an opacity must not see the
+  /// overshoot of a spring.
+  late final Animation<double> opacity = _controller.view.drive(const _UnitRange());
+
   /// Springs toward [target] from the current value and velocity.
   ///
   /// [velocity] overrides the starting velocity, for a release that hands
@@ -112,4 +116,11 @@ class SpringController extends ChangeNotifier implements ValueListenable<double>
     _controller.dispose();
     super.dispose();
   }
+}
+
+class _UnitRange extends Animatable<double> {
+  const _UnitRange();
+
+  @override
+  double transform(double t) => t.clamp(0.0, 1.0);
 }
