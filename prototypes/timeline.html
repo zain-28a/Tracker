@@ -163,7 +163,6 @@ canvas.over { cursor: pointer; }
     <span><i class="k-task"></i>مهمة</span>
     <span><i class="k-dead"></i>موعد نهائي</span>
     <span><i class="k-log"></i>دراسة</span>
-    <span><i class="k-log sleep"></i>نوم</span>
     <span><i class="k-log run"></i>ركض</span>
     <span><i class="k-branch"></i>مهمة تأجلت</span>
   </div>
@@ -209,7 +208,7 @@ let items = [
   mk({ type: 'task', title: 'شراء هدية أحمد', planned: T0 + 14 * D, deadline: T0 + 16 * D, postponed: 0 }),
   mk({ type: 'task', title: 'تجديد جواز السفر', planned: T0 + 60 * D, deadline: T0 + 90 * D, postponed: 0 }),
 ];
-// What actually happened: a week of sleep, study and running entries.
+// What actually happened: a week of study and running entries.
 (() => {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const today5 = new Date(T0); today5.setHours(DAY_START, 0, 0, 0);
@@ -219,7 +218,7 @@ let items = [
       const s = base + from * H, e = s + hours * H;
       if (e < T0) items.push(mk({ type: 'log', title, start: s, end: e, source }));
     };
-    add('النوم', -4.5 + rnd(), 6.5 + rnd() * 1.5, 'يدوي');
+    rnd(); rnd(); // sleep is tracked but its tracker is set to stay off the timeline
     add('الدراسة', 5 + rnd() * 2, 1.5 + rnd() * 2, 'المؤقت');
     if (d % 2 === 0) add('الركض', 12.5 + rnd(), 0.6 + rnd() * 0.4, 'المؤقت');
     if (d % 3 !== 1) add('الدراسة', 15 + rnd(), 1 + rnd() * 1.5, 'المؤقت');
