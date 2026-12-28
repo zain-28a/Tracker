@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/domain_fixtures.dart';
 
 // December 2026: the 1st is a Tuesday; the 7th, 14th, 21st and 28th are Mondays.
+// These cases are laid out on Monday weeks, so the helper pins that. The app's
+// own default, Sunday, has its own test below.
 
 TrackerScorer scorer(Tracker tracker, [List<Entry> entries = const <Entry>[]]) =>
-    TrackerScorer(tracker: tracker, entries: entries);
+    TrackerScorer(tracker: tracker, entries: entries, weekStart: DateTime.monday);
 
 void main() {
   group('daily schedule', () {
@@ -227,6 +229,14 @@ void main() {
       final s = scorer(t, <Entry>[minutesOn(t, dec(7), 60)]);
       expect(s.isDueOn(dec(7)), isFalse);
       expect(s.isDueOn(dec(8)), isTrue);
+    });
+
+    test('by default the week runs from Sunday to Saturday', () {
+      final s = TrackerScorer(tracker: t, entries: const <Entry>[]);
+      expect(s.weekStartOf(dec(6)), dec(6)); // a Sunday
+      expect(s.weekStartOf(dec(12)), dec(6)); // the Saturday after
+      expect(s.weekStartOf(dec(13)), dec(13));
+      expect(scheduledIn(s), <int>[10, 11, 12]);
     });
 
     test('the week can start on another day', () {

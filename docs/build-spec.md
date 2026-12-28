@@ -35,6 +35,8 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   X and Y, or none. Yes/no trackers have the implicit goal "done".
 - **Schedule**: every day, chosen weekdays, N times per week, every N days. No schedule means
   every day when there is a goal.
+- **The week starts on Sunday** (owner decision 49) everywhere: weekly schedules, week periods,
+  heatmaps, pickers. Use `kWeekStart` from `lib/core/time/logical_day.dart`, never a literal.
 - **Daily score of one tracker** (0 to 1):
   - at least X: `min(1, total / X)`
   - at most X: `1` if `total <= X`, else `X / total` (owner-approved formula)

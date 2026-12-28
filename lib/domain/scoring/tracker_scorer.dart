@@ -32,7 +32,7 @@ import 'goal_score.dart';
 /// **N times per week.** The user picks the days, so the rule decides
 /// afterwards which days count:
 ///
-/// 1. A week is seven logical days starting on [weekStart] (Monday unless
+/// 1. A week is seven logical days starting on [weekStart] (Sunday unless
 ///    told otherwise).
 /// 2. The *candidate* days are the week's days on which the tracker was
 ///    scored with this schedule and that are not marked skipped.
@@ -57,7 +57,7 @@ class TrackerScorer {
   TrackerScorer({
     required this.tracker,
     required Iterable<Entry> entries,
-    this.weekStart = DateTime.monday,
+    this.weekStart = kWeekStart,
   }) : assert(weekStart >= DateTime.monday && weekStart <= DateTime.sunday) {
     for (final entry in entries) {
       if (entry.trackerId != tracker.id || entry.deletedAt != null) continue;
