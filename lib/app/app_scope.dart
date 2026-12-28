@@ -6,6 +6,8 @@ import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
 import '../core/time/logical_day.dart';
 import '../data/repositories.dart';
+import '../data/services/services.dart';
+import '../domain/ids.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
 /// everything through [AppScope].
@@ -20,6 +22,7 @@ class AppServices {
     required this.feedback,
     required this.settings,
     required this.repositories,
+    this.ids = const UuidGenerator(),
   });
 
   /// The source of "now". Never call `DateTime.now()` in app code.
@@ -31,8 +34,34 @@ class AppServices {
   /// The user's settings: read `settings.value`, change with `settings.update`.
   final SettingsController settings;
 
-  /// The persistent data.
+  /// The persistent data. Screens read through it (streams) and write
+  /// through the services below.
   final Repositories repositories;
+
+  /// Makes the ids of new records.
+  final IdGenerator ids;
+
+  ServiceContext get _context => ServiceContext(
+    repositories: repositories,
+    clock: clock,
+    ids: ids,
+    currentLogicalDay: () => settings.value.logicalDay,
+  );
+
+  /// Create, edit, duplicate, archive, delete and reorder trackers.
+  TrackerService get trackerService => TrackerService(_context);
+
+  /// Log, edit and delete entries; mark days skipped.
+  EntryService get entryService => EntryService(_context);
+
+  /// Start, pause, resume, finish and discard the live timer.
+  TimerService get timerService => TimerService(_context, entryService);
+
+  /// Create, rename, delete and reorder categories.
+  CategoryService get categoryService => CategoryService(_context);
+
+  /// Export and import.
+  BackupService get backupService => BackupService(_context);
 
   /// The logical-day rule for the current day start hour.
   LogicalDay get logicalDay => settings.value.logicalDay;

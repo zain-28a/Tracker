@@ -8,6 +8,7 @@ import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/repositories.dart';
+import 'package:disciline/domain/ids.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,17 +22,20 @@ class RecordingFeedback implements FeedbackService {
 }
 
 /// Services for a test: a fixed clock, recorded feedback, settings in memory
-/// and no storage. Replace any of them through the parameters.
+/// and no storage. Replace any of them through the parameters; for real
+/// storage pass `await SembastRepositories.inMemory()`.
 AppServices testServices({
   Clock? clock,
   FeedbackService? feedback,
   AppSettings settings = const AppSettings(),
   Repositories repositories = const DetachedRepositories(),
+  IdGenerator? ids,
 }) => AppServices(
   clock: clock ?? FixedClock(DateTime(2026, 12, 28, 19)),
   feedback: feedback ?? RecordingFeedback(),
   settings: SettingsController(MemorySettingsStore(), initial: settings),
   repositories: repositories,
+  ids: ids ?? const UuidGenerator(),
 );
 
 /// Pumps [child] as the home of the real app root.
