@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Composed and predefined haptic effects (see kotlin/.../feedback). A normal permission:
+         granted at install, never asked for. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:label="Disciline"
         android:appCategory="productivity"
