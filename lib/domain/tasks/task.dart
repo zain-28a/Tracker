@@ -174,12 +174,13 @@ class Task implements StoredRecord {
   /// `null` without a deadline.
   Duration? timeToDeadline(DateTime now, LogicalDay rule) => deadline?.endIn(rule).difference(now);
 
-  /// Whether the work is planned to begin only after the deadline: worth a
-  /// quiet warning when postponing.
+  /// Whether the work is planned to begin once the deadline has passed (at
+  /// the very moment it passes counts too): worth a quiet warning when
+  /// postponing.
   bool isPlannedPastDeadline(LogicalDay rule) =>
       workDate != null &&
       deadline != null &&
-      workDate!.startIn(rule).isAfter(deadline!.endIn(rule));
+      !workDate!.startIn(rule).isBefore(deadline!.endIn(rule));
 
   /// A copy with some values replaced. Nullable values can be cleared by
   /// passing `null`.

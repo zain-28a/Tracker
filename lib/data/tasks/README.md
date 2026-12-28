@@ -8,6 +8,8 @@ Stored tasks and the use cases on them. Import `tasks_data.dart` for all of it.
 - `task_services.dart`: `TaskServices` builds the three services below.
 - `task_service.dart`: `TaskService`. Every action takes one or many ids, is one transaction, and
   returns a `TaskChange` (`task_change.dart`) with one undo.
+- `task_series.dart`: `TaskSeries`, which occurrence of a repeating task comes next and which may be
+  taken away again.
 - `task_list_service.dart`: `TaskListService`.
 - `task_timer_service.dart`: `TaskTimerService`: one live timer, its sessions, and logging them to
   a linked tracker.

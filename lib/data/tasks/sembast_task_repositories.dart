@@ -78,7 +78,7 @@ class _Tasks extends SembastRecords<Task> implements TaskRepository {
 
   @override
   Future<List<Task>> forSeries(String seriesId) => find(
-    Filter.and(<Filter>[SembastRecords.live, Filter.equals('occurrence.seriesId', seriesId)]),
+    Filter.equals('occurrence.seriesId', seriesId),
     sort: (a, b) => a.occurrence!.date.compareTo(b.occurrence!.date),
   );
 
