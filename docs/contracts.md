@@ -41,15 +41,10 @@ class AppScrollBehavior extends MaterialScrollBehavior;  // bouncing, no glow; a
   (from settings, else the device, falling back to English), `AppTheme.dark()`, a black
   backdrop behind every route and light system bar icons.
 
-### Data seam: `data/repositories.dart`
+### Data: see section 2
 
-```dart
-abstract interface class Repositories { Future<void> close(); }
-class DetachedRepositories implements Repositories { const DetachedRepositories(); }
-```
-
-The data layer adds one getter per repository to `Repositories` and its sembast implementation,
-keeps `DetachedRepositories` compiling (tests use it), and supplies a `SettingsStore`.
+`AppServices` also carries `repositories`, `ids` and the services `trackerService`,
+`entryService`, `timerService`, `categoryService` and `backupService`.
 
 ### Settings: `core/settings/`
 
@@ -293,3 +288,185 @@ features/entry/add_sheet.dart     Future<void> showAddSheet(BuildContext context
   `testServices({clock, feedback, settings, repositories})` and `RecordingFeedback`;
   `test/support/time_zone.dart` has `setTimeZone(posixTz)`.
 - Checks before a commit: `flutter analyze`, `flutter test`, `flutter build web --release`.
+
+## 2. Domain and data
+
+Imports: `domain/models/models.dart` (all models), `domain/scoring/scoring.dart`,
+`data/repositories.dart`, `data/services/services.dart`.
+
+**Read through `repositories` (streams), write through the services.** The services stamp dates,
+take snapshots and keep the tracker's history; writing to a repository directly skips that.
+
+```dart
+final app = AppScope.of(context);
+```
+
+A `watch...` stream emits the current value on listen and again after each change. Create it once
+(in a controller or `initState`), never inside `build`.
+
+### Models
+
+- `Tracker`: `name`, `icon` (a key), `color` (ARGB int), `categoryId?`, `fields`,
+  `primaryFieldId`, `entryMode` (`once` | `many`), `goal`, `schedule?`, `showOnTimeline`,
+  `archivedAt?`, `sortOrder`; helpers `primaryField`, `timerField`, `field(id)`, `isArchived`.
+- `FieldDefinition.timeRange / timeOfDay / duration / number(unit:) / yesNo / rating(max:) /
+  singleSelect(options:) / multiSelect(options:) / text`, each with `id` and `name`.
+- Values, one class per type: `TimeRangeValue(start:, end:, paused:)`, `TimeOfDayValue.at(h, m)`,
+  `DurationValue(d)`, `NumberValue(x)`, `YesNoValue(b)`, `RatingValue(n)`,
+  `SingleSelectValue(optionId)`, `MultiSelectValue({optionIds})`, `TextValue(s)`.
+- `Goal.none()`, `.atLeast(x)`, `.atMost(x)`, `.between(x, y)`. **Goal units:** seconds for
+  durations and time ranges, the field's unit for numbers, points for ratings, minutes since
+  midnight for a time of day (a window may cross midnight: `between(1380, 60)`). A yes/no tracker
+  needs no goal: "done" is implied.
+- `Schedule.daily()`, `.weekdays({1..7})` (Monday is 1), `.timesPerWeek(n)`,
+  `.everyNDays(n, anchor: date)`.
+- `copyWith`: pass `null` to clear an optional value; leave it out to keep it.
+
+### Reading
+
+```dart
+app.repositories.trackers.watchActive();    // in use, in the user's order
+app.repositories.trackers.watchArchived();
+app.repositories.trackers.watchAll();       // active and archived: what analytics scores
+app.repositories.trackers.watch(id);        // Stream<Tracker?>; also emits a deleted one
+app.repositories.trackers.watchDeleted();   // "recently deleted"; entries and categories too
+app.repositories.categories.watchAll();
+app.repositories.entries.watchDay(app.today);
+app.repositories.entries.watchRange(first, last, trackerId: id);   // trackerId is optional
+app.repositories.entries.watchTracker(id);
+```
+
+- A deleted tracker's entries stay in place so that undo is instant. **Show only entries whose
+  `trackerId` is in the tracker list you hold.** The same goes for a `categoryId` that is no
+  longer in `categories.watchAll()`: show the tracker without a category.
+- Day lists include skipped-day markers: check `entry.isSkip`.
+
+### Scoring
+
+```dart
+final scorer = TrackerScorer(tracker: tracker, entries: entriesOfThatTracker);  // caches; rebuild on change
+final day = scorer.on(app.today);   // DayResult: state, total, score, isMet, config, entryCount
+scorer.isDueOn(app.today);          // does it still ask for something today?
+scorer.rate(app.today);             // RateResult(met: 26, scheduled: 30): lead with this
+scorer.streak(app.today);           // StreakResult(current, longest)
+scorer.adherence(first, last);      // one tracker over a period, 0..1 or null
+scorer.weekProgress(app.today);     // WeekProgress(done, target), timesPerWeek only
+
+Adherence.ofDay(scorers, day);              // 0..1, null when nothing was scheduled
+Adherence.ofPeriod(scorers, first, last);
+Adherence.series(scorers, first, last);     // one DayAdherence per day, for the chart
+Adherence.byCategory(scorers, first, last, knownCategoryIds: ids);   // key null = no category
+```
+
+- `null` means "nothing to score", never zero. Never pass a period that runs past today.
+- **Give the scorer enough entries.** A streak needs all of the tracker's entries
+  (`watchTracker`). A period needs the entries from `scorer.weekStartOf(first)` to the end of the
+  last week, because `timesPerWeek` looks at whole weeks. Days without entries in what you passed
+  count as missed.
+- To show an old day, use `day.config` (its goal and unit), not the tracker's present ones.
+- Daily total: durations, ranges and numbers add up; yes/no is 1 if any entry is yes; ratings
+  take the mean; a time of day takes the latest entry.
+- **A scheduled day with nothing logged scores 0 for every goal type**, "at most" included: an
+  unlogged day is unknown. A clean day on an inverse goal is claimed by logging a zero.
+- **Past days keep their rules.** A day with entries is scored by its latest entry's snapshot; a
+  day without, by the tracker's revision in force that day. A change of goal or schedule applies
+  from today, today's entries included. Days before the tracker existed, and days it was
+  archived, are not scored.
+
+**N times per week, the rule.** The user picks the days, so the days that count are decided
+afterwards:
+
+1. A week is seven logical days from Monday (`TrackerScorer(weekStart:)` changes it).
+2. Its target is N, pro-rated to `round(N x days / 7)` when some days do not count: skipped, or
+   before the tracker began.
+3. The best-scoring logged days, up to the target, are the scheduled days. Further logged days
+   are a bonus and do not enter adherence.
+4. A shortfall is placed on the last empty days of the week, which score 0. So a day becomes a
+   miss only once the target can no longer be reached without it.
+5. The week's score is the sum of the scheduled days' scores divided by the target.
+
+### Trackers
+
+```dart
+final draft = app.trackerService.draft(color: 0xFF7C9EFF);      // fresh id, not stored
+final issues = edited.validate();                               // Set<TrackerIssue>; empty = fine
+final saved = await app.trackerService.save(edited);            // new or edited
+await app.trackerService.duplicate(id, name: localisedName);
+await app.trackerService.archive(id);  await app.trackerService.unarchive(id);
+await app.trackerService.reorder(idsInOrder);
+```
+
+New field and option ids come from `app.ids.newId()`. Keep a field's id when editing it: entries
+are keyed by it. `save` throws `TrackerValidationException(issues)`.
+
+### Entries
+
+```dart
+final entry = await app.entryService.log(
+  trackerId: tracker.id,
+  values: {tracker.primaryFieldId: const NumberValue(20)},
+  // at: an instant, default now;  day: a LogicalDate, to log for an earlier day
+);
+await app.entryService.update(entry.id, values: newValues);     // all the values, not a patch
+await app.entryService.markDaySkipped(tracker.id, day);
+await app.entryService.unmarkDaySkipped(tracker.id, day);
+```
+
+- In a "once a day" tracker, `log` updates the day's entry instead of adding one.
+- Logging on a skipped day removes the mark.
+- A value that does not fit throws `EntryValidationException(issue, fieldId)`.
+
+### Deleting and undoing
+
+```dart
+final undo = await app.entryService.delete(entry.id);   // also trackerService, categoryService
+// in the toast's "Undo":
+await undo.undo();                                      // a second call does nothing
+await app.trackerService.restore(id);                   // from "recently deleted"
+```
+
+`bootstrap()` removes for good what was deleted more than 30 days ago.
+
+### Timer
+
+```dart
+app.repositories.timer.watch();                // Stream<TimerState?>, null = no timer
+state.elapsed(app.clock.now());                // recompute on each frame or second
+await app.timerService.start(tracker.id);      // fills tracker.timerField, or pass fieldId
+await app.timerService.pause();  await app.timerService.resume();
+final entry = await app.timerService.finish(); // logs it; null when there was no timer
+await app.timerService.discard();
+```
+
+- Offer a timer only when `tracker.timerField != null`. `start` throws `TimerBusyException(live)`
+  when one is live, and `NoTimerFieldException`.
+- A session belongs, whole, to the logical day it **started** in.
+- In a "once a day" tracker the session replaces the day's value. Tell the user first when the
+  day already has one.
+- Undo a finish with `entryService.delete(entry.id)`. Deleting or archiving a tracker discards
+  its timer.
+- Overlapping calls are queued, so a double tap acts once.
+
+### Export and import
+
+```dart
+final json = await app.backupService.exportJson(settings: app.settings.value.toMap());
+final csvBytes = await app.backupService.exportCsv();
+final summary = await app.backupService.importJson(text);   // added, updated, kept, orphanEntries
+if (summary.settings case final map?) {                     // not applied for you
+  await app.settings.update((_) => AppSettings.fromMap(map));
+}
+```
+
+- `importJson` merges by id and the newer `updatedAt` wins. `ImportException.code` is one of
+  `notJson`, `notAnExport`, `newerVersion`, `invalidRecord`, `duplicateId`; nothing has been
+  written when it is thrown.
+- CSV is one row per field value. The columns are in `CsvExport.columns` and do not change.
+
+### Tests
+
+- `test/support/data_harness.dart`: `DataHarness.open()` gives services over an in-memory
+  database with a movable clock. For widget tests pass
+  `testServices(repositories: await SembastRepositories.inMemory())`.
+- `test/support/domain_fixtures.dart`: `trackerWith(...)`, `logOn(...)`, `minutesOn(...)`,
+  `skipOn(...)`, `dec(day)`, `SequentialIds`.
