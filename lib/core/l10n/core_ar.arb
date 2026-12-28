@@ -1,0 +1,24 @@
+{
+  "appName": "Disciline",
+
+  "tabToday": "اليوم",
+  "tabTrackers": "المتتبعات",
+  "tabAnalytics": "التحليلات",
+  "tabSettings": "الإعدادات",
+
+  "actionAdd": "إضافة",
+  "actionSave": "حفظ",
+  "actionCancel": "إلغاء",
+  "actionDone": "تم",
+  "actionDelete": "حذف",
+  "actionUndo": "تراجع",
+  "actionEdit": "تعديل",
+  "actionClose": "إغلاق",
+  "actionBack": "رجوع",
+
+  "timeAm": "ص",
+  "timePm": "م",
+  "unitHourShort": "س",
+  "unitMinuteShort": "د",
+  "unitSecondShort": "ث"
+}
