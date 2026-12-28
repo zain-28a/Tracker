@@ -376,7 +376,7 @@ Adherence.byCategory(scorers, first, last, knownCategoryIds: ids);   // key null
 **N times per week, the rule.** The user picks the days, so the days that count are decided
 afterwards:
 
-1. A week is seven logical days from Monday (`TrackerScorer(weekStart:)` changes it).
+1. A week is seven logical days from Sunday (`kWeekStart` in `lib/core/time/logical_day.dart`; `TrackerScorer(weekStart:)` overrides it).
 2. Its target is N, pro-rated to `round(N x days / 7)` when some days do not count: skipped, or
    before the tracker began.
 3. The best-scoring logged days, up to the target, are the scheduled days. Further logged days
