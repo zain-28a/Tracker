@@ -11,9 +11,11 @@ section here. Import paths are relative to `lib/` (package name `disciline`).
 // app/app_scope.dart
 class AppServices {
   const AppServices({required Clock clock, required FeedbackService feedback,
-      required SettingsController settings, required Repositories repositories});
+      required SettingsController settings, required ValueListenable<GlassQuality> glassQuality,
+      required Repositories repositories});
   final Clock clock; final FeedbackService feedback;
   final SettingsController settings; final Repositories repositories;
+  final ValueListenable<GlassQuality> glassQuality;   // the tier being drawn, see section 3
   LogicalDay get logicalDay;   // rule for the current day start hour
   LogicalDate get today;       // logical date of clock.now()
 }
@@ -37,7 +39,8 @@ class AppScrollBehavior extends MaterialScrollBehavior;  // bouncing, no glow; a
 - Read a setting: `AppScope.settingsOf(context).dayStartHour`.
 - Change a setting: `AppScope.of(context).settings.update((s) => s.copyWith(dayStartHour: 4));`
 - **To wire a real implementation** (database, platform haptics), edit `bootstrap()` only.
-- `DiscilineApp` already provides: `AppScope`, `FeedbackScope`, `MotionPolicyScope`, the locale
+- `DiscilineApp` already provides: `AppScope`, `FeedbackScope`, `GlassQualityScope`,
+  `MotionPolicyScope`, `FloatingSurfaceScope`, `UndoToastHost`, the locale
   (from settings, else the device, falling back to English), `AppTheme.dark()`, a black
   backdrop behind every route and light system bar icons.
 
@@ -119,7 +122,7 @@ abstract final class AppSprings {   // SpringDescription values, table 1 of the 
 abstract final class AppDurations { instant 100, fast 150, exit 75, base 200, medium 300, page 500,
     roll 650, chartDraw 750, reducedFade 150 }   // milliseconds
 // app_curves.dart
-abstract final class AppCurves { standard, enter, exit, page, swapOut, swapIn; swapSlide = 30 }
+abstract final class AppCurves { standard, enter, exit, page, roll, swapOut, swapIn; swapSlide = 30 }
 abstract final class AppStagger {
   static Duration itemDelay(int index);                          // 40 ms steps, capped at 280
   static Interval barInterval(int index, int count, {double growFraction = 0.6});
@@ -145,6 +148,7 @@ class SpringController extends ChangeNotifier implements ValueListenable<double>
   SpringController({required TickerProvider vsync, double value = 0,
       SpringDescription? spring, Tolerance tolerance});
   double get value, velocity, target; bool get isAnimating; Animation<double> get animation;
+  Animation<double> get opacity;   // the value kept within 0 to 1, for a FadeTransition
   TickerFuture animateTo(double target, {SpringDescription? spring, double? velocity,
       MotionPolicy policy = MotionPolicy.full});   // keeps the current velocity
   void jumpTo(double value); void stop(); void dispose();
@@ -186,8 +190,7 @@ class FeedbackScope extends InheritedWidget { static FeedbackService of(BuildCon
 ```
 
 Play a token outside a `Pressable`: `AppScope.of(context).feedback.play(FeedbackToken.success)`.
-The real service implements `FeedbackService`, reads `HapticsLevel` and `soundsEnabled` from the
-`SettingsController`, and is created in `bootstrap()`.
+The real service, its levels and what the device can do are in section 6.
 
 ### Theme: `core/theme/`
 
@@ -279,8 +282,8 @@ features/entry/add_sheet.dart     Future<void> showAddSheet(BuildContext context
   `FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json'])` then
   `files.first.readAsBytes()`. `sensors_plus` is not added;
   whoever wires device tilt adds it.
-- Shader: `shaders/liquid_glass.frag` is declared and compiles; it passes the backdrop through.
-  Uniform order is fixed: `vec2 uSize` first, `sampler2D uBackdrop` first sampler.
+- Shader: `shaders/liquid_glass.frag` draws the refractive glass (section 3). `GlassLens` is the only
+  code that sets its uniforms.
 - Android: `minSdk` 29, label "Disciline", `appCategory="productivity"`, black launch window.
   iOS display name "Disciline". Web: title and manifest "Disciline", black theme colour, and
   `web/flutter_bootstrap.js` loads CanvasKit from the app's own files (no CDN).
@@ -470,3 +473,418 @@ if (summary.settings case final map?) {                     // not applied for y
   `testServices(repositories: await SembastRepositories.inMemory())`.
 - `test/support/domain_fixtures.dart`: `trackerWith(...)`, `logOn(...)`, `minutesOn(...)`,
   `skipOn(...)`, `dec(day)`, `SequentialIds`.
+
+## 3. Liquid glass
+
+Import `package:disciline/ui/glass/glass.dart`. How it works inside: `lib/ui/glass/README.md`.
+
+### Set-up
+
+Done in the app root, nothing to mount: `bootstrap()` creates the `GlassQualityController`, loads the
+shader and passes the controller on as `AppServices.glassQuality`; `AppScope` provides it as a
+`GlassQualityScope`; `DiscilineApp` gives sheets and toasts their glass (`glassFloatingSurface`).
+
+### Quality: `glass_quality.dart`
+
+```dart
+class GlassQualityScope extends InheritedNotifier<ValueListenable<GlassQuality>> {
+  const GlassQualityScope({required ValueListenable<GlassQuality> quality, required Widget child});
+  static GlassQuality of(BuildContext context);   // the tier being drawn; rebuilds on change
+}
+class GlassQualityController extends ChangeNotifier implements ValueListenable<GlassQuality> {
+  GlassQualityController({required ValueListenable<AppSettings> settings,
+      GlassGovernor? governor, bool measureFrames = !kDebugMode});
+  Future<void> start();
+  GlassQuality get value, governed;
+  static GlassQuality resolve({required GlassQuality requested, required bool shaderReady,
+      required bool highContrast, GlassQuality governed});
+}
+```
+
+- The tier is the cheapest of the user's setting, what the renderer supports, high contrast (solid)
+  and the governor. On the web refractive is never supported, so it draws as frosted.
+- The governor lowers the tier by one when more than a quarter of frames miss the display's budget
+  in two windows of 120 running. It never raises it. Changing the glass setting starts it over.
+- The settings screen can compare `AppScope.settingsOf(context).glassQuality` with
+  `GlassQualityScope.of(context)` to say that the device is showing a lower tier.
+- Flutter 3.47 reports no "reduce transparency" flag; high contrast is the nearest signal.
+
+### Bars: `glass_bars.dart`
+
+```dart
+class GlassTopBar extends StatelessWidget {
+  const GlassTopBar({Widget? leading, Widget? trailing, bool contentUnderneath = true});
+  static double heightOf(BuildContext context);      // 60 plus the status bar
+}
+class GlassBottomBar extends StatelessWidget {
+  const GlassBottomBar({required Widget child, required Widget button, bool contentUnderneath = true});
+}
+abstract final class GlassBottomBarShape {
+  static const double height;       // 85: the bar (66) and what the button adds above it (19)
+  static const double centerGap;    // 104: leave this free in the middle of the tab row
+  static const double centerY, cradleRadius;
+  static const GlassShape shape; static const GlassLamp lamp;
+  static Rect barRect(double width); static Rect buttonRect(double width);
+}
+const List<Shadow> glassTextShadows;   // add to the style of labels on a bar
+```
+
+```dart
+Stack(children: [
+  content,                                              // scrolls under both bars
+  Positioned(left: 0, right: 0, top: 0, child: GlassTopBar(leading: wordmark, trailing: avatar)),
+  Positioned(
+    left: AppSizes.bottomBarInset, right: AppSizes.bottomBarInset,
+    bottom: AppSizes.bottomBarFloat + MediaQuery.viewPaddingOf(context).bottom,
+    child: GlassBottomBar(
+      button: addButton,                                // given exactly 62 x 62
+      child: Row(children: [
+        tab, tab, const SizedBox(width: GlassBottomBarShape.centerGap), tab, tab,
+      ]),
+    ),
+  ),
+]);
+```
+
+- Both bars are left to right in every language. Wrap a text label in `ReadingDirection`.
+- The bar lights the glass and the cradle's rim around the button. The button brings its own small
+  glow (`0 0 8px` white at 30% and `0 0 22px` at 12% in the mock).
+- Pass `contentUnderneath: false` while nothing is scrolled under a bar. Over plain black it looks
+  the same and costs no backdrop filter. It is opaque then, so set it back to true before content
+  arrives.
+
+### Panels: `glass_panels.dart`
+
+```dart
+class GlassSheetSurface extends StatelessWidget {
+  const GlassSheetSurface({required Widget child, double solidity = 0,
+      double radius = AppRadii.sheet, bool contentUnderneath = true,
+      ValueListenable<double>? presence});
+}
+class GlassToastSurface extends StatelessWidget {
+  const GlassToastSurface({required Widget child, EdgeInsetsGeometry padding,
+      ValueListenable<double>? presence});
+}
+Widget glassFloatingSurface(context, FloatingSurface surface, Widget child);   // sheets and toasts
+```
+
+- The sheet surface is the material only: round top, no bottom edge, child cut to its corners. The
+  sheet widget owns the grabber, drag and scrim. Drive `solidity` from its height: 0 up to about
+  half, 1 at full height, where the filter switches off.
+- The toast is at least 52 px tall, throws a shadow and gives a little under a finger. Its actions
+  are still `Pressable`s.
+
+### The surface itself: `glass_surface.dart`
+
+```dart
+class GlassSurface extends StatefulWidget {
+  const GlassSurface({required GlassShape shape, required GlassMaterial material,
+      required Widget child, GlassLamp? lamp, bool contentUnderneath = true,
+      bool interactive = false,      // light under a finger or mouse pointer
+      double pressStretch = 0,       // about 0.012 for small pieces; needs interactive
+      bool shadow = false, bool clipChild = false,
+      ValueListenable<double>? presence,   // 0 to 1: fades the material, backdrop included
+      GlassQuality? quality});       // forces a tier: gallery and tests
+}
+GlassRoundedShape({required double radius, GlassBleed bleed})       // GlassBleed(top: true) ...
+GlassCradleShape({required double cradleRadius, required double centerY, required double smoothing})
+GlassMaterial.topBar, .bottomBar, .sheet, .toast; material.solidified(double amount)
+```
+
+Rules:
+
+- Floating chrome only. Never on tiles, never glass on glass.
+- Do not fade glass with `Opacity` or `FadeTransition`: no backdrop can be read through a fade, so
+  the surface shows a plain dark face meanwhile. Slide or scale it, or drive `presence`; the child
+  fades itself.
+- The child is not cut to the outline unless `clipChild` is true.
+- Touches on the glass are absorbed; those in the cradle or outside a corner pass through.
+
+## 4. Depth, controls and sheets
+
+Import `ui/controls/controls.dart` (it re-exports `ui/depth/depth.dart`) and
+`ui/sheets/app_sheet.dart`. Every label is a parameter: pass text from `context.l10n`. Controls that
+hold a value are controlled: pass the value and rebuild in the callback.
+
+### What the app root provides
+
+`DiscilineApp` mounts both above the navigator, so every route finds them:
+
+- `FloatingSurfaceScope`, which makes sheets and toasts liquid glass.
+- `UndoToastHost`, with a `bottomInset` that clears the bottom bar and its button.
+
+`FloatingSurface` is what a sheet or toast tells its material: `kind`, `borderRadius`, `presence` (0 to
+1, the fade of the material) and `solidity` (0 floating, 1 at full height, where glass turns opaque).
+The sheet and the toast pad their own content.
+
+### Depth: `ui/depth/`
+
+```dart
+DepthTile({required child, bool hero = false, Color? glow, EdgeInsetsGeometry padding = all(14),
+    double radius = 26, bool clipContent = false, VoidCallback? onPressed, onLongPress,
+    FeedbackToken? feedback, String? semanticLabel})
+Well({child, double radius = 16, padding, width, height, ValueListenable<double>? glow})
+BentoGrid({required List<Widget> children, double gap = 12})   // needs a bounded width
+  BentoItem.full({required child}); BentoItem.half({required child})
+Concentric.inner(outer, padding, {min = 0}); Concentric.outer(inner, gap)
+PressReaction({required Widget Function(context, ValueListenable<double> press,
+    ValueChanged<bool> onPressedChanged) builder})
+drawSoftRect, drawRim, drawRaised(canvas, rect, radius, RaisedStyle.dark | thumb | white, {press}),
+drawWell, drawWellShade, drawLitColor     // for painters: day strip bars, custom tiles
+```
+
+- One `hero` tile per screen. `glow` is for a few live tiles (a running timer).
+- `BentoGrid`: a row takes the height of its tallest tile; a hole is given to the last tile of the
+  row; from 640 px a full tile takes half a row, from 1040 px a third. Order follows the reading
+  direction. Put a `BentoGrid` in a scroll view; it is not lazy.
+
+### Controls: `ui/controls/`
+
+```dart
+PrimaryButton({required label, required VoidCallback? onPressed, Widget? icon, bool inScroller = false})
+PrimaryButton.compact({... , bool inScroller = true})      // hugs its label; rows, toasts
+GhostButton({required label, required onPressed, icon, bool compact = false, feedback})
+IconCircleButton({required Widget icon, required semanticLabel, required onPressed,
+    CircleTone tone = dark /* white, plain */, double diameter = 34, feedback})   // 44 px layout box
+GlyphIcon(Glyph.plus | minus | check | close | chevron | backspace | pause | play, {size, color, stroke})
+
+SegmentedControl<T>({required List<Segment<T>> segments, required T selected, required onChanged})
+AppChip({required label, bool selected = false, VoidCallback? onPressed /* null = tag */, Color? color})
+AppToggle({required bool value, required ValueChanged<bool>? onChanged, required semanticLabel, Color color})
+ColorDot({required Color color, double size = 10})
+ProgressTrack({required double value /* 0..1 */, required Color color, double height = 7, semanticLabel})
+
+GroupedList({required List<Widget> children, String? header, String? footer})
+GroupedRow({required title, subtitle, Widget? leading, String? value, Widget? trailing,
+    RowProgress? progress, bool showChevron = false, onPressed, onLongPress, semanticLabel})
+SwipeActionRow({required child, SwipeAction? startAction, SwipeAction? endAction, bool mergeSemantics = true})
+SwipeAction({required Widget Function(Color) icon, required label, required onTriggered, bool removesRow = false})
+
+TextFieldWell({required semanticLabel, controller, focusNode, hint, errorText, onChanged, onSubmitted,
+    keyboardType, textInputAction, inputFormatters, maxLength, minLines, maxLines = 1, autofocus, enabled})
+NumberPadController({num? initial, int maxDecimals = 0, int maxIntegerDigits = 6, num? max})
+    // ValueNotifier<String>; .number is double? (null while empty); .clear(); dispose it
+NumberPad({required controller, required deleteLabel, required pointLabel, onSubmitted, autofocus = true})
+NumberReadout({required controller, String? unit, TextStyle? style})
+ValueStepper({required num value, required ValueChanged<num> onChanged, required semanticLabel,
+    required decreaseLabel, required increaseLabel, min = 0, max = infinity, step = 1, format, valueWidth = 64})
+WheelPicker({required itemCount, required index, required labelOf, required onChanged,
+    required semanticLabel, bool looping = false, bool showBand = true, int visibleRows = 5})
+DurationInput({required Duration value, required onChanged, required hourUnit, minuteUnit, hoursLabel,
+    minutesLabel, int maxHours = 23, int minuteStep = 1})
+TimeOfDayInput({required TimeOfDay value, required onChanged, required bool use24Hour, required am, pm,
+    hourLabel, minuteLabel, periodLabel, int minuteStep = 1})
+
+EmptyState({required message, String? actionLabel, VoidCallback? onAction})
+UndoToastHost.of(context).show(UndoToastData(message:, undoLabel:, onUndo:, onExpired:, duration: 6 s));
+UndoToastHost.of(context).dismiss();
+RejectShake({required Listenable signal, required child}); RejectSignal().reject();
+```
+
+- The controls play their own feedback. Do not play a token again in the callback, except the
+  outcome of the action itself (`success` after a save).
+- `NumberPad` types at pointer down: put it in a sheet's `footer`, or in a sheet whose content does
+  not overflow, never in a long scroll view.
+- `SwipeAction.removesRow`: the row slides out and closes its gap before `onTriggered`; remove it
+  from the list there and show an undo toast. Give rows keys. Always offer the same action somewhere
+  else too (a menu or the editor); on a laptop a swipe is hard to find.
+- `GroupedRow.value` may hold Arabic units, so it follows the reading direction: wrap pure figures
+  such as `90 / 120` in `AppFormat.ltr`.
+- `UndoToastData.onExpired` runs once when the toast ends without an undo.
+
+### Sheets: `ui/sheets/`
+
+```dart
+Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder,
+    required String barrierLabel, String? title, WidgetBuilder? footer,
+    Set<SheetDetent> detents = const {SheetDetent.compact}, SheetDetent? initialDetent,
+    bool dismissible = true, FloatingSurfaceBuilder? surfaceBuilder});
+enum SheetDetent { compact /* its content's height */, half /* 56% */, full }
+AppSheetController.of(context).close(result);   // or .animateTo(SheetDetent.full), .detent
+```
+
+- `builder` returns a plain column: the sheet scrolls it and pads it (18 px at the sides). Do not put a
+  `ListView` in it. `footer` stays pinned above the keyboard: the main button goes there.
+- One sheet at a time: a second call swaps the content of the open sheet and completes the first
+  future with `null`. Do not close a sheet to open the next one, just call again.
+- Closing: drag, tap outside, back button, Escape, `close`. A `PopScope` in the content can veto.
+- A sheet that rests at `compact` follows its content when the content changes height.
+
+## 5. Data visuals
+
+Import `package:disciline/ui/charts/charts.dart` (folder `lib/ui/charts/`).
+
+Common to all of them:
+
+- They lay themselves out left to right in both languages. Do not wrap them in `GeometryLtr`.
+- They hold no strings: pass localised texts. `semanticLabel` is the whole chart in one sentence.
+- They ask `MotionPolicy` and play feedback themselves.
+- A `null` value means "no data", which is drawn differently from zero.
+- The entrance plays once per `State`. For a chart in a lazy list, pass a `visitKey` that is
+  unique within the route, so scrolling back does not replay it.
+
+### Line and bar charts
+
+```dart
+const ChartPoint({required double? value, required String label, required String valueLabel,
+    String axisLabel = ''});        // label "Monday 28 December", valueLabel "78%", axisLabel "Mon"
+
+const AreaLineChart({required List<ChartPoint> points, required String semanticLabel,
+    Color color = AppColors.ink, double height = 180, bool showAxis = true, bool showBubble = true,
+    bool bridgeGaps = false, bool zeroBased = true, double? minY, double? maxY,
+    double? minTickStep, double? goal, String Function(double) formatAxis, String? emptyLabel,
+    ScrubActivation activation = ScrubActivation.drag, Object? visitKey,
+    ValueChanged<int?>? onSelected});
+
+const BarChart({points, semanticLabel, color, height, showAxis, showBubble, maxY, minTickStep,
+    goal, formatAxis, emptyLabel, activation, visitKey, onSelected});   // same meanings
+
+enum ScrubActivation { drag, hold }   // hold: inside a horizontal pager
+
+const Sparkline({required List<double?> values, required String semanticLabel, Color color,
+    Size size = const Size(64, 24), bool zeroBased = false, bool bridgeGaps = true,
+    Object? visitKey});
+```
+
+- Points go oldest first and are evenly spaced. Keep `label` unique and stable: points with the
+  same labels glide to new values, other labels cross-fade and drop the selection.
+- `onSelected` gives the index under the finger, then `null` when it lifts. It is safe to call
+  `setState` from it.
+- `height` includes the axis names and the bubble's row (about 30). A hero tile uses
+  `height: 70, showAxis: false, showBubble: false` and lets its figure follow the finger:
+
+```dart
+RollingNumber(value: selected == null ? total : points[selected!].value!,
+    scrubbing: selected != null, style: AppText.figureHero)
+AreaLineChart(..., showBubble: false, onSelected: (i) => setState(() => selected = i))
+```
+
+- For percentages pass `maxY: 100`; for counts `minTickStep: 1`; durations read best in hours.
+
+### Rolling figures
+
+```dart
+const RollingNumber({required num value, required TextStyle style,
+    String Function(num) format = AppFormat.number, bool scrubbing = false, num? rollFrom,
+    Duration duration = AppDurations.roll, String? semanticLabel});
+const RollingClock({required ValueGetter<Duration> elapsed, required bool running,
+    required TextStyle style, bool padHours = true, String? semanticLabel});
+```
+
+- Both have a text baseline: put the unit beside them in a left-to-right `Row` with
+  `CrossAxisAlignment.baseline`. The unit is a separate `Text`.
+- `rollFrom` rolls in from a value at first build (0 for a hero figure).
+- `RollingClock` wakes itself on each second and asks `elapsed`; compute it from the stored start
+  and the injected `Clock`. The screen needs no ticker.
+- They are painted. In tests use `find.bySemanticsLabel('1,234')`, not `find.text`.
+
+### Day strip
+
+```dart
+const DayStrip({required LogicalDate date, required LogicalDay day, required Clock clock,
+    required List<DayStripRange> ranges, required String semanticLabel,
+    String Function(String time)? nowLabel});     // (time) => l10n.xxxNow(time)
+const DayStripRange({required DateTime start, required DateTime? end, required Color color,
+    String? label});                              // end null = still running
+```
+
+- Ranges may cross the day's ends; they are cut. The bead and running ranges move by themselves
+  on the minute. The bead is hidden when `date` is not today: the screen changes `date` when a
+  new logical day starts.
+
+### Ring
+
+```dart
+const RingProgress({required double value, required String semanticLabel,
+    required String semanticValue, Color color, double size = 64, double strokeWidth = 7,
+    bool animateOnAppear = true, Widget? child});
+```
+
+### Calendar heatmap
+
+```dart
+const CalendarHeatmap({required LogicalDate first, required LogicalDate last,
+    required Map<LogicalDate, HeatmapDay> days, required LogicalDate today, required Color color,
+    required String semanticLabel, required String Function(LogicalDate) dayLabel,
+    required String Function(LogicalDate) valueLabel, required String Function(LogicalDate) monthLabel,
+    int? firstWeekday, bool showBubble = true, ScrubActivation activation, Object? visitKey,
+    ValueChanged<LogicalDate?>? onSelected});
+const HeatmapDay({required double score, bool goalMet = false});   // score 0..1
+static Color CalendarHeatmap.colorOf(int level, Color color);      // level 0..4, for a legend
+```
+
+- The height follows from the width (a year is one band when wide, two on a phone), so do not put
+  it inside `IntrinsicHeight`.
+
+### Pure helpers
+
+```dart
+enum BucketSize { day, week, month; static BucketSize forDays(int days); }
+List<DateBucket> bucketByDate(Map<LogicalDate, double> values, {required LogicalDate first, last,
+    required BucketSize size, int firstWeekday = kWeekStart});
+class DateBucket { LogicalDate first, last; double sum; int count; double? get mean, total; }
+class ChartScale { factory ChartScale.fit(values, {include, zeroBased, min, max, minStep});
+    double min, max, step; List<double> get ticks; double fractionOf(double value); }
+double niceStep(double raw);
+```
+
+## 6. Haptic feedback
+
+The implementation behind `FeedbackService` (see "Feedback" in section 1). Widgets keep
+using `FeedbackService` and `FeedbackToken`; nothing changes for them.
+
+### Wiring: `core/feedback/platform_feedback_service.dart`
+
+```dart
+class PlatformFeedbackService implements FeedbackService, HapticCapabilitySource {
+  PlatformFeedbackService({required ValueListenable<AppSettings> settings,
+      HapticEngine? engine, FeedbackRateLimiter? rateLimiter, FeedbackSounds sounds});
+  static const Set<FeedbackToken> lightTokens; static const double lightStrength;   // 0.7
+  void dispose();
+}
+```
+
+`bootstrap()` creates it. It reads the setting on every call, picks the platform itself, never throws
+and never waits.
+
+### Settings screen: `core/feedback/haptic_capability.dart`
+
+```dart
+enum HapticTier { rich, clear, reduced, system /* iOS */, none, unknown }
+class HapticCapability { HapticTier tier; bool systemEnabled; bool get isSupported; }
+extension on FeedbackService { ValueListenable<HapticCapability> get hapticCapability; }
+```
+
+- Read it with `AppScope.of(context).feedback.hapticCapability` in a `ValueListenableBuilder`. It
+  works on any `FeedbackService`.
+- `isSupported` false (web, desktops, no motor): hide the vibration choice.
+- `systemEnabled` false: say that touch feedback is off in the device's settings, so nothing plays.
+  It updates when the user comes back from the system settings. Android only; always true on iOS.
+- `reduced`: only saving, errors, long presses and crossing a commit threshold play.
+- To let the user feel a new level, play `FeedbackToken.success` after `settings.update(...)`; the
+  new level already applies.
+
+### Levels
+
+- `full`: every token. `off`: none.
+- `light`: `longPress`, `dragStart`, `thresholdArm`, `timerStart`, `timerStop`, `success`,
+  `warning`, `error`, `milestone`, `celebrate`, at 0.7 strength where the device can scale it
+  (tier `rich`; on iOS medium impacts become light).
+
+### Repeated tokens
+
+Call them freely while a gesture moves; the service drops what comes too soon: `tick` 40 ms,
+`scrubTick` 50 ms, `resist` 140 ms falling to 50 ms as `intensity` goes from 0 to 1. Play `tick` and
+`scrubTick` only when the value changes. `resist` is felt on tier `rich` only.
+
+### Sounds: `core/feedback/feedback_sounds.dart`
+
+`FeedbackSounds.play(token)` is called when `soundsEnabled` is on, for `timerStart`, `timerStop`,
+`success`, `error`, `milestone` and `celebrate`. The only implementation is `SilentFeedbackSounds`,
+so a sounds switch would do nothing in this stage: do not show one yet.
+
+### Tests
+
+`RecordingFeedback` (in `test/support/test_app.dart`) remains the usual fake.
+`FakeFeedbackService` (in `test/core/feedback/support/`) extends it with `intensities` and a
+settable `capability`, for the settings screen.
