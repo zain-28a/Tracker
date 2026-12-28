@@ -1,0 +1,85 @@
+# Builds a release-mode arm64 APK for testing and publishes it as a pre-release,
+# so it can be downloaded on a phone from a plain link.
+# Started on demand: from the Actions tab or through the API.
+name: Build test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: What this build contains (shown on the release)
+        required: false
+        default: Test build
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      # The release build type signs with the debug key. Putting the committed test
+      # key in its place gives every CI build the same signature, so builds update
+      # each other in place. See android/ci/README.md.
+      - name: Use the test signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          cp android/ci/test-signing.keystore "$HOME/.android/debug.keystore"
+
+      - run: flutter pub get
+      - name: Generate localisations
+        run: |
+          if [ -f tool/merge_arb.dart ]; then dart run tool/merge_arb.dart; fi
+          flutter gen-l10n
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Build the arm64 APK
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/Disciline-arm64-${{ github.run_number }}.apk"
+
+      - name: Show the signing certificate
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs dist/*.apk | grep -i "SHA-256"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: disciline-arm64-${{ github.run_number }}
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          gh release create "build-${{ github.run_number }}" dist/*.apk \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Test build ${{ github.run_number }}" \
+            --notes "$LABEL" \
+            --prerelease
