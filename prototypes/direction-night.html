@@ -177,19 +177,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* The add button sits on the bar, not in it: it rises above the top edge and
-   presses a groove into the glass. No dark halo around it. */
-.nav .add {
-  position: relative; width: 58px; height: 58px; margin-top: -32px; font-size: 28px; font-weight: 500;
-  background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #F1F1F3 38%, #C9C9CE 78%, #A9A9AF 100%);
-  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 rgba(0,0,0,.2), inset 0 -11px 12px -7px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.5);
-  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+/* Apple's own pattern for a primary action beside a tab bar: two separate glass
+   shapes with a gap, never one shape cut into another. The bar holds the four tabs;
+   the add button is its own glass disc carrying a raised white dome. */
+.nav { inset-inline: auto; left: 14px; right: 90px; padding: 0 6px; }
+.fab {
+  position: absolute; right: 14px; bottom: 16px; width: 66px; height: 66px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(18,18,20,.9);
 }
-.nav .add::after {
-  content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
-  box-shadow: inset 0 4px 5px rgba(0,0,0,.9), inset 0 -1.5px 0 rgba(255,255,255,.38);
-  -webkit-mask: radial-gradient(circle, transparent 28.5px, #000 29.5px); mask: radial-gradient(circle, transparent 28.5px, #000 29.5px);
-  clip-path: inset(19px 0 0 0);
+.fab .add {
+  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 27px; font-weight: 500; line-height: 1; color: #000; text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  background: radial-gradient(circle at 50% 22%, #FFFFFF 0%, #F2F2F4 40%, #CBCBD0 80%, #ADADB3 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.2), inset 0 -10px 11px -7px rgba(0,0,0,.26), inset 0 0 0 1px rgba(255,255,255,.5);
 }
 /* Geometry runs left to right in both languages: lines, bars, charts, the bar order.
    Arabic text itself still reads right to left. */
@@ -241,7 +241,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
+      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div>
+      <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
       <h2>اليوم</h2>
       <p>الشريط العلوي نازل من فوق الشاشة متل وفر: بلا حافة علوية، وبس حافته السفلية زجاج.</p>
     </article>
@@ -266,7 +267,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
       <div class="appbar"><span class="name" dir="ltr">Disciline</span><span class="who">ز</span></div>
-      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
+      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div>
+      <div class="fab"><span class="add" role="img" aria-label="إضافة">+</span></div></div>
       <h2>التحليل</h2>
       <p>الصفحة هون ممررة شوي لتشوف المحتوى عم يمر تحت الشريط الزجاجي.</p>
     </article>
@@ -370,6 +372,8 @@ const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
   if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52 });
+  const fab = ph.querySelector('.fab');
+  if (fab) createLiquidGlass(fab, { preset: 'liquid', source: scr, thickness: 22, refraction: 46 });
   if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
