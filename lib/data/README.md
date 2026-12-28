@@ -1,10 +1,11 @@
 # data
 
-Repositories behind interfaces; the implementation is sembast (IO on devices, `sembast_web` on
-the web).
+Everything that is stored, behind interfaces. The implementation is sembast: a file on devices,
+IndexedDB on the web, memory in tests.
 
-- `repositories.dart`: `Repositories`, the set of repositories carried by `AppScope`, and
-  `DetachedRepositories`, the storage-less stand-in used at boot and in widget tests.
-
-The data layer adds one getter per repository to `Repositories`, the sembast implementation, and
-a `SettingsStore` (see `lib/core/settings`) so settings survive a restart.
+- `repositories.dart`: the interfaces (`TrackerRepository`, `EntryRepository`,
+  `CategoryRepository`, `TimerRepository`, `SettingsRepository`) and `Repositories`, the set that
+  `AppScope` carries. Live reads are streams; one-off reads are futures.
+- `detached_repositories.dart`: `DetachedRepositories`, storage-less, for widget tests.
+- `sembast/`: the implementation. `SembastRepositories.open()` and `.inMemory()`.
+- `services/`: the use cases. Screens write through these, never straight to a repository.
