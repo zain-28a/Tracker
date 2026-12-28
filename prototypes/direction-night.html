@@ -177,19 +177,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .clock .n { font-size: 31px; direction: ltr; text-align: end; }
-/* One whole glass bar that bends down under the add button and carries on: it keeps its
-   edges and its thickness, and the button rests in the bend. The button is a small lamp:
-   it glows white, and that light falls on the glass around it and along the bend's rim. */
-.nav { height: 112px; bottom: 6px; padding: 26px 6px 24px; border-radius: 0; background: none; box-shadow: none; }
-.nav .gap { flex: none; width: 98px; }
+/* The owner's sketch (design/bottom-bar-sketch.jpg): a capsule with a flat bottom whose top
+   edge wraps round the add button, concentric with it and an even gap away. About two
+   thirds of the button sits inside the bar and a third rises above it. The button is a
+   small lamp: its white light falls on the glass and along the rim of the cradle. */
+.nav { height: 92px; bottom: 16px; padding: 26px 6px 0; border-radius: 0; background: none; box-shadow: none; }
+.nav .gap { flex: none; width: 104px; }
 .nav .shine, .nav .edge { position: absolute; inset: 0; pointer-events: none; }
-.nav .shine { background: radial-gradient(circle 96px at 50% 38px, rgba(255,255,255,.36), rgba(255,255,255,.12) 45%, rgba(255,255,255,0) 100%); }
-.nav .edge { background: radial-gradient(circle 120px at 50% 38px, rgba(255,255,255,1), rgba(255,255,255,0) 100%); }
-.fab { position: absolute; left: 50%; top: 10px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; }
+.nav .shine { background: radial-gradient(circle 78px at 50% 38px, rgba(255,255,255,.13), rgba(255,255,255,.04) 50%, rgba(255,255,255,0) 100%); }
+.nav .edge { background: radial-gradient(circle 86px at 50% 38px, rgba(255,255,255,.6), rgba(255,255,255,0) 100%); }
+.fab { position: absolute; left: 50%; top: 7px; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; }
 .fab .add {
   position: relative; width: 100%; height: 100%; border-radius: 50%; display: block; font-size: 0; text-shadow: none;
   background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFFFFF 46%, #ECECEF 100%);
-  box-shadow: 0 0 14px rgba(255,255,255,.7), 0 0 38px rgba(255,255,255,.34), 0 0 80px rgba(255,255,255,.14), inset 0 -3px 6px -3px rgba(0,0,0,.14);
+  box-shadow: 0 0 8px rgba(255,255,255,.3), 0 0 22px rgba(255,255,255,.12), inset 0 -3px 6px -3px rgba(0,0,0,.14);
 }
 .fab .add::before, .fab .add::after { content: ""; position: absolute; left: 50%; top: 50%; background: #0A0A0B; border-radius: 2px; }
 .fab .add::before { width: 18px; height: 3px; margin: -1.5px 0 0 -9px; }
@@ -374,7 +375,7 @@ const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
   if (nav) {
     const g = createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52, thickness: 22, lift: false,
-      bump: { rise: 26, sag: 24, sigma: 40, r: 35, cy: 38, smooth: 18, dip: true } });
+      bump: { rise: 26, r: 37, cy: 38, smooth: 7, dip: true } });
     // the button's light lands only on the glass, and runs brighter along its rim
     const cut = (el, img) => { if (el && img) el.style.webkitMask = el.style.mask = `url("${img}") 0 0 / 100% 100% no-repeat`; };
     cut(nav.querySelector('.shine'), g.maps && g.maps.mask);
