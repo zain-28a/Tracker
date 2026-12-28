@@ -1,0 +1,110 @@
+import 'package:flutter/widgets.dart';
+
+import '../core/feedback/feedback_service.dart';
+import '../core/settings/app_settings.dart';
+import '../core/settings/settings_controller.dart';
+import '../core/time/clock.dart';
+import '../core/time/logical_day.dart';
+import '../data/repositories.dart';
+
+/// The long-lived objects of the app, created once at start-up and handed to
+/// everything through [AppScope].
+///
+/// State objects take what they need from here through their constructors;
+/// widgets read it with `AppScope.of(context)`.
+@immutable
+class AppServices {
+  /// Bundles the services.
+  const AppServices({
+    required this.clock,
+    required this.feedback,
+    required this.settings,
+    required this.repositories,
+  });
+
+  /// The source of "now". Never call `DateTime.now()` in app code.
+  final Clock clock;
+
+  /// Plays haptic and sound feedback.
+  final FeedbackService feedback;
+
+  /// The user's settings: read `settings.value`, change with `settings.update`.
+  final SettingsController settings;
+
+  /// The persistent data.
+  final Repositories repositories;
+
+  /// The logical-day rule for the current day start hour.
+  LogicalDay get logicalDay => settings.value.logicalDay;
+
+  /// The logical date of the present moment.
+  LogicalDate get today => logicalDay.today(clock);
+}
+
+/// Carries [AppServices] and the current [AppSettings] down the tree.
+///
+/// Place one above the app's `MaterialApp`, so every route and overlay sees
+/// it. It also provides the [FeedbackScope] that shared widgets such as
+/// `Pressable` read.
+///
+/// * `AppScope.of(context)` returns the services. They never change, so this
+///   does not cause rebuilds.
+/// * `AppScope.settingsOf(context)` returns the settings and rebuilds the
+///   caller whenever they change.
+class AppScope extends StatelessWidget {
+  /// Provides [services] to [child].
+  const AppScope({super.key, required this.services, required this.child});
+
+  /// The services to provide.
+  final AppServices services;
+
+  /// The app.
+  final Widget child;
+
+  /// The app's services.
+  static AppServices of(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<_ServicesScope>();
+    assert(scope != null, 'No AppScope above this context.');
+    return scope!.services;
+  }
+
+  /// The current settings. The caller rebuilds when they change.
+  static AppSettings settingsOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_SettingsScope>();
+    assert(scope != null, 'No AppScope above this context.');
+    return scope!.settings;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _ServicesScope(
+      services: services,
+      child: FeedbackScope(
+        service: services.feedback,
+        child: ValueListenableBuilder<AppSettings>(
+          valueListenable: services.settings,
+          child: child,
+          builder: (context, settings, child) => _SettingsScope(settings: settings, child: child!),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServicesScope extends InheritedWidget {
+  const _ServicesScope({required this.services, required super.child});
+
+  final AppServices services;
+
+  @override
+  bool updateShouldNotify(_ServicesScope oldWidget) => services != oldWidget.services;
+}
+
+class _SettingsScope extends InheritedWidget {
+  const _SettingsScope({required this.settings, required super.child});
+
+  final AppSettings settings;
+
+  @override
+  bool updateShouldNotify(_SettingsScope oldWidget) => settings != oldWidget.settings;
+}
