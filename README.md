@@ -25,7 +25,8 @@ flutter test
 - `docs/decisions.md`: the owner's decisions. They override everything else.
 - `docs/contracts.md`: the public Dart APIs, layer by layer.
 - `lib/app`: the root widget and the scope that carries the services.
-- `lib/core`: theme tokens, motion, feedback contract, time, settings, shared strings.
+- `lib/core`: theme tokens, motion, haptic feedback, time, settings, shared strings.
+- `lib/ui`: shared widgets: glass, depth, controls, sheets, charts.
 - `lib/data`: repositories.
 - `lib/features`: one folder per screen.
 - `lib/l10n`: generated strings. Edit the fragments instead; see `lib/l10n/README.md`.
