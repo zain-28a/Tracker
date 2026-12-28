@@ -1,0 +1,9 @@
+# Strings are written as fragments (lib/**/l10n/*_en.arb and *_ar.arb) and merged
+# into lib/l10n by `dart run tool/merge_arb.dart`. See lib/l10n/README.md.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+format: true
