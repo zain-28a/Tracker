@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# The public test key that signs CI test builds (see ci/README.md).
+!ci/test-signing.keystore
