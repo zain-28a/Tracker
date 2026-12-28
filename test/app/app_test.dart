@@ -6,8 +6,13 @@ import 'package:disciline/core/motion/motion_policy.dart';
 import 'package:disciline/core/motion/pressable.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/theme/app_colors.dart';
+import 'package:disciline/core/theme/app_metrics.dart';
+import 'package:disciline/core/theme/app_typography.dart';
 import 'package:disciline/core/time/logical_day.dart';
 import 'package:disciline/features/shell/app_shell.dart';
+import 'package:disciline/ui/controls/undo_toast.dart';
+import 'package:disciline/ui/glass/glass.dart';
+import 'package:disciline/ui/sheets/app_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +95,49 @@ void main() {
     expect(_text(tester, 'hour'), '4');
     expect(_text(tester, 'motion'), 'reduced');
     expect(services.logicalDay, const LogicalDay(startHour: 4));
+  });
+
+  for (final language in AppSettings.supportedLanguageCodes) {
+    testWidgets('[$language] sheets and toasts are glass, above every route', (tester) async {
+      await pumpApp(tester, const _Probe(), languageCode: language);
+      final context = tester.element(find.byType(_Probe));
+      showAppSheet<void>(
+        context,
+        barrierLabel: 'Close',
+        builder: (_) => const SizedBox(height: 120, child: Text('sheet')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.ancestor(of: find.text('sheet'), matching: find.byType(GlassSheetSurface)),
+        findsOneWidget,
+      );
+
+      UndoToastHost.of(context)
+          .show(UndoToastData(message: 'gone', undoLabel: 'back', onUndo: () {}));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final toast = find.ancestor(of: find.text('gone'), matching: find.byType(GlassToastSurface));
+      expect(toast, findsOneWidget);
+
+      // Clear of the bottom bar and the button that rises above it.
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final barTop = screen.height - AppSizes.bottomBarFloat - GlassBottomBarShape.height;
+      expect(tester.getRect(toast).bottom, lessThan(barTop));
+      UndoToastHost.of(context).dismiss();
+      await tester.pumpAndSettle();
+    });
+  }
+
+  testWidgets('interface text has no tracking, under a Scaffold too', (tester) async {
+    await pumpApp(
+      tester,
+      Scaffold(body: Text('انضباط', style: AppText.body)),
+      languageCode: 'ar',
+    );
+    final text = tester.widget<RichText>(
+      find.descendant(of: find.text('انضباط'), matching: find.byType(RichText)),
+    );
+    expect(text.text.style!.letterSpacing, 0);
   });
 
   testWidgets('the scope hands out the services and the feedback service', (tester) async {
