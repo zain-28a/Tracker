@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج التايملاين المتفرّع</title>
+<meta name="description" content="نموذج تفاعلي أولي لخط زمن متفرّع بتطبيق تتبع شخصي. خط أساسي عليه مواعيد ومهام ومواعيد نهائية وتسجيلات، والمهام المأجلة بتطلع منه كفروع. بينسحب وبيتكبّر من ساعات لسنة، والضغط على عنصر بيفتح بطاقة تفاصيل. أسود مع أبيض وبيانات تجريبية. Branching timeline prototype, zoomable planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one screen. A thin toolbar, then a full-bleed canvas whose
+   middle line is the plan; detail lives in a floating card, not in the canvas. */
+:root {
+  color-scheme: dark;
+  --bg: #08080A;
+  --surface: #151518;
+  --ink: #FFFFFF;
+  --muted: #8B8B93;
+  --hair: #25252A;
+  --accent: #FFFFFF;
+  --critical: #E8675C;
+  --warn: #C4C4CC;
+  --font: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font);
+  display: flex; flex-direction: column; overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 12px 16px; border-bottom: 1px solid var(--hair);
+}
+.title { display: flex; align-items: baseline; gap: 10px; margin-inline-end: auto; min-width: 0; }
+.title h1 { font-size: 17px; font-weight: 600; margin: 0; white-space: nowrap; }
+.range { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sample {
+  font-size: 12px; color: var(--warn); border: 1px solid currentColor;
+  border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+}
+.zooms { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--hair); border-radius: 999px; padding: 3px; }
+.zooms button {
+  border: 0; background: none; border-radius: 999px; padding: 6px 13px; font-size: 14px; color: var(--muted);
+}
+.zooms button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.steps { display: flex; gap: 6px; }
+.steps button {
+  border: 1px solid var(--hair); background: var(--surface); border-radius: 999px;
+  min-width: 38px; height: 38px; padding: 0 12px; font-size: 15px;
+}
+.steps .now { color: var(--accent); font-weight: 500; }
+
+.stage { position: relative; flex: 1; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+canvas.dragging { cursor: grabbing; }
+canvas.over { cursor: pointer; }
+
+.legend {
+  position: absolute; inset-inline-start: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px;
+  font-size: 12.5px; color: var(--muted); pointer-events: none; max-width: calc(100% - 32px);
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { display: inline-block; }
+.k-event { width: 9px; height: 9px; background: var(--ink); transform: rotate(45deg); }
+.k-task { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; }
+.k-dead { width: 0; height: 0; border-inline: 5px solid transparent; border-top: 10px solid var(--critical); }
+.k-log { width: 18px; height: 8px; border-radius: 4px; background: var(--accent); }
+.k-branch { width: 18px; height: 10px; border: 2px solid var(--warn); border-bottom: 0; border-radius: 10px 10px 0 0; }
+
+.hint {
+  position: absolute; bottom: 14px; inset-inline-end: 16px; font-size: 12.5px; color: var(--muted);
+  pointer-events: none; max-width: 45%; text-align: end;
+}
+.tip {
+  position: absolute; pointer-events: none; background: var(--ink); color: var(--bg);
+  font-size: 12.5px; padding: 5px 10px; border-radius: 8px; white-space: nowrap; display: none; z-index: 3;
+}
+
+.card {
+  position: absolute; z-index: 4; background: var(--surface); border: 1px solid var(--hair);
+  border-radius: var(--radius); box-shadow: 0 18px 50px -22px rgba(10, 15, 25, .45);
+  padding: 16px; width: 320px; inset-inline-end: 16px; top: 44px; display: none;
+  max-height: calc(100% - 60px); overflow: auto;
+}
+.card.open { display: block; }
+.card .kind { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.card h2 { font-size: 18px; font-weight: 600; margin: 6px 0 12px; text-wrap: balance; }
+.card .close {
+  position: absolute; top: 10px; inset-inline-end: 10px; border: 0; background: none;
+  width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--muted);
+}
+.chip { font-size: 12px; border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; }
+.chip.late { color: var(--warn); }
+.chip.done { color: var(--accent); }
+.rows { display: grid; gap: 8px; margin: 0 0 14px; }
+.rows div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.rows dt { color: var(--muted); white-space: nowrap; }
+.rows dd { margin: 0; text-align: end; }
+.rows .crit dd { color: var(--critical); font-weight: 500; }
+.rows .late dd { color: var(--warn); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts button {
+  border: 1px solid var(--hair); background: none; border-radius: 999px; padding: 7px 14px; font-size: 14px;
+}
+.acts .main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.acts .danger { color: var(--critical); }
+
+.toast {
+  position: absolute; z-index: 5; bottom: 52px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); border-radius: 999px; padding: 8px 8px 8px 16px;
+  font-size: 14px; display: none; align-items: center; gap: 12px; white-space: nowrap;
+}
+.toast.open { display: flex; }
+.toast button { border: 0; background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .hint { display: none; }
+  .title h1 { font-size: 15px; }
+  .zooms button { padding: 6px 10px; font-size: 13px; }
+  .card { inset-inline: 10px; width: auto; top: auto; bottom: 10px; max-height: 62%; }
+  .legend { bottom: auto; top: 10px; font-size: 11.5px; gap: 4px 10px; }
+  .toast { bottom: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="title">
+    <h1>التايملاين</h1>
+    <span class="range" id="range"></span>
+    <span class="sample">بيانات تجريبية</span>
+  </div>
+  <div class="zooms" role="group" aria-label="مستوى التكبير">
+    <button type="button" data-span="12">ساعات</button>
+    <button type="button" data-span="40">يوم</button>
+    <button type="button" data-span="216">أسبوع</button>
+    <button type="button" data-span="960">شهر</button>
+    <button type="button" data-span="9600">سنة</button>
+  </div>
+  <div class="steps">
+    <button type="button" id="zin" aria-label="تكبير">+</button>
+    <button type="button" id="zout" aria-label="تصغير">−</button>
+    <button type="button" id="now" class="now">الآن</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="cv" tabindex="0" aria-label="خط زمني تفاعلي. الأسهم للتحريك، زائد وناقص للتكبير، صفر للرجوع للآن."></canvas>
+  <div class="hint">اسحب للتحريك. لفّ العجلة أو قرّب بإصبعين للتكبير. اضغط على أي عنصر.</div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="k-event"></i>موعد</span>
+    <span><i class="k-task"></i>مهمة</span>
+    <span><i class="k-dead"></i>موعد نهائي</span>
+    <span><i class="k-log"></i>شي صار فعلاً</span>
+    <span><i class="k-branch"></i>مهمة تأجلت</span>
+  </div>
+  <div class="tip" id="tip"></div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+  <div class="toast" id="toast"><span id="toastText"></span><button type="button" id="undo">تراجع</button></div>
+</main>
+
+<script>
+(() => {
+'use strict';
+const H = 3600e3, D = 24 * H, DAY_START = 5; // the day turns over at 05:00
+const DIR = -1;                               // Arabic: time runs right to left
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const stage = document.getElementById('stage'), card = document.getElementById('card');
+const tip = document.getElementById('tip'), rangeEl = document.getElementById('range');
+const toast = document.getElementById('toast');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sample data, placed relative to the moment the page opens ---------- */
+const T0 = Date.now();
+let uid = 0;
+const mk = (o) => Object.assign({ id: ++uid }, o);
+let items = [
+  mk({ type: 'event', title: 'محاضرة فيزياء', start: T0 + 3 * H, end: T0 + 4.5 * H }),
+  mk({ type: 'event', title: 'موعد دكتور الأسنان', start: T0 + 20 * H, end: T0 + 21 * H }),
+  mk({ type: 'event', title: 'عشا مع الشباب', start: T0 + 2.2 * D, end: T0 + 2.2 * D + 3 * H }),
+  mk({ type: 'event', title: 'سفر على حلب', start: T0 + 9 * D, end: T0 + 11 * D }),
+  mk({ type: 'event', title: 'امتحان الفيزياء', start: T0 + 12 * D, end: T0 + 12 * D + 2 * H }),
+  mk({ type: 'event', title: 'عيد ميلاد أحمد', start: T0 + 16 * D, end: T0 + 16 * D + 4 * H }),
+  mk({ type: 'event', title: 'بداية الفصل التاني', start: T0 + 45 * D, end: T0 + 45 * D + 6 * H }),
+  mk({ type: 'event', title: 'الامتحانات النهائية', start: T0 + 150 * D, end: T0 + 164 * D }),
+
+  mk({ type: 'task', title: 'حل واجب الرياضيات', planned: T0 + 5 * H, deadline: T0 + 2 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'مراجعة الفصل 3 فيزياء', planned: T0 + 1.1 * D, deadline: T0 + 12 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'تسليم مشروع البرمجة', planned: T0 - 3 * D, orig: T0 - 3 * D, deadline: T0 + 4 * D, postponed: 3 }),
+  mk({ type: 'task', title: 'ترتيب الغرفة', planned: T0 - 5.3 * D, orig: T0 - 5.3 * D, postponed: 5 }),
+  mk({ type: 'task', title: 'حجز تذكرة الباص', planned: T0 + 1.6 * D, orig: T0 - 2 * D, deadline: T0 + 8 * D, postponed: 2 }),
+  mk({ type: 'task', title: 'قراءة 30 صفحة', planned: T0 + 7 * H, orig: T0 - 1 * D, postponed: 1 }),
+  mk({ type: 'task', title: 'دفع فاتورة النت', planned: T0 - 1.2 * D, done: true, doneAt: T0 - 1.2 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'إرسال الإيميل للدكتور', planned: T0 - 2.5 * D, done: true, doneAt: T0 - 2.5 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'تجهيز عرض التخرج', planned: T0 + 5 * D, deadline: T0 + 20 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'شراء هدية أحمد', planned: T0 + 14 * D, deadline: T0 + 16 * D, postponed: 0 }),
+  mk({ type: 'task', title: 'تجديد جواز السفر', planned: T0 + 60 * D, deadline: T0 + 90 * D, postponed: 0 }),
+];
+// What actually happened: a week of sleep, study and running entries.
+(() => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const today5 = new Date(T0); today5.setHours(DAY_START, 0, 0, 0);
+  for (let d = 0; d < 8; d++) {
+    const base = today5.getTime() - d * D;
+    const add = (title, from, hours, source) => {
+      const s = base + from * H, e = s + hours * H;
+      if (e < T0) items.push(mk({ type: 'log', title, start: s, end: e, source }));
+    };
+    add('النوم', -4.5 + rnd(), 6.5 + rnd() * 1.5, 'يدوي');
+    add('الدراسة', 5 + rnd() * 2, 1.5 + rnd() * 2, 'المؤقت');
+    if (d % 2 === 0) add('الركض', 12.5 + rnd(), 0.6 + rnd() * 0.4, 'المؤقت');
+    if (d % 3 !== 1) add('الدراسة', 15 + rnd(), 1 + rnd() * 1.5, 'المؤقت');
+  }
+})();
+
+/* ---------- formatting ---------- */
+const LOC = 'ar-SY-u-nu-latn';
+const fTime = new Intl.DateTimeFormat(LOC, { hour: 'numeric', minute: '2-digit' });
+const fHour = new Intl.DateTimeFormat(LOC, { hour: 'numeric' });
+const fDayLong = new Intl.DateTimeFormat(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+const fDayShort = new Intl.DateTimeFormat(LOC, { weekday: 'short', day: 'numeric' });
+const fDayNum = new Intl.DateTimeFormat(LOC, { day: 'numeric' });
+const fMonth = new Intl.DateTimeFormat(LOC, { month: 'long' });
+const fMonthYear = new Intl.DateTimeFormat(LOC, { month: 'long', year: 'numeric' });
+const fYear = new Intl.DateTimeFormat(LOC, { year: 'numeric' });
+const fStamp = (t) => fDayLong.format(t) + '، ' + fTime.format(t);
+const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+const days = (n) => count(n, 'يوم', 'يومين', 'أيام', 'يوم');
+const hours = (n) => count(n, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+const mins = (n) => count(n, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
+const times = (n) => count(n, 'مرة', 'مرتين', 'مرات', 'مرة');
+function span(ms) {
+  ms = Math.abs(ms);
+  const d = Math.floor(ms / D), h = Math.floor((ms % D) / H), m = Math.round((ms % H) / 60e3);
+  if (d >= 1) return h ? days(d) + ' و' + hours(h) : days(d);
+  if (h >= 1) return m ? hours(h) + ' و' + mins(m) : hours(h);
+  return mins(Math.max(m, 1));
+}
+const rel = (t, now) => t >= now ? 'بعد ' + span(t - now) : 'من ' + span(now - t);
+
+/* ---------- view ---------- */
+let W = 0, Hh = 0, mid = 0, dpr = 1;
+const view = { c: T0 + 4 * H, mpp: 1 };
+const MIN_SPAN = 3 * H, MAX_SPAN = 800 * D;
+const X = (t) => W / 2 + DIR * (t - view.c) / view.mpp;
+const TT = (x) => view.c + DIR * (x - W / 2) * view.mpp;
+const clampMpp = (m) => Math.min(MAX_SPAN / W, Math.max(MIN_SPAN / W, m));
+let anim = 0, selected = null, hits = [];
+
+function animateTo(c, mpp, ms = 420) {
+  cancelAnimationFrame(anim);
+  mpp = clampMpp(mpp);
+  if (reduce) { view.c = c; view.mpp = mpp; return draw(); }
+  const c0 = view.c, l0 = Math.log(view.mpp), l1 = Math.log(mpp), t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    view.mpp = Math.exp(l0 + (l1 - l0) * e);
+    view.c = c0 + (c - c0) * e;
+    draw();
+    if (p < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function zoomAt(x, factor, animated) {
+  const t = TT(x), mpp = clampMpp(view.mpp * factor), c = t - DIR * (x - W / 2) * mpp;
+  if (animated) animateTo(c, mpp, 220); else { cancelAnimationFrame(anim); view.mpp = mpp; view.c = c; draw(); }
+}
+
+/* ---------- item state ---------- */
+const isOverdue = (it, now) => it.type === 'task' && !it.done && it.planned < now;
+const isArc = (it, now) => it.type === 'task' && !it.done && it.postponed > 0 && it.orig != null && it.planned >= now;
+const anchor = (it, now) => it.type === 'task' ? (it.done ? it.doneAt : isOverdue(it, now) ? now : it.planned) : it.start;
+
+/* ---------- drawing ---------- */
+function css() {
+  const s = getComputedStyle(document.documentElement), g = (n) => s.getPropertyValue(n).trim();
+  return { bg: g('--bg'), surface: g('--surface'), ink: g('--ink'), muted: g('--muted'), hair: g('--hair'),
+    accent: g('--accent'), critical: g('--critical'), warn: g('--warn') };
+}
+function resize() {
+  const r = stage.getBoundingClientRect(), keepSpan = W ? view.mpp * W : 0;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; Hh = r.height; mid = Math.round(Hh * (W < 640 ? 0.46 : 0.52));
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  view.mpp = clampMpp(keepSpan ? keepSpan / W : (W < 640 ? 26 : 40) * H / W);
+  if (!keepSpan) view.c = T0 + view.mpp * W * (W < 640 ? 0.04 : 0.14);
+  draw();
+}
+function ticks(tmin, tmax, ppd) {
+  const out = [], d = new Date(tmin);
+  if (ppd > 500) {
+    const stepH = ppd > 1400 ? 1 : 3;
+    d.setMinutes(0, 0, 0); d.setHours(Math.floor(d.getHours() / stepH) * stepH);
+    for (let t = d.getTime(); t <= tmax; t += stepH * H) {
+      const dayTurn = new Date(t).getHours() === DAY_START;
+      out.push({ t, major: dayTurn, label: dayTurn ? 'بداية ' + fDayLong.format(t).split('،')[0] : fHour.format(t) });
+    }
+  } else if (ppd > 20) {
+    d.setHours(DAY_START, 0, 0, 0); d.setDate(d.getDate() - 1);
+    for (; d.getTime() <= tmax; d.setDate(d.getDate() + 1)) {
+      const t = d.getTime(), first = d.getDate() === 1;
+      out.push({ t, major: first, label: first ? fMonth.format(t) : ppd > 64 ? fDayShort.format(t) : fDayNum.format(t) });
+    }
+  } else {
+    d.setHours(DAY_START, 0, 0, 0); d.setDate(1);
+    for (; d.getTime() <= tmax; d.setMonth(d.getMonth() + 1)) {
+      const t = d.getTime(), jan = d.getMonth() === 0;
+      out.push({ t, major: jan, label: jan ? fYear.format(t) : fMonth.format(t) });
+    }
+  }
+  return out;
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+}
+function branchOffset(n, sign) {
+  const room = Math.min(mid, Hh - mid) - 70;
+  return sign * Math.min(room, 38 + 20 * (Math.max(n, 1) - 1));
+}
+function draw() {
+  if (!W) return;
+  const c = css(), now = Date.now();
+  const tmin = Math.min(TT(0), TT(W)), tmax = Math.max(TT(0), TT(W)), ppd = D / view.mpp;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, Hh);
+  ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+  hits = [];
+  const small = W < 640, axisY = small ? 46 : 26;
+
+  // axis
+  ctx.font = '400 12.5px ' + getComputedStyle(document.body).fontFamily;
+  ctx.textAlign = 'center';
+  const allTicks = ticks(tmin, tmax, ppd), usedTicks = [];
+  for (const k of allTicks) {
+    const x = Math.round(X(k.t)) + 0.5;
+    ctx.globalAlpha = k.major ? 1 : 0.5; ctx.strokeStyle = c.hair; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, axisY + 14); ctx.lineTo(x, Hh); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // month and day-turn labels claim their space first, the rest fill the gaps
+  for (const major of [true, false]) for (const k of allTicks) {
+    if (k.major !== major) continue;
+    const x = X(k.t), w = ctx.measureText(k.label).width / 2 + 9;
+    if (usedTicks.some((u) => Math.abs(u.x - x) < u.w + w)) continue;
+    usedTicks.push({ x, w });
+    ctx.fillStyle = major ? c.ink : c.muted; ctx.fillText(k.label, x, axisY);
+  }
+
+  const xNow = X(now);
+  // the main line: what happened is solid, what is planned is lighter
+  const seg = (a, b, alpha, width) => {
+    ctx.globalAlpha = alpha; ctx.strokeStyle = c.ink; ctx.lineWidth = width; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a, mid); ctx.lineTo(b, mid); ctx.stroke();
+  };
+  const pastA = DIR < 0 ? Math.max(xNow, 0) : 0, pastB = DIR < 0 ? W : Math.min(xNow, W);
+  const futA = DIR < 0 ? 0 : Math.max(xNow, 0), futB = DIR < 0 ? Math.min(xNow, W) : W;
+  if (pastB > pastA) { ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = 16; seg(pastA, pastB, 1, 2.5); ctx.shadowBlur = 0; }
+  if (futB > futA) { ctx.setLineDash([2, 7]); seg(futA, futB, 0.55, 2.5); ctx.setLineDash([]); }
+  ctx.globalAlpha = 1;
+
+  // logs: time that was really spent, drawn as bars on the line
+  const below = [], above = [];
+  for (const it of items) {
+    if (it.type !== 'log' || it.end < tmin || it.start > tmax) continue;
+    const a = X(it.start), b = X(it.end), x = Math.min(a, b), w = Math.max(Math.abs(b - a), 3);
+    const sleep = it.title === 'النوم', run = it.title === 'الركض';
+    ctx.fillStyle = sleep ? c.muted : run ? c.bg : c.accent;
+    ctx.globalAlpha = sleep ? 0.55 : 1;
+    rr(x, mid - 6, w, 12, 6); ctx.fill(); ctx.globalAlpha = 1;
+    if (run) { ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (selected === it) { ctx.strokeStyle = c.ink; ctx.lineWidth = 2; rr(x - 3, mid - 9, w + 6, 18, 9); ctx.stroke(); }
+    hits.push({ x, y: mid - 12, w, h: 24, it });
+    if (w > 74) below.push({ x: x + w / 2, text: it.title + ' · ' + span(it.end - it.start), dim: true, y: mid + 24 });
+  }
+
+  // branches: postponed work leaves the line
+  let side = 1;
+  const tasks = items.filter((i) => i.type === 'task' && !i.done).sort((a, b) => (a.orig ?? a.planned) - (b.orig ?? b.planned));
+  for (const it of tasks) {
+    const over = isOverdue(it, now), arc = isArc(it, now);
+    if (!over && !arc) continue;
+    side = -side;
+    const x0 = X(it.orig ?? it.planned), x1 = X(over ? now : it.planned), off = branchOffset(it.postponed, side);
+    const sel = selected === it;
+    ctx.strokeStyle = c.warn; ctx.lineWidth = sel ? 3 : 2; ctx.globalAlpha = sel ? 1 : 0.9; ctx.lineCap = 'round';
+    if (Math.abs(x1 - x0) < 14) {
+      if (over) { ctx.beginPath(); ctx.moveTo(x1, mid); ctx.lineTo(x1, mid + off * 0.6); ctx.stroke(); }
+    } else if (over) {
+      const bend = Math.min(70, Math.abs(x1 - x0) / 2) * Math.sign(x1 - x0);
+      ctx.beginPath(); ctx.moveTo(x0, mid);
+      ctx.bezierCurveTo(x0 + bend * 0.6, mid, x0 + bend * 0.4, mid + off, x0 + bend, mid + off);
+      ctx.lineTo(x1, mid + off); ctx.stroke();
+    } else {
+      const dx = x1 - x0;
+      ctx.beginPath(); ctx.moveTo(x0, mid);
+      ctx.bezierCurveTo(x0 + dx * 0.25, mid + off * 1.33, x0 + dx * 0.75, mid + off * 1.33, x1, mid);
+      ctx.stroke();
+      if (Math.abs(dx) > 170) {
+        ctx.globalAlpha = 1; ctx.fillStyle = c.warn; ctx.font = '400 12px ' + ctx.font.split('px ')[1];
+        ctx.fillText('تأجلت ' + times(it.postponed), x0 + dx / 2, mid + off + Math.sign(off) * 13);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.warn; ctx.beginPath(); ctx.arc(x0, mid, 3.5, 0, 7); ctx.fill();
+    if (over) {
+      const ty = Math.abs(x1 - x0) < 14 ? mid + off * 0.6 : mid + off;
+      ctx.fillStyle = c.bg; ctx.strokeStyle = c.warn; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x1, ty, sel ? 9 : 7, 0, 7); ctx.fill(); ctx.stroke();
+      it._pt = { x: x1, y: ty };
+      hits.push({ x: x1 - 16, y: ty - 16, w: 32, h: 32, it });
+      // the label sits on the past side of the tip so it never covers the future
+      ctx.fillStyle = c.ink; ctx.font = '500 13px ' + ctx.font.split('px ')[1];
+      ctx.textAlign = DIR < 0 ? 'left' : 'right';
+      ctx.fillText(it.title, x1 - DIR * 14, ty - 9);
+      ctx.fillStyle = c.warn; ctx.font = '400 12px ' + ctx.font.split('px ')[1];
+      ctx.fillText('تأجلت ' + times(it.postponed), x1 - DIR * 14, ty + 9);
+      ctx.textAlign = 'center';
+    }
+  }
+
+  // deadline pins
+  for (const it of tasks) {
+    if (it.deadline == null) continue;
+    const x = X(it.deadline); if (x < -20 || x > W + 20) continue;
+    const sel = selected === it, s = sel ? 9 : 7;
+    ctx.fillStyle = c.critical; ctx.globalAlpha = sel ? 1 : 0.85;
+    ctx.beginPath(); ctx.moveTo(x, mid - 4); ctx.lineTo(x - s, mid - 4 - s * 1.7); ctx.lineTo(x + s, mid - 4 - s * 1.7); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    hits.push({ x: x - 14, y: mid - 30, w: 28, h: 30, it });
+  }
+
+  // points on the line, merged into counted clusters when they crowd
+  const pts = [];
+  for (const it of items) {
+    if (it.type === 'log' || isOverdue(it, now)) continue;
+    const x = X(anchor(it, now)); if (x < -40 || x > W + 40) continue;
+    pts.push({ x, it });
+  }
+  pts.sort((a, b) => a.x - b.x);
+  const groups = [];
+  for (const p of pts) {
+    const g = groups[groups.length - 1];
+    if (g && p.x - g.last < 26) { g.list.push(p); g.last = p.x; } else groups.push({ list: [p], last: p.x });
+  }
+  const tail = ctx.font.split('px ')[1];
+  for (const g of groups) {
+    if (g.list.length > 1) {
+      const x = (g.list[0].x + g.last) / 2, hasSel = g.list.some((p) => p.it === selected);
+      ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(x, mid, 13, 0, 7); ctx.fill();
+      if (hasSel) { ctx.strokeStyle = c.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, mid, 16, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = c.bg; ctx.font = '600 13px ' + tail; ctx.fillText(String(g.list.length), x, mid + 1);
+      hits.push({ x: x - 18, y: mid - 18, w: 36, h: 36, group: g.list.map((p) => p.it) });
+      for (const p of g.list) p.it._pt = { x, y: mid };
+      continue;
+    }
+    const { x, it } = g.list[0], sel = selected === it;
+    it._pt = { x, y: mid };
+    if (it.type === 'event') {
+      const b = X(it.end);
+      if (Math.abs(b - x) > 10) {
+        ctx.strokeStyle = c.ink; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.moveTo(x, mid); ctx.lineTo(b, mid); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      const s = sel ? 9 : 7;
+      ctx.fillStyle = c.ink; ctx.beginPath();
+      ctx.moveTo(x, mid - s); ctx.lineTo(x + s, mid); ctx.lineTo(x, mid + s); ctx.lineTo(x - s, mid); ctx.closePath(); ctx.fill();
+      above.push({ x, text: it.title, y: mid - 26 });
+    } else {
+      const r = sel ? 9 : 7;
+      ctx.beginPath(); ctx.arc(x, mid, r, 0, 7);
+      if (it.done) { ctx.fillStyle = c.accent; ctx.fill();
+        ctx.strokeStyle = c.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 3.5, mid); ctx.lineTo(x - 1, mid + 3); ctx.lineTo(x + 4, mid - 3); ctx.stroke();
+      } else { ctx.fillStyle = c.bg; ctx.fill(); ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5; ctx.stroke(); }
+      below.push({ x, text: it.title, y: mid + 26, done: it.done });
+    }
+    if (sel) { ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, mid, 14, 0, 7); ctx.stroke(); }
+    hits.push({ x: x - 16, y: mid - 16, w: 32, h: 32, it });
+  }
+
+  // labels, skipped where they would collide
+  const lane = (list) => {
+    const used = [];
+    list.sort((a, b) => (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || a.x - b.x);
+    for (const l of list) {
+      ctx.font = (l.dim ? '300 12px ' : '500 13px ') + tail;
+      const w = ctx.measureText(l.text).width / 2 + 8;
+      if (l.x - w < 4 || l.x + w > W - 4 || used.some((u) => Math.abs(u.x - l.x) < u.w + w && u.y === l.y)) continue;
+      used.push({ x: l.x, w, y: l.y });
+      ctx.fillStyle = l.dim || l.done ? c.muted : c.ink; ctx.fillText(l.text, l.x, l.y);
+    }
+  };
+  lane(above); lane(below);
+
+  // now
+  if (xNow > -20 && xNow < W + 20) {
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xNow, axisY + 34); ctx.lineTo(xNow, Hh - (small ? 16 : 44)); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(xNow, mid, 13, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(xNow, mid, 5, 0, 7); ctx.fill();
+    ctx.font = '600 12.5px ' + tail;
+    const text = 'الآن ' + fTime.format(now), w = ctx.measureText(text).width + 18;
+    rr(xNow - w / 2, axisY + 14, w, 22, 11); ctx.fill();
+    ctx.fillStyle = c.bg; ctx.fillText(text, xNow, axisY + 25.5);
+  }
+
+  // the thread from the selected task to its deadline
+  if (selected && selected.type === 'task' && !selected.done && selected.deadline != null && selected._pt) {
+    const a = selected._pt, bx = X(selected.deadline), by = mid - 18;
+    const lift = Math.min(90, 30 + Math.abs(bx - a.x) * 0.18), cy = Math.min(a.y, by) - lift;
+    ctx.strokeStyle = c.critical; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y - 10); ctx.quadraticCurveTo((a.x + bx) / 2, cy, bx, by); ctx.stroke(); ctx.setLineDash([]);
+    const text = selected.deadline >= now ? 'باقي ' + span(selected.deadline - now) : 'فات من ' + span(now - selected.deadline);
+    ctx.font = '500 12.5px ' + tail;
+    const w = ctx.measureText(text).width + 18, lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (a.x + bx) / 2));
+    const ly = Math.max(axisY + 50, (Math.min(a.y - 10, by) + cy) / 2);
+    ctx.fillStyle = c.surface; rr(lx - w / 2, ly - 11, w, 22, 11); ctx.fill();
+    ctx.strokeStyle = c.critical; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = c.critical; ctx.fillText(text, lx, ly + 0.5);
+  }
+
+  rangeEl.textContent = ppd > 500 ? fDayLong.format(view.c - DAY_START * H) : ppd > 20 ? fMonthYear.format(view.c) : fYear.format(view.c);
+  const spanH = view.mpp * W / H;
+  let best = null, bestD = 1e9;
+  document.querySelectorAll('.zooms button').forEach((b) => {
+    const d = Math.abs(Math.log(spanH / (+b.dataset.span * (small ? 0.65 : 1))));
+    if (d < bestD) { bestD = d; best = b; }
+    b.setAttribute('aria-pressed', 'false');
+  });
+  if (best && bestD < 0.5) best.setAttribute('aria-pressed', 'true');
+}
+
+/* ---------- detail card ---------- */
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+function row(dl, k, v, cls) { const d = el('div', cls); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); }
+function btn(box, label, cls, fn) { const b = el('button', cls, label); b.type = 'button'; b.onclick = fn; box.append(b); return b; }
+function closeCard() { selected = null; card.classList.remove('open'); draw(); }
+function openCard(it) {
+  selected = it; const now = Date.now();
+  card.replaceChildren();
+  const x = el('button', 'close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'إغلاق'); x.onclick = closeCard;
+  const kind = el('div', 'kind'), dl = el('dl', 'rows'), acts = el('div', 'acts');
+  if (it.type === 'event') {
+    kind.append('موعد');
+    row(dl, 'يبدأ', fStamp(it.start)); row(dl, 'المدة', span(it.end - it.start)); row(dl, it.start >= now ? 'باقي له' : 'صار', rel(it.start, now));
+  } else if (it.type === 'log') {
+    kind.append('تسجيل');
+    row(dl, 'من', fStamp(it.start)); row(dl, 'إلى', fTime.format(it.end)); row(dl, 'المدة', span(it.end - it.start)); row(dl, 'المصدر', it.source);
+  } else {
+    const over = isOverdue(it, now);
+    kind.append('مهمة');
+    if (it.done) kind.append(el('span', 'chip done', 'خلصت')); else if (over) kind.append(el('span', 'chip late', 'فات وقتها'));
+    if (it.done) row(dl, 'خلصت', fStamp(it.doneAt));
+    else row(dl, over ? 'كانت مجدولة' : 'وقت الشغل', fStamp(it.planned), over ? 'late' : '');
+    if (it.deadline != null) {
+      row(dl, 'الموعد النهائي', fStamp(it.deadline));
+      if (!it.done) row(dl, it.deadline >= now ? 'باقي' : 'فات من', span(it.deadline - now), it.deadline - now < 2 * D ? 'crit' : '');
+    } else row(dl, 'الموعد النهائي', 'ما في');
+    if (it.postponed > 0) row(dl, 'تأجلت', times(it.postponed) + (it.orig != null ? '، من ' + fDayShort.format(it.orig) : ''), 'late');
+    if (!it.done) {
+      btn(acts, 'خلصت', 'main', () => { it.done = true; it.doneAt = Date.now(); openCard(it); });
+      if (over) btn(acts, 'رجّعها للخط', '', () => { if (it.orig == null) it.orig = it.planned; it.planned = Date.now() + 2 * H; openCard(it); });
+      btn(acts, 'أجّل يوم', '', () => {
+        if (it.orig == null) it.orig = it.planned;
+        it.planned = Math.max(it.planned, Date.now()) + D; it.postponed += 1; openCard(it);
+      });
+      if (it.deadline != null) btn(acts, 'شوف الموعد النهائي', '', () => {
+        const a = anchor(it, Date.now()), b = it.deadline;
+        animateTo((a + b) / 2, Math.max(Math.abs(b - a) * 1.7, 6 * H) / W);
+      });
+    }
+    btn(acts, 'احذف', 'danger', () => {
+      const at = items.indexOf(it); items.splice(at, 1); closeCard();
+      showToast('انحذفت «' + it.title + '»', () => { items.splice(at, 0, it); draw(); });
+    });
+  }
+  card.append(x, kind, el('h2', '', it.title), dl); if (acts.children.length) card.append(acts);
+  card.classList.add('open'); draw();
+}
+let toastTimer = 0, undoFn = null;
+function showToast(text, undo) {
+  document.getElementById('toastText').textContent = text; undoFn = undo; toast.classList.add('open');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('open'), 6000);
+}
+document.getElementById('undo').onclick = () => { if (undoFn) undoFn(); undoFn = null; toast.classList.remove('open'); };
+
+/* ---------- input ---------- */
+const hitAt = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; };
+const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const ptrs = new Map(); let drag = null, pinch = null;
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e)); cancelAnimationFrame(anim);
+  if (ptrs.size === 1) { drag = { x: e.clientX, c: view.c, moved: false }; }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mpp: view.mpp }; drag = null; }
+  tip.style.display = 'none';
+});
+cv.addEventListener('pointermove', (e) => {
+  const p = pos(e);
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2;
+    const t = TT(mx); view.mpp = clampMpp(pinch.mpp * pinch.d / d); view.c = t - DIR * (mx - W / 2) * view.mpp; draw(); return;
+  }
+  if (drag) {
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4) { drag.moved = true; cv.classList.add('dragging'); }
+    if (drag.moved) { view.c = drag.c - DIR * dx * view.mpp; draw(); }
+    return;
+  }
+  const h = hitAt(p.x, p.y);
+  cv.classList.toggle('over', !!h);
+  if (h && e.pointerType === 'mouse') {
+    tip.textContent = h.group ? h.group.length + ' عناصر، اضغط للتكبير' : h.it.title;
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(6, Math.min(W - tw - 6, p.x - tw / 2)) + 'px'; tip.style.top = (p.y + 20) + 'px';
+  } else tip.style.display = 'none';
+});
+const up = (e) => {
+  const p = pos(e), wasDrag = drag && drag.moved, single = ptrs.size === 1 && !pinch;
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+  cv.classList.remove('dragging'); drag = null;
+  if (e.type !== 'pointerup' || wasDrag || !single) return;
+  const h = hitAt(p.x, p.y);
+  if (!h) return closeCard();
+  if (h.group) {
+    const ts = h.group.map((i) => anchor(i, Date.now())), a = Math.min(...ts), b = Math.max(...ts);
+    return animateTo((a + b) / 2, Math.max((b - a) * 2.4, MIN_SPAN) / W);
+  }
+  openCard(h.it);
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey) { view.c += DIR * e.deltaX * view.mpp; return draw(); }
+  zoomAt(pos(e).x, Math.exp(e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)));
+}, { passive: false });
+cv.addEventListener('keydown', (e) => {
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { animateTo(view.c + DIR * (k === 'ArrowLeft' ? -1 : 1) * W * 0.2 * view.mpp, view.mpp, 180); e.preventDefault(); }
+  else if (k === '+' || k === '=') zoomAt(W / 2, 0.6, true);
+  else if (k === '-' || k === '_') zoomAt(W / 2, 1 / 0.6, true);
+  else if (k === '0' || k === 'Home') animateTo(Date.now(), view.mpp);
+  else if (k === 'Escape') closeCard();
+});
+document.querySelectorAll('.zooms button').forEach((b) => {
+  b.onclick = () => animateTo(view.c, +b.dataset.span * (W < 640 ? 0.65 : 1) * H / W);
+});
+document.getElementById('zin').onclick = () => zoomAt(W / 2, 0.6, true);
+document.getElementById('zout').onclick = () => zoomAt(W / 2, 1 / 0.6, true);
+document.getElementById('now').onclick = () => animateTo(Date.now() + view.mpp * W * (W < 640 ? 0.04 : 0.14), view.mpp);
+
+new ResizeObserver(resize).observe(stage);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+setInterval(draw, 30000);
+resize();
+})();
+</script>
+</body>
+</html>
