@@ -1,17 +1,34 @@
-# disciline
+# Disciline
 
-Disciline: a personal tracker for time, habits and tasks.
+A personal tracker: you define your own trackers, log entries, run timers and see how consistent
+you are. Flutter, one codebase for Android, iOS and the web (the laptop version). All data stays
+on the device.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run                    # a device or Chrome
+flutter build web --release    # the laptop version, in build/web
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Checks
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+flutter analyze
+flutter test
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Where things are
+
+- `docs/build-spec.md`: what is being built in this stage.
+- `docs/decisions.md`: the owner's decisions. They override everything else.
+- `docs/contracts.md`: the public Dart APIs, layer by layer.
+- `lib/app`: the root widget and the scope that carries the services.
+- `lib/core`: theme tokens, motion, feedback contract, time, settings, shared strings.
+- `lib/data`: repositories.
+- `lib/features`: one folder per screen.
+- `lib/l10n`: generated strings. Edit the fragments instead; see `lib/l10n/README.md`.
+- `shaders`: the liquid glass shader.
+- `tool`: developer scripts.
+- `prototypes`, `design`, `reports`: the approved mock, the logo and sketch, the research.
