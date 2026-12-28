@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتجاه «ليل» بدون زجاج</title>
+<meta name="description" content="معاينة اتجاه بصري لتطبيق تتبع شخصي: أسود وأبيض بدرجات سطوح بدل الزجاج، بلاطات بزوايا ناعمة على طريقة آيفون، وقوائم مجمّعة. تلات شاشات موبايل: اليوم، التحليل، وورقة الإضافة السريعة. اللون للبيانات بس. بيانات تجريبية. Dark monochrome iOS-like app mockup, bento tiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: three phones in a row, each a real screen of the app.
+   Depth comes from three tonal steps of black, never from blur. */
+:root {
+  color-scheme: dark;
+  --page: #0D0D0F;
+  --s0: #000000;       /* screen */
+  --s1: #141416;       /* tile */
+  --s2: #1F1F22;       /* raised: bar, sheet, control */
+  --s3: #2B2B2F;       /* pressed, track */
+  --ink: #FFFFFF;
+  --muted: #9A9AA2;
+  --sep: #2A2A2E;
+  --note: #E3B25A;
+  --study: #7FA2FF; --run: #62D2A2; --protein: #F08FA8; --phone: #5CC8D9; --tasks: #E3B25A;
+  --r-tile: 26px; --pad: 14px;
+  --ui: "Vazirmatn", "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+  --num: "Figtree", "Vazirmatn", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font-family: "Readex Pro", "Segoe UI", Tahoma, sans-serif; line-height: 1.6; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 56px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
+.top h1 { font-size: 24px; font-weight: 600; margin: 0; margin-inline-end: auto; }
+.sample { font-size: 12.5px; color: var(--note); border: 1px solid currentColor; border-radius: 999px; padding: 2px 11px; white-space: nowrap; }
+.replay { border: 1px solid var(--sep); background: none; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.lead { color: var(--muted); max-width: 64ch; margin: 0 0 28px; font-size: 15.5px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; align-items: start; }
+.opt { display: grid; gap: 12px; justify-items: center; min-width: 0; }
+.opt h2 { font-size: 18px; font-weight: 600; margin: 0; }
+.opt p { margin: 0; font-size: 14.5px; color: #C9C9CF; max-width: 36ch; text-align: center; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; gap: 44px; } }
+
+/* ---------- phone ---------- */
+.ph {
+  width: 100%; max-width: 344px; height: 720px; position: relative; overflow: hidden;
+  border-radius: 46px; border: 1px solid #34343A; background: var(--s0);
+  font-family: var(--ui); font-variant-numeric: tabular-nums; line-height: 1.4;
+}
+.scr { position: absolute; inset: 0; padding: 22px 16px 110px; display: flex; flex-direction: column; gap: 12px; }
+.sub { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.who { width: 32px; height: 32px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
+.big-title { font-size: 31px; font-weight: 700; margin: -6px 0 2px; }
+.tile { background: var(--s1); border-radius: var(--r-tile); padding: var(--pad); }
+/* the softer Apple-style corner where the browser supports it */
+@supports (corner-shape: squircle) { .tile, .sheet, .ph { corner-shape: squircle; } }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cap { font-size: 12.5px; color: var(--muted); }
+.n { font-family: var(--num); font-weight: 700; letter-spacing: -1px; line-height: 1; }
+.big { display: flex; align-items: baseline; gap: 6px; direction: ltr; justify-content: flex-end; }
+.big .n { font-size: 60px; letter-spacing: -1.5px; }
+.big .pc { font-family: var(--num); font-size: 21px; font-weight: 600; color: var(--muted); }
+.delta { font-size: 12.5px; background: var(--s3); border-radius: 999px; padding: 2px 9px; font-family: var(--ui); }
+.hero svg { width: 100%; height: 70px; display: block; overflow: visible; margin-top: 4px; }
+
+.strip { position: relative; height: 40px; }
+.strip .ln { position: absolute; inset-inline: 0; top: 13px; height: 2px; background: var(--s3); border-radius: 2px; }
+.strip .bar { position: absolute; top: 9px; height: 10px; border-radius: 5px; }
+.strip .now { position: absolute; top: 7px; width: 14px; height: 14px; border-radius: 50%; margin-inline-start: -7px; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.16); }
+.strip .ev { position: absolute; top: 9px; width: 10px; height: 10px; margin-inline-start: -5px; background: #fff; transform: rotate(45deg); }
+.strip .tk { position: absolute; top: 8px; width: 12px; height: 12px; margin-inline-start: -6px; border: 2px solid #fff; border-radius: 50%; background: var(--s1); }
+.strip .lb { position: absolute; top: 26px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.mini { display: grid; gap: 6px; align-content: space-between; min-height: 104px; }
+.mini .n { font-size: 25px; direction: ltr; text-align: end; }
+.mini .ttl { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.mini .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mini .foot { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+.round { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #000; display: grid; place-items: center; flex: none; }
+.round i { display: block; width: 10px; height: 11px; border-inline: 3px solid currentColor; }
+
+/* iOS-style grouped list: one tile, hairline separators that start after the dot */
+.list { padding: 0 var(--pad); }
+.li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 12px 0; }
+.li + .li { border-top: 1px solid var(--sep); }
+.li .dot { width: 10px; height: 10px; border-radius: 50%; }
+.li .nm { font-size: 15px; font-weight: 500; }
+.li .meta { font-size: 12px; color: var(--muted); display: block; font-weight: 400; }
+.li .val { font-family: var(--num); font-size: 15px; font-weight: 600; direction: ltr; }
+.li .chev { color: #5A5A62; font-size: 17px; margin-inline-start: 2px; }
+.li .go { background: #fff; color: #000; border: 0; border-radius: 999px; padding: 5px 15px; font-size: 13.5px; font-weight: 600; }
+.pr { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--s3); overflow: hidden; margin-top: -4px; }
+.pr b { display: block; height: 100%; border-radius: 2px; }
+
+.seg { display: flex; background: var(--s1); border-radius: 12px; padding: 3px; }
+.seg span { flex: 1; text-align: center; font-size: 13.5px; padding: 6px 0; border-radius: 9px; color: var(--muted); }
+.seg .on { background: var(--s3); color: var(--ink); font-weight: 600; }
+.say { font-size: 14px; color: #D4D4DA; padding: 0 4px; }
+
+/* the bar is opaque: a raised tone, no blur */
+.nav {
+  position: absolute; inset-inline: 14px; bottom: 16px; height: 66px; padding: 0 10px; border-radius: 33px;
+  background: var(--s2); border: 1px solid #323236; box-shadow: 0 18px 30px -14px #000;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav span { font-size: 11.5px; color: var(--muted); display: grid; justify-items: center; gap: 5px; flex: 1; }
+.nav span i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0; }
+.nav .on { color: var(--ink); font-weight: 600; } .nav .on i { opacity: 1; }
+.nav .add { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 26px; line-height: 1; }
+
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+.sheet {
+  position: absolute; inset-inline: 0; bottom: 0; background: var(--s2); border-radius: 34px 34px 0 0;
+  padding: 10px 18px 26px; display: grid; gap: 14px;
+}
+.grab { width: 38px; height: 5px; border-radius: 3px; background: #4A4A50; justify-self: center; }
+.sheet h3 { font-size: 18px; font-weight: 700; margin: 0; }
+.field { background: var(--s0); border-radius: 16px; padding: 13px 14px; font-size: 16px; min-height: 52px; }
+.field .caret { display: inline-block; width: 2px; height: 19px; background: #fff; vertical-align: -3px; margin-inline-start: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { font-size: 13px; background: var(--s3); border-radius: 999px; padding: 4px 12px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.quick div { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: #D4D4DA; }
+.quick b { width: 46px; height: 46px; border-radius: 50%; display: block; }
+.cta { background: #fff; color: #000; border: 0; border-radius: 999px; padding: 13px; font-size: 16px; font-weight: 700; }
+
+.notes { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.notes section { border: 1px solid var(--sep); border-radius: 16px; padding: 16px 18px; }
+.notes h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.notes ul { margin: 0; padding-inline-start: 18px; font-size: 14.5px; color: #C9C9CF; display: grid; gap: 5px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>اتجاه «ليل»</h1>
+    <span class="sample">بيانات تجريبية</span>
+    <button type="button" class="replay" id="replay">عيد حركة الأرقام</button>
+  </div>
+  <p class="lead">نفس روح «زجاج الليل» بس بدون أي زجاج أو تمويه. العمق بيجي من تلات درجات للأسود، والشكل من بلاطات بزوايا ناعمة وقوائم مجمّعة على طريقة آيفون.</p>
+
+  <div class="grid">
+    <article class="opt">
+      <div class="ph" aria-label="شاشة اليوم"><div class="scr">
+        <div class="sub"><span>الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
+        <div class="big-title">اليوم</div>
+        <div class="tile strip-t"><div class="strip">
+          <span class="ln"></span>
+          <span class="bar" style="inset-inline-start:8.3%;width:3.2%;background:var(--run)"></span>
+          <span class="bar" style="inset-inline-start:20.8%;width:9.1%;background:var(--study)"></span>
+          <span class="bar" style="inset-inline-start:48%;width:10%;background:var(--study)"></span>
+          <span class="now" style="inset-inline-start:58%"></span>
+          <span class="ev" style="inset-inline-start:67%"></span>
+          <span class="tk" style="inset-inline-start:77%"></span>
+          <span class="lb" style="inset-inline-start:0">5 ص</span>
+          <span class="lb" style="inset-inline-start:50%">الآن 7:00 م</span>
+          <span class="lb" style="inset-inline-end:0">5 ص</span>
+        </div></div>
+        <div class="tile hero">
+          <div class="cap">التزام اليوم</div>
+          <div class="big"><span class="delta">+6 عن مبارح</span><span class="pc">%</span><span class="n" data-n="78">78</span></div>
+          <div data-chart="62,70,55,74,68,72,78"></div>
+        </div>
+        <div class="two">
+          <div class="tile mini">
+            <div class="ttl"><i style="background:var(--study)"></i>الدراسة</div>
+            <div class="n" data-t>01:24:10</div>
+            <div class="foot"><span>فيزياء</span><button type="button" class="round" aria-label="إيقاف مؤقت"><i></i></button></div>
+          </div>
+          <div class="tile mini">
+            <div class="ttl">الموعد الجاي</div>
+            <div style="font-size:15px;font-weight:600">دكتور الأسنان</div>
+            <div class="foot"><span>بكرا 3:00 م</span><span>بعد 20 ساعة</span></div>
+          </div>
+        </div>
+        <div class="tile list">
+          <div class="li"><span class="dot" style="background:var(--protein)"></span><span class="nm">البروتين</span><span class="val">90 / 120 g</span><span class="pr"><b style="width:75%;background:var(--protein)"></b></span></div>
+          <div class="li"><span class="dot" style="background:var(--phone)"></span><span class="nm">الموبايل<span class="meta">الحد ساعتين</span></span><span class="val">1:20</span></div>
+        </div>
+      </div>
+      <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
+      <h2>اليوم</h2>
+      <p>عنوان كبير، بلاطات بأحجام مختلفة حسب الأهمية، والمتتبعات بقائمة مجمّعة وحدة.</p>
+    </article>
+
+    <article class="opt">
+      <div class="ph" aria-label="شاشة التحليل"><div class="scr">
+        <div class="sub"><span>22 لـ 28 كانون الأول</span><span class="who">ز</span></div>
+        <div class="big-title">التحليل</div>
+        <div class="seg"><span>يوم</span><span class="on">أسبوع</span><span>شهر</span><span>سنة</span></div>
+        <div class="tile hero">
+          <div class="cap">الالتزام العام</div>
+          <div class="big"><span class="delta">+5 عن الأسبوع الماضي</span><span class="pc">%</span><span class="n" data-n="74">74</span></div>
+          <div data-chart="66,71,58,80,74,77,82"></div>
+        </div>
+        <div class="say">درست 3 ساعات أكتر من الأسبوع الماضي، والموبايل تجاوز حده يومين.</div>
+        <div class="tile list">
+          <div class="li"><span class="dot" style="background:var(--study)"></span><span class="nm">الدراسة<span class="meta">متتبعين</span></span><span class="val">82%<span class="chev"> ‹</span></span></div>
+          <div class="li"><span class="dot" style="background:var(--run)"></span><span class="nm">الصحة<span class="meta">نوم، بروتين، ركض</span></span><span class="val">64%<span class="chev"> ‹</span></span></div>
+          <div class="li"><span class="dot" style="background:var(--tasks)"></span><span class="nm">المهام<span class="meta">12 من 17</span></span><span class="val">71%<span class="chev"> ‹</span></span></div>
+        </div>
+        <div class="two">
+          <div class="tile mini" style="min-height:84px"><div class="cap">ساعات الدراسة</div><div class="n">14:30</div></div>
+          <div class="tile mini" style="min-height:84px"><div class="cap">أطول سلسلة</div><div class="n">12 <span style="font-family:var(--ui);font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted)">يوم</span></div></div>
+        </div>
+      </div>
+      <div class="nav"><span>اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span class="on">التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
+      <h2>التحليل</h2>
+      <p>الالتزام العام أول شي، تحته الأصناف، وكل صف بينفتح لتفاصيله.</p>
+    </article>
+
+    <article class="opt">
+      <div class="ph" aria-label="ورقة الإضافة السريعة"><div class="scr">
+        <div class="sub"><span>الاثنين 28 كانون الأول</span><span class="who">ز</span></div>
+        <div class="big-title">اليوم</div>
+        <div class="tile hero"><div class="cap">التزام اليوم</div><div class="big"><span class="pc">%</span><span class="n">78</span></div></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <span class="grab"></span>
+        <h3>إضافة سريعة</h3>
+        <div class="field">بكرا 5 المسا مراجعة فيزياء #جامعة<span class="caret"></span></div>
+        <div class="chips"><span class="chip">مهمة</span><span class="chip">بكرا 5:00 م</span><span class="chip">#جامعة</span></div>
+        <div class="cap">أو سجّل بمتتبع</div>
+        <div class="quick">
+          <div><b style="background:var(--study)"></b>دراسة</div>
+          <div><b style="background:var(--protein)"></b>بروتين</div>
+          <div><b style="background:var(--run)"></b>ركض</div>
+          <div><b style="background:var(--phone)"></b>موبايل</div>
+        </div>
+        <button type="button" class="cta">أضف المهمة</button>
+      </div></div>
+      <h2>الإضافة السريعة</h2>
+      <p>ورقة بتطلع من تحت وبتنسحب لتتسكر. الكتابة بتتحول لمهمة بتاريخها ووسمها.</p>
+    </article>
+  </div>
+
+  <div class="notes">
+    <section><h2>من مكتبتنا</h2><ul>
+      <li>النمط الحاكم: «لون واحد» بنسخة غامقة. الدرجات بتبني الصفحة بدل الألوان.</li>
+      <li>عنصر واحد مستعار: تخطيط Bento للبلاطات، وزواياه 20 لـ 28.</li>
+      <li>الزاوية الداخلية = الخارجية ناقص المسافة، متل قاعدة المكتبة.</li>
+    </ul></section>
+    <section><h2>من آيفون</h2><ul>
+      <li>زوايا ناعمة (squircle) وين ما المتصفح بيدعمها.</li>
+      <li>عنوان كبير بيصغر مع التمرير، وقوائم مجمّعة بفواصل رفيعة.</li>
+      <li>أوراق بتنسحب، تحكم مقطّع، وسحب عالصف للتعديل والحذف.</li>
+      <li>حركة بنوابض بتستقر بنعومة.</li>
+    </ul></section>
+    <section><h2>ما بناخده</h2><ul>
+      <li>الزجاج والتمويه: ولا مكان.</li>
+      <li>خطوط وأيقونات وأصوات Apple نفسها: مرخصة لأجهزتها بس.</li>
+    </ul></section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+let gid = 0;
+// Area chart in Waffr's manner: a smooth line, a soft fill, the last point marked.
+// Arabic reading order: the oldest day sits on the right, today on the left.
+document.querySelectorAll('[data-chart]').forEach((box) => {
+  const data = box.dataset.chart.split(',').map(Number), W = 300, Hh = 70, n = data.length;
+  const min = Math.min(...data) - 8, max = Math.max(...data) + 6;
+  const pts = data.map((v, i) => [W - 6 - i * ((W - 12) / (n - 1)), Hh - 6 - (v - min) / (max - min) * (Hh - 14)]);
+  let d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, n - 1)];
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+      (p2[0] - (p3[0] - p1[0]) / 6) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ' ' + p2[1];
+  }
+  const last = pts[n - 1], id = 'g' + (++gid);
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="الالتزام بآخر ' + n + ' أيام، من ' + data[0] + ' لـ ' + data[n - 1] + ' بالمية">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + d + ' L' + last[0] + ' ' + Hh + ' L' + pts[0][0] + ' ' + Hh + ' Z" fill="url(#' + id + ')"/>' +
+    '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="#fff"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="8" fill="#fff" opacity=".18"/></svg>';
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function roll() {
+  if (reduce) return;
+  document.querySelectorAll('[data-n]').forEach((el) => {
+    const to = +el.dataset.n, from = to - 24, t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+document.getElementById('replay').onclick = roll;
+let sec = 1 * 3600 + 24 * 60 + 10;
+const two = (v) => String(v).padStart(2, '0');
+setInterval(() => {
+  sec++;
+  const t = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60);
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t; });
+}, 1000);
+})();
+</script>
+</body>
+</html>
