@@ -1,0 +1,366 @@
+import '../../core/time/logical_day.dart';
+import '../../domain/models/json.dart';
+import '../../domain/models/stored_record.dart';
+import '../../domain/tasks/tasks.dart';
+import '../services/service_context.dart';
+import '../services/tracker_service.dart';
+import '../services/undo_token.dart';
+import 'task_change.dart';
+import 'task_lane.dart';
+import 'task_repositories.dart';
+import 'task_timer_service.dart';
+
+/// Thrown by [TaskService.save] when the task cannot be saved.
+class TaskValidationException implements Exception {
+  /// Creates the error.
+  const TaskValidationException(this.issues);
+
+  /// Everything wrong with the task.
+  final Set<TaskIssue> issues;
+
+  @override
+  String toString() => 'TaskValidationException: ${issues.map((i) => i.name).join(', ')}';
+}
+
+/// The use cases on tasks.
+///
+/// Every action takes the ids it applies to, one or many, and is one step:
+/// stored in one transaction and undone by one `TaskChange.undo`. Ids that
+/// are unknown, deleted, or in a state the action makes no sense for are
+/// passed over.
+class TaskService {
+  /// Creates the service.
+  const TaskService(this._context, this._tasks, this._timers);
+
+  final ServiceContext _context;
+  final TaskRepositories _tasks;
+  final TaskTimerService _timers;
+
+  /// A blank, unsaved task with a fresh id, for the editor or the quick-add
+  /// field to fill in with `copyWith`. Nothing is stored until [save].
+  Task draft({String title = ''}) {
+    final now = _context.now();
+    return Task(id: _context.ids.newId(), title: title, createdAt: now, updatedAt: now);
+  }
+
+  /// A new step for a task's `subtasks`.
+  Subtask newSubtask(String title) => Subtask(id: _context.ids.newId(), title: title.trim());
+
+  /// Saves a new or an edited task and returns it as stored.
+  ///
+  /// * Moving the work date of an open task to a later day is recorded as a
+  ///   postponement, exactly as [planFor] does.
+  /// * `postponements`, `completion`, `occurrence`, `createdAt` and
+  ///   `deletedAt` of an existing task come from storage, whatever [task]
+  ///   holds.
+  /// * A new repeat pattern starts from the task's date. Otherwise a new date
+  ///   moves this occurrence only; with [moveSeries] the later ones follow.
+  ///
+  /// Throws a [TaskValidationException] when `task.validate()` finds
+  /// problems.
+  Future<Task> save(Task task, {bool moveSeries = false}) => runInTaskLane(_tasks, () async {
+    final stored = await _tasks.tasks.get(task.id);
+    final edited = task.copyWith(
+      title: task.title.trim(),
+      tags: TaskTags.normalise(task.tags),
+      occurrence: stored?.occurrence,
+      postponements: stored?.postponements ?? const <Postponement>[],
+      completion: stored?.completion,
+      deletedAt: stored?.deletedAt,
+      createdAt: stored?.createdAt ?? _context.now(),
+      updatedAt: _context.now(),
+    );
+    final issues = edited.validate();
+    if (issues.isNotEmpty) throw TaskValidationException(issues);
+    var result = edited;
+    if (stored != null && !stored.isDone) {
+      final to = edited.workDate;
+      final before = edited.copyWith(workDate: stored.workDate);
+      result = to == null ? _unplan(before) : _move(before, to);
+    }
+    result = TaskRecurrence.anchor(
+      result,
+      previous: stored,
+      newSeriesId: _context.ids.newId,
+      restart: moveSeries,
+    );
+    await _tasks.tasks.save(result);
+    return result;
+  });
+
+  /// Finishes the open tasks among [ids].
+  ///
+  /// [at] is when they were finished, by default now; pass an earlier
+  /// instant for "I did it yesterday". [quality] is an optional rating, 1 to
+  /// 5. A timer running on one of them is finished first. For each repeating
+  /// task the next occurrence is created, unless a later one is already open.
+  Future<TaskChange> complete(Iterable<String> ids, {DateTime? at, int? quality}) async {
+    if (quality != null) RangeError.checkValueInInterval(quality, 1, 5, 'quality');
+    return _act(ids, finishTimers: (_) => true, (task) async {
+      if (task.isDone) return null;
+      final moment = (at ?? _context.now()).toUtc();
+      final day = _context.logicalDay.dateOf(moment);
+      final completion = TaskCompletion(at: moment, day: day, quality: quality);
+      return _Step(
+        task.copyWith(completion: completion),
+        create: await _nextOf(task, closedOn: day),
+      );
+    }, (now, before) => now.copyWith(completion: before.completion));
+  }
+
+  /// Marks the finished tasks among [ids] as open again. The next occurrence
+  /// of a repeating task is taken away if it was neither edited nor
+  /// worked on.
+  Future<TaskChange> reopen(Iterable<String> ids) => _act(ids, (task) async {
+    if (!task.isDone) return null;
+    return _Step(task.copyWith(completion: null), remove: await _untouchedAfter(task));
+  }, (now, before) => now.copyWith(completion: before.completion));
+
+  /// Rates a finished task 1 to 5, or clears the rating with `null`.
+  Future<TaskChange> rate(String id, int? quality) async {
+    if (quality != null) RangeError.checkValueInInterval(quality, 1, 5, 'quality');
+    return _act(
+      <String>[id],
+      (task) async => task.isDone && task.completion!.quality != quality
+          ? _Step(task.copyWith(completion: task.completion!.rated(quality)))
+          : null,
+      (now, before) => now.copyWith(completion: now.completion?.rated(before.completion?.quality)),
+    );
+  }
+
+  /// Ticks or unticks one step of a task.
+  Future<TaskChange> setSubtaskDone(String id, String subtaskId, {required bool isDone}) {
+    List<Subtask> ticked(Task task, bool value) => List<Subtask>.unmodifiable(<Subtask>[
+      for (final step in task.subtasks) step.id == subtaskId ? step.copyWith(isDone: value) : step,
+    ]);
+    return _act(
+      <String>[id],
+      (task) async => task.subtasks.any((step) => step.id == subtaskId && step.isDone != isDone)
+          ? _Step(task.copyWith(subtasks: ticked(task, isDone)))
+          : null,
+      (now, before) => now.copyWith(subtasks: ticked(now, !isDone)),
+    );
+  }
+
+  /// Puts the open tasks among [ids] in the plan of [day], each keeping its
+  /// time of day: "add to today", "tomorrow", "next week". Moving a task to a
+  /// later day than the one it was planned for is recorded as a postponement.
+  Future<TaskChange> planFor(Iterable<String> ids, LogicalDate day) => _act(
+    ids,
+    (task) async => _ifMoved(task, (task) => _move(task, _onDay(task, day))),
+    _revertPlan,
+  );
+
+  /// Puts one open task on an exact date and time: dragging it along the
+  /// timeline. A later day is recorded as a postponement.
+  Future<TaskChange> reschedule(String id, TaskDate to) =>
+      _act(<String>[id], (task) async => _ifMoved(task, (task) => _move(task, to)), _revertPlan);
+
+  /// Takes the open tasks among [ids] out of the plan: no work date.
+  Future<TaskChange> unplan(Iterable<String> ids) =>
+      _act(ids, (task) async => _ifMoved(task, _unplan), _revertPlan);
+
+  /// Moves the tasks to the list [listId], or out of any list with `null`.
+  /// Throws a [RecordNotFoundException] when the list does not exist.
+  Future<TaskChange> moveToList(Iterable<String> ids, String? listId) async {
+    if (listId != null) {
+      final list = await _tasks.lists.get(listId);
+      if (list == null || list.isDeleted) throw RecordNotFoundException('task list', listId);
+    }
+    return _act(
+      ids,
+      (task) async => task.listId == listId ? null : _Step(task.copyWith(listId: listId)),
+      (now, before) => now.copyWith(listId: before.listId),
+    );
+  }
+
+  /// Adds [add] to the tags of the tasks and takes [remove] off.
+  Future<TaskChange> tag(
+    Iterable<String> ids, {
+    Iterable<String> add = const <String>[],
+    Iterable<String> remove = const <String>[],
+  }) => _act(ids, (task) async {
+    final tags = TaskTags.normalise(<String>[...TaskTags.without(task.tags, remove), ...add]);
+    return sameItems(tags, task.tags) ? null : _Step(task.copyWith(tags: tags));
+  }, (now, before) => now.copyWith(tags: before.tags));
+
+  /// Soft-deletes the tasks.
+  ///
+  /// Of a repeating task only this occurrence goes: the next one, today at
+  /// the earliest, takes its place. With [endSeries] the series ends with it.
+  /// A timer running on a deleted task is finished first, so its time is
+  /// not lost.
+  Future<TaskChange> delete(Iterable<String> ids, {bool endSeries = false}) => _act(
+    ids,
+    finishTimers: (_) => true,
+    (task) => _drop(task, endSeries: endSeries),
+    (now, before) => now.copyWith(deletedAt: null),
+  );
+
+  /// Restores deleted tasks from the "recently deleted" list.
+  Future<void> restore(Iterable<String> ids) =>
+      runInTaskLane(_tasks, () => _tasks.tasks.restore(ids, _context.now()));
+
+  /// Carries out the answers to the morning question, keyed by task id, as
+  /// one step. Tasks that are no longer left over are passed over.
+  ///
+  /// Throws an [ArgumentError] when a task is postponed to a day that is not
+  /// after today.
+  Future<TaskChange> triage(Map<String, TriageDecision> decisions) async {
+    final today = _context.today;
+    for (final decision in decisions.values) {
+      if (decision is TriagePostpone && !decision.to.isAfter(today)) {
+        throw ArgumentError.value(decision.to, 'to', 'A task is postponed to a day after today');
+      }
+    }
+    return _act(
+      decisions.keys,
+      finishTimers: (task) => task.isLeftOver(today) && decisions[task.id] is TriageDelete,
+      (task) async {
+        if (!task.isLeftOver(today)) return null;
+        return switch (decisions[task.id]!) {
+          TriageToday() => _Step(_move(task, _onDay(task, today))),
+          TriagePostpone(:final to) => _Step(_move(task, _onDay(task, to))),
+          TriageDelete() => _drop(task, endSeries: false),
+        };
+      },
+      (now, before) => _revertPlan(now, before).copyWith(deletedAt: null),
+    );
+  }
+
+  /// Removes for good everything deleted more than
+  /// `TrackerService.retention` ago: tasks with their sessions, single
+  /// sessions, and lists. Run once at start-up.
+  Future<void> purgeExpired() => runInTaskLane(_tasks, () async {
+    final cutoff = _context.now().subtract(TrackerService.retention);
+    final purged = await _tasks.tasks.purgeDeletedBefore(cutoff);
+    await _tasks.sessions.purgeForTasks(purged);
+    await _tasks.sessions.purgeDeletedBefore(cutoff);
+    await _tasks.lists.purgeDeletedBefore(cutoff);
+  });
+
+  Task _move(Task task, TaskDate to) =>
+      TaskPlanning.move(task, to, at: _context.now(), today: _context.today);
+
+  Task _unplan(Task task) => TaskPlanning.unplan(task, at: _context.now(), today: _context.today);
+
+  static TaskDate _onDay(Task task, LogicalDate day) =>
+      TaskDate(day, minutes: task.workDate?.minutes);
+
+  static _Step? _ifMoved(Task task, Task Function(Task task) move) {
+    if (task.isDone) return null;
+    final moved = move(task);
+    return identical(moved, task) ? null : _Step(moved);
+  }
+
+  static Task _revertPlan(Task now, Task before) =>
+      now.copyWith(workDate: before.workDate, postponements: before.postponements);
+
+  Future<_Step> _drop(Task task, {required bool endSeries}) async => _Step(
+    task.copyWith(deletedAt: _context.now()),
+    // An occurrence dropped today leaves today free for the next one.
+    create: task.isDone || endSeries
+        ? null
+        : await _nextOf(task, closedOn: _context.today.previous),
+  );
+
+  Future<Task?> _nextOf(Task task, {required LogicalDate closedOn}) async {
+    final current = task.occurrence;
+    if (task.recurrence == null || current == null) return null;
+    final series = await _tasks.tasks.forSeries(current.seriesId);
+    if (series.any((t) => t.isOpen && t.occurrence!.date.isAfter(current.date))) return null;
+    return TaskRecurrence.next(
+      task,
+      closedOn: closedOn,
+      now: _context.now(),
+      newId: _context.ids.newId,
+    );
+  }
+
+  /// Whether a task its series created can vanish without losing anything:
+  /// never edited, and no time spent on it.
+  Future<bool> _isUnused(Task task) async {
+    if (!TaskRecurrence.isUntouched(task)) return false;
+    if ((await _tasks.timer.get())?.taskId == task.id) return false;
+    return (await _tasks.sessions.watchTask(task.id).first).isEmpty;
+  }
+
+  Future<List<Task>> _untouchedAfter(Task task) async {
+    final current = task.occurrence;
+    if (current == null) return const <Task>[];
+    return <Task>[
+      for (final other in await _tasks.tasks.forSeries(current.seriesId))
+        if (other.occurrence!.date.isAfter(current.date) && await _isUnused(other)) other,
+    ];
+  }
+
+  /// Runs [change] on every live task of [ids] and stores the outcome as one
+  /// step. [revert] takes the task as it is at the time of the undo and as
+  /// it was before, and puts back what the action changed.
+  Future<TaskChange> _act(
+    Iterable<String> ids,
+    Future<_Step?> Function(Task task) change,
+    Task Function(Task now, Task before) revert, {
+    bool Function(Task task)? finishTimers,
+  }) => runInTaskLane(_tasks, () async {
+    final before = <Task>[];
+    final steps = <_Step>[];
+    for (final id in ids.toSet()) {
+      final task = await _tasks.tasks.get(id);
+      if (task == null || task.isDeleted) continue;
+      final step = await change(task);
+      if (step == null) continue;
+      before.add(task);
+      steps.add(step);
+    }
+    if (finishTimers != null) {
+      await _timers.finishFor(<String>{
+        for (final task in before)
+          if (finishTimers(task)) task.id,
+      });
+    }
+    final now = _context.now();
+    final changed = <Task>[for (final step in steps) step.task.copyWith(updatedAt: now)];
+    final created = <Task>[for (final step in steps) ?step.create];
+    final removed = <Task>[for (final step in steps) ...step.remove];
+    if (changed.isNotEmpty) {
+      await _tasks.tasks.write(
+        save: <Task>[...changed, ...created],
+        remove: removed.map((task) => task.id),
+      );
+    }
+    return TaskChange(
+      changed: List<Task>.unmodifiable(changed),
+      created: List<Task>.unmodifiable(created),
+      undo: UndoToken(() => _undo(before, created, removed, revert)),
+    );
+  });
+
+  Future<void> _undo(
+    List<Task> before,
+    List<Task> created,
+    List<Task> removed,
+    Task Function(Task now, Task before) revert,
+  ) => runInTaskLane(_tasks, () async {
+    final restored = <Task>[];
+    for (final old in before) {
+      final current = await _tasks.tasks.get(old.id);
+      if (current != null) restored.add(revert(current, old).copyWith(updatedAt: _context.now()));
+    }
+    final unwanted = <String>[];
+    for (final task in created) {
+      final current = await _tasks.tasks.get(task.id);
+      if (current != null && await _isUnused(current)) unwanted.add(task.id);
+    }
+    await _tasks.tasks.write(save: <Task>[...restored, ...removed], remove: unwanted);
+  });
+}
+
+/// The outcome of an action on one task.
+class _Step {
+  const _Step(this.task, {this.create, this.remove = const <Task>[]});
+
+  final Task task;
+  final Task? create;
+  final List<Task> remove;
+}
