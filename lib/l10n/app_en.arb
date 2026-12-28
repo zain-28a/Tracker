@@ -1,0 +1,79 @@
+{
+  "@@locale": "en",
+  "appName": "Disciline",
+  "@appName": {
+    "description": "The app's name. It is the same in every language."
+  },
+  "tabToday": "Today",
+  "@tabToday": {
+    "description": "Bottom bar tab: the Today screen."
+  },
+  "tabTrackers": "Trackers",
+  "@tabTrackers": {
+    "description": "Bottom bar tab: the list of the user's trackers."
+  },
+  "tabAnalytics": "Analytics",
+  "@tabAnalytics": {
+    "description": "Bottom bar tab: charts and adherence."
+  },
+  "tabSettings": "Settings",
+  "@tabSettings": {
+    "description": "Bottom bar tab: app settings."
+  },
+  "actionAdd": "Add",
+  "@actionAdd": {
+    "description": "Label of the round add button in the bottom bar and of other add actions."
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Button: keep the changes."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Button: leave without keeping the changes."
+  },
+  "actionDone": "Done",
+  "@actionDone": {
+    "description": "Button: finish and close."
+  },
+  "actionDelete": "Delete",
+  "@actionDelete": {
+    "description": "Button: delete the item."
+  },
+  "actionUndo": "Undo",
+  "@actionUndo": {
+    "description": "Button on a toast: reverse the last action."
+  },
+  "actionEdit": "Edit",
+  "@actionEdit": {
+    "description": "Button: open the item for editing."
+  },
+  "actionClose": "Close",
+  "@actionClose": {
+    "description": "Button: close a sheet or a screen."
+  },
+  "actionBack": "Back",
+  "@actionBack": {
+    "description": "Button: go to the previous screen."
+  },
+  "timeAm": "AM",
+  "@timeAm": {
+    "description": "Short marker for a time before noon, shown after the time: 7:00 AM."
+  },
+  "timePm": "PM",
+  "@timePm": {
+    "description": "Short marker for a time after noon, shown after the time: 7:00 PM."
+  },
+  "unitHourShort": "h",
+  "@unitHourShort": {
+    "description": "Short unit for hours, shown after a number: 1 h."
+  },
+  "unitMinuteShort": "min",
+  "@unitMinuteShort": {
+    "description": "Short unit for minutes, shown after a number: 20 min."
+  },
+  "unitSecondShort": "s",
+  "@unitSecondShort": {
+    "description": "Short unit for seconds, shown after a number: 45 s."
+  }
+}
