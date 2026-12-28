@@ -9,6 +9,7 @@ import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/repositories.dart';
 import 'package:disciline/domain/ids.dart';
+import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,13 +31,19 @@ AppServices testServices({
   AppSettings settings = const AppSettings(),
   Repositories repositories = const DetachedRepositories(),
   IdGenerator? ids,
-}) => AppServices(
-  clock: clock ?? FixedClock(DateTime(2026, 12, 28, 19)),
-  feedback: feedback ?? RecordingFeedback(),
-  settings: SettingsController(MemorySettingsStore(), initial: settings),
-  repositories: repositories,
-  ids: ids ?? const UuidGenerator(),
-);
+}) {
+  final controller = SettingsController(MemorySettingsStore(), initial: settings);
+  final glassQuality = GlassQualityController(settings: controller);
+  addTearDown(glassQuality.dispose);
+  return AppServices(
+    clock: clock ?? FixedClock(DateTime(2026, 12, 28, 19)),
+    feedback: feedback ?? RecordingFeedback(),
+    settings: controller,
+    glassQuality: glassQuality,
+    repositories: repositories,
+    ids: ids ?? const UuidGenerator(),
+  );
+}
 
 /// Pumps [child] as the home of the real app root.
 ///
@@ -49,6 +56,8 @@ Future<AppServices> pumpApp(
   AppServices? services,
 }) async {
   final resolved = services ?? testServices(settings: AppSettings(languageCode: languageCode));
+  // Not in testServices: tests without widgets have no binding to listen to.
+  if (resolved.glassQuality case final GlassQualityController quality) quality.start();
   await tester.pumpWidget(DiscilineApp(services: resolved, home: child));
   await tester.pump();
   return resolved;
