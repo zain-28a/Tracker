@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اتجاه «ليل»: Material وBento وسكيومورفيزم</title>
-<meta name="description" content="معاينة اتجاه بصري لتطبيق تتبع شخصي: أسود وأبيض بدون زجاج، يجمع تلات أنماط: Material للنظام، Bento للتخطيط، وسكيومورفيزم لعناصر ملموسة متل قرص ساعة الإيقاف والأزرار البارزة. تلات شاشات موبايل: اليوم، التحليل، وورقة الإضافة السريعة. اللون للبيانات بس. بيانات تجريبية. Dark monochrome iOS-like app mockup, bento tiles.">
+<title>اتجاه «ليل»: أسود بعمق وزجاج سائل</title>
+<meta name="description" content="معاينة اتجاه بصري لتطبيق تتبع شخصي: أسود صافي، بلاطات Bento مجسّمة بإضاءة من فوق، وزجاج سائل للشريط السفلي والورقة. تلات شاشات موبايل: اليوم، التحليل، والإضافة السريعة. اللون للبيانات بس. بيانات تجريبية. Black 3D bento app mockup with liquid glass bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,14 +12,14 @@
    Depth comes from three tonal steps of black, never from blur. */
 :root {
   color-scheme: dark;
-  --page: #0D0D0F;
+  --page: #030304;
   --s0: #000000;       /* screen */
-  --s1: #141416;       /* tile */
-  --s2: #1F1F22;       /* raised: bar, sheet, control */
-  --s3: #2B2B2F;       /* pressed, track */
+  --s1: #0A0A0B;       /* tile */
+  --s2: #111113;       /* raised: bar, sheet, control */
+  --s3: #1B1B1E;       /* pressed, track */
   --ink: #FFFFFF;
   --muted: #9A9AA2;
-  --sep: #2A2A2E;
+  --sep: #1C1C1F;
   --note: #E3B25A;
   --study: #7FA2FF; --run: #62D2A2; --protein: #F08FA8; --phone: #5CC8D9; --tasks: #E3B25A;
   --r-tile: 26px; --pad: 14px;
@@ -131,50 +131,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .notes h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
 .notes ul { margin: 0; padding-inline-start: 18px; font-size: 14.5px; color: #C9C9CF; display: grid; gap: 5px; }
 
-/* ---------- the three library styles, each with one job ----------
-   Material: tonal elevation, the active pill in the bar, full-round buttons.
-   Bento: the tile layout.
-   Skeuomorphism: only where a real object helps: the stopwatch dial, pressed-in
-   tracks, and buttons that look like they can be pushed. */
+/* ---------- depth ----------
+   The screen is pure black. A tile is a slab lit from above: a bright top edge,
+   a face that falls off to black, a dark lower lip. Wells are cut into it.
+   Glass is kept for what floats: the bar and the sheet. */
 .tile {
-  background: linear-gradient(180deg, #1A1A1D, #121214);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), inset 0 -1px 0 rgba(0,0,0,.7), 0 12px 18px -14px #000;
+  background: linear-gradient(180deg, #131315 0%, #09090A 38%, #040405 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), inset 1px 0 0 rgba(255,255,255,.035), inset -1px 0 0 rgba(255,255,255,.035),
+    inset 0 -10px 16px -10px #000, 0 1px 0 rgba(255,255,255,.05), 0 26px 34px -22px rgba(255,255,255,.07);
 }
-.pr, .strip .ln, .seg, .field { background: #09090A; box-shadow: inset 0 1px 3px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.07); }
+.hero { background: linear-gradient(180deg, #19191C 0%, #0B0B0C 45%, #040405 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(255,255,255,.05), inset 0 -12px 18px -10px #000, 0 30px 40px -24px rgba(255,255,255,.1); }
+.hero svg { filter: drop-shadow(0 7px 5px rgba(0,0,0,.95)); }
+.pr, .strip .ln, .seg, .field { background: #000; box-shadow: inset 0 2px 3px #000, inset 0 0 0 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.1); }
 .pr { height: 7px; border-radius: 4px; }
-.pr b { border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
-.strip .ln { height: 4px; top: 12px; }
+.pr b { border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.25); }
+.strip .ln { height: 5px; top: 11.5px; }
+.strip .bar { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 3px #000; }
+.strip .now { background: radial-gradient(circle at 35% 30%, #fff, #BDBDC2); box-shadow: 0 0 0 5px rgba(255,255,255,.14), 0 3px 5px #000; }
+.who, .delta, .chip { background: linear-gradient(180deg, #232326, #111113); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 2px 3px #000; }
 .round, .nav .add, .cta, .li .go {
-  background: linear-gradient(180deg, #FFFFFF, #CDCDD2);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.2), 0 5px 9px -3px rgba(0,0,0,.9);
+  background: linear-gradient(180deg, #FFFFFF, #C9C9CE);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.22), 0 6px 10px -3px #000;
 }
-.seg .on { background: linear-gradient(180deg, #3B3B40, #2A2A2E); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 4px rgba(0,0,0,.7); }
-.nav { background: linear-gradient(180deg, #242427, #1A1A1C); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 18px 30px -14px #000; }
-.nav span { padding: 9px 0; border-radius: 999px; }
-.nav .on { background: #34343A; }
-.nav span i { display: none; }
-.quick b { box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.22), 0 5px 9px -3px #000; }
+.seg .on { background: linear-gradient(180deg, #2C2C30, #151517); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 5px #000; }
+.li .dot { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 3px #000; }
+.quick b { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 10px -3px #000; }
+.nav { border: 0; background: rgba(18,18,20,.9); }
+.sheet { background: #0E0E10; }
 .clock { display: flex; align-items: center; gap: 14px; }
-.clock .read { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.clock .read { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
 .clock .ttl i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.clock .n { font-size: 29px; direction: ltr; text-align: end; }
-.dial {
-  width: 76px; height: 76px; border-radius: 50%; position: relative; flex: none;
-  background: radial-gradient(circle at 50% 30%, #26262A, #0B0B0C 72%);
-  box-shadow: inset 0 2px 3px rgba(255,255,255,.14), inset 0 -4px 7px #000, 0 0 0 3px #1B1B1E, 0 0 0 4px #3A3A40, 0 9px 14px -6px #000;
-}
-.dial::before {
-  content: ""; position: absolute; inset: 5px; border-radius: 50%;
-  background: repeating-conic-gradient(from -1deg, #fff 0 2deg, transparent 2deg 30deg);
-  -webkit-mask: radial-gradient(circle, transparent 26px, #000 27px); mask: radial-gradient(circle, transparent 26px, #000 27px);
-  opacity: .8;
-}
-.dial .hand {
-  position: absolute; left: 50%; bottom: 50%; width: 2px; height: 27px; margin-left: -1px; border-radius: 1px;
-  background: var(--study); transform-origin: 50% 100%; transform: rotate(66deg); box-shadow: 1px 2px 2px rgba(0,0,0,.8);
-}
-.dial .hub { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: linear-gradient(180deg, #fff, #B9B9BE); box-shadow: 0 1px 2px #000; }
+.clock .n { font-size: 31px; direction: ltr; text-align: end; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -185,7 +173,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <span class="sample">بيانات تجريبية</span>
     <button type="button" class="replay" id="replay">عيد حركة الأرقام</button>
   </div>
-  <p class="lead">تلات أنماط من مكتبتنا، كل واحد بشغلة وحدة: Material للنظام، Bento للتخطيط، والسكيومورفيزم لعناصر قليلة بتنلمس. بدون أي زجاج، والأساس أسود وأبيض بزوايا آيفون.</p>
+  <p class="lead">أسود صافي بدل الرمادي. البلاطات مجسّمة كأنها قطع مضوّاية من فوق، والزجاج السائل رجع للعناصر العايمة بس: الشريط السفلي وورقة الإضافة.</p>
 
   <div class="grid">
     <article class="opt">
@@ -210,7 +198,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div data-chart="62,70,55,74,68,72,78"></div>
         </div>
         <div class="tile clock">
-          <div class="dial" aria-hidden="true"><span class="hand" data-hand></span><span class="hub"></span></div>
           <div class="read">
             <div class="ttl"><i style="background:var(--study)"></i>الدراسة، فيزياء</div>
             <div class="n" data-t>01:24:10</div>
@@ -280,29 +267,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   </div>
 
   <div class="notes">
-    <section><h2>Material: النظام</h2><ul>
-      <li>الارتفاع بدرجة اللون: كل سطح أعلى أفتح.</li>
-      <li>مؤشر التبويب النشط بشكل كبسولة بالشريط السفلي.</li>
-      <li>أزرار كاملة التدوير، وحركة إلها معنى.</li>
+    <section><h2>الزجاج السائل</h2><ul>
+      <li>للعناصر العايمة بس: الشريط السفلي وورقة الإضافة.</li>
+      <li>بيكسر اللي وراه عند الحواف، وبيبين أكتر لما المحتوى الملون يمر تحته.</li>
+      <li>المحتوى نفسه (أرقام، رسوم، قوائم) ما بينحط على زجاج.</li>
     </ul></section>
-    <section><h2>Bento: التخطيط</h2><ul>
-      <li>بلاطات بأحجام حسب الأهمية، والأهم هو الأكبر.</li>
-      <li>مسافات متساوية، والزاوية الداخلية = الخارجية ناقص المسافة.</li>
+    <section><h2>السكيومورفيزم: عمق وبس</h2><ul>
+      <li>كل بلاطة قطعة مجسّمة: حافة مضوّاية فوق، ووجه بيغمق لتحت.</li>
+      <li>المسارات والحقول محفورة، والأزرار بارزة.</li>
+      <li>ما في تقليد لأغراض حقيقية: لا ساعة ولا عدادات.</li>
     </ul></section>
-    <section><h2>سكيومورفيزم: اللمسة</h2><ul>
-      <li>المؤقت قرص ساعة إيقاف بعقرب بيتحرك.</li>
-      <li>الأزرار بارزة وبتبين إنها بتنكبس، والمسارات محفورة.</li>
-      <li>بس بهالعناصر. الأرقام والنصوص والرسوم بتضل مسطحة لتنقرا.</li>
-    </ul></section>
-    <section><h2>من آيفون</h2><ul>
-      <li>زوايا ناعمة (squircle) وين ما المتصفح بيدعمها.</li>
-      <li>عنوان كبير بيصغر مع التمرير، وقوائم مجمّعة بفواصل رفيعة.</li>
-      <li>أوراق بتنسحب، تحكم مقطّع، وسحب عالصف للتعديل والحذف.</li>
-      <li>حركة بنوابض بتستقر بنعومة.</li>
-    </ul></section>
-    <section><h2>ما بناخده</h2><ul>
-      <li>الزجاج والتمويه: ولا مكان.</li>
-      <li>خطوط وأيقونات وأصوات Apple نفسها: مرخصة لأجهزتها بس.</li>
+    <section><h2>Bento وآيفون</h2><ul>
+      <li>بلاطات بأحجام حسب الأهمية ومسافات متساوية.</li>
+      <li>زوايا ناعمة، عنوان كبير، قوائم مجمّعة، وأوراق بتنسحب.</li>
     </ul></section>
   </div>
 </div>
@@ -350,9 +327,20 @@ setInterval(() => {
   sec++;
   const t = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t; });
-  document.querySelectorAll('[data-hand]').forEach((el) => { el.style.transform = 'rotate(' + (sec % 60) * 6 + 'deg)'; });
 }, 1000);
 })();
+</script>
+<script type="module">
+// Liquid glass for the floating layer only. Each bar refracts a registered copy of the
+// screen behind it, so the effect also works outside Chromium. If the module fails to
+// load, the bar and sheet keep their solid dark surfaces.
+import { createLiquidGlass } from './liquid-glass.js';
+const start = () => document.querySelectorAll('.ph').forEach((ph) => {
+  const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet');
+  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
+  if (sheet) createLiquidGlass(sheet, { preset: 'frosted', source: scr, tint: '8 8 10', opacity: 0.62, blur: 14 });
+});
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 </script>
 </body>
 </html>
