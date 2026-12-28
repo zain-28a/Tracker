@@ -105,7 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--s2); border: 1px solid #323236; box-shadow: 0 18px 30px -14px #000;
   display: flex; align-items: center; justify-content: space-between;
 }
-.nav span { font-size: 11.5px; color: var(--muted); display: grid; justify-items: center; gap: 5px; flex: 1; }
+.nav span { text-shadow: 0 1px 3px #000, 0 0 8px #000; font-size: 11.5px; color: #C4C4CA; display: grid; justify-items: center; gap: 5px; flex: 1; }
 .nav span i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0; }
 .nav .on { color: var(--ink); font-weight: 600; } .nav .on i { opacity: 1; }
 .nav .add { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 26px; line-height: 1; }
@@ -159,11 +159,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nav { border: 0; background: rgba(18,18,20,.9); }
 .sheet { background: #0E0E10; }
 .appbar {
-  position: absolute; inset-inline: 0; top: 0; height: 78px; border-radius: 0 0 28px 28px; padding: 18px 16px 0 22px;
+  position: absolute; inset-inline: 0; top: -90px; height: 168px; border-radius: 30px; padding: 108px 16px 0 22px;
   display: flex; align-items: center; justify-content: space-between; background: rgba(18,18,20,.9);
 }
 .appbar .name { font-size: 23px; font-weight: 700; }
-.ph.scrolled .scr { padding-top: 52px; }
+.ph.scrolled .scr { padding-top: 26px; }
 .clock { display: flex; align-items: center; gap: 14px; }
 .clock .read { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .clock .ttl { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 7px; color: #D4D4DA; }
@@ -183,7 +183,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   <div class="grid">
     <article class="opt">
-      <div class="ph" aria-label="شاشة اليوم"><div class="scr">
+      <div class="ph scrolled" aria-label="شاشة اليوم"><div class="scr">
         <div class="tile strip-t"><div class="strip">
           <span class="ln"></span>
           <span class="bar" style="inset-inline-start:8.3%;width:3.2%;background:var(--run)"></span>
@@ -211,12 +211,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <div class="tile list">
           <div class="li"><span class="dot" style="background:var(--protein)"></span><span class="nm">البروتين</span><span class="val">90 / 120 g</span><span class="pr"><b style="width:75%;background:var(--protein)"></b></span></div>
           <div class="li"><span class="dot" style="background:var(--phone)"></span><span class="nm">الموبايل<span class="meta">الحد ساعتين</span></span><span class="val">1:20</span></div>
+          <div class="li"><span class="dot" style="background:var(--run)"></span><span class="nm">الركض</span><button type="button" class="go">ابدأ</button></div>
+          <div class="li"><span class="dot" style="background:var(--tasks)"></span><span class="nm">القراءة</span><span class="val">12 / 20</span><span class="pr"><b style="width:60%;background:var(--tasks)"></b></span></div>
         </div>
       </div>
       <div class="appbar"><span class="name">خيط</span><span class="who">ز</span></div>
       <div class="nav"><span class="on">اليوم<i></i></span><span>الخط<i></i></span><span class="add" aria-label="إضافة">+</span><span>التحليل<i></i></span><span>المكتبة<i></i></span></div></div>
       <h2>اليوم</h2>
-      <p>الشريط العلوي موصول بأعلى الشاشة متل وفر، وفيه اسم التطبيق بس.</p>
+      <p>الشريط العلوي نازل من فوق الشاشة متل وفر: بلا حافة علوية، وبس حافته السفلية زجاج.</p>
     </article>
 
     <article class="opt">
@@ -272,7 +274,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <div class="notes">
     <section><h2>الزجاج السائل</h2><ul>
       <li>للعناصر العايمة بس: الشريط العلوي، الشريط السفلي، وورقة الإضافة.</li>
-      <li>بيكسر اللي وراه عند الحواف، وبيبين أكتر لما المحتوى الملون يمر تحته.</li>
+      <li>انكسار حقيقي عند الحواف مع تفريق خفيف للألوان ولمعة عالحافة، وتمويه شبه معدوم.</li>
       <li>المحتوى نفسه (أرقام، رسوم، قوائم) ما بينحط على زجاج.</li>
     </ul></section>
     <section><h2>السكيومورفيزم: عمق وبس</h2><ul>
@@ -334,15 +336,16 @@ setInterval(() => {
 })();
 </script>
 <script type="module">
-// Liquid glass for the floating layer only. Each bar refracts a registered copy of the
-// screen behind it, so the effect also works outside Chromium. If the module fails to
+// Liquid glass for the floating layer only, at the skill's full "liquid" preset: edge
+// refraction from the shape, colour fringing, rim light, almost no blur. Each bar refracts
+// a registered copy of the screen behind it, so the effect also works outside Chromium. If the module fails to
 // load, the bar and sheet keep their solid dark surfaces.
 import { createLiquidGlass } from './liquid-glass.js';
 const start = () => document.querySelectorAll('.ph').forEach((ph) => {
   const scr = ph.querySelector('.scr'), nav = ph.querySelector('.nav'), sheet = ph.querySelector('.sheet'), bar = ph.querySelector('.appbar');
-  if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, radius: 28, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
-  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, tint: '10 10 12', opacity: 0.34, blur: 6, refraction: 40 });
-  if (sheet) createLiquidGlass(sheet, { preset: 'frosted', source: scr, tint: '8 8 10', opacity: 0.62, blur: 14 });
+  if (bar) createLiquidGlass(bar, { preset: 'liquid', source: scr, thickness: 30, refraction: 52, lift: false });
+  if (nav) createLiquidGlass(nav, { preset: 'liquid', source: scr, refraction: 52 });
+  if (sheet) createLiquidGlass(sheet, { preset: 'liquid', source: scr, tint: '8 8 10', opacity: 0.42, blur: 3, thickness: 30, refraction: 52, lift: false });
 });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 </script>
