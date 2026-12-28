@@ -13,10 +13,14 @@ abstract final class TaskRecurrence {
   ///
   /// * Without a rule, the occurrence is cleared.
   /// * A new rule, or one whose pattern changed since [previous], starts at
-  ///   the task's work date, or at its deadline when it has no work date.
+  ///   the task's work date, or at its deadline when it has no work date. So
+  ///   does a series that followed a deadline the task no longer has.
   /// * When only the ending changed (until, count) or nothing did, the
-  ///   series goes on as it was. [restart] starts it at the task's date
-  ///   anyway: "move the whole series".
+  ///   series goes on as it was, but a time of day edited on the series' own
+  ///   date holds for the later ones too. [restart] starts it at the task's
+  ///   date and time anyway: "move the whole series".
+  /// * A series that starts anew keeps its length: a count the user left as
+  ///   it was is lowered by the dates that already went by.
   ///
   /// The task must have a work date, a deadline or a previous occurrence.
   static Task anchor(
@@ -29,21 +33,53 @@ abstract final class TaskRecurrence {
     if (rule == null) return task.copyWith(occurrence: null);
     final old = previous?.occurrence;
     final oldRule = previous?.recurrence;
-    final samePattern =
-        oldRule != null && oldRule.copyWith(until: rule.until, count: rule.count) == rule;
-    if (old != null && samePattern && !restart) return task.copyWith(occurrence: old);
-    // A series that follows the deadline goes on doing so, also while this
-    // occurrence has a work date.
+    if (old == null || oldRule == null) {
+      return task.copyWith(occurrence: _startAt(task, null, newSeriesId()));
+    }
+
+    final samePattern = oldRule.copyWith(until: rule.until, count: rule.count) == rule;
+    final lostDeadline = old.followsDeadline && task.deadline == null && task.workDate != null;
+    final fresh = _startAt(task, old, old.seriesId);
+    // A date that did not move is no reason to start again: the 28 February
+    // of a task for the 31st must not turn it into one for the 28th.
+    if (samePattern && !lostDeadline && (!restart || fresh.date == old.date)) {
+      final retimed =
+          !old.followsDeadline &&
+          task.workDate?.date == old.date &&
+          (restart || task.workDate != previous!.workDate);
+      return task.copyWith(
+        occurrence: TaskOccurrence(
+          seriesId: old.seriesId,
+          start: old.start,
+          date: old.date,
+          minutes: retimed ? task.workDate!.minutes : old.minutes,
+          followsDeadline: old.followsDeadline,
+        ),
+      );
+    }
+    final count = rule.count;
+    if (count == null || count != oldRule.count) return task.copyWith(occurrence: fresh);
+    final left = count - oldRule.countBefore(old.start, old.date);
+    return task.copyWith(
+      occurrence: fresh,
+      recurrence: rule.copyWith(count: left < 1 ? 1 : left),
+    );
+  }
+
+  /// The occurrence of a series that starts at the date of [task], or where
+  /// [old] stood when it has none. A series that follows the deadline goes on
+  /// doing so, also while this occurrence has a work date.
+  static TaskOccurrence _startAt(Task task, TaskOccurrence? old, String seriesId) {
     final byDeadline =
         task.deadline != null && (task.workDate == null || (old?.followsDeadline ?? false));
     final own = byDeadline ? task.deadline : task.workDate;
-    return task.copyWith(
-      occurrence: TaskOccurrence(
-        seriesId: old?.seriesId ?? newSeriesId(),
-        start: own?.date ?? old!.date,
-        date: own?.date ?? old!.date,
-        followsDeadline: own == null ? old!.followsDeadline : byDeadline,
-      ),
+    final date = own?.date ?? old!.date;
+    return TaskOccurrence(
+      seriesId: seriesId,
+      start: date,
+      date: date,
+      minutes: own == null ? old!.minutes : (byDeadline ? null : own.minutes),
+      followsDeadline: own == null ? old!.followsDeadline : byDeadline,
     );
   }
 
@@ -57,7 +93,7 @@ abstract final class TaskRecurrence {
   ///
   /// The next task keeps the title, note, list, tags, priority, estimate,
   /// tracker and rule. Its steps are unticked, and it has no postponements.
-  /// The time of day is the one first planned, whatever this occurrence was
+  /// The time of day is the one of the series, whatever this occurrence was
   /// moved to; a deadline keeps its distance from the work date.
   static Task? next(
     Task task, {
@@ -79,7 +115,7 @@ abstract final class TaskRecurrence {
       deadline = TaskDate(date, minutes: task.deadline?.minutes);
     } else {
       final shift = date.differenceInDays(current.date);
-      workDate = TaskDate(date, minutes: task.firstPlannedFor?.minutes);
+      workDate = TaskDate(date, minutes: current.minutes);
       deadline = task.deadline?.onDay(task.deadline!.date.addDays(shift));
     }
     return Task(
@@ -100,6 +136,7 @@ abstract final class TaskRecurrence {
         seriesId: current.seriesId,
         start: current.start,
         date: date,
+        minutes: current.minutes,
         followsDeadline: current.followsDeadline,
       ),
       trackerId: task.trackerId,

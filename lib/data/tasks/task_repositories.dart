@@ -23,7 +23,8 @@ abstract interface class TaskRepository implements RecordRepository<Task> {
   /// One task, deleted or not; `null` when it does not exist.
   Stream<Task?> watch(String id);
 
-  /// The live tasks of one repeating series, by occurrence date.
+  /// The tasks of one repeating series, deleted ones included, by occurrence
+  /// date.
   Future<List<Task>> forSeries(String seriesId);
 
   /// Stores every task of [save] and removes the ones with the ids in

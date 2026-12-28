@@ -34,7 +34,7 @@ class Task implements StoredRecord {
 class Subtask { String id, title; bool isDone; }
 class Postponement { TaskDate from; TaskDate? to; DateTime at; LogicalDate day; bool get missedItsDay; }
 class TaskCompletion { DateTime at; LogicalDate day; int? quality; }          // quality 1 to 5
-class TaskOccurrence { String seriesId; LogicalDate start, date; bool followsDeadline; }
+class TaskOccurrence { String seriesId; LogicalDate start, date; int? minutes; bool followsDeadline; }
 class TaskList implements StoredRecord { String name; int color, sortOrder; }
 class TaskSession implements StoredRecord {
   String taskId; LogicalDate day; DateTime startedAt, endedAt; Duration elapsed; String? entryId; }
@@ -59,8 +59,12 @@ Rules worth knowing:
   ahead of its day does not. Finished means finished by the end of that day.
 - **Repeating**: one occurrence is open at a time. The next falls on the first date of the rule
   after both this occurrence and the day it was finished, so missed dates never pile up. A
-  postponed occurrence does not shift the series. A task with only a deadline repeats by its
-  deadline and comes back unplanned.
+  postponed occurrence does not shift the series, neither its dates nor its time of day. A task
+  with only a deadline repeats by its deadline and comes back unplanned.
+- **Editing a series**: `save` with a new time on the occurrence's own date changes the time of the
+  later ones; a new date moves this one only, unless `moveSeries` is set. Moving the series or
+  changing its pattern starts it anew, and a `count` left as it was is lowered by the dates that
+  went by, so read the rule back from the task `save` returns.
 
 ## Services
 
@@ -102,7 +106,11 @@ start(taskId), pause(), resume(), discard(), finish() -> TaskSession?, deleteSes
   `changed.length` in the toast; show nothing when `isEmpty`.
 - Undo reverts only what the action changed. Time logged by a timer it finished stays logged.
 - Deleting a repeating task drops this occurrence and creates the next. Offer "end the series" as
-  `endSeries: true`.
+  `endSeries: true`: the open occurrence goes too when a finished one was chosen, so `changed` can
+  hold more tasks than were named.
+- Reopening or restoring an occurrence takes the next one away only when it directly follows, was
+  not edited and has no time on it. Otherwise both stay open. Finishing an occurrence the series
+  already went past creates nothing.
 - `start` throws `TimerBusyException` (a tracker is being timed) or `TaskTimerBusyException`.
 - A linked task logs each session to its tracker's timed field. In a "once a day" tracker the
   sessions of a day add up in that day's entry.

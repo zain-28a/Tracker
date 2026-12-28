@@ -30,7 +30,7 @@ void main() {
       weekdays: const <int>{DateTime.sunday, DateTime.tuesday},
       until: LogicalDate(2027, 1, 31),
     ),
-    occurrence: TaskOccurrence(seriesId: 'series', start: dec(1), date: dec(10)),
+    occurrence: TaskOccurrence(seriesId: 'series', start: dec(1), date: dec(10), minutes: 1020),
     trackerId: 't',
     postponements: <Postponement>[
       Postponement(from: TaskDate(dec(10)), to: null, at: DateTime.utc(2026, 12, 11), day: dec(11)),
@@ -83,6 +83,9 @@ void main() {
     rejects(<String, Object?>{
       'workDate': <String, Object?>{'date': '2026-12-12', 'minutes': 1440},
     }, 'tasks[0].workDate.minutes');
+    rejects(<String, Object?>{
+      'occurrence': <String, Object?>{...full.occurrence!.toJson(), 'minutes': -1},
+    }, 'tasks[0].occurrence.minutes');
     rejects(<String, Object?>{
       'completion': <String, Object?>{...full.completion!.toJson(), 'quality': 6},
     }, 'tasks[0].completion.quality');
@@ -142,6 +145,16 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  test('work on the day after a dated deadline is past it', () {
+    final task = taskOn(11).copyWith(deadline: TaskDate(dec(10)));
+    expect(task.isPlannedPastDeadline(fiveAm), isTrue);
+    // 02:00 in the night after the 10th still belongs to the 10th.
+    expect(
+      task.copyWith(workDate: TaskDate(dec(10), minutes: 120)).isPlannedPastDeadline(fiveAm),
+      isFalse,
+    );
   });
 
   test('validation names every problem', () {

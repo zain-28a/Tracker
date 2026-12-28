@@ -152,16 +152,24 @@ class TaskOccurrence {
     required this.seriesId,
     required this.start,
     required this.date,
+    this.minutes,
     this.followsDeadline = false,
-  });
+  }) : assert(minutes == null || (minutes >= 0 && minutes < TaskDate.minutesPerDay));
 
   /// Reads an occurrence written by [toJson].
-  factory TaskOccurrence.read(JsonReader json) => TaskOccurrence(
-    seriesId: json.string('seriesId'),
-    start: json.date('start'),
-    date: json.date('date'),
-    followsDeadline: json.optBoolean('followsDeadline') ?? false,
-  );
+  factory TaskOccurrence.read(JsonReader json) {
+    final minutes = json.optInteger('minutes');
+    if (minutes != null && (minutes < 0 || minutes >= TaskDate.minutesPerDay)) {
+      throw ModelFormatException('${json.path}.minutes', 'expected 0 to 1439');
+    }
+    return TaskOccurrence(
+      seriesId: json.string('seriesId'),
+      start: json.date('start'),
+      date: json.date('date'),
+      minutes: minutes,
+      followsDeadline: json.optBoolean('followsDeadline') ?? false,
+    );
+  }
 
   /// A UUID shared by every occurrence of the series.
   final String seriesId;
@@ -174,6 +182,12 @@ class TaskOccurrence {
   /// own weekday.
   final LogicalDate date;
 
+  /// The time of day the series plans its work for, in minutes from
+  /// midnight, or `null`. Like [date] it stays put when this occurrence is
+  /// postponed, dragged to another hour or taken out of the plan. A series
+  /// that follows the deadline has none.
+  final int? minutes;
+
   /// Whether the rule sets the deadline (rent due on the 1st) rather than
   /// the work date. The next occurrence of such a task arrives unplanned.
   final bool followsDeadline;
@@ -183,6 +197,7 @@ class TaskOccurrence {
     'seriesId': seriesId,
     'start': start.toString(),
     'date': date.toString(),
+    if (minutes != null) 'minutes': minutes,
     if (followsDeadline) 'followsDeadline': true,
   };
 
@@ -192,8 +207,9 @@ class TaskOccurrence {
       other.followsDeadline == followsDeadline &&
       other.seriesId == seriesId &&
       other.start == start &&
-      other.date == date;
+      other.date == date &&
+      other.minutes == minutes;
 
   @override
-  int get hashCode => Object.hash(seriesId, start, date, followsDeadline);
+  int get hashCode => Object.hash(seriesId, start, date, minutes, followsDeadline);
 }
