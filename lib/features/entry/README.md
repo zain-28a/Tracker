@@ -1,7 +1,7 @@
 # features/entry
 
 Logging entries, the quick-add sheet and the live timer. The public functions and `TimerController`
-are described in `docs/contracts-entry.md`.
+are described in `docs/contracts.md`, section 9.
 
 - `entry_sheet.dart`: `showEntrySheet`, log or edit the entries of one tracker and day.
 - `entry_form.dart`: the sheet's state: day, entries, what is being edited, save, delete, skip.
