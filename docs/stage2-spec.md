@@ -1,5 +1,11 @@
 # Disciline: build specification, stage 2
 
+> **Resuming after an interruption (29 December 2026).** Several engineers were cut off in the
+> middle of their jobs. If files already exist on the paths you own (committed or not, sources or
+> tests), they are your predecessor's work on this same job: run `git status`, read them, keep
+> what is good, check it against this spec and finish it. Do not start over and do not delete it
+> unread. Commit rules: end messages with the trailer lines given below in the build spec.
+
 Tasks, appointments, notes and the full branching timeline. Everything in `docs/build-spec.md`
 still holds (quality bar, languages, left-to-right geometry, visual design, motion, feedback,
 architecture, commit rules). `docs/decisions.md` wins over both.
