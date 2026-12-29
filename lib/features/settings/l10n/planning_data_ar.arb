@@ -1,0 +1,15 @@
+{
+  "backupTasks": "المهام",
+  "backupTaskLists": "قوائم المهام",
+  "backupTaskSessions": "الوقت المسجَّل على المهام",
+  "backupAppointments": "المواعيد",
+  "backupAppointmentChanges": "تواريخ معدّلة من مواعيد متكررة",
+  "backupNotes": "الملاحظات",
+  "backupNoteFolders": "مجلدات الملاحظات",
+  "settingsDeletedTask": "مهمة",
+  "settingsDeletedTaskList": "قائمة مهام",
+  "settingsDeletedAppointment": "موعد",
+  "settingsDeletedNote": "ملاحظة",
+  "settingsDeletedNoteFolder": "مجلد ملاحظات",
+  "settingsDeletedUntitled": "بلا عنوان"
+}

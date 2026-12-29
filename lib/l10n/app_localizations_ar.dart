@@ -755,6 +755,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get backupTasks => 'المهام';
+
+  @override
+  String get backupTaskLists => 'قوائم المهام';
+
+  @override
+  String get backupTaskSessions => 'الوقت المسجَّل على المهام';
+
+  @override
+  String get backupAppointments => 'المواعيد';
+
+  @override
+  String get backupAppointmentChanges => 'تواريخ معدّلة من مواعيد متكررة';
+
+  @override
+  String get backupNotes => 'الملاحظات';
+
+  @override
+  String get backupNoteFolders => 'مجلدات الملاحظات';
+
+  @override
+  String get settingsDeletedTask => 'مهمة';
+
+  @override
+  String get settingsDeletedTaskList => 'قائمة مهام';
+
+  @override
+  String get settingsDeletedAppointment => 'موعد';
+
+  @override
+  String get settingsDeletedNote => 'ملاحظة';
+
+  @override
+  String get settingsDeletedNoteFolder => 'مجلد ملاحظات';
+
+  @override
+  String get settingsDeletedUntitled => 'بلا عنوان';
+
+  @override
   String get settingsSectionGeneral => 'عام';
 
   @override

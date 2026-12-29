@@ -13,4 +13,5 @@ Stored tasks and the use cases on them. Import `tasks_data.dart` for all of it.
 - `task_list_service.dart`: `TaskListService`.
 - `task_timer_service.dart`: `TaskTimerService`: one live timer, its sessions, and logging them to
   a linked tracker.
+- `task_timer_busy.dart`: thrown when any timer is started while a task is timed.
 - `task_lane.dart`: runs changes to tasks one at a time. It comes before every `ServiceLane`.

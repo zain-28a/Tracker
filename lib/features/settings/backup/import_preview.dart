@@ -4,6 +4,7 @@ import '../../../domain/export/export_bundle.dart';
 import '../../../domain/export/export_codec.dart';
 import '../../../domain/export/import_merge.dart';
 import '../../../domain/models/models.dart';
+import '../../../domain/tasks/tasks.dart';
 
 /// What merging the records of one kind would do.
 class KindPreview {
@@ -70,6 +71,31 @@ class KindPreview {
   bool get hasVisibleChange => added + updated + deleted > 0;
 }
 
+/// The kinds of record beside trackers, categories and entries, in the order
+/// the summary lists them.
+enum PlanningKind {
+  /// Tasks.
+  tasks,
+
+  /// Task lists.
+  taskLists,
+
+  /// The time spent on tasks.
+  taskSessions,
+
+  /// Appointments, repeating ones once each.
+  appointments,
+
+  /// Single changed dates of repeating appointments.
+  appointmentChanges,
+
+  /// Notes.
+  notes,
+
+  /// Note folders.
+  noteFolders,
+}
+
 /// What importing a file would do, worked out before anything is written.
 class ImportPreview {
   const ImportPreview._({
@@ -78,6 +104,7 @@ class ImportPreview {
     required this.trackers,
     required this.categories,
     required this.entries,
+    required this.planning,
     required this.orphanEntries,
     required this.bringsTimer,
     required this.settings,
@@ -105,6 +132,7 @@ class ImportPreview {
       for (final entry in bundle.entries)
         if (known.contains(entry.trackerId)) entry,
     ];
+    final planning = await _planning(bundle, repositories);
     final settings = switch (bundle.settings) {
       null => null,
       final map => AppSettings.fromMap(map),
@@ -115,13 +143,66 @@ class ImportPreview {
       trackers: KindPreview.of(storedTrackers, bundle.trackers),
       categories: KindPreview.of(storedCategories, bundle.categories),
       entries: KindPreview.of(storedEntries, placeable),
+      planning: planning,
       orphanEntries: bundle.entries.length - placeable.length,
       bringsTimer:
           await repositories.timer.get() == null &&
-          _timerFits(bundle.timer, storedTrackers, bundle.trackers),
+          await repositories.tasks.timer.get() == null &&
+          (_timerFits(bundle.timer, storedTrackers, bundle.trackers) ||
+              await _taskTimerFits(bundle, repositories)),
       settings: settings == current ? null : settings,
-      deviceIsEmpty: storedTrackers.isEmpty && storedEntries.isEmpty,
+      deviceIsEmpty:
+          storedTrackers.isEmpty &&
+          storedEntries.isEmpty &&
+          (await repositories.tasks.tasks.all(includeDeleted: true)).isEmpty &&
+          (await repositories.agenda.series.all(includeDeleted: true)).isEmpty &&
+          (await repositories.notes.all(includeDeleted: true)).isEmpty,
     );
+  }
+
+  static Future<Map<PlanningKind, KindPreview>> _planning(
+    ExportBundle bundle,
+    Repositories repositories,
+  ) async {
+    Future<KindPreview> compare<T extends StoredRecord>(
+      RecordRepository<T> repository,
+      List<T> incoming,
+    ) async => KindPreview.of(await repository.all(includeDeleted: true), incoming);
+
+    // What the import leaves out, because its task or appointment is nowhere.
+    final tasks = <String>{
+      for (final task in bundle.tasks) task.id,
+      for (final task in await repositories.tasks.tasks.all(includeDeleted: true)) task.id,
+    };
+    final series = <String>{
+      for (final record in bundle.appointments) record.id,
+      for (final record in await repositories.agenda.series.all(includeDeleted: true)) record.id,
+    };
+    return <PlanningKind, KindPreview>{
+      PlanningKind.tasks: await compare(repositories.tasks.tasks, bundle.tasks),
+      PlanningKind.taskLists: await compare(repositories.tasks.lists, bundle.taskLists),
+      PlanningKind.taskSessions: await compare(
+        repositories.tasks.sessions,
+        bundle.taskSessions.where((session) => tasks.contains(session.taskId)).toList(),
+      ),
+      PlanningKind.appointments: await compare(repositories.agenda.series, bundle.appointments),
+      PlanningKind.appointmentChanges: await compare(
+        repositories.agenda.exceptions,
+        bundle.appointmentExceptions.where((change) => series.contains(change.seriesId)).toList(),
+      ),
+      PlanningKind.notes: await compare(repositories.notes, bundle.notes),
+      PlanningKind.noteFolders: await compare(repositories.noteFolders, bundle.noteFolders),
+    };
+  }
+
+  /// Whether the file's task timer can go on here: its task is open after the
+  /// merge.
+  static Future<bool> _taskTimerFits(ExportBundle bundle, Repositories repositories) async {
+    final timer = bundle.taskTimer;
+    if (timer == null) return false;
+    final here = await repositories.tasks.tasks.get(timer.taskId);
+    final merged = mergeById(<Task>[?here], bundle.tasks.where((task) => task.id == timer.taskId));
+    return (merged.toWrite.firstOrNull ?? here)?.isOpen ?? false;
   }
 
   /// Whether the file's timer can go on here: its tracker is in use after the
@@ -153,6 +234,9 @@ class ImportPreview {
   /// The entries, those of [orphanEntries] left out.
   final KindPreview entries;
 
+  /// Everything about tasks, appointments and notes.
+  final Map<PlanningKind, KindPreview> planning;
+
   /// Entries that cannot be placed because nobody has their tracker.
   final int orphanEntries;
 
@@ -167,19 +251,24 @@ class ImportPreview {
   final bool deviceIsEmpty;
 
   /// Records that arrive already deleted.
-  int get archived => trackers.archived + categories.archived + entries.archived;
+  int get archived => _sum((kind) => kind.archived);
 
   /// Records that stay as they are here.
-  int get kept => trackers.kept + categories.kept + entries.kept;
+  int get kept => _sum((kind) => kind.kept);
 
   /// Whether anything in use here gets deleted.
-  bool get deletesAnything => trackers.deleted + categories.deleted + entries.deleted > 0;
+  bool get deletesAnything => _sum((kind) => kind.deleted) > 0;
 
   /// Whether the merge would change any data.
-  bool get hasChanges =>
-      trackers.hasVisibleChange ||
-      categories.hasVisibleChange ||
-      entries.hasVisibleChange ||
-      archived > 0 ||
-      bringsTimer;
+  bool get hasChanges => _kinds.any((kind) => kind.hasVisibleChange) || archived > 0 || bringsTimer;
+
+  Iterable<KindPreview> get _kinds => <KindPreview>[
+    trackers,
+    categories,
+    entries,
+    ...planning.values,
+  ];
+
+  int _sum(int Function(KindPreview kind) count) =>
+      _kinds.fold(0, (total, kind) => total + count(kind));
 }

@@ -1,3 +1,4 @@
+import '../../domain/agenda/appointment.dart';
 import '../../domain/export/csv_export.dart';
 import '../../domain/export/export_bundle.dart';
 import '../../domain/export/export_codec.dart';
@@ -5,7 +6,13 @@ import '../../domain/export/import_merge.dart';
 import '../../domain/models/entry.dart';
 import '../../domain/models/json.dart';
 import '../../domain/models/stored_record.dart';
+import '../../domain/notes/note.dart';
+import '../../domain/notes/note_folder.dart';
+import '../../domain/tasks/tasks.dart';
+import '../../domain/timer/timer_state.dart';
+import '../repositories.dart';
 import 'service_context.dart';
+import 'service_lanes.dart';
 
 /// What an import did.
 class ImportSummary {
@@ -56,7 +63,15 @@ class BackupService {
       categories: await repositories.categories.all(includeDeleted: true),
       trackers: await repositories.trackers.all(includeDeleted: true),
       entries: await repositories.entries.all(includeDeleted: true),
+      taskLists: await repositories.tasks.lists.all(includeDeleted: true),
+      tasks: await repositories.tasks.tasks.all(includeDeleted: true),
+      taskSessions: await repositories.tasks.sessions.all(includeDeleted: true),
+      appointments: await repositories.agenda.series.all(includeDeleted: true),
+      appointmentExceptions: await repositories.agenda.exceptions.all(includeDeleted: true),
+      noteFolders: await repositories.noteFolders.all(includeDeleted: true),
+      notes: await repositories.notes.all(includeDeleted: true),
       timer: await repositories.timer.get(),
+      taskTimer: await repositories.tasks.timer.get(),
       settings: settings,
     );
   }
@@ -81,47 +96,117 @@ class BackupService {
   /// `updatedAt` winning (see `mergeById`). The file is checked in full
   /// first: on an [ImportException] nothing has been written. The file's
   /// live timer is taken only when this device has none and its tracker is
-  /// in use here after the merge.
+  /// in use here, or its task open, after the merge.
+  ///
+  /// A record that belongs to another one is left out when that one is
+  /// neither in the file nor here: an entry without its tracker, a session
+  /// without its task, a changed occurrence without its appointment.
   Future<ImportSummary> importJson(String text) async {
     final incoming = ExportCodec.decode(text);
     final repositories = _context.repositories;
 
-    final categories = mergeById(
-      await repositories.categories.all(includeDeleted: true),
-      incoming.categories,
+    final categories = await _merge(repositories.categories, incoming.categories);
+    final trackers = await _merge(repositories.trackers, incoming.trackers);
+    final placeable = await _placeable<Entry>(
+      incoming.entries,
+      (entry) => entry.trackerId,
+      repositories.trackers,
     );
-    final storedTrackers = await repositories.trackers.all(includeDeleted: true);
-    final trackers = mergeById(storedTrackers, incoming.trackers);
-    final knownTrackers = <String>{
-      for (final tracker in storedTrackers) tracker.id,
-      for (final tracker in incoming.trackers) tracker.id,
-    };
-    final placeable = <Entry>[
-      for (final entry in incoming.entries)
-        if (knownTrackers.contains(entry.trackerId)) entry,
+    final results = <MergeResult<StoredRecord>>[
+      categories,
+      trackers,
+      await _merge<Entry>(repositories.entries, placeable),
+      await _merge<TaskList>(repositories.tasks.lists, incoming.taskLists),
+      await _merge<Task>(repositories.tasks.tasks, incoming.tasks),
+      await _merge<TaskSession>(
+        repositories.tasks.sessions,
+        await _placeable<TaskSession>(
+          incoming.taskSessions,
+          (session) => session.taskId,
+          repositories.tasks.tasks,
+        ),
+      ),
+      ...await _mergeAgenda(incoming.appointments, incoming.appointmentExceptions),
+      await _merge<NoteFolder>(repositories.noteFolders, incoming.noteFolders),
+      await _merge<Note>(repositories.notes, incoming.notes),
     ];
-    final entries = mergeById(await repositories.entries.all(includeDeleted: true), placeable);
+    await _takeTimer(incoming.timer, incoming.taskTimer);
 
-    await repositories.categories.saveAll(categories.toWrite);
-    await repositories.trackers.saveAll(trackers.toWrite);
-    await repositories.entries.saveAll(entries.toWrite);
-    final timer = incoming.timer;
-    if (timer != null && await repositories.timer.get() == null) {
-      final tracker = await repositories.trackers.get(timer.trackerId);
-      final usable =
-          tracker != null &&
-          !tracker.isDeleted &&
-          !tracker.isArchived &&
-          (tracker.field(timer.fieldId)?.type.isTimed ?? false);
-      if (usable) await repositories.timer.save(timer);
-    }
-
+    int sum(int Function(MergeResult<StoredRecord> result) count) =>
+        results.fold(0, (total, result) => total + count(result));
     return ImportSummary(
-      added: categories.added + trackers.added + entries.added,
-      updated: categories.updated + trackers.updated + entries.updated,
-      kept: categories.kept + trackers.kept + entries.kept,
+      added: sum((result) => result.added),
+      updated: sum((result) => result.updated),
+      kept: sum((result) => result.kept),
       orphanEntries: incoming.entries.length - placeable.length,
       settings: incoming.settings,
     );
   }
+
+  static Future<MergeResult<T>> _merge<T extends StoredRecord>(
+    RecordRepository<T> repository,
+    List<T> incoming,
+  ) async {
+    final result = mergeById(await repository.all(includeDeleted: true), incoming);
+    if (result.toWrite.isNotEmpty) await repository.saveAll(result.toWrite);
+    return result;
+  }
+
+  /// Merges series and exceptions in one transaction, so that the agenda
+  /// never shows an occurrence without its change.
+  Future<List<MergeResult<StoredRecord>>> _mergeAgenda(
+    List<AppointmentSeries> series,
+    List<AppointmentException> exceptions,
+  ) async {
+    final agenda = _context.repositories.agenda;
+    final storedSeries = await agenda.series.all(includeDeleted: true);
+    final known = <String>{
+      for (final record in storedSeries) record.id,
+      for (final record in series) record.id,
+    };
+    final mergedSeries = mergeById(storedSeries, series);
+    final mergedExceptions = mergeById(
+      await agenda.exceptions.all(includeDeleted: true),
+      exceptions.where((exception) => known.contains(exception.seriesId)),
+    );
+    if (mergedSeries.toWrite.isNotEmpty || mergedExceptions.toWrite.isNotEmpty) {
+      await agenda.saveTogether(series: mergedSeries.toWrite, exceptions: mergedExceptions.toWrite);
+    }
+    return <MergeResult<StoredRecord>>[mergedSeries, mergedExceptions];
+  }
+
+  /// The records of [incoming] whose owner is stored. The owners in the file
+  /// have been merged by then.
+  static Future<List<T>> _placeable<T extends StoredRecord>(
+    List<T> incoming,
+    String Function(T record) ownerOf,
+    RecordRepository<StoredRecord> owners,
+  ) async {
+    final known = <String>{for (final owner in await owners.all(includeDeleted: true)) owner.id};
+    return <T>[
+      for (final record in incoming)
+        if (known.contains(ownerOf(record))) record,
+    ];
+  }
+
+  /// One timer runs at a time, whether of a tracker or of a task.
+  Future<void> _takeTimer(TimerState? timer, TaskTimer? taskTimer) =>
+      _context.inLane(ServiceLane.timer, () async {
+        final repositories = _context.repositories;
+        if (await repositories.timer.get() != null) return;
+        if (await repositories.tasks.timer.get() != null) return;
+        if (timer != null) {
+          final tracker = await repositories.trackers.get(timer.trackerId);
+          final usable =
+              tracker != null &&
+              !tracker.isDeleted &&
+              !tracker.isArchived &&
+              (tracker.field(timer.fieldId)?.type.isTimed ?? false);
+          if (usable) return repositories.timer.save(timer);
+        }
+        if (taskTimer != null) {
+          final task = await repositories.tasks.tasks.get(taskTimer.taskId);
+          if (task != null && task.isOpen) await repositories.tasks.timer.save(taskTimer);
+        }
+      });
 }

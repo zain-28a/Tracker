@@ -12,18 +12,9 @@ import '../services/timer_service.dart';
 import '../services/undo_token.dart';
 import 'task_lane.dart';
 import 'task_repositories.dart';
+import 'task_timer_busy.dart';
 
-/// Thrown by [TaskTimerService.start] when another task is being timed.
-class TaskTimerBusyException implements Exception {
-  /// Creates the error; [live] is the timer in the way.
-  const TaskTimerBusyException(this.live);
-
-  /// The timer that is already running or paused.
-  final TaskTimer live;
-
-  @override
-  String toString() => 'TaskTimerBusyException: a timer is live for task ${live.taskId}';
-}
+export 'task_timer_busy.dart';
 
 /// The use cases on the live task timer and on the sessions it leaves.
 /// Watch it with `TaskRepositories.timer.watch()` and show

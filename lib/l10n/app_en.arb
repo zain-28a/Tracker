@@ -784,6 +784,58 @@
       }
     }
   },
+  "backupTasks": "Tasks",
+  "@backupTasks": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupTaskLists": "Task lists",
+  "@backupTaskLists": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupTaskSessions": "Time spent on tasks",
+  "@backupTaskSessions": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupAppointments": "Appointments",
+  "@backupAppointments": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupAppointmentChanges": "Changed dates of repeating appointments",
+  "@backupAppointmentChanges": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupNotes": "Notes",
+  "@backupNotes": {
+    "description": "A kind of record in the import summary."
+  },
+  "backupNoteFolders": "Note folders",
+  "@backupNoteFolders": {
+    "description": "A kind of record in the import summary."
+  },
+  "settingsDeletedTask": "Task",
+  "@settingsDeletedTask": {
+    "description": "Says what a row of the recently deleted list was."
+  },
+  "settingsDeletedTaskList": "Task list",
+  "@settingsDeletedTaskList": {
+    "description": "Says what a row of the recently deleted list was."
+  },
+  "settingsDeletedAppointment": "Appointment",
+  "@settingsDeletedAppointment": {
+    "description": "Says what a row of the recently deleted list was."
+  },
+  "settingsDeletedNote": "Note",
+  "@settingsDeletedNote": {
+    "description": "Says what a row of the recently deleted list was."
+  },
+  "settingsDeletedNoteFolder": "Note folder",
+  "@settingsDeletedNoteFolder": {
+    "description": "Says what a row of the recently deleted list was."
+  },
+  "settingsDeletedUntitled": "Untitled",
+  "@settingsDeletedUntitled": {
+    "description": "Stands for the name of a deleted note without words."
+  },
   "settingsSectionGeneral": "General",
   "settingsSectionFeel": "Look and feel",
   "settingsSectionData": "Your data",
