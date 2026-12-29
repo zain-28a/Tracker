@@ -1,0 +1,166 @@
+{
+  "app": "disciline",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-10T12:00:00.000Z",
+  "categories": [],
+  "trackers": [],
+  "entries": [],
+  "taskLists": [],
+  "tasks": [],
+  "taskSessions": [],
+  "appointments": [],
+  "appointmentExceptions": [],
+  "noteFolders": [
+    {
+      "id": "id-1",
+      "name": "الجامعة",
+      "sortOrder": 0,
+      "createdAt": "2026-12-10T12:00:00.000Z",
+      "updatedAt": "2026-12-10T12:00:00.000Z",
+      "deletedAt": null
+    }
+  ],
+  "notes": [
+    {
+      "id": "id-2",
+      "title": "الخلية النباتية",
+      "blocks": [
+        {
+          "id": "t1",
+          "type": "text",
+          "style": "paragraph",
+          "content": {
+            "text": "يمنح الجدار cell wall الخلية شكلها",
+            "marks": [
+              {
+                "type": "bold",
+                "start": 5,
+                "end": 11
+              },
+              {
+                "type": "highlight",
+                "start": 12,
+                "end": 21
+              }
+            ]
+          }
+        },
+        {
+          "id": "t2",
+          "type": "text",
+          "style": "heading",
+          "content": {
+            "text": "Review"
+          }
+        },
+        {
+          "id": "t3",
+          "type": "text",
+          "style": "numbered",
+          "content": {
+            "text": "one"
+          }
+        },
+        {
+          "id": "c1",
+          "type": "checklist",
+          "items": [
+            {
+              "id": "i1",
+              "content": {
+                "text": "item i1"
+              },
+              "done": true
+            },
+            {
+              "id": "i2",
+              "content": {
+                "text": "item i2"
+              },
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "p1",
+          "type": "image",
+          "imageId": "picture-1",
+          "width": 40,
+          "height": 24,
+          "caption": "old"
+        },
+        {
+          "id": "k1",
+          "type": "ink",
+          "drawing": {
+            "v": 1,
+            "w": 400.0,
+            "h": 384.0,
+            "bg": "plain",
+            "s": [
+              {
+                "t": "p",
+                "c": 4294967295,
+                "w": 6.0,
+                "d": "gyBg9DgwMA"
+              }
+            ]
+          }
+        }
+      ],
+      "page": {
+        "paper": "light",
+        "template": "ruled"
+      },
+      "folderId": "id-1",
+      "tags": [
+        "أحياء"
+      ],
+      "links": [],
+      "color": null,
+      "pinned": false,
+      "archivedAt": null,
+      "createdAt": "2026-12-10T12:00:00.000Z",
+      "updatedAt": "2026-12-10T12:00:00.000Z",
+      "editedAt": "2026-12-10T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-4",
+      "title": "",
+      "blocks": [
+        {
+          "id": "k2",
+          "type": "ink",
+          "drawing": {
+            "v": 1,
+            "w": 400.0,
+            "h": 384.0,
+            "bg": "plain",
+            "s": [
+              {
+                "t": "p",
+                "c": 4294967295,
+                "w": 6.0,
+                "d": "gyBw+BgwMA"
+              }
+            ]
+          }
+        }
+      ],
+      "folderId": null,
+      "tags": [],
+      "links": [],
+      "color": null,
+      "pinned": false,
+      "archivedAt": null,
+      "createdAt": "2026-12-10T12:00:00.000Z",
+      "updatedAt": "2026-12-10T12:00:00.000Z",
+      "editedAt": "2026-12-10T12:00:00.000Z",
+      "deletedAt": null
+    }
+  ],
+  "timer": null,
+  "taskTimer": null,
+  "settings": null
+}

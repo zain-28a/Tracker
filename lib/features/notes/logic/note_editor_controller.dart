@@ -159,7 +159,9 @@ class NoteEditorController extends ChangeNotifier {
           InkBlock(:final id) => <SheetItem>[
             SheetItem(id, estimate: _heightOf(block), holdsInk: false),
           ],
-          ImageBlock(:final id) => <SheetItem>[SheetItem(id, estimate: 200)],
+          final ImageBlock image => <SheetItem>[
+            SheetItem(image.id, estimate: 16 + 360 * image.share / image.aspectRatio),
+          ],
         },
     ];
     if (before.isNotEmpty) over.reattach(before);
@@ -249,7 +251,9 @@ class NoteEditorController extends ChangeNotifier {
   }
 
   void _focusMoved(NoteLine line) {
-    if (_disposed || !line.focus.hasFocus || _current == line.id) return;
+    if (_disposed || !line.focus.hasFocus) return;
+    _chosenPicture.value = null;
+    if (_current == line.id) return;
     _current = line.id;
     _chosen = null;
     _typing = null;
@@ -427,13 +431,19 @@ class NoteEditorController extends ChangeNotifier {
     if (edit == null) {
       // At the top the caret goes on into the title; an empty line below a
       // drawing just goes.
-      if (_document.blocks.first.id == place.blockId) {
+      final index = _document.indexOf(place.blockId);
+      if (index == 0) {
         focus(NoteLine.title);
-      } else if (place.text.isEmpty) {
+        return;
+      }
+      final above = _document.blocks[index - 1];
+      if (place.text.isEmpty) {
         _record();
         _document = _document.without(place.blockId);
         _changed();
       }
+      // A second Backspace then deletes it.
+      if (above is ImageBlock) choosePicture(above.id);
       return;
     }
     _record();
@@ -591,6 +601,82 @@ class NoteEditorController extends ChangeNotifier {
     return (start == end ? text : text.substring(start, end)).trim();
   }
 
+  // Pictures.
+
+  final ValueNotifier<String?> _chosenPicture = ValueNotifier<String?>(null);
+
+  /// The block of the picture that was tapped, or `null`.
+  ValueListenable<String?> get chosenPicture => _chosenPicture;
+
+  /// Chooses the picture [id], or none.
+  void choosePicture(String? id) {
+    if (id != null) {
+      for (final line in _lines.values) {
+        if (line.focus.hasFocus) line.focus.unfocus();
+      }
+    }
+    _chosenPicture.value = id;
+  }
+
+  /// Puts [images] below the line with the caret, or at the end. Their files are
+  /// already kept.
+  void insertPictures(List<ImageBlock> images) {
+    if (images.isEmpty) return;
+    _record();
+    final current = currentBlock;
+    final blocks = <NoteBlock>[..._document.blocks];
+    var at = current == null ? blocks.length : blocks.indexOf(current) + 1;
+    if (current == null && blocks.last is InkBlock && blocks.last.isBlank) at--;
+    if (current is TextBlock && current.isBlank && current.style == TextBlockStyle.paragraph) {
+      // The empty line moves on below the pictures.
+      at--;
+    }
+    blocks.insertAll(at, images);
+    // There is always a line to go on writing in.
+    if (at + images.length == blocks.length) blocks.add(TextBlock(_app.ids.newId()));
+    _document = NoteDocument(blocks);
+    _changed();
+  }
+
+  /// Shows the picture [id] over another part of the width. The ink on it grows
+  /// and shrinks with it.
+  void resizePicture(String id, double share) {
+    final block = _document.block(id);
+    if (block is! ImageBlock || block.share == share) return;
+    _record();
+    final next = block.withShare(share);
+    over.resizeOn(id, next.share / block.share);
+    _document = _document.withBlock(next);
+    _changed();
+  }
+
+  /// Whether the picture [id] can go further up or down.
+  bool canMovePicture(String id, {required bool up}) {
+    final index = _document.indexOf(id);
+    return up ? index > 0 : index >= 0 && index < _document.blocks.length - 1;
+  }
+
+  /// Moves the picture [id] past the block above or below it.
+  void movePicture(String id, {required bool up}) {
+    if (!canMovePicture(id, up: up)) return;
+    _record();
+    final index = _document.indexOf(id);
+    _document = _document.moving(id, up ? index - 1 : index + 1);
+    _changed();
+  }
+
+  /// Takes the picture [id] out of the note.
+  void removePicture(String id) {
+    if (_document.indexOf(id) < 0) return;
+    _record();
+    _chosenPicture.value = null;
+    _document = _document.without(id);
+    if (_document.blocks.isEmpty) {
+      _document = NoteDocument(<NoteBlock>[TextBlock(_app.ids.newId())]);
+    }
+    _changed();
+  }
+
   // Drawing.
 
   /// The drawing of [block].
@@ -657,6 +743,7 @@ class NoteEditorController extends ChangeNotifier {
       );
       pad.growTo((inked == 0 ? 0 : inked + InkPad.heightStep) + room);
     }
+    _chosenPicture.value = null;
     tools.isDrawing = true;
     notifyListeners();
   }
@@ -838,6 +925,8 @@ class NoteEditorController extends ChangeNotifier {
   }
 
   void _dropLostLines() {
+    final picture = _chosenPicture.value;
+    if (picture != null && _document.block(picture) == null) _chosenPicture.value = null;
     final lost = <NoteLine>[
       for (final line in _lines.values)
         if (_placeOf(line.id) == null) line,
@@ -971,6 +1060,7 @@ class NoteEditorController extends ChangeNotifier {
     over.dispose();
     _caret.dispose();
     _chosenInk.dispose();
+    _chosenPicture.dispose();
     for (final line in _lines.values) {
       line.dispose();
     }

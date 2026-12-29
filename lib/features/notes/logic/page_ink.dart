@@ -239,6 +239,23 @@ class PageInk {
     ]);
   }
 
+  /// What [id] shows has become [scale] times as large, around the middle of
+  /// its upper edge: so do the strokes on it.
+  void resizeOn(String id, double scale) {
+    final top = lines.tops[id];
+    if (top == null || !strokes.any((stroke) => stroke.anchor == id)) return;
+    final pivot = Offset(InkDocument.defaultPageWidth / 2, top * InkStroke.quantum + pictureGap);
+    ink.replaceStrokes(<InkStroke>[
+      for (final stroke in _current)
+        stroke.anchor == id
+            ? stroke.transformed(scale: scale, pivot: pivot).anchoredTo(id, top)
+            : stroke,
+    ]);
+  }
+
+  /// The space above a picture.
+  static const double pictureGap = 8;
+
   /// The end of the line [from] has become the line [to] below it. What was
   /// drawn on that part goes with it, once both have been laid out.
   void part(String from, String to) {

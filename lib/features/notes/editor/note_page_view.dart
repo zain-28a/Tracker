@@ -14,7 +14,6 @@ import '../../../core/motion/app_springs.dart';
 import '../../../core/motion/motion_policy.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../domain/notes/note.dart';
 import '../../../domain/notes/note_block.dart';
 import '../../../ui/controls/controls.dart';
@@ -26,6 +25,8 @@ import '../../entry/entry_text.dart';
 import '../../planning/form_page.dart' show dismissToastOnOpen;
 import '../../trackers/editor/widgets/reveal.dart';
 import '../../trackers/library/tracker_row.dart' show actionIcon;
+import '../images/image_intake.dart';
+import '../images/image_source.dart';
 import '../logic/ink_pad.dart';
 import '../logic/line_controller.dart';
 import '../logic/note_actions.dart';
@@ -39,6 +40,7 @@ import 'ink_area.dart';
 import 'line_field.dart';
 import 'note_facts.dart';
 import 'page_sheet.dart';
+import 'picture_area.dart';
 import 'tool_bar.dart';
 
 /// What stands on the sheet, from the top.
@@ -138,6 +140,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     _scroll.addListener(_follow);
     _note.lines.canvas = _overBox;
     _note.tools.addListener(_followTools);
+    _note.chosenPicture.addListener(_followPicture);
     if (widget.draws) _note.startDrawing();
   }
 
@@ -326,7 +329,8 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
 
   /// The keys while the pen is in hand, when no line has the focus.
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent || !_note.tools.isDrawing) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (!_note.tools.isDrawing) return _handlePictureKey(event);
     final keys = HardwareKeyboard.instance;
     final chosen = _note.chosenInk.value;
     final act = keys.isControlPressed || keys.isMetaPressed
@@ -347,6 +351,87 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     if (act == null) return KeyEventResult.ignored;
     act();
     return KeyEventResult.handled;
+  }
+
+  /// The keys while a picture is chosen.
+  KeyEventResult _handlePictureKey(KeyEvent event) {
+    final picture = _note.chosenPicture.value;
+    if (picture == null) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.keyZ when keys.isControlPressed || keys.isMetaPressed:
+        keys.isShiftPressed ? _note.redo() : _note.undo();
+      case LogicalKeyboardKey.delete || LogicalKeyboardKey.backspace:
+        _note.removePicture(picture);
+      case LogicalKeyboardKey.escape:
+        _note.choosePicture(null);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  void _followPicture() {
+    if (_note.chosenPicture.value != null) _keys.requestFocus();
+  }
+
+  /// Lets the user choose pictures, keeps them and puts them into the note.
+  Future<void> _addPictures() async {
+    final l10n = context.l10n;
+    final toasts = UndoToastHost.of(context);
+    final images = <ImageBlock>[];
+    var failed = 0;
+    List<Uint8List> files;
+    try {
+      files = await NoteImageSource.current.pick();
+    } on Exception {
+      files = const <Uint8List>[];
+      failed++;
+    }
+    for (final file in files) {
+      final taken = await ImageIntake.take(file);
+      if (taken == null) {
+        failed++;
+        continue;
+      }
+      final id = _app.ids.newId();
+      try {
+        await _app.noteImages.write(id, taken.bytes);
+      } on Object {
+        // No room left on the device.
+        failed++;
+        continue;
+      }
+      images.add(
+        ImageBlock(
+          _app.ids.newId(),
+          imageId: id,
+          width: taken.width,
+          height: taken.height,
+          share: _shareFor(taken),
+        ),
+      );
+    }
+    if (!mounted) return;
+    _note.insertPictures(images);
+    if (images.isNotEmpty) _app.feedback.play(FeedbackToken.success);
+    if (failed > 0) {
+      _app.feedback.play(FeedbackToken.error);
+      toasts.show(
+        UndoToastData(
+          message: l10n.notesPictureFailed(failed),
+          undoLabel: l10n.notesPictureRetry,
+          onUndo: () => mounted ? unawaited(_addPictures()) : null,
+        ),
+      );
+    }
+  }
+
+  /// The part of the width a new picture takes: all of it, unless it would then
+  /// be taller than about half a page, or larger than it is.
+  static double _shareFor(TakenImage image) {
+    const room = PaperLook.sheetUnits - NoteLineField.margin * 2, tallest = 400;
+    return math.min(math.min(1, tallest * image.width / image.height / room), image.width / room);
   }
 
   bool _wasDrawing = false;
@@ -567,6 +652,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
           onType: _type,
           onMakeTask: () => unawaited(_makeTask()),
           onPasteInk: _pasteInk,
+          onAddPictures: () => unawaited(_addPictures()),
         ),
       ],
     ),
@@ -694,16 +780,9 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
           onZoomed: (ink, zoomed) => setState(() => _zoomed = zoomed ? ink : null),
         );
       case _Image(:final block):
-        final look = PaperLook.of(_note.page);
         return WholeLines(
           step: step,
-          child: Padding(
-            padding: const EdgeInsets.all(NoteLineField.margin),
-            child: Text(
-              block.caption.isEmpty ? l10n.notesPictureMissing : block.caption,
-              style: AppText.body.copyWith(color: look.soft),
-            ),
-          ),
+          child: PictureArea(note: _note, block: block, width: sheet),
         );
     }
   }

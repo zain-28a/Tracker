@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import '../agenda/appointment.dart';
 import '../models/category.dart';
@@ -56,21 +57,23 @@ class ImportException implements Exception {
 /// The document is one object:
 ///
 /// ```json
-/// { "app": "disciline", "schemaVersion": 2, "exportedAt": "...Z",
+/// { "app": "disciline", "schemaVersion": 3, "exportedAt": "...Z",
 ///   "trackers": [...], "categories": [...], "entries": [...],
 ///   "taskLists": [...], "tasks": [...], "taskSessions": [...],
 ///   "appointments": [...], "appointmentExceptions": [...],
 ///   "noteFolders": [...], "notes": [...],
+///   "noteImages": [{ "id": "...", "data": "<base64>" }],
 ///   "timer": {...} | null, "taskTimer": {...} | null, "settings": {...} | null }
 /// ```
 ///
 /// Each record is written exactly as it is stored. A file with a higher
 /// `schemaVersion` than [schemaVersion] is refused, so an older app never
 /// drops what it does not know. Older files are read as they are: version 1
-/// had no tasks, appointments or notes, and a list that is absent is empty.
+/// had no tasks, appointments or notes, version 2 no pictures in notes and no
+/// ink over their text, and a list that is absent is empty.
 abstract final class ExportCodec {
   /// The version this app writes.
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
 
   /// The value of the `app` key, which marks the file as ours.
   static const String appId = 'disciline';
@@ -92,6 +95,10 @@ abstract final class ExportCodec {
     ],
     'noteFolders': <Object?>[for (final record in bundle.noteFolders) record.toJson()],
     'notes': <Object?>[for (final record in bundle.notes) record.toJson()],
+    'noteImages': <Object?>[
+      for (final MapEntry(key: id, value: bytes) in bundle.noteImages.entries)
+        <String, Object?>{'id': id, 'data': base64Encode(bytes)},
+    ],
     'timer': bundle.timer?.toJson(),
     'taskTimer': bundle.taskTimer?.toJson(),
     'settings': bundle.settings,
@@ -155,6 +162,7 @@ abstract final class ExportCodec {
         ),
         noteFolders: _unique(json.list('noteFolders', NoteFolder.fromJson), 'noteFolders'),
         notes: _unique(json.list('notes', Note.fromJson), 'notes'),
+        noteImages: _images(json),
         timer: timer == null ? null : TimerState.fromJson(timer, r'$.timer'),
         taskTimer: taskTimer == null ? null : TaskTimer.fromJson(taskTimer, r'$.taskTimer'),
         settings: settings,
@@ -162,6 +170,20 @@ abstract final class ExportCodec {
     } on ModelFormatException catch (error) {
       throw ImportException(ImportErrorCode.invalidRecord, error.message, path: error.path);
     }
+  }
+
+  static Map<String, Uint8List> _images(JsonReader json) {
+    final images = <String, Uint8List>{};
+    for (final (id, bytes) in json.objects('noteImages', (image) {
+      try {
+        return (image.string('id'), base64Decode(image.string('data')));
+      } on FormatException {
+        throw ModelFormatException('${image.path}.data', 'is not base64');
+      }
+    })) {
+      images[id] = bytes;
+    }
+    return images;
   }
 
   static List<T> _unique<T extends StoredRecord>(List<T> records, String key) {
