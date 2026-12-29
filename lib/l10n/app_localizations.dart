@@ -3255,6 +3255,18 @@ abstract class AppLocalizations {
   /// **'Open the timer: {name}'**
   String shellOpenTimer(String name);
 
+  /// No description provided for @streakUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day in a row} other{days in a row}}'**
+  String streakUnit(int count);
+
+  /// No description provided for @streakAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {count} days in a row'**
+  String streakAnnounce(String name, int count);
+
   /// No description provided for @tasksNew.
   ///
   /// In en, this message translates to:

@@ -2075,6 +2075,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String streakUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days in a row',
+      one: 'day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakAnnounce(String name, int count) {
+    return '$name: $count days in a row';
+  }
+
+  @override
   String get tasksNew => 'New task';
 
   @override
