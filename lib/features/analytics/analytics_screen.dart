@@ -56,10 +56,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           builder: (context, constraints) => Padding(
             padding: ShellMetrics.scrollPadding(context, constraints.maxWidth),
             child: Center(
-              child: EmptyState(
-                message: context.l10n.analyticsEmpty,
-                actionLabel: context.l10n.analyticsCreateTracker,
-                onAction: _createTracker,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SingleChildScrollView(
+                  child: DepthTile(
+                    hero: true,
+                    child: EmptyState(
+                      glowing: true,
+                      message: context.l10n.analyticsEmpty,
+                      actionLabel: context.l10n.analyticsCreateTracker,
+                      onAction: _createTracker,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

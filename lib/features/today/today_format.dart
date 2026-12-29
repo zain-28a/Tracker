@@ -55,6 +55,10 @@ class TodayFormat {
     );
   }
 
+  /// A day of the week in one letter.
+  String weekday(LogicalDate date) =>
+      DateFormat('EEEEE', _locale).format(DateTime(date.year, date.month, date.day));
+
   /// The change from yesterday, in whole percentage points as shown.
   String delta(int points) {
     if (points == 0) return _l10n.todaySameAsYesterday;
@@ -124,6 +128,32 @@ class TodayFormat {
     String withUnit(double value) {
       final digits = AppFormat.ltr(write(value));
       return suffix == null ? digits : '$digits $suffix';
+    }
+
+    // Hours and minutes would show a session under a minute as nothing at all.
+    final isTime = item.tracker.primaryField!.type.isTimed;
+    if (isTime && total != null && total > 0 && total < 60) {
+      return RowReading(
+        note:
+            state ??
+            switch (goal.type) {
+              GoalType.none => null,
+              GoalType.atLeast => _l10n.todayAtLeast(withUnit(goal.lower!)),
+              GoalType.atMost => _l10n.todayLimit(withUnit(goal.upper!)),
+              GoalType.between => _l10n.todayBetween(
+                AppFormat.ltr(write(goal.lower!)),
+                withUnit(goal.upper!),
+              ),
+            },
+        amount: total,
+        figure: '${total.round()}',
+        unit: _l10n.unitSecondShort,
+        progress: switch (goal.type) {
+          GoalType.none => null,
+          GoalType.atMost => goal.upper! <= 0 ? 1 : total / goal.upper!,
+          _ => item.result.rawScore ?? 0,
+        },
+      );
     }
 
     switch (goal.type) {

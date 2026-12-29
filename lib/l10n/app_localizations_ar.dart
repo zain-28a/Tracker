@@ -1118,6 +1118,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayEmptyMessage => 'تتبّع ما يهمك، بالحقول التي تختارها.';
 
   @override
+  String get todayWelcomeTitle => 'يومك على خط واحد';
+
+  @override
   String get todayCreateFirst => 'أنشئ متتبعك الأول';
 
   @override
@@ -1214,6 +1217,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorTemplatesTitle => 'ابدأ من مثال، أو املأ الحقول بنفسك';
+
+  @override
+  String get editorExamples => 'أو ابدأ من مثال وعدّله كما تريد';
 
   @override
   String editorTemplateApplied(String name) {
@@ -1789,15 +1795,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorPadPoint => 'الفاصلة العشرية';
 
   @override
-  String get editorWheelHours => 'الساعات';
-
-  @override
-  String get editorWheelMinutes => 'الدقائق';
-
-  @override
-  String get editorWheelPeriod => 'صباحًا أو مساءً';
-
-  @override
   String get trackersNew => 'متتبع جديد';
 
   @override
@@ -2045,7 +2042,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String trackersWeekdayShort(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
-      'd1': 'الإثنين',
+      'd1': 'الاثنين',
       'd2': 'الثلاثاء',
       'd3': 'الأربعاء',
       'd4': 'الخميس',

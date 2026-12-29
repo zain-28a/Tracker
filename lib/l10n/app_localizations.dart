@@ -1671,6 +1671,12 @@ abstract class AppLocalizations {
   /// **'Track what matters to you, with the fields you choose.'**
   String get todayEmptyMessage;
 
+  /// Heading of Today before the first tracker exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day, on one line'**
+  String get todayWelcomeTitle;
+
   /// Button under todayEmptyMessage.
   ///
   /// In en, this message translates to:
@@ -1826,6 +1832,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start from an example, or fill it in yourself'**
   String get editorTemplatesTitle;
+
+  /// Caption above example trackers; choosing one opens the form filled in.
+  ///
+  /// In en, this message translates to:
+  /// **'Or start from an example and make it yours'**
+  String get editorExamples;
 
   /// Toast after an example overwrote edits.
   ///
@@ -2558,24 +2570,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decimal point'**
   String get editorPadPoint;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Hours'**
-  String get editorWheelHours;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes'**
-  String get editorWheelMinutes;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Morning or evening'**
-  String get editorWheelPeriod;
 
   /// Button: create a tracker.
   ///
