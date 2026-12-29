@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../../../../core/theme/app_metrics.dart';
@@ -22,7 +24,15 @@ class MarkSection {
 /// all have known heights, so any section can be jumped to at once.
 class MarkGrid extends StatelessWidget {
   /// Creates the grid. It scrolls with the sheet around it.
-  const MarkGrid({super.key, required this.sections, required this.columns});
+  const MarkGrid({
+    super.key,
+    required this.sections,
+    required this.columns,
+    this.lastReachesTop = false,
+  });
+
+  /// Whether the last section can be scrolled up to the top, like the others.
+  final bool lastReachesTop;
 
   /// The sections, top to bottom.
   final List<MarkSection> sections;
@@ -57,6 +67,17 @@ class MarkGrid extends StatelessWidget {
         for (var i = 0; i < section.count; i += columns) (section, i),
       ],
     ];
+    return LayoutBuilder(
+      builder: (context, constraints) => _list(
+        rows,
+        !lastReachesTop || sections.isEmpty
+            ? AppSpacing.xl
+            : math.max(AppSpacing.xl, constraints.maxHeight - _heightOf(sections.last, columns)),
+      ),
+    );
+  }
+
+  Widget _list(List<(MarkSection, int)> rows, double room) {
     return CustomScrollView(
       primary: true,
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -79,7 +100,7 @@ class MarkGrid extends StatelessWidget {
             );
           },
         ),
-        const SliverPadding(padding: EdgeInsets.only(bottom: AppSpacing.xl)),
+        SliverPadding(padding: EdgeInsets.only(bottom: room)),
       ],
     );
   }

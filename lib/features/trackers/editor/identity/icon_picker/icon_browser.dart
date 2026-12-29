@@ -68,11 +68,17 @@ class _IconBrowserState extends State<IconBrowser> {
     _ => false,
   };
 
-  /// The group at the top of the list.
-  IconGroup? _current;
+  /// The group at the top of the list, or the one being travelled to.
+  late IconGroup? _current = _leading == 0 ? IconGroup.values.first : null;
 
-  /// The group being travelled to, whose chip is lit until it is reached.
-  IconGroup? _heading;
+  /// Whether the list is moving by itself, when what passes lights nothing.
+  bool _travelling = false;
+
+  /// Counts the travels, so that one cut short does not end the next.
+  int _travel = 0;
+
+  /// Where the groups were left when a search began.
+  double _left = 0;
 
   @override
   void dispose() {
@@ -146,27 +152,49 @@ class _IconBrowserState extends State<IconBrowser> {
 
   void _goTo(IconGroup group, List<MarkSection> sections, int columns) {
     final position = PrimaryScrollController.of(context).position;
-    final offset = math.min(
-      MarkGrid.offsetOf(sections, _leading + group.index, columns),
-      position.maxScrollExtent,
-    );
+    final offset = MarkGrid.offsetOf(sections, _leading + group.index, columns);
+    final travel = ++_travel;
+    // Set before anything moves: the jump below reports itself too.
+    _travelling = true;
     _light(group);
+    void arrived() {
+      if (travel == _travel) _travelling = false;
+    }
+
     if (!MotionPolicy.of(context).allowsSpatial) {
       position.jumpTo(offset);
+      arrived();
       return;
     }
     // From far away only the last stretch is travelled.
     const reach = 700.0;
     final distance = offset - position.pixels;
     if (distance.abs() > reach) position.jumpTo(offset - reach * distance.sign);
-    _heading = group;
     position
         .animateTo(offset, duration: AppDurations.page, curve: Curves.easeOutCubic)
-        .whenComplete(() => _heading = null);
+        .whenComplete(arrived);
+  }
+
+  /// A search starts its results at the top, and ending it goes back to where
+  /// the groups were left.
+  void _onQuery(bool wasSearching) {
+    final scroll = PrimaryScrollController.of(context);
+    final searching = _query.text.trim().isNotEmpty;
+    // With nothing found there is no list to move.
+    if (!wasSearching && scroll.hasClients) _left = scroll.offset;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scroll.hasClients) return;
+      _travel++;
+      _travelling = true;
+      scroll.jumpTo(searching ? 0 : math.min(_left, scroll.position.maxScrollExtent));
+      _travelling = false;
+    });
   }
 
   bool _onScroll(ScrollNotification scroll, List<MarkSection> sections, int columns) {
-    if (scroll.metrics.axis != Axis.vertical || _heading != null) return false;
+    if (scroll.metrics.axis != Axis.vertical || _travelling) return false;
+    if (_query.text.trim().isNotEmpty) return false;
     IconGroup? current;
     for (final group in IconGroup.values) {
       final top = MarkGrid.offsetOf(sections, _leading + group.index, columns);
@@ -212,7 +240,10 @@ class _IconBrowserState extends State<IconBrowser> {
                     hint: l10n.editorIconSearch,
                     controller: _query,
                     textInputAction: TextInputAction.search,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) {
+                      // `searching` is still as the list on screen has it.
+                      _onQuery(searching);
+                    },
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -223,8 +254,10 @@ class _IconBrowserState extends State<IconBrowser> {
                 ),
               ],
             ),
-            if (!searching)
-              SingleChildScrollView(
+            // Kept while searching, so it comes back where it was.
+            Offstage(
+              offstage: searching,
+              child: SingleChildScrollView(
                 controller: _chips,
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
@@ -243,14 +276,19 @@ class _IconBrowserState extends State<IconBrowser> {
                   ],
                 ),
               ),
+            ),
             Expanded(
               child: searching && found.isEmpty
                   ? const _NothingFound()
                   : ClipRect(
                       child: NotificationListener<ScrollNotification>(
-                        onNotification: (scroll) =>
-                            !searching && _onScroll(scroll, sections, columns),
-                        child: MarkGrid(sections: sections, columns: columns),
+                        onNotification: (scroll) => _onScroll(scroll, sections, columns),
+                        child: MarkGrid(
+                          sections: sections,
+                          columns: columns,
+                          // So that the chip of the last group can be reached.
+                          lastReachesTop: !searching,
+                        ),
                       ),
                     ),
             ),
