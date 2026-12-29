@@ -201,7 +201,8 @@ class TimelineIndex {
   /// When [point] becomes overdue: infinity for one that never does.
   static double overdueAt(TimelinePoint point, LogicalDay logicalDay) {
     if (!point.isTask || point.isDone) return double.infinity;
-    if (!point.allDay) return msOf(point.start);
+    // One with a length is still being done until that is over.
+    if (!point.allDay) return msOf(point.end ?? point.start);
     return msOf(logicalDay.endOf(logicalDay.dateOf(point.start)));
   }
 
