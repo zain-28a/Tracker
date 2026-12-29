@@ -20,6 +20,7 @@ import '../library/library_state.dart';
 import '../library/library_tabs.dart';
 import '../planning/planning_text.dart';
 import '../shell/shell_metrics.dart';
+import '../shell/shell_scope.dart';
 import '../trackers/library/presence_column.dart';
 import '../trackers/library/tracker_row.dart' show actionIcon;
 import 'editor/task_editor_screen.dart';
@@ -102,11 +103,9 @@ class _TasksScreenState extends State<TasksScreen> {
             constraints: const BoxConstraints(maxWidth: _maxWidth),
             child: ListenableBuilder(
               listenable: _controller,
-              builder: (context, _) => PopScope(
-                canPop: !_controller.isSelecting,
-                onPopInvokedWithResult: (didPop, _) {
-                  if (!didPop) _controller.clearSelection();
-                },
+              builder: (context, _) => ShellPlace(
+                name: LibrarySection.tasks,
+                onBack: _controller.isSelecting ? _controller.clearSelection : null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[

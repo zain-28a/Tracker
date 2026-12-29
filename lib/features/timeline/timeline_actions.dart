@@ -138,7 +138,7 @@ class TimelineActions {
       toasts,
       l10n,
       l10n.timelineEstimateToast(EntryText.isolate(task.title), text.duration(estimate)),
-      () => service.save(task),
+      () => service.revert(task),
     );
   }
 

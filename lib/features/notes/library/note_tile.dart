@@ -409,9 +409,9 @@ class _Matched extends StatelessWidget {
 
 /// A note as a quiet row inside another tile: a small sheet, its name and when
 /// it was edited.
-class LastNoteRow extends StatelessWidget {
-  /// Creates the row.
-  const LastNoteRow({super.key, required this.note, required this.onOpen});
+class LinkedNoteRow extends StatelessWidget {
+  /// Creates the row. With [isLast] it is named as the note edited last.
+  const LinkedNoteRow({super.key, required this.note, required this.onOpen, this.isLast = false});
 
   /// The note.
   final Note note;
@@ -419,10 +419,14 @@ class LastNoteRow extends StatelessWidget {
   /// Opens it.
   final NoteOpener onOpen;
 
+  /// Whether the second line says that this is the latest note.
+  final bool isLast;
+
   @override
   Widget build(BuildContext context) {
     final text = NoteText.of(context);
     final heading = text.heading(note);
+    final when = text.when(note.editedAt);
     return _Placed(
       builder: (context, sheet, place) => GroupedRow(
         leading: SizedBox(
@@ -436,7 +440,7 @@ class LastNoteRow extends StatelessWidget {
           ),
         ),
         title: heading,
-        subtitle: text.l10n.notesLastEdited(text.when(note.editedAt)),
+        subtitle: isLast ? text.l10n.notesLastEdited(when) : when,
         showChevron: true,
         onPressed: () => onOpen(place),
       ),

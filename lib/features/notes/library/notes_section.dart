@@ -19,6 +19,7 @@ import '../../../ui/ink/ink.dart';
 import '../../library/library_state.dart';
 import '../../library/library_tabs.dart';
 import '../../shell/shell_metrics.dart';
+import '../../shell/shell_scope.dart';
 import '../editor/tool_icons.dart';
 import '../logic/note_actions.dart';
 import '../logic/note_library_controller.dart';
@@ -103,11 +104,15 @@ class _NotesSectionState extends State<NotesSection> {
         final width = constraints.maxWidth - padding.horizontal;
         return ListenableBuilder(
           listenable: _library,
-          builder: (context, _) => PopScope(
-            canPop: !_library.isSelecting,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) _library.clearSelection();
-            },
+          builder: (context, _) => ShellPlace(
+            name: LibrarySection.notes,
+            onBack: _library.isSelecting
+                ? _library.clearSelection
+                : _library.isSearching
+                ? _clearSearch
+                : _library.shelf != NoteShelf.notes
+                ? () => _library.shelf = NoteShelf.notes
+                : null,
             child: CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: <Widget>[

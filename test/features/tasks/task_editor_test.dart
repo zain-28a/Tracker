@@ -33,6 +33,8 @@ void main() {
       expect(saved.workDate, TaskDate(dec(11)));
       expect(saved.priority, TaskPriority.high);
       expect(saved.subtasks.single.title, 'Outline', reason: 'the empty step is dropped');
+      final toast = l10n.tasksAddedOnToast(l10n.planningTomorrowIn, '').trim();
+      expect(find.textContaining(toast), findsOneWidget);
       await undo(tester, language);
       expect((await readTask(tester, harness, 'Essay')).deletedAt, isNotNull);
     });

@@ -16,7 +16,7 @@
   "timelineDaysLeft": "{count, plural, =1{بقي يوم} =2{بقي يومان} few{بقيت {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}",
   "timelineDaysLate": "{count, plural, =1{متأخرة يومًا} =2{متأخرة يومين} few{متأخرة {count} أيام} many{متأخرة {count} يومًا} other{متأخرة {count} يوم}}",
   "timelineLeft": "بقي {duration}",
-  "timelineLate": "متأخرة {duration}",
+  "timelineLate": "متأخرة بمقدار {duration}",
   "timelineSummary": "{kind}: {title}، {when}",
   "timelineKindLogged": "تسجيل",
   "timelineKindTimer": "مؤقت",

@@ -150,4 +150,30 @@ void main() {
     await change;
     expect(await h.stored.get('a'), isNull);
   });
+
+  group('a restore taken back', () {
+    const daily = Recurrence(unit: RecurrenceUnit.day);
+
+    test('gives a repeating task its next occurrence back', () async {
+      await h.add('a', day: 10, edit: (task) => task.copyWith(recurrence: daily));
+      await h.tasks.delete(<String>['a']);
+      final next = (await h.liveIds()).single;
+      final undo = await h.tasks.restore(<String>['a']);
+      expect(await h.liveIds(), <String>{'a'});
+      await undo.undo();
+      expect(await h.liveIds(), <String>{next});
+      expect((await h.read('a')).isDeleted, isTrue);
+    });
+
+    test('does not bring a series back that was ended', () async {
+      await h.add('a', day: 10, edit: (task) => task.copyWith(recurrence: daily));
+      await h.tasks.delete(<String>['a'], endSeries: true);
+      final deletedAt = (await h.read('a')).deletedAt;
+      h.wait(60);
+      final undo = await h.tasks.restore(<String>['a']);
+      await undo.undo();
+      expect(await h.liveIds(), isEmpty);
+      expect((await h.read('a')).deletedAt, deletedAt, reason: 'its 30 days do not start anew');
+    });
+  });
 }

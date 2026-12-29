@@ -10,6 +10,7 @@ import '../../core/motion/pressable.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
+import '../../data/agenda/appointment_service.dart' show AppointmentValidationException;
 import '../../domain/quick_add/quick_add_token.dart';
 import '../../ui/controls/controls.dart';
 import '../../ui/sheets/app_sheet.dart';
@@ -20,6 +21,7 @@ import '../entry/entry_text.dart';
 import '../planning/planning_text.dart';
 import '../slots/notes_slot.dart';
 import '../tasks/editor/task_editor_screen.dart';
+import '../tasks/logic/task_text.dart';
 import '../trackers/editor/widgets/reveal.dart';
 import 'quick_add_draft.dart';
 import 'quick_add_form.dart';
@@ -350,12 +352,13 @@ Future<void> submitQuickAdd(BuildContext context, QuickAddForm form, BuildContex
   final sheet = AppSheetController.of(context);
   if (form.kind == QuickAddKind.task) {
     final service = app.tasks.tasks;
+    final text = TaskText.of(context);
     final task = form.toTask();
     sheet.close();
     final saved = await service.save(task);
     toasts.show(
       UndoToastData(
-        message: l10n.tasksAddedToast(EntryText.isolate(saved.title)),
+        message: text.added(saved),
         undoLabel: l10n.actionUndo,
         onUndo: () => unawaited(service.delete(<String>[saved.id], endSeries: true)),
       ),
@@ -363,7 +366,16 @@ Future<void> submitQuickAdd(BuildContext context, QuickAddForm form, BuildContex
   } else {
     final appointment = form.toAppointment();
     sheet.close();
-    await AppointmentActions(screen).create(appointment.details, recurrence: appointment.rule);
+    final navigator = Navigator.of(screen, rootNavigator: true);
+    try {
+      await AppointmentActions(screen).create(appointment.details, recurrence: appointment.rule);
+    } on AppointmentValidationException {
+      // Its repetition never falls on a day. The form says so and keeps what
+      // was typed.
+      app.feedback.play(FeedbackToken.error);
+      unawaited(pushPage<void>(navigator, (_) => AppointmentEditorScreen(draft: appointment)));
+      return;
+    }
   }
   app.feedback.play(FeedbackToken.success);
 }

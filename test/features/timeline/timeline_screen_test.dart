@@ -139,6 +139,40 @@ void main() {
     );
   });
 
+  testWidgets('back closes the card first; its own tab leads back to now', (tester) async {
+    final l10n = stringsOf('en');
+    final harness = await openHarness(tester, 'en');
+    await meet(tester, harness);
+    await pumpScreen(tester, harness, const AppShell());
+    await tester.tap(tabNamed(l10n.shellTabTimeline));
+    await settle(tester);
+    final controller = controllerOf(tester);
+
+    await tester.tap(row('Lecture'));
+    await settle(tester);
+    expect(controller.selectedId, isNotNull);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await settle(tester);
+    expect(controller.selectedId, isNull);
+    expect(find.byType(TimelineView).hitTestable(), findsOneWidget, reason: 'still here');
+
+    controller.goTo(DateTime(2026, 8, 3));
+    await settle(tester);
+    bool showsNow() {
+      final (from, to) = controller.visibleRange!;
+      return from.isBefore(harness.clock.time) && to.isAfter(harness.clock.time);
+    }
+
+    expect(showsNow(), isFalse);
+    await tester.tap(tabNamed(l10n.shellTabTimeline));
+    await settle(tester);
+    expect(showsNow(), isTrue);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await settle(tester);
+    expect(find.byType(TimelineView).hitTestable(), findsNothing);
+  });
+
   testWidgets('a repeating one asks how far, and going back moves nothing', (tester) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
