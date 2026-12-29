@@ -11,5 +11,7 @@
   "settingsDeletedAppointment": "موعد",
   "settingsDeletedNote": "ملاحظة",
   "settingsDeletedNoteFolder": "مجلد ملاحظات",
-  "settingsDeletedUntitled": "بلا عنوان"
+  "settingsDeletedUntitled": "بلا عنوان",
+  "backupWeekReviews": "مراجعات الأسابيع",
+  "settingsDeletedWeekReview": "مراجعة أسبوع"
 }

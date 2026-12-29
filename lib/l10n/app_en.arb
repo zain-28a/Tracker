@@ -1486,6 +1486,14 @@
   "@settingsDeletedUntitled": {
     "description": "Stands for the name of a deleted note without words."
   },
+  "backupWeekReviews": "Week reviews",
+  "@backupWeekReviews": {
+    "description": "A kind of record in the import summary."
+  },
+  "settingsDeletedWeekReview": "Week review",
+  "@settingsDeletedWeekReview": {
+    "description": "Says what a row of the recently deleted list was."
+  },
   "settingsSectionGeneral": "General",
   "settingsSectionFeel": "Look and feel",
   "settingsSectionData": "Your data",

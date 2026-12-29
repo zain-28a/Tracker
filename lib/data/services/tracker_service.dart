@@ -1,4 +1,5 @@
 import '../../domain/models/entry.dart';
+import '../../domain/models/goal.dart';
 import '../../domain/models/field.dart';
 import '../../domain/models/scoring_config.dart';
 import '../../domain/models/stored_record.dart';
@@ -62,6 +63,43 @@ class TrackerService {
   /// problems.
   Future<Tracker> save(Tracker tracker) =>
       _context.inLane(ServiceLane.trackers, () => _save(tracker));
+
+  /// Gives the tracker with [id] another goal from tomorrow on. Today keeps
+  /// the one it began with, also for what is still logged today.
+  Future<UndoToken> setGoalFromTomorrow(String id, Goal goal) => _context.inLane(
+    ServiceLane.trackers,
+    () async {
+      final before = await _require(id);
+      final now = _context.now();
+      final next = before.copyWith(goal: goal, updatedAt: now);
+      final issues = next.validate();
+      if (issues.isNotEmpty) throw TrackerValidationException(issues);
+      final trackers = _context.repositories.trackers;
+      await trackers.save(
+        before.isArchived
+            ? next
+            : next.copyWith(
+                history: _withRevision(
+                  before.history,
+                  ConfigRevision(
+                    effectiveFrom: _context.today.next,
+                    config: next.currentConfig(dayStartHour: _context.logicalDay.startHour),
+                  ),
+                ),
+              ),
+      );
+      return UndoToken(
+        () => _context.inLane(ServiceLane.trackers, () async {
+          final current = await _require(id);
+          // Someone changed it again since: that change stands.
+          if (current.goal != goal) return;
+          await trackers.save(
+            current.copyWith(goal: before.goal, history: before.history, updatedAt: _context.now()),
+          );
+        }),
+      );
+    },
+  );
 
   Future<Tracker> _save(Tracker tracker) async {
     final issues = tracker.validate();

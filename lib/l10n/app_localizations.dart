@@ -2475,6 +2475,18 @@ abstract class AppLocalizations {
   /// **'Untitled'**
   String get settingsDeletedUntitled;
 
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Week reviews'**
+  String get backupWeekReviews;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Week review'**
+  String get settingsDeletedWeekReview;
+
   /// No description provided for @settingsSectionGeneral.
   ///
   /// In en, this message translates to:

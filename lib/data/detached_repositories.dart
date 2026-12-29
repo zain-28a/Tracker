@@ -10,7 +10,10 @@ import '../domain/notes/note_folder.dart';
 import '../domain/tasks/tasks.dart';
 import '../domain/timer/timer_state.dart';
 import 'agenda/agenda_repository.dart';
+import '../domain/reports/week_review.dart';
+import '../domain/reports/written_report.dart';
 import 'notes/note_repository.dart';
+import 'reports/report_repositories.dart';
 import 'repositories.dart';
 import 'tasks/task_repositories.dart';
 
@@ -44,6 +47,12 @@ class DetachedRepositories implements Repositories {
 
   @override
   NoteFolderRepository get noteFolders => const _DetachedNoteFolders();
+
+  @override
+  WeekReviewRepository get weekReviews => const _DetachedWeekReviews();
+
+  @override
+  WrittenReportStore get writtenReports => const _DetachedWrittenReports();
 
   @override
   SettingsRepository get settings => const _DetachedSettings();
@@ -310,4 +319,30 @@ class _DetachedNoteFolders extends _DetachedRecords<NoteFolder> implements NoteF
 
   @override
   Future<void> reorder(List<String> orderedIds, DateTime at) async {}
+}
+
+class _DetachedWeekReviews extends _DetachedRecords<WeekReview> implements WeekReviewRepository {
+  const _DetachedWeekReviews();
+
+  @override
+  Stream<List<WeekReview>> watchAll() => _none<WeekReview>();
+
+  @override
+  Future<List<WeekReview>> ofWeek(LogicalDate week) async => <WeekReview>[];
+}
+
+class _DetachedWrittenReports implements WrittenReportStore {
+  const _DetachedWrittenReports();
+
+  @override
+  Future<List<WrittenReport>> all() async => <WrittenReport>[];
+
+  @override
+  Stream<List<WrittenReport>> watchAll() => _none<WrittenReport>();
+
+  @override
+  Future<void> save(WrittenReport report) async {}
+
+  @override
+  Future<void> remove(String key) async {}
 }

@@ -213,7 +213,17 @@ class EntryService {
 
   ScoringConfig _snapshotFor(Tracker tracker, LogicalDate day, List<Entry> logsOfDay) {
     final current = tracker.currentConfig(dayStartHour: _context.logicalDay.startHour);
-    if (!day.isBefore(_context.today)) return current;
+    if (!day.isBefore(_context.today)) {
+      // A goal that starts tomorrow does not score today.
+      final waits =
+          tracker.history.isNotEmpty && tracker.history.last.effectiveFrom.isAfter(_context.today);
+      final now = waits ? tracker.configOn(day) : null;
+      final reads =
+          now != null &&
+          now.primaryFieldId == current.primaryFieldId &&
+          now.primaryFieldType == current.primaryFieldType;
+      return reads ? now : current;
+    }
     Entry? latest;
     for (final entry in logsOfDay) {
       if (entry.snapshot == null) continue;

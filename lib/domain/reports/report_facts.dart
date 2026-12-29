@@ -71,9 +71,13 @@ class ReportFacts {
   /// Days with an entry or a finished task.
   final int activeDays;
 
+  /// Raise it when a phrase is added in the middle of a list or removed, so
+  /// that kept reports, which point at phrases by number, are written again.
+  static const int phrasesVersion = 1;
+
   /// Changes when anything a report could say does.
   late final String fingerprint = stableHash(
-    '$kind $span $activeDays ${facts.map((fact) => fact.signature).join('|')}',
+    '$phrasesVersion $kind $span $activeDays ${facts.map((fact) => fact.signature).join('|')}',
   ).toRadixString(16);
 }
 
@@ -702,7 +706,7 @@ class _Gatherer {
     if (planDays.length >= 3 && share < 0.6) {
       final perDay = meanOf(planDays.map((day) => day.planned.toDouble())).round();
       final finished = meanOf(planDays.map((day) => day.finished.toDouble())).round();
-      if (finished >= 1 && perDay > finished) {
+      if (finished >= 2 && perDay > finished) {
         add(
           FactKind.fewerTasks,
           0.65,
@@ -908,6 +912,8 @@ class _Gatherer {
       add(FactKind.setTime, 0.45, values: <String, FactValue>{'name': name}, trackerId: h.id);
     }
     for (final fact in facts.where((fact) => fact.kind == FactKind.limitOver).toList()) {
+      // A clock time that has passed is not something to stop in time.
+      if (histories.firstWhere((h) => h.id == fact.trackerId).measure != MeasureKind.sum) continue;
       add(
         FactKind.watchLimit,
         0.55,

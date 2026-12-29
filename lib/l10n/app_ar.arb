@@ -397,6 +397,8 @@
   "settingsDeletedNote": "ملاحظة",
   "settingsDeletedNoteFolder": "مجلد ملاحظات",
   "settingsDeletedUntitled": "بلا عنوان",
+  "backupWeekReviews": "مراجعات الأسابيع",
+  "settingsDeletedWeekReview": "مراجعة أسبوع",
   "settingsSectionGeneral": "عام",
   "settingsSectionFeel": "المظهر والإحساس",
   "settingsSectionData": "بياناتك",

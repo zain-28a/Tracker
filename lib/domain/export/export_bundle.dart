@@ -5,6 +5,7 @@ import '../models/json.dart';
 import '../models/tracker.dart';
 import '../notes/note.dart';
 import '../notes/note_folder.dart';
+import '../reports/week_review.dart';
 import '../tasks/tasks.dart';
 import '../timer/timer_state.dart';
 
@@ -25,6 +26,7 @@ class ExportBundle {
     this.appointmentExceptions = const <AppointmentException>[],
     this.noteFolders = const <NoteFolder>[],
     this.notes = const <Note>[],
+    this.weekReviews = const <WeekReview>[],
     this.timer,
     this.taskTimer,
     this.settings,
@@ -63,6 +65,9 @@ class ExportBundle {
   /// Every note, deleted ones included.
   final List<Note> notes;
 
+  /// Every review of a week, deleted ones included.
+  final List<WeekReview> weekReviews;
+
   /// The live timer of a tracker, if one was running or paused.
   final TimerState? timer;
 
@@ -87,6 +92,7 @@ class ExportBundle {
       sameItems(other.appointmentExceptions, appointmentExceptions) &&
       sameItems(other.noteFolders, noteFolders) &&
       sameItems(other.notes, notes) &&
+      sameItems(other.weekReviews, weekReviews) &&
       other.timer == timer &&
       other.taskTimer == taskTimer &&
       _sameMap(other.settings, settings);

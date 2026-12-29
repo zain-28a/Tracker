@@ -8,6 +8,7 @@ import '../../../domain/agenda/appointment.dart';
 import '../../../domain/models/models.dart';
 import '../../../domain/notes/note.dart';
 import '../../../domain/notes/note_folder.dart';
+import '../../../domain/reports/week_review.dart';
 import '../../../domain/tasks/tasks.dart';
 
 /// One thing in the "recently deleted" list.
@@ -120,6 +121,18 @@ class DeletedNoteFolder extends DeletedItem {
   String get name => record.name;
 }
 
+/// A deleted review of a week.
+class DeletedWeekReview extends DeletedItem {
+  /// Wraps [record].
+  const DeletedWeekReview(this.record);
+
+  @override
+  final WeekReview record;
+
+  @override
+  String get name => record.reflection.trim().split('\n').first;
+}
+
 /// Watches what was deleted lately and restores it.
 class DeletedItemsController extends ChangeNotifier {
   /// Starts watching the storage behind [services].
@@ -142,6 +155,7 @@ class DeletedItemsController extends ChangeNotifier {
         DeletedNote.new,
       ),
       _follow(4, repositories.noteFolders.watchDeleted(), DeletedNoteFolder.new),
+      _follow(5, repositories.weekReviews.watchDeleted(), DeletedWeekReview.new),
     ];
   }
 
@@ -156,7 +170,7 @@ class DeletedItemsController extends ChangeNotifier {
 
   /// The deleted tasks, lists, appointments, notes and folders, each kind in
   /// its place; `null` until read.
-  final List<List<DeletedItem>?> _planning = List<List<DeletedItem>?>.filled(5, null);
+  final List<List<DeletedItem>?> _planning = List<List<DeletedItem>?>.filled(6, null);
 
   StreamSubscription<void> _follow<T>(
     int place,
@@ -222,6 +236,9 @@ class DeletedItemsController extends ChangeNotifier {
       case DeletedNoteFolder():
         await services.noteFolders.restore(id);
         return UndoToken(() => services.noteFolders.delete(id));
+      case DeletedWeekReview():
+        await services.weekReviews.restore(id);
+        return UndoToken(() => services.weekReviews.delete(id));
     }
   }
 
