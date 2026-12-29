@@ -30,13 +30,13 @@ class TimelineMetrics {
     final maxLanes = (laneRoom / minSpacing).floor().clamp(0, 6) + 1;
     final laneSpacing = maxLanes == 1
         ? minSpacing
-        : (laneRoom / (maxLanes - 1)).clamp(minSpacing, 44 * textScale);
+        : (laneRoom / (maxLanes - 1)).clamp(minSpacing, 50 * textScale);
 
     final flagTop = threadY + _barReach + 24 * textScale;
     final minRow = 42 * textScale;
     final rowRoom = math.max(0.0, bottom - flagTop);
     final flagRows = (rowRoom / minRow).floor().clamp(0, 6);
-    final rowHeight = flagRows == 0 ? minRow : (rowRoom / flagRows).clamp(minRow, 50 * textScale);
+    final rowHeight = flagRows == 0 ? minRow : (rowRoom / flagRows).clamp(minRow, 54 * textScale);
 
     return TimelineMetrics._(
       width: width,
@@ -112,6 +112,9 @@ class TimelineMetrics {
 
   /// How far bars of logged time reach on either side of the thread.
   double get barReach => _barReach;
+
+  /// How far the beam of now reaches up and down from the thread.
+  double get beamReach => 44;
 
   /// The height of [lane]; lane 1 is next to the thread.
   double laneY(int lane) => threadY - _firstLane - (lane - 1) * laneSpacing;

@@ -93,7 +93,16 @@ class ThreadBuilder {
   void buildSpanLabels(FrameContext c) {
     final height = c.measurer.heightOf(TimelineTextRole.span);
     final top = c.metrics.threadY + 15;
-    for (final shape in [...c.frame.spans]) {
+    // Ranges may lie over each other. Names that are there go first, and a new
+    // one needs more room to come than an old one to stay; otherwise two that
+    // compete for a place would take turns.
+    final shown = <SpanShape>[];
+    final fresh = <SpanShape>[];
+    for (final shape in c.frame.spans) {
+      final isShown = shape.isSelected || c.memory.slotOf(shape.id) != null;
+      (isShown ? shown : fresh).add(shape);
+    }
+    for (final shape in [...shown, ...fresh]) {
       final span = c.index.spansById[shape.id]!;
       final end = span.end ?? DateTime.fromMillisecondsSinceEpoch(c.nowMs.round());
       final left = math.max(shape.left, 10.0);
@@ -108,13 +117,18 @@ class ThreadBuilder {
       for (final (slot, text) in [(0, full), (1, short)]) {
         final width = c.measurer.widthOf(text);
         final room = right - left - width;
-        if (room < 0 && !shape.isSelected) continue;
+        final before = c.memory.slotOf(shape.id);
+        // From the long form to the short one is a step back, not an arrival.
+        final comes = before == null || before > slot;
+        final needed = comes ? 6 : 0;
+        if (room < needed && !shape.isSelected) continue;
         final x = shape.isSelected
             ? ((left + right - width) / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8))
             : (left + right - width) / 2;
         final box = Box.at(x.toDouble(), top, width, height);
         final clearance = c.below.clearance(box);
-        if (clearance <= 0) continue;
+        final least = comes ? 4 : (slot == 0 ? 1 : 0);
+        if (clearance <= least) continue;
         c.below.place(box);
         c.frame.labels.add(
           PlacedLabel(
@@ -122,7 +136,7 @@ class ThreadBuilder {
             box,
             shape.opacity *
                 LabelField.opacityFor(clearance) *
-                (shape.isSelected ? 1 : smoothRamp(room, 0, 8)) *
+                (shape.isSelected || slot == 0 ? 1 : smoothRamp(room, 0, 3)) *
                 c.memory.show(shape.id, slot),
             ownerId: shape.id,
           ),
@@ -159,7 +173,7 @@ class ThreadBuilder {
 
   /// Adds captions over deadline marks where nothing else needs the room.
   void buildDeadlineLabels(FrameContext c) {
-    final detail = smoothRamp(c.viewport.pxPerDay, 34, 52);
+    final detail = smoothRamp(c.viewport.pxPerDay, 32, 38);
     if (detail <= 0) return;
     final height = c.measurer.heightOf(TimelineTextRole.meta);
     for (final mark in c.frame.deadlines) {
@@ -172,7 +186,7 @@ class ThreadBuilder {
       final box = Box.at(mark.x + 4, c.metrics.threadY - 25 - height, width, height);
       if (box.right > c.viewport.width - 4 || box.left < 4) continue;
       final clearance = c.above.clearance(box, owner: id);
-      if (clearance <= 0) continue;
+      if (clearance <= (c.memory.slotOf(id) == null ? 2 : 0)) continue;
       c.above.place(box);
       c.frame.labels.add(
         PlacedLabel(

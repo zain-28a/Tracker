@@ -103,13 +103,20 @@ class TimelinePainter extends CustomPainter {
     for (final mark in frame.marks) {
       final alpha = mark.strength * opacity;
       if (alpha <= 0.01) continue;
-      final from = mark.isBoundary ? m.contextY - 9 * m.textScale : top;
-      final rect = Rect.fromLTRB(
-        mark.x - 0.5,
-        from,
-        mark.x + 0.5,
-        top + (mark.isBoundary ? 14 : 7),
-      );
+      if (mark.isBoundary) {
+        // Beside the heading, and again under the labels it would cross.
+        canvas.drawRect(
+          Rect.fromLTRB(
+            mark.x - 0.5,
+            m.contextY - 9 * m.textScale,
+            mark.x + 0.5,
+            m.contextY + 9 * m.textScale,
+          ),
+          Paint()..color = TimelineColors.mark.withValues(alpha: 0.42 * alpha),
+        );
+      }
+      final bottom = top + (mark.isBoundary ? 14 : 7);
+      final rect = Rect.fromLTRB(mark.x - 0.5, top, mark.x + 0.5, bottom);
       canvas.drawRect(
         rect,
         Paint()

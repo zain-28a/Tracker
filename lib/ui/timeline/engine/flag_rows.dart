@@ -24,7 +24,10 @@ class FlagRows {
   /// takes it. Tries [preferred] first, then from the thread down. Returns
   /// null when nothing is free.
   int? place({required double poleX, required double left, required double right, int? preferred}) {
-    if (preferred != null && preferred < rows && _isFree(preferred, poleX, left, right)) {
+    if (preferred != null &&
+        preferred >= 0 &&
+        preferred < rows &&
+        _isFree(preferred, poleX, left, right)) {
       _placed.add(_Flag(preferred, poleX, left, right));
       return preferred;
     }

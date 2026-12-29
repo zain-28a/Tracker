@@ -36,14 +36,22 @@ class FlagBuilder {
       toMs: c.viewport.endMs + margin,
       maxPxPerMs: c.maxPxPerDay / kMsPerDay,
     );
+    // A branch there was no lane for is not drawn and names nothing.
+    final lanes = c.index.lanes(c.metrics.maxLanes).laneOf;
     final arcs = {
       for (final branch in c.index.branches)
-        if (!branch.isOpen) branch.id: BranchBuilder.presenceOf(branch, c.viewport),
+        if (!branch.isOpen && lanes.containsKey(branch.id))
+          branch.id: BranchBuilder.presenceOf(branch, c.viewport),
     };
     final wanted = <_Flag>[];
+    // While a group parts, the selected item is in the group and on its own at
+    // once. The clearer of the two carries its name.
+    _Flag? selected;
+    var clearest = 0.0;
     for (final bead in beads) {
       final members = c.index.onThread.sublist(bead.first, bead.last + 1);
-      _addBead(c, bead, members);
+      final x = _placeOf(c, bead);
+      _addBead(c, bead, members, x);
       final shared = members.length > 1 && !bead.canPart && members.length <= _maxShared;
       final holdsSelected = members.any((p) => c.isSelected(p.id));
       for (final point in members) {
@@ -51,21 +59,41 @@ class FlagBuilder {
         if (members.length > 1 && !shared && !(holdsSelected && isSelected)) continue;
         // A postponed task is named on its branch while that is visible.
         final named = arcs[point.id] ?? 0;
-        final reveal = isSelected && named <= 0 ? 1.0 : bead.reveal * (1 - named);
-        if (reveal > 0.02) wanted.add(_Flag(point, bead.ms, reveal, isSelected));
+        final reveal = isSelected
+            ? (BranchBuilder.names(named) ? 0.0 : 1.0)
+            : smoothRamp(bead.reveal * (1 - named), 0.5, 0.65);
+        if (reveal <= 0.02) continue;
+        final flag = _Flag(point, bead.ms, x, reveal, isSelected);
+        if (!isSelected) {
+          wanted.add(flag);
+        } else if (math.min(bead.reveal, bead.fade) > clearest) {
+          clearest = math.min(bead.reveal, bead.fade);
+          selected = flag;
+        }
       }
     }
+    if (selected != null) wanted.add(selected);
     _hang(c, wanted);
   }
 
-  void _addBead(FrameContext c, ClusterBead bead, List<TimelinePoint> members) {
+  /// Where [bead] is drawn. A group stands for a stretch of time, so near now
+  /// it makes way for the bead of light; a single item never moves.
+  static double _placeOf(FrameContext c, ClusterBead bead) {
     final x = c.viewport.xOf(bead.ms);
+    if (bead.count == 1) return x;
+    final away = x - c.nowX;
+    // The push fades out slowly, so that two groups side by side stay apart.
+    final push = 19 * bead.fade * math.exp(-away.abs() / 110);
+    return x + (away < 0 ? -push : push);
+  }
+
+  void _addBead(FrameContext c, ClusterBead bead, List<TimelinePoint> members, double x) {
     if (x < -30 || x > c.viewport.width + 30) return;
     final y = c.metrics.threadY;
     final ids = [for (final p in members) p.id];
     final single = members.length == 1 ? members.single : null;
     final holdsSelected = ids.any(c.isSelected);
-    final arrival = bead.reveal >= 1 ? 1.0 : smoothRamp(bead.reveal, 0.05, 0.5);
+    final arrival = bead.reveal >= 1 ? 1.0 : smoothRamp(bead.reveal, 0.2, 0.45);
     c.frame.beads.add(
       BeadShape(
         kind: single == null
@@ -102,7 +130,6 @@ class FlagBuilder {
   }
 
   void _hang(FrameContext c, List<_Flag> wanted) {
-    if (c.metrics.flagRows == 0) return;
     final rows = FlagRows(c.metrics.flagRows);
     // The selected one first, then right to left: a pole is then always left
     // of the bodies that are nearer to the thread.
@@ -125,7 +152,7 @@ class FlagBuilder {
         maxWidth: _maxLabel,
       );
       final width = math.max(c.measurer.widthOf(title), c.measurer.widthOf(meta));
-      final poleX = c.viewport.xOf(flag.ms);
+      final poleX = flag.x;
       final endMs = point.end == null || point.isDone ? null : msOf(point.end!);
       final barEnd = endMs == null
           ? poleX
@@ -148,7 +175,10 @@ class FlagBuilder {
         right: right,
         preferred: c.memory.slotOf(point.id),
       );
-      if (row == null) continue;
+      if (row == null) {
+        if (flag.isSelected) _caption(c, flag, title);
+        continue;
+      }
       final appeared = c.memory.show(point.id, row);
       if (right < 0 || left > c.viewport.width) continue;
 
@@ -191,11 +221,22 @@ class FlagBuilder {
       c.frame.targets.add(TimelineTarget([point.id], Box(left, top, right, bottom), priority: 1));
     }
   }
+
+  /// Names the selected item in the row kept free for it, when the view is too
+  /// low for flags.
+  void _caption(FrameContext c, _Flag flag, TimelineText title) {
+    if (flag.x < 0 || flag.x > c.viewport.width) return;
+    final box = c.captionBox(title, flag.x);
+    c.above.place(box);
+    c.frame.labels.add(
+      PlacedLabel(title, box, c.memory.show(flag.point.id, -1), ownerId: flag.point.id),
+    );
+  }
 }
 
 class _Flag {
-  const _Flag(this.point, this.ms, this.reveal, this.isSelected);
+  const _Flag(this.point, this.ms, this.x, this.reveal, this.isSelected);
   final TimelinePoint point;
-  final double ms, reveal;
+  final double ms, x, reveal;
   final bool isSelected;
 }

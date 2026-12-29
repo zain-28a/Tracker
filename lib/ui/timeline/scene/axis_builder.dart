@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../core/time/logical_day.dart';
 import '../engine/axis_ticks.dart';
 import '../engine/geometry.dart';
 import '../engine/timeline_viewport.dart';
@@ -35,19 +36,24 @@ class AxisBuilder {
 
     _addNowChip(c);
     if (clock > 0) {
-      _addClock(c, clock);
-      _addHeadings(c, TimelineUnit.day, clock);
+      _addClock(c, clock, _wordsFor(clock));
+      _addHeadings(c, TimelineUnit.day, clock, _wordsFor(clock));
     }
     if (days > 0) {
-      _addDays(c, days);
-      _addHeadings(c, TimelineUnit.month, days);
+      _addDays(c, days, _wordsFor(days));
+      _addHeadings(c, TimelineUnit.month, days, _wordsFor(days));
     }
     if (months > 0) {
-      _addMonths(c, months);
-      _addHeadings(c, TimelineUnit.year, months);
+      _addMonths(c, months, _wordsFor(months));
+      _addHeadings(c, TimelineUnit.year, months, _wordsFor(months));
     }
     _addGraduations(c);
   }
+
+  /// The opacity of words in a band of [weight]. Two bands share the same
+  /// rows, so the words of one are gone before those of the next arrive; only
+  /// marks blend.
+  static double _wordsFor(double weight) => smoothRamp(weight, 0.5, 1);
 
   void _addNowChip(FrameContext c) {
     c.frame.nowX = c.nowX;
@@ -63,7 +69,7 @@ class AxisBuilder {
     );
   }
 
-  void _addClock(FrameContext c, double weight) {
+  void _addClock(FrameContext c, double weight, double words) {
     const units = [
       TimelineUnit.hour12,
       TimelineUnit.hour6,
@@ -83,44 +89,47 @@ class AxisBuilder {
       final strength = tick.unit == TimelineUnit.minute15 ? 0.0 : strengths[tick.unit] ?? 0.0;
       c.frame.marks.add(AxisMark(x, weight * (0.35 + 0.65 * strength), isBoundary: false));
       if (strength > 0) {
-        _label(c, _text(c, tick.unit, tick.date, compact: false), x, weight * strength);
+        _label(c, _text(c, tick.unit, tick.date, compact: false), x, words * strength);
       }
     }
   }
 
-  void _addDays(FrameContext c, double weight) {
+  void _addDays(FrameContext c, double weight, double words) {
     final full = _strength(c, TimelineUnit.day);
     final compact = _strength(c, TimelineUnit.day, compact: true);
     final weekly = _strength(c, TimelineUnit.week, compact: true);
-    if (c.viewport.pxPerDay > 7) {
+    // The shorter form leaves before the longer one arrives, and the first day
+    // of a week stays when the others leave.
+    final short = 1 - smoothRamp(full, 0, 0.4);
+    final daily = c.viewport.pxPerDay > 7;
+    if (daily) {
       for (final tick in _ticks(c, TimelineUnit.day)) {
         final strength = smoothRamp(c.viewport.pxPerDay, 7, 16);
         c.frame.marks.add(
           AxisMark(c.viewport.xOf(tick.ms), weight * strength * 0.5, isBoundary: false),
         );
         final x = c.viewport.xOf((tick.ms + tick.endMs) / 2);
-        // The shorter form leaves before the longer one arrives.
-        final shown = compact * (1 - smoothRamp(full, 0, 0.4));
+        final opensWeek = tick.date.weekday == kWeekStart;
+        final shown = short * (opensWeek ? math.max(compact, weekly) : compact);
         if (full > 0.4) {
           final text = _text(c, TimelineUnit.day, tick.date, compact: false);
-          _label(c, text, x, weight * smoothRamp(full, 0.4, 1));
+          _label(c, text, x, words * smoothRamp(full, 0.4, 1));
         }
         if (shown > 0) {
-          _label(c, _text(c, TimelineUnit.day, tick.date, compact: true), x, weight * shown);
+          _label(c, _text(c, TimelineUnit.day, tick.date, compact: true), x, words * shown);
         }
       }
     }
-    final rest = weekly * (1 - compact);
     for (final tick in _ticks(c, TimelineUnit.week)) {
       c.frame.marks.add(AxisMark(c.viewport.xOf(tick.ms), weight, isBoundary: false));
-      if (rest <= 0) continue;
+      if (daily || weekly <= 0) continue;
       // Over the first day, exactly where the day's own number will be.
       final x = c.viewport.xOf(tick.ms + kMsPerDay / 2);
-      _label(c, _text(c, TimelineUnit.day, tick.date, compact: true), x, weight * rest);
+      _label(c, _text(c, TimelineUnit.day, tick.date, compact: true), x, words * weekly);
     }
   }
 
-  void _addMonths(FrameContext c, double weight) {
+  void _addMonths(FrameContext c, double weight, double words) {
     final monthly = _strength(c, TimelineUnit.month);
     for (final tick in _ticks(c, TimelineUnit.month)) {
       final opensQuarter = (tick.date.month - 1) % 3 == 0;
@@ -129,30 +138,37 @@ class AxisBuilder {
       c.frame.marks.add(AxisMark(from, weight * (0.4 + 0.6 * strength), isBoundary: false));
       if (strength <= 0) continue;
       final text = _text(c, TimelineUnit.month, tick.date, compact: true);
-      _label(c, text, (from + c.viewport.xOf(tick.endMs)) / 2, weight * strength);
+      _label(c, text, (from + c.viewport.xOf(tick.endMs)) / 2, words * strength);
     }
   }
 
-  void _addHeadings(FrameContext c, TimelineUnit unit, double weight) {
+  void _addHeadings(FrameContext c, TimelineUnit unit, double weight, double words) {
     for (final tick in _ticks(c, unit)) {
       final from = c.viewport.xOf(tick.ms);
       final to = c.viewport.xOf(tick.endMs);
       if (from > 0 && from < c.viewport.width) {
         c.frame.marks.add(AxisMark(from, weight, isBoundary: true));
       }
-      final text = TimelineText(TimelineTextRole.context, c.strings.axisContext(unit, tick.date));
+      var text = TimelineText(TimelineTextRole.context, c.strings.axisContext(unit, tick.date));
+      if (unit == TimelineUnit.day && to - from < c.measurer.widthOf(text) + 26) {
+        // A long name in a narrow day takes its short form.
+        text = TimelineText(
+          TimelineTextRole.context,
+          c.strings.axisLabel(unit, tick.date, compact: false),
+        );
+      }
       final width = c.measurer.widthOf(text);
       // Sticks to the edge until the next one pushes it out.
       final x = math.min(math.max(from + 10, _margin), to - width - 14);
       if (x + width < 0 || x > c.viewport.width) continue;
-      final room = smoothRamp(to - from - width, 24, 40);
+      final room = smoothRamp(to - from - width, 24, 28);
       final height = c.measurer.heightOf(TimelineTextRole.context);
       if (room > 0 && x >= from) {
         c.frame.axis.add(
           PlacedLabel(
             text,
             Box.at(x, c.metrics.contextY - height / 2, width, height),
-            weight * room,
+            words * room,
           ),
         );
       }
@@ -197,7 +213,7 @@ class AxisBuilder {
     final height = c.measurer.heightOf(TimelineTextRole.axis);
     final box = Box.at(centerX - width / 2, c.metrics.axisY - height / 2, width, height);
     final chip = c.frame.nowChip?.box ?? c.pill;
-    final clear = chip == null ? 1.0 : smoothRamp(box.distanceTo(chip), 3, 12);
+    final clear = chip == null ? 1.0 : smoothRamp(box.distanceTo(chip), 3, 6);
     if (clear > 0) c.frame.axis.add(PlacedLabel(text, box, opacity * clear));
   }
 
@@ -205,7 +221,7 @@ class AxisBuilder {
   /// to breathe.
   double _strength(FrameContext c, TimelineUnit unit, {bool compact = false}) {
     final widest = _widths.putIfAbsent((unit, compact), () => _widest(c, unit, compact));
-    return smoothRamp(unit.days * c.viewport.pxPerDay - widest, 9, 20);
+    return smoothRamp(unit.days * c.viewport.pxPerDay - widest, 4, 7);
   }
 
   double _widest(FrameContext c, TimelineUnit unit, bool compact) {

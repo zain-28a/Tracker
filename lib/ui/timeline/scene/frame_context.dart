@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../engine/geometry.dart';
 import '../engine/label_field.dart';
 import '../engine/timeline_index.dart';
@@ -100,6 +102,14 @@ class FrameContext {
 
   /// The result.
   final TimelineFrame frame = TimelineFrame();
+
+  /// The place for [text] about [x] in the row that is kept free of lines.
+  Box captionBox(TimelineText text, double x) {
+    final width = measurer.widthOf(text);
+    final height = measurer.heightOf(text.role);
+    final left = (x - width / 2).clamp(8.0, math.max(8.0, viewport.width - width - 8));
+    return Box.at(left.toDouble(), metrics.captionY - height / 2, width, height);
+  }
 
   /// Whether [id] is the selected item and still holds the selection.
   bool isSelected(String? id) => id != null && id == selectedId && focus > 0;

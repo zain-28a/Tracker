@@ -240,23 +240,26 @@ class TimelineGestures extends StatelessWidget {
       child: Semantics(
         container: true,
         label: semanticLabel,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapUp: (details) {
-            Focus.of(context, scopeOk: true).requestFocus();
-            _tap(context, details.localPosition);
-          },
-          onScaleStart: (details) => camera.hold(details.localFocalPoint.dx),
-          onScaleUpdate: (details) => camera.follow(details.localFocalPoint.dx, details.scale),
-          onScaleEnd: (details) => camera.release(details.velocity.pixelsPerSecond.dx),
-          onLongPressStart: (details) => _pickUp(details.localPosition),
-          onLongPressMoveUpdate: (details) => drag.moveTo(details.localPosition.dx),
-          onLongPressEnd: (_) => _drop(),
-          onLongPressCancel: drag.cancel,
-          child: child,
-        ),
+        // The builder's context is inside the focus node above.
+        child: Builder(builder: _buildDetector),
       ),
     ),
+  );
+
+  Widget _buildDetector(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onTapUp: (details) {
+      Focus.of(context).requestFocus();
+      _tap(context, details.localPosition);
+    },
+    onScaleStart: (details) => camera.hold(details.localFocalPoint.dx),
+    onScaleUpdate: (details) => camera.follow(details.localFocalPoint.dx, details.scale),
+    onScaleEnd: (details) => camera.release(details.velocity.pixelsPerSecond.dx),
+    onLongPressStart: (details) => _pickUp(details.localPosition),
+    onLongPressMoveUpdate: (details) => drag.moveTo(details.localPosition.dx),
+    onLongPressEnd: (_) => _drop(),
+    onLongPressCancel: drag.cancel,
+    child: child,
   );
 }
