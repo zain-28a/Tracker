@@ -125,14 +125,8 @@ start(taskId), pause(), resume(), discard(), finish() -> TaskSession?, deleteSes
 A task keeps the `listId` of a deleted list and the `trackerId` of a deleted tracker: treat an id
 that is not in the live list as none.
 
-## To be wired when stage 1 is finished
+## Wiring
 
-1. Build `TaskServices` in the app's bootstrap and carry it in `AppServices`; call
-   `tasks.tasks.purgeExpired()` beside `trackerService.purgeExpired()`.
-2. `TimerService.start` must refuse while a task timer is live. Only the other direction is
-   guarded today.
-3. Export and import: add tasks, lists and sessions to the export bundle, its codec and the merge.
-   All three are `StoredRecord`s with `toJson` and `fromJson`.
-4. A running-timer display must watch both `repositories.timer` and the task timer.
-5. Turning a quick-add result into a task: fill `draft()` with `copyWith`, then `save`.
-6. List `tasks/` in `lib/domain/README.md` and `lib/data/README.md`.
+`AppServices.tasks` is the `TaskServices`; its streams are also at `repositories.tasks`. The purge,
+the export and import, and the one timer of trackers and tasks are in place. The screens are in
+`docs/contracts-planning-screens.md`.

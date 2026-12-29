@@ -9,30 +9,26 @@ import '../../../core/motion/spring_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../domain/models/models.dart';
 import '../../../ui/charts/charts.dart';
 import '../../../ui/controls/controls.dart';
+import '../../tasks/timer/live_timer.dart';
 
 /// The live timer: whose it is, the time counted, pause and finish.
 ///
-/// The tracker's colour shines from under the tile while time runs and draws
+/// Its colour shines from under the tile while time runs and draws
 /// back when it is paused.
 class TimerTile extends StatefulWidget {
   /// Creates the tile.
   const TimerTile({
     super.key,
     required this.timer,
-    required this.tracker,
     required this.onOpen,
     required this.onPausedChanged,
     required this.onFinish,
   });
 
-  /// The live timer.
-  final TimerState timer;
-
-  /// The tracker being timed.
-  final Tracker tracker;
+  /// The live timer, of a tracker or of a task.
+  final LiveTimer timer;
 
   /// Opens the full timer view.
   final VoidCallback onOpen;
@@ -73,7 +69,7 @@ class _TimerTileState extends State<TimerTile> with SingleTickerProviderStateMix
     final clock = AppScope.of(context).clock;
     final timer = widget.timer;
     final running = timer.isRunning;
-    final color = Color(widget.tracker.color);
+    final color = timer.color;
     final content = Row(
       children: <Widget>[
         Expanded(
@@ -90,7 +86,7 @@ class _TimerTileState extends State<TimerTile> with SingleTickerProviderStateMix
                     const SizedBox(width: 7),
                     Flexible(
                       child: Text(
-                        widget.tracker.name,
+                        timer.name,
                         style: AppText.tileTitle.copyWith(color: AppColors.soft),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -4,12 +4,20 @@ One folder per screen. These are the entry points; each folder's README lists it
 
 - `shell/app_shell.dart`: `AppShell()`.
 - `today/today_screen.dart`: `TodayScreen()`.
+- `library/library_screen.dart`: `LibraryScreen({required LibraryState state})`, the trackers, the tasks
+  and the notes.
+- `tasks/tasks_screen.dart`: `TasksScreen()`.
+- `tasks/editor/task_editor_screen.dart`: `TaskEditorScreen({String? taskId, Task? draft, String? listId})`.
+- `agenda/appointment_editor_screen.dart`:
+  `AppointmentEditorScreen({AppointmentOccurrence? occurrence, AppointmentDraft? draft})`.
 - `trackers/trackers_screen.dart`: `TrackersScreen()`.
 - `trackers/tracker_editor_screen.dart`: `TrackerEditorScreen({String? trackerId})`.
 - `entry/entry_sheet.dart`: `showEntrySheet(context, {required String trackerId, DateTime? day})`.
 - `entry/add_sheet.dart`: `showAddSheet(context)`.
 - `analytics/analytics_screen.dart`: `AnalyticsScreen()`.
 - `analytics/tracker_detail_screen.dart`: `TrackerDetailScreen({required String trackerId})`.
-- `settings/settings_screen.dart`: `SettingsScreen()`.
+- `settings/settings_page.dart`: `SettingsPage()`, the settings as a pushed page.
+- `slots/`: where the timeline and the notes plug in.
+- `planning/`, `quick_add/`: what tasks and appointments share, and writing them in one line.
 
 A feature keeps its strings in its own `l10n/` folder (see `lib/l10n/README.md`).
