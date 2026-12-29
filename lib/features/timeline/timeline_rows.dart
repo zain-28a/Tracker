@@ -62,13 +62,21 @@ class AgendaRows {
       }
       rows.add(AgendaRow(kind, ms, date, id));
     }
-    return AgendaRows._(rows, index.overdue, index.nextChangeMs);
+    return AgendaRows._(rows, index.overdue, index.nextChangeMs, rule);
   }
 
-  AgendaRows._(this.rows, this.overdue, this.nextChangeMs);
+  AgendaRows._(this.rows, this.overdue, this.nextChangeMs, this.rule);
 
   /// Nothing.
-  static final AgendaRows none = AgendaRows._(const [], const {}, double.infinity);
+  static final AgendaRows none = AgendaRows._(
+    const [],
+    const {},
+    double.infinity,
+    const LogicalDay(),
+  );
+
+  /// The rule the days go by.
+  final LogicalDay rule;
 
   /// The rows, in time order.
   final List<AgendaRow> rows;
@@ -99,6 +107,13 @@ class AgendaRows {
 
   /// The height of them all.
   double get height => rows.isEmpty ? 0 : topOf(rows.length - 1) + extentOf(rows.length - 1);
+
+  /// The rows of the days [from] to [to], as the first and the one past the
+  /// last.
+  (int, int) daysBetween(LogicalDate from, LogicalDate to) => (
+    lowerBound(rows.length, (i) => rows[i].date.isBefore(from) ? 0.0 : 1.0, 1),
+    lowerBound(rows.length, (i) => rows[i].date.isAfter(to) ? 1.0 : 0.0, 1),
+  );
 
   /// The row at the height [offset].
   int indexAt(double offset) => rows.isEmpty
