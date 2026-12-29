@@ -800,6 +800,445 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryNotes => 'Notes';
 
   @override
+  String get notesNew => 'New note';
+
+  @override
+  String get notesNewDrawing => 'New drawing';
+
+  @override
+  String get notesUntitled => 'Untitled note';
+
+  @override
+  String get notesUntitledDrawing => 'Drawing';
+
+  @override
+  String get notesGone => 'This note no longer exists.';
+
+  @override
+  String get notesTitle => 'Title';
+
+  @override
+  String get notesText => 'Text';
+
+  @override
+  String get notesTextHint => 'Write a note';
+
+  @override
+  String get notesMore => 'More';
+
+  @override
+  String get notesRedo => 'Redo';
+
+  @override
+  String notesTick(String text) {
+    return 'Mark as done: $text';
+  }
+
+  @override
+  String get notesChecklist => 'Checklist';
+
+  @override
+  String get notesHeading => 'Heading';
+
+  @override
+  String get notesBold => 'Bold';
+
+  @override
+  String get notesItalic => 'Italic';
+
+  @override
+  String get notesUnderline => 'Underline';
+
+  @override
+  String get notesHighlight => 'Highlight';
+
+  @override
+  String get notesBullets => 'Bulleted list';
+
+  @override
+  String get notesNumbers => 'Numbered list';
+
+  @override
+  String get notesMakeTask => 'Make a task of this line';
+
+  @override
+  String notesTaskMade(String title) {
+    return 'Added to tasks: $title';
+  }
+
+  @override
+  String get notesDraw => 'Draw';
+
+  @override
+  String get notesType => 'Type';
+
+  @override
+  String get notesPen => 'Pen';
+
+  @override
+  String get notesHighlighter => 'Highlighter';
+
+  @override
+  String get notesEraser => 'Eraser';
+
+  @override
+  String get notesThin => 'Thin';
+
+  @override
+  String get notesMedium => 'Medium';
+
+  @override
+  String get notesThick => 'Thick';
+
+  @override
+  String notesInkColor(String number) {
+    return 'Colour $number';
+  }
+
+  @override
+  String get notesEraseParts => 'Part';
+
+  @override
+  String get notesEraseStrokes => 'Whole line';
+
+  @override
+  String get notesFingerDraws => 'Draw with a finger';
+
+  @override
+  String get notesDrawing => 'Drawing area';
+
+  @override
+  String get notesDrawingUnreadable =>
+      'This drawing was made with a newer version of the app. It is kept as it is.';
+
+  @override
+  String get notesPictureMissing => 'Picture';
+
+  @override
+  String get notesWholePage => 'Whole page';
+
+  @override
+  String get notesClearDrawing => 'Clear the drawing';
+
+  @override
+  String get notesPaper => 'Paper';
+
+  @override
+  String get notesPaperDark => 'Black';
+
+  @override
+  String get notesPaperLight => 'White';
+
+  @override
+  String get notesPaperBlank => 'Blank';
+
+  @override
+  String get notesPaperRuled => 'Lines';
+
+  @override
+  String get notesPaperGrid => 'Squares';
+
+  @override
+  String get notesPaperDotted => 'Dots';
+
+  @override
+  String get notesSearch => 'Search';
+
+  @override
+  String get notesSearchClear => 'Clear the search';
+
+  @override
+  String get notesView => 'View';
+
+  @override
+  String get notesViewSheets => 'Sheets';
+
+  @override
+  String get notesViewRows => 'List';
+
+  @override
+  String get notesSort => 'Sort by';
+
+  @override
+  String get notesSortEdited => 'Edited';
+
+  @override
+  String get notesSortCreated => 'Created';
+
+  @override
+  String get notesSortTitle => 'Title';
+
+  @override
+  String get notesShelfArchive => 'Archive';
+
+  @override
+  String get notesShelfDeleted => 'Recently deleted';
+
+  @override
+  String get notesEmpty => 'No notes yet. Write or draw the first one.';
+
+  @override
+  String get notesEmptyFolder => 'This folder is empty.';
+
+  @override
+  String get notesEmptySearch => 'No note matches the search.';
+
+  @override
+  String get notesEmptyArchive => 'The archive is empty.';
+
+  @override
+  String get notesEmptyDeleted => 'Nothing was deleted in the last 30 days.';
+
+  @override
+  String get notesFolders => 'Folders';
+
+  @override
+  String get notesFoldersEmpty => 'No folders yet.';
+
+  @override
+  String get notesFolderAll => 'All';
+
+  @override
+  String get notesFolderNone => 'No folder';
+
+  @override
+  String get notesFolderNew => 'New folder';
+
+  @override
+  String get notesFolderName => 'Folder name';
+
+  @override
+  String get notesFolderNameMissing => 'Write a name.';
+
+  @override
+  String get notesFolderRename => 'Rename folder';
+
+  @override
+  String notesFolderEditNamed(String name) {
+    return 'Edit the folder $name';
+  }
+
+  @override
+  String get notesFolderDelete => 'Delete folder, keep its notes';
+
+  @override
+  String notesFolderDeletedToast(String name) {
+    return 'Deleted the folder $name';
+  }
+
+  @override
+  String notesFolderCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get notesMoveToFolder => 'Move to folder';
+
+  @override
+  String get notesActions => 'Actions';
+
+  @override
+  String get notesSelect => 'Select';
+
+  @override
+  String get notesSelectSeveral => 'Select several';
+
+  @override
+  String get notesSelectAll => 'All';
+
+  @override
+  String notesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesSelectionClose => 'End the selection';
+
+  @override
+  String get notesPin => 'Pin to the top';
+
+  @override
+  String get notesUnpin => 'Unpin';
+
+  @override
+  String notesTilePinned(String title, String when) {
+    return '$title, pinned, $when';
+  }
+
+  @override
+  String get notesArchive => 'Archive';
+
+  @override
+  String get notesUnarchive => 'Take out of the archive';
+
+  @override
+  String get notesColor => 'Colour';
+
+  @override
+  String get notesColorNone => 'No colour';
+
+  @override
+  String get notesTags => 'Tags';
+
+  @override
+  String get notesSavePicture => 'Save as a picture';
+
+  @override
+  String get notesLink => 'Link to';
+
+  @override
+  String get notesLinkDay => 'A day';
+
+  @override
+  String get notesUnlinkDay => 'Remove the link to the day';
+
+  @override
+  String get notesLinkSearch => 'Search tasks and trackers';
+
+  @override
+  String get notesLinkNothing => 'Nothing matches the search.';
+
+  @override
+  String notesPinnedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes pinned',
+      one: 'Pinned: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesUnpinnedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes unpinned',
+      one: 'Unpinned: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesArchivedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes archived',
+      one: 'Archived: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesUnarchivedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes taken out of the archive',
+      one: 'Out of the archive: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesMovedToast(int count, String title, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes moved to $folder',
+      one: 'Moved $title to $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesMovedOutToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes moved out of their folders',
+      one: 'Moved $title out of its folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesColoredToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colour of $count notes changed',
+      one: 'Colour changed: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesTaggedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tags of $count notes changed',
+      one: 'Tags changed: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDeletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes deleted',
+      one: 'Deleted: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesLinkedToast(String title) {
+    return 'Linked: $title';
+  }
+
+  @override
+  String notesUnlinkedToast(String title) {
+    return 'Link removed: $title';
+  }
+
+  @override
+  String notesRestoredToast(String title) {
+    return 'Restored: $title';
+  }
+
+  @override
+  String get notesQuick => 'Quick note';
+
+  @override
+  String notesQuickSaved(String title) {
+    return 'Saved: $title';
+  }
+
+  @override
+  String notesLastEdited(String when) {
+    return 'Last note, $when';
+  }
+
+  @override
   String get planningToday => 'Today';
 
   @override
@@ -984,6 +1423,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAddNote => 'New note';
+
+  @override
+  String get quickAddDrawing => 'New drawing';
 
   @override
   String get quickAddKindTask => 'Task';

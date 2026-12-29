@@ -126,7 +126,7 @@ class InkStroke {
       return _decode('$path.$key', () => InkCodec.decodeLevels(text, count: count, max: max));
     }
 
-    return InkStroke._(
+    final stroke = InkStroke._(
       brush: switch (reader.string('t')) {
         'p' => InkBrush.pen,
         'h' => InkBrush.highlighter,
@@ -138,6 +138,8 @@ class InkStroke {
       pressures: levels('p', _pressureMax, _pressureDefault),
       tilts: levels('i', _tiltMax, 0),
     );
+    if (json is JsonMap) stroke._json = json;
+    return stroke;
   }
 
   /// The resolution of a position, in page units.
@@ -184,7 +186,13 @@ class InkStroke {
 
   /// The compact JSON form: `t` brush, `c` colour, `w` width, `d` positions,
   /// and `p` (pressure) and `i` (inclination) only where they carry anything.
-  JsonMap toJson() => <String, Object?>{
+  ///
+  /// It is made once: a page full of writing is saved after every few strokes.
+  JsonMap toJson() => _json ??= _encode();
+
+  JsonMap? _json;
+
+  JsonMap _encode() => <String, Object?>{
     't': switch (brush) {
       InkBrush.pen => 'p',
       InkBrush.highlighter => 'h',

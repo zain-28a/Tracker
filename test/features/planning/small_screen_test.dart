@@ -61,7 +61,7 @@ void main() {
       showAddSheet(screen).ignore();
       await settle(tester);
       await tester.enterText(
-        find.byType(EditableText),
+        find.byType(EditableText).last,
         'Write the whole report every Friday at 6 for 2 hours before 1 March at 5 #work !high',
       );
       await settle(tester);
