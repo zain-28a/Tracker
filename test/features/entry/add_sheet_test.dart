@@ -71,11 +71,11 @@ void main() {
         }
         await app.open(showAddSheet);
         expect(find.text('Tracker 9'), findsNothing);
-        await tester.enterText(find.byType(EditableText), 'tracker 9');
+        await tester.enterText(find.byType(EditableText).last, 'tracker 9');
         await app.settle();
         expect(find.text('Tracker 9'), findsOneWidget);
         expect(find.text('Tracker 1'), findsNothing);
-        await tester.enterText(find.byType(EditableText), 'zzz');
+        await tester.enterText(find.byType(EditableText).last, 'zzz');
         await app.settle();
         expect(find.text(app.l10n.entryAddNoMatch), findsOneWidget);
       });
