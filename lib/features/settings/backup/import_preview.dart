@@ -137,7 +137,7 @@ class ImportPreview {
     final planning = await _planning(bundle, repositories);
     final settings = switch (bundle.settings) {
       null => null,
-      final map => AppSettings.fromMap(map),
+      final map => AppSettings.fromMap(map).takenOverFrom(current),
     };
     return ImportPreview._(
       text: text,
