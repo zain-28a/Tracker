@@ -119,7 +119,9 @@ mixin DateRules on LexemeReader, AmountRules, CalendarRules {
       agreed,
       date: date,
       isToday: days == 0,
+      isRelative: days > 0,
       isClear: !isLunchToo || agreed != end,
+      mayBeLunch: isLunchToo && agreed == end,
     );
   }
 

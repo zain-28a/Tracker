@@ -97,6 +97,7 @@ class _Chosen {
   final List<TagFinding> tags = <TagFinding>[];
 
   void _settle(TimeFinding? time, InstantFinding? instant, UntilFinding? until) {
+    if (recurrence != null && (date?.mayBeLunch ?? false)) date = null;
     // "in 2 hours" is a date and a time in one.
     if (instant != null && time == null && recurrence == null && !(date?.isClear ?? false)) {
       this.instant = instant;
@@ -131,7 +132,8 @@ class _Assembly {
     final date = chosen.date;
     final around = date?.mark ?? chosen.recurrence?.mark ?? chosen.dayPart?.mark;
     final time = _time(around);
-    final start = _start(time?.start, around);
+    final repeating = _repeating(time?.start, around);
+    final start = repeating?.start ?? _start(time?.start, around);
 
     if (date != null) {
       _add(
@@ -162,7 +164,7 @@ class _Assembly {
       );
     }
 
-    final recurrence = _recurrence();
+    _addRecurrence();
     final deadline = _deadline();
     final duration = _duration(time);
     final tags = _tags();
@@ -188,7 +190,7 @@ class _Assembly {
       start: start,
       duration: duration,
       deadline: deadline,
-      recurrence: recurrence,
+      recurrence: repeating?.rule,
       tags: tags,
       priority: priority?.priority,
     );
@@ -218,16 +220,25 @@ class _Assembly {
   QuickAddMoment? _start(SettledTime? time, TimeMark? around) {
     final instant = chosen.instant;
     if (instant != null) return resolver.after(instant.minutesFromNow);
-    final rule = chosen.recurrence?.recurrence;
-    if (rule != null) {
-      return resolver.firstOccurrence(rule, date: chosen.date, time: time, part: around);
-    }
     return resolver.moment(date: chosen.date, time: time, part: around);
   }
 
-  Recurrence? _recurrence() {
+  ({QuickAddMoment start, Recurrence rule})? _repeating(SettledTime? time, TimeMark? around) {
     final found = chosen.recurrence;
     if (found == null) return null;
+    final until = chosen.until;
+    return resolver.repeating(
+      until == null ? found.recurrence : found.recurrence.copyWith(until: until.date),
+      date: chosen.date,
+      time: time,
+      part: around,
+      dayOfMonth: found.dayOfMonth,
+    );
+  }
+
+  void _addRecurrence() {
+    final found = chosen.recurrence;
+    if (found == null) return;
     _add(
       found,
       (start, end, text, key) => RecurrenceToken(
@@ -240,7 +251,7 @@ class _Assembly {
       ),
     );
     final until = chosen.until;
-    if (until == null) return found.recurrence;
+    if (until == null) return;
     _add(
       until,
       (start, end, text, key) => RecurrenceEndToken(
@@ -251,7 +262,6 @@ class _Assembly {
         until: until.date,
       ),
     );
-    return found.recurrence.copyWith(until: until.date);
   }
 
   QuickAddMoment? _deadline() {

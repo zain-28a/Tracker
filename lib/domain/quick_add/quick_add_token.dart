@@ -349,8 +349,18 @@ class QuickAddResult {
   /// When it must be done.
   final QuickAddMoment? deadline;
 
-  /// How it repeats, with its end.
+  /// How it repeats, with its end, in logical days counted from [start]'s
+  /// date. "Every Friday at 3am" is a rule for Thursdays, whose last hours
+  /// those are; show the [RecurrenceToken], which holds what was typed.
   final Recurrence? recurrence;
+
+  /// [recurrence] in calendar dates, for a series that is counted from the
+  /// date of [start]'s instant, as appointments are.
+  Recurrence? get calendarRecurrence {
+    final instant = start?.instant;
+    if (instant == null || instant.day == start!.date.day) return recurrence;
+    return recurrence?.shiftedDays(1);
+  }
 
   /// The tags as typed, each once.
   final List<String> tags;

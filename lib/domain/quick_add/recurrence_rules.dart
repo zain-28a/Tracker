@@ -62,13 +62,60 @@ mixin RecurrenceRules
     if (everyOther != null) {
       return _finish(i, everyOther, const Recurrence(unit: RecurrenceUnit.day, interval: 2));
     }
+    final monthly = _dayOfEveryMonth(i);
+    if (monthly != null) return monthly;
     final every = skip(_every, i);
     if (every == null) return null;
     final found = _afterEvery(i, every);
     if (found is! RecurrenceFinding) return found;
     // "3 times every week", «أول خميس من كل شهر»: more than the rule can say.
-    const partOf = <String>{'times', 'of', 'once', 'twice', 'مرات', 'مرتين', 'مره', 'من', 'in'};
+    const partOf = <String>{
+      'times',
+      'of',
+      'once',
+      'twice',
+      'مرات',
+      'مرتين',
+      'مره',
+      'من',
+      'in',
+      'اخر',
+    };
     return partOf.contains(at(i - 1)) ? PlainFinding(i, found.end) : found;
+  }
+
+  static const Set<String> _dayLeads = <String>{
+    'on', 'on the', 'the', 'يوم', 'بيوم', 'ليوم', 'في يوم', 'ب', 'بتاريخ', //
+  };
+
+  static const Set<String> _firstDays = <String>{
+    'اول', 'باول', 'اول يوم', 'باول يوم', 'اول يوم من', 'باول يوم من', 'اول يوم ب', //
+  };
+
+  /// "the 1st of every month", «يوم 15 من كل شهر», «أول كل شهر».
+  RecurrenceFinding? _dayOfEveryMonth(int i) {
+    final int day;
+    int every;
+    final opening = skip(_firstDays, i);
+    if (opening != null) {
+      day = 1;
+      every = opening;
+    } else {
+      final lead = skip(_dayLeads, i);
+      final from = lead ?? i;
+      final number = dayNumber(from);
+      if (number == null || isLabelled(from) || !(isNumber(from) || number.isOrdinal)) return null;
+      if (number.value < 1 || number.value > 31) return null;
+      day = number.value;
+      every = number.end;
+      final hasLink = const <String>{'of', 'من'}.contains(at(every));
+      if (hasLink) every++;
+      if (!hasLink && (lead == null || at(i).codeUnitAt(0) < 0x80)) return null;
+    }
+    final unitAt = skip(_every, every);
+    final found = unitAt == null ? null : _afterEvery(i, unitAt);
+    if (found is! RecurrenceFinding || found.recurrence.unit != RecurrenceUnit.month) return null;
+    return RecurrenceFinding(i, found.end, found.recurrence, mark: found.mark, dayOfMonth: day);
   }
 
   Finding? _afterEvery(int i, int from) {
@@ -92,6 +139,16 @@ mixin RecurrenceRules
     // «كل يوم خميس» before «كل يوم».
     final days = _dayList(at(from) == 'يوم' ? from + 1 : from);
     if (days != null) return _finish(i, days.end, _weekly(days.days));
+
+    // "every 1st of the month".
+    final day = dayNumber(at(from) == 'the' ? from + 1 : from);
+    if (day != null && day.isOrdinal && day.value >= 1 && day.value <= 31) {
+      final month = skip(const <String>{'of the month', 'of month'}, day.end);
+      if (month != null) {
+        const rule = Recurrence(unit: RecurrenceUnit.month);
+        return _finish(i, month, rule, dayOfMonth: day.value);
+      }
+    }
 
     var interval = 1;
     var unitAt = from;
@@ -121,6 +178,14 @@ mixin RecurrenceRules
       if (named != null) {
         rule = _weekly(named.days, interval: interval);
         end = named.end;
+      }
+    }
+    if (unit == RecurrenceUnit.month) {
+      // «كل شهر يوم 15»; "every month on the 15th" is a repetition and a date.
+      final on = skip(const <String>{'يوم', 'بيوم', 'في يوم', 'بتاريخ'}, end);
+      final day = on != null && isNumber(on) ? dayNumber(on) : null;
+      if (day != null && day.value >= 1 && day.value <= 31 && canEnd(day.end)) {
+        return _finish(i, day.end, rule, dayOfMonth: day.value);
       }
     }
     return _finish(i, end, rule);
@@ -187,7 +252,7 @@ mixin RecurrenceRules
   }
 
   /// Adds a part of the day and an end typed right after the rule.
-  Finding _finish(int first, int end, Recurrence rule, {TimeMark? mark}) {
+  Finding _finish(int first, int end, Recurrence rule, {TimeMark? mark, int? dayOfMonth}) {
     var last = end;
     var part = mark;
     if (part == null) {
@@ -199,13 +264,25 @@ mixin RecurrenceRules
     }
     final until = deadlineAt(last);
     if (until is UntilFinding) {
-      return RecurrenceFinding(first, until.end, rule.copyWith(until: until.date), mark: part);
+      return RecurrenceFinding(
+        first,
+        until.withoutTime.end,
+        rule.copyWith(until: until.date),
+        mark: part,
+        dayOfMonth: dayOfMonth,
+      );
     }
     final times = _times(last);
     if (times != null) {
-      return RecurrenceFinding(first, times.end, rule.copyWith(count: times.count), mark: part);
+      return RecurrenceFinding(
+        first,
+        times.end,
+        rule.copyWith(count: times.count),
+        mark: part,
+        dayOfMonth: dayOfMonth,
+      );
     }
-    return RecurrenceFinding(first, last, rule, mark: part);
+    return RecurrenceFinding(first, last, rule, mark: part, dayOfMonth: dayOfMonth);
   }
 
   /// "10 times", «5 مرات», «مرتين».

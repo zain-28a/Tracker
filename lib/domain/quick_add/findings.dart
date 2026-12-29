@@ -34,7 +34,9 @@ final class DateFinding extends Finding {
     required this.date,
     this.mark,
     this.isToday = false,
+    this.isRelative = false,
     this.isClear = true,
+    this.mayBeLunch = false,
   });
 
   /// The date.
@@ -47,6 +49,14 @@ final class DateFinding extends Finding {
   /// ones that follow.
   final bool isToday;
 
+  /// Whether the word was "tomorrow" or the like, counted from the logical
+  /// day.
+  final bool isRelative;
+
+  /// Whether this is «غدا» with nothing to tell it from "lunch". Beside a
+  /// repetition it is lunch: «كل جمعة غدا عند أهلي».
+  final bool mayBeLunch;
+
   /// Whether nothing else could be meant. A bare weekday name gives way to a
   /// clear date elsewhere in the text.
   final bool isClear;
@@ -58,7 +68,9 @@ final class DateFinding extends Finding {
     date: date,
     mark: mark ?? this.mark,
     isToday: isToday,
+    isRelative: isRelative,
     isClear: isClear ?? this.isClear,
+    mayBeLunch: mayBeLunch && mark == null,
   );
 }
 
@@ -153,6 +165,22 @@ final class UntilFinding extends Finding {
   /// The date with its time, read as a deadline.
   final DeadlineFinding deadline;
 
+  /// The phrase without its time: in "every day until Friday at 9am" the
+  /// hour belongs to the repetition, not to its end.
+  UntilFinding get withoutTime => deadline.time == null
+      ? this
+      : UntilFinding(
+          first,
+          deadline.date!.end,
+          DeadlineFinding(
+            first,
+            deadline.date!.end,
+            date: deadline.date,
+            isBefore: deadline.isBefore,
+          ),
+          mayBeDeadline: mayBeDeadline,
+        );
+
   /// The last day.
   LogicalDate get date => deadline.date!.date;
 
@@ -164,13 +192,16 @@ final class UntilFinding extends Finding {
 /// A repetition.
 final class RecurrenceFinding extends Finding {
   /// Creates the finding.
-  const RecurrenceFinding(super.first, super.end, this.recurrence, {this.mark});
+  const RecurrenceFinding(super.first, super.end, this.recurrence, {this.mark, this.dayOfMonth});
 
   /// The rule.
   final Recurrence recurrence;
 
   /// The part of the day in "every morning".
   final TimeMark? mark;
+
+  /// The day in "the 1st of every month", from 1 to 31.
+  final int? dayOfMonth;
 }
 
 /// A tag.

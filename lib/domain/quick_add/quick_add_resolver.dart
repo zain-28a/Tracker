@@ -98,7 +98,9 @@ class QuickAddResolver {
     // "Tonight at 1" follows the day it is named with; "5 January 3am" is on
     // the calendar date itself, which is the end of the logical day before.
     final isSmall = minute < day.startHour * 60;
-    final isOnCalendarDate = isSmall && !date.isToday && !time.isNight;
+    // "Tomorrow 3am", typed at 1:30, is not an hour and a half away.
+    final isPastMidnight = date.isRelative && now.hour < day.startHour;
+    final isOnCalendarDate = isSmall && !date.isToday && !time.isNight && !isPastMidnight;
     final logical = isOnCalendarDate ? date.date.previous : date.date;
     return QuickAddMoment(
       date: logical,
@@ -150,28 +152,58 @@ class QuickAddResolver {
     );
   }
 
-  /// The first occurrence of [rule], from [date] or, without one, from now.
-  QuickAddMoment firstOccurrence(
+  /// The first occurrence of [rule], from [date] or, without one, the first
+  /// still to come, and the rule as counted in logical days from there.
+  ///
+  /// [rule] is as typed. "Every Friday at 3am" is in the small hours of the
+  /// calendar Friday, which end the logical Thursday, so it comes back as a
+  /// rule for Thursdays. [dayOfMonth] is the day in "the 1st of every month".
+  ({QuickAddMoment start, Recurrence rule}) repeating(
     Recurrence rule, {
     DateFinding? date,
     SettledTime? time,
     TimeMark? part,
+    int? dayOfMonth,
   }) {
-    final endless = rule.copyWith(until: null, count: null);
-    final from = date?.date ?? today;
-    var first = endless.next(from, from.previous)!;
     final minute = time?.minute ?? (part == null ? null : part.part.hour * 60);
-    if (minute != null && date == null && !instantIn(first, minute).isAfter(now)) {
-      first = endless.next(from, first)!;
+    final isOnCalendarDate =
+        time != null &&
+        time.minute < day.startHour * 60 &&
+        !time.isNight &&
+        !(date?.isToday ?? false);
+    LogicalDate logical(LogicalDate typed) => isOnCalendarDate ? typed.previous : typed;
+
+    var first = _firstFrom(rule, date?.date ?? today, dayOfMonth);
+    if (minute != null && date == null) {
+      while (!instantIn(logical(first), minute).isAfter(now)) {
+        first = _firstFrom(rule, first.next, dayOfMonth);
+      }
     }
-    return QuickAddMoment(
-      date: first,
-      minuteOfDay: minute,
-      instant: minute == null ? null : instantIn(first, minute),
-      isApproximate: time == null && part != null,
-      isHalfOfDayAssumed: time?.isAssumed ?? false,
-      isDateImplied: date == null,
+    final start = logical(first);
+    return (
+      start: QuickAddMoment(
+        date: start,
+        minuteOfDay: minute,
+        instant: minute == null ? null : instantIn(start, minute),
+        isApproximate: time == null && part != null,
+        isHalfOfDayAssumed: time?.isAssumed ?? false,
+        isDateImplied: date == null && dayOfMonth == null,
+      ),
+      rule: isOnCalendarDate ? rule.shiftedDays(-1) : rule,
     );
+  }
+
+  /// The first date on or after [from] at which [rule] can begin. "Every
+  /// other Sunday" begins on the next Sunday, whichever week it is in.
+  LogicalDate _firstFrom(Recurrence rule, LogicalDate from, int? dayOfMonth) {
+    if (dayOfMonth != null) {
+      // A short month has no 31st: go on to the next that has.
+      for (var offset = 0; ; offset++) {
+        final date = LogicalDate(from.year, from.month + offset, dayOfMonth);
+        if (date.day == dayOfMonth && !date.isBefore(from)) return date;
+      }
+    }
+    return rule.copyWith(interval: 1, until: null, count: null).next(from, from.previous)!;
   }
 
   /// The length of a range in minutes; one that ends at or before its start
