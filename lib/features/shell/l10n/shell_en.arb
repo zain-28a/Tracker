@@ -1,4 +1,13 @@
 {
   "shellOpenSettings": "Open settings",
-  "@shellOpenSettings": {"description": "What the round avatar button in the top bar does, for screen readers."}
+  "@shellOpenSettings": {"description": "What the round avatar button in the top bar does, for screen readers."},
+  "shellTabTimeline": "Timeline",
+  "@shellTabTimeline": {"description": "Tab name."},
+  "shellTabLibrary": "Library",
+  "@shellTabLibrary": {"description": "Tab name: the place of trackers, tasks and notes."},
+  "shellOpenTimer": "Open the timer: {name}",
+  "@shellOpenTimer": {
+    "description": "The small live timer in the bars, for screen readers.",
+    "placeholders": {"name": {"type": "String"}}
+  }
 }

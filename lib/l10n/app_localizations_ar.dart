@@ -67,6 +67,94 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitSecondShort => 'ث';
 
   @override
+  String get agendaNew => 'موعد جديد';
+
+  @override
+  String get agendaEdit => 'تعديل الموعد';
+
+  @override
+  String get agendaDelete => 'حذف الموعد';
+
+  @override
+  String get agendaGone => 'لم يعد هذا الموعد موجودًا.';
+
+  @override
+  String get agendaSaveFailed => 'تعذّر حفظ الموعد. حاول مرة أخرى.';
+
+  @override
+  String get agendaTitle => 'العنوان';
+
+  @override
+  String get agendaTitleHint => 'ما الموعد؟';
+
+  @override
+  String get agendaTitleMissing => 'اكتب عنوانًا.';
+
+  @override
+  String get agendaEndsBeforeStart => 'ينتهي الموعد قبل أن يبدأ.';
+
+  @override
+  String get agendaNeverHappens => 'لا يقع الموعد أبدًا مع هذا التكرار.';
+
+  @override
+  String get agendaWhen => 'متى';
+
+  @override
+  String get agendaAllDay => 'طوال اليوم';
+
+  @override
+  String agendaAllDayUntil(String day) {
+    return 'طوال اليوم، حتى $day';
+  }
+
+  @override
+  String get agendaStarts => 'يبدأ';
+
+  @override
+  String get agendaEnds => 'ينتهي';
+
+  @override
+  String agendaFirstOn(String day) {
+    return 'أول موعد يوم $day.';
+  }
+
+  @override
+  String get agendaDetails => 'التفاصيل';
+
+  @override
+  String get agendaPlace => 'المكان';
+
+  @override
+  String get agendaNote => 'ملاحظة';
+
+  @override
+  String get agendaNow => 'الآن';
+
+  @override
+  String get agendaToday => 'المواعيد';
+
+  @override
+  String get agendaChangeRepeating => 'الموعد متكرر. ماذا تعدّل؟';
+
+  @override
+  String get agendaDeleteRepeating => 'الموعد متكرر. ماذا تحذف؟';
+
+  @override
+  String agendaAddedToast(String title) {
+    return 'أُضيف: $title';
+  }
+
+  @override
+  String agendaSavedToast(String title) {
+    return 'حُفظ: $title';
+  }
+
+  @override
+  String agendaDeletedToast(String title) {
+    return 'حُذف: $title';
+  }
+
+  @override
   String get analyticsPeriodDay => 'يوم';
 
   @override
@@ -755,6 +843,264 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get libraryTasks => 'المهام';
+
+  @override
+  String get libraryNotes => 'الملاحظات';
+
+  @override
+  String get planningToday => 'اليوم';
+
+  @override
+  String get planningTomorrow => 'غدًا';
+
+  @override
+  String get planningYesterday => 'أمس';
+
+  @override
+  String get planningTodayIn => 'اليوم';
+
+  @override
+  String get planningTomorrowIn => 'غدًا';
+
+  @override
+  String get planningYesterdayIn => 'أمس';
+
+  @override
+  String get planningNextWeek => 'الأسبوع القادم';
+
+  @override
+  String get planningNoDate => 'بلا تاريخ';
+
+  @override
+  String planningDayAndTime(String day, String time) {
+    return '$day، $time';
+  }
+
+  @override
+  String get planningTime => 'الوقت';
+
+  @override
+  String get planningAddTime => 'تحديد وقت';
+
+  @override
+  String get planningRemoveTime => 'إزالة الوقت';
+
+  @override
+  String planningNightNote(String day, String next) {
+    return 'هذا الوقت من ليلة $day، أي في الساعات الأولى من $next.';
+  }
+
+  @override
+  String planningEveryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كل $count يوم',
+      many: 'كل $count يومًا',
+      few: 'كل $count أيام',
+      two: 'كل يومين',
+      one: 'كل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كل $count أسبوع',
+      many: 'كل $count أسبوعًا',
+      few: 'كل $count أسابيع',
+      two: 'كل أسبوعين',
+      one: 'كل أسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كل $count شهر',
+      many: 'كل $count شهرًا',
+      few: 'كل $count أشهر',
+      two: 'كل شهرين',
+      one: 'كل شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كل $count سنة',
+      many: 'كل $count سنة',
+      few: 'كل $count سنوات',
+      two: 'كل سنتين',
+      one: 'كل سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningOnDays(String rule, String days) {
+    return '$rule: $days';
+  }
+
+  @override
+  String planningUntil(String rule, String day) {
+    return '$rule، حتى $day';
+  }
+
+  @override
+  String planningTimes(int count, String rule) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$rule، $count مرة',
+      many: '$rule، $count مرة',
+      few: '$rule، $count مرات',
+      two: '$rule، مرتين',
+      one: '$rule، مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planningRepeat => 'التكرار';
+
+  @override
+  String get planningRepeatNever => 'بلا تكرار';
+
+  @override
+  String get planningUnitNone => 'بلا';
+
+  @override
+  String get planningUnitDay => 'يوم';
+
+  @override
+  String get planningUnitWeek => 'أسبوع';
+
+  @override
+  String get planningUnitMonth => 'شهر';
+
+  @override
+  String get planningUnitYear => 'سنة';
+
+  @override
+  String get planningInterval => 'الفاصل';
+
+  @override
+  String get planningIntervalMore => 'زيادة الفاصل';
+
+  @override
+  String get planningIntervalLess => 'تقليل الفاصل';
+
+  @override
+  String get planningEnds => 'ينتهي';
+
+  @override
+  String get planningEndsNever => 'لا ينتهي';
+
+  @override
+  String get planningEndsOn => 'بتاريخ';
+
+  @override
+  String get planningEndsAfter => 'بعد عدد';
+
+  @override
+  String get planningCount => 'عدد المرات';
+
+  @override
+  String get planningCountMore => 'زيادة عدد المرات';
+
+  @override
+  String get planningCountLess => 'تقليل عدد المرات';
+
+  @override
+  String get planningScopeTitle => 'على أيّ منها؟';
+
+  @override
+  String get planningScopeOne => 'هذا فقط';
+
+  @override
+  String get planningScopeFollowing => 'هذا وما بعده';
+
+  @override
+  String get planningScopeAll => 'الكل';
+
+  @override
+  String get quickAddField => 'اكتب مهمة أو موعدًا';
+
+  @override
+  String get quickAddHint => 'مراجعة فيزياء غدًا 5 مساءً #جامعة';
+
+  @override
+  String get quickAddTask => 'مهمة جديدة';
+
+  @override
+  String get quickAddAppointment => 'موعد جديد';
+
+  @override
+  String get quickAddNote => 'ملاحظة جديدة';
+
+  @override
+  String get quickAddKindTask => 'مهمة';
+
+  @override
+  String get quickAddKindAppointment => 'موعد';
+
+  @override
+  String get quickAddNoTitle => 'اكتب عنوانًا';
+
+  @override
+  String quickAddPlanned(String when) {
+    return 'الخطة: $when';
+  }
+
+  @override
+  String get quickAddUnplanned => 'بلا يوم بعد. تنتقل إلى المهام غير المخطَّطة.';
+
+  @override
+  String get quickAddNeedsDay => 'أضف يومًا أو وقتًا، مثل «الخميس 10 صباحًا».';
+
+  @override
+  String get quickAddWhichHalf => 'صباحًا أم مساءً؟';
+
+  @override
+  String get quickAddWhichHalfDeadline => 'الموعد النهائي صباحًا أم مساءً؟';
+
+  @override
+  String quickAddUntil(String day) {
+    return 'حتى $day';
+  }
+
+  @override
+  String get quickAddPriorityLow => 'أولوية منخفضة';
+
+  @override
+  String get quickAddPriorityMedium => 'أولوية متوسطة';
+
+  @override
+  String get quickAddPriorityHigh => 'أولوية عالية';
+
+  @override
+  String get quickAddDismissHint => 'اضغط على أيٍّ منها لتبقى كلماته في العنوان.';
+
+  @override
+  String quickAddDismiss(String meaning, String words) {
+    return '$meaning. إبقاء «$words» في العنوان';
+  }
+
+  @override
+  String get quickAddDetails => 'تفاصيل أكثر';
+
+  @override
   String get backupTasks => 'المهام';
 
   @override
@@ -1113,6 +1459,589 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shellOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get shellTabTimeline => 'الخط الزمني';
+
+  @override
+  String get shellTabLibrary => 'المكتبة';
+
+  @override
+  String shellOpenTimer(String name) {
+    return 'فتح المؤقت: $name';
+  }
+
+  @override
+  String get tasksNew => 'مهمة جديدة';
+
+  @override
+  String get tasksEdit => 'تعديل المهمة';
+
+  @override
+  String get tasksDelete => 'حذف المهمة';
+
+  @override
+  String get tasksGone => 'لم تعد هذه المهمة موجودة.';
+
+  @override
+  String get tasksSaveFailed => 'تعذّر حفظ المهمة. حاول مرة أخرى.';
+
+  @override
+  String get tasksTitle => 'العنوان';
+
+  @override
+  String get tasksTitleHint => 'ما الذي تريد إنجازه؟';
+
+  @override
+  String get tasksTitleMissing => 'اكتب عنوانًا.';
+
+  @override
+  String get tasksNote => 'ملاحظة';
+
+  @override
+  String get tasksWhen => 'متى';
+
+  @override
+  String get tasksWorkDate => 'يوم العمل';
+
+  @override
+  String get tasksWorkDateHint => 'يضعها في خطة ذلك اليوم';
+
+  @override
+  String get tasksDeadline => 'الموعد النهائي';
+
+  @override
+  String get tasksDeadlineHint => 'متى يجب أن تُنجز';
+
+  @override
+  String get tasksRepeatNeedsDate => 'تحتاج المهمة المتكررة إلى يوم تبدأ منه.';
+
+  @override
+  String get tasksWorkPastDeadline => 'العمل مخطَّط بعد الموعد النهائي.';
+
+  @override
+  String get tasksEstimate => 'الوقت المقدّر';
+
+  @override
+  String get tasksEstimateNone => 'بلا تقدير';
+
+  @override
+  String tasksEstimateIs(String duration) {
+    return 'المقدّر $duration';
+  }
+
+  @override
+  String get tasksTimeSpent => 'الوقت الفعلي';
+
+  @override
+  String get tasksTimeNone => 'لا شيء بعد';
+
+  @override
+  String get tasksNoSessions => 'لم يُسجَّل وقت على هذه المهمة بعد.';
+
+  @override
+  String tasksSessionDeleted(String duration) {
+    return 'حُذفت مدة $duration';
+  }
+
+  @override
+  String tasksSpentBefore(String duration) {
+    return 'سُجّل قبلها $duration';
+  }
+
+  @override
+  String get tasksSteps => 'الخطوات';
+
+  @override
+  String get tasksStepAdd => 'إضافة خطوة';
+
+  @override
+  String get tasksStepHint => 'خطوة';
+
+  @override
+  String tasksStepNumber(String number) {
+    return 'الخطوة $number';
+  }
+
+  @override
+  String tasksStepRemove(String title) {
+    return 'حذف الخطوة $title';
+  }
+
+  @override
+  String tasksStepRemoved(String title) {
+    return 'حُذفت: $title';
+  }
+
+  @override
+  String tasksStepsDone(String ratio) {
+    return '$ratio خطوات';
+  }
+
+  @override
+  String get tasksDetails => 'التفاصيل';
+
+  @override
+  String get tasksPriority => 'الأولوية';
+
+  @override
+  String get tasksPriorityNone => 'بلا';
+
+  @override
+  String get tasksPriorityLow => 'منخفضة';
+
+  @override
+  String get tasksPriorityMedium => 'متوسطة';
+
+  @override
+  String get tasksPriorityHigh => 'عالية';
+
+  @override
+  String get tasksTags => 'الوسوم';
+
+  @override
+  String get tasksTagNew => 'وسم جديد';
+
+  @override
+  String get tasksEditTags => 'الوسوم';
+
+  @override
+  String get tasksTracker => 'تسجيل الوقت في';
+
+  @override
+  String get tasksTrackerNone => 'بلا متتبع';
+
+  @override
+  String get tasksTrackerNote => 'يُسجَّل وقت العمل على المهمة في هذا المتتبع أيضًا.';
+
+  @override
+  String get tasksList => 'القائمة';
+
+  @override
+  String get tasksLists => 'القوائم';
+
+  @override
+  String get tasksListAll => 'الكل';
+
+  @override
+  String get tasksListNone => 'بلا قائمة';
+
+  @override
+  String get tasksListNew => 'قائمة جديدة';
+
+  @override
+  String get tasksListEdit => 'تعديل القائمة';
+
+  @override
+  String get tasksListsEdit => 'تعديل القوائم';
+
+  @override
+  String tasksListEditNamed(String name) {
+    return 'تعديل القائمة $name';
+  }
+
+  @override
+  String get tasksListName => 'اسم القائمة';
+
+  @override
+  String get tasksListNameMissing => 'اكتب اسمًا.';
+
+  @override
+  String get tasksListDelete => 'حذف القائمة وإبقاء مهامها';
+
+  @override
+  String tasksListDeletedToast(String name) {
+    return 'حُذفت القائمة $name';
+  }
+
+  @override
+  String get tasksListsEmpty => 'تجمع القوائم المهام المتقاربة، ولكل قائمة لونها.';
+
+  @override
+  String get tasksListChoose => 'النقل إلى قائمة';
+
+  @override
+  String tasksListCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name، $count مهمة مفتوحة',
+      many: '$name، $count مهمة مفتوحة',
+      few: '$name، $count مهام مفتوحة',
+      two: '$name، مهمتان مفتوحتان',
+      one: '$name، مهمة مفتوحة واحدة',
+      zero: '$name، بلا مهام مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksViewOpen => 'المفتوحة';
+
+  @override
+  String get tasksViewDone => 'المنجزة';
+
+  @override
+  String get tasksViewDeleted => 'المحذوفة';
+
+  @override
+  String get tasksEmptyOpen => 'لا مهام لديك. دوّن المهمة التالية.';
+
+  @override
+  String get tasksEmptyFilter => 'لا توجد مهمة تطابق التصفية.';
+
+  @override
+  String get tasksEmptyDone => 'تظهر المهام المنجزة هنا.';
+
+  @override
+  String get tasksEmptyDeleted => 'لم يُحذف شيء خلال آخر 30 يومًا.';
+
+  @override
+  String get tasksBucketLeftOver => 'من أيام سابقة';
+
+  @override
+  String get tasksBucketSoon => 'خلال 7 أيام';
+
+  @override
+  String get tasksBucketLater => 'لاحقًا';
+
+  @override
+  String get tasksBucketUnplanned => 'غير مخطَّطة';
+
+  @override
+  String get tasksFilter => 'تصفية';
+
+  @override
+  String tasksFilterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تصفية، $count شرط',
+      many: 'تصفية، $count شرطًا',
+      few: 'تصفية، $count شروط',
+      two: 'تصفية، شرطان',
+      one: 'تصفية، شرط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFilterClear => 'مسح التصفية';
+
+  @override
+  String get tasksSearch => 'البحث في المهام';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة محددة',
+      many: '$count مهمة محددة',
+      few: '$count مهام محددة',
+      two: 'مهمتان محددتان',
+      one: 'مهمة واحدة محددة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectionClose => 'إنهاء التحديد';
+
+  @override
+  String get tasksActions => 'الإجراءات';
+
+  @override
+  String tasksMore(String title) {
+    return 'المزيد: $title';
+  }
+
+  @override
+  String tasksMarkDone(String title) {
+    return 'إنجاز: $title';
+  }
+
+  @override
+  String get tasksComplete => 'إنجاز';
+
+  @override
+  String get tasksReopen => 'إعادة فتح';
+
+  @override
+  String get tasksRate => 'تقييم';
+
+  @override
+  String get tasksRateTitle => 'ما مدى جودة الإنجاز؟';
+
+  @override
+  String tasksQualityIs(String rating) {
+    return 'الجودة $rating';
+  }
+
+  @override
+  String tasksDoneAt(String time) {
+    return 'أُنجزت الساعة $time';
+  }
+
+  @override
+  String get tasksPlanToday => 'إلى اليوم';
+
+  @override
+  String get tasksPlanTomorrow => 'إلى الغد';
+
+  @override
+  String get tasksPlanOther => 'إلى يوم آخر';
+
+  @override
+  String get tasksUnplan => 'إزالة من الخطة';
+
+  @override
+  String get tasksMoveToList => 'النقل إلى قائمة';
+
+  @override
+  String get tasksDeleteRepeating => 'المهمة متكررة. ماذا تحذف؟';
+
+  @override
+  String get tasksMoveRepeating => 'المهمة متكررة. ماذا تنقل؟';
+
+  @override
+  String tasksStartTimer(String title) {
+    return 'بدء المؤقت: $title';
+  }
+
+  @override
+  String tasksTimerKept(String duration, String title) {
+    return 'سُجّلت مدة $duration على $title';
+  }
+
+  @override
+  String get tasksTimerCompleteTask => 'إنجاز المهمة';
+
+  @override
+  String tasksPlannedFor(String day) {
+    return 'خُطّط لها $day';
+  }
+
+  @override
+  String tasksDeadlineOn(String day) {
+    return 'موعدها $day';
+  }
+
+  @override
+  String tasksDeadlinePassed(String day) {
+    return 'فات موعدها $day';
+  }
+
+  @override
+  String tasksPostponed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تأجلت $count مرة',
+      many: 'تأجلت $count مرة',
+      few: 'تأجلت $count مرات',
+      two: 'تأجلت مرتين',
+      one: 'تأجلت مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksCompletedNext(String title, String day) {
+    return 'أُنجزت: $title. التالية: $day';
+  }
+
+  @override
+  String tasksCompletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُنجزت $count مهمة',
+      many: 'أُنجزت $count مهمة',
+      few: 'أُنجزت $count مهام',
+      two: 'أُنجزت مهمتان',
+      one: 'أُنجزت: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksReopenedToast(String title) {
+    return 'أُعيد فتحها: $title';
+  }
+
+  @override
+  String tasksRatedToast(String title, String rating) {
+    return '$title: $rating';
+  }
+
+  @override
+  String tasksRatingCleared(String title) {
+    return 'أُزيل التقييم: $title';
+  }
+
+  @override
+  String tasksPlannedToast(int count, String title, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُقلت $count مهمة إلى $day',
+      many: 'نُقلت $count مهمة إلى $day',
+      few: 'نُقلت $count مهام إلى $day',
+      two: 'نُقلت مهمتان إلى $day',
+      one: '$title: $day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksPlannedPastDeadline(String title, String day) {
+    return '$title: $day، بعد موعدها النهائي';
+  }
+
+  @override
+  String tasksUnplannedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُزيلت $count مهمة من الخطة',
+      many: 'أُزيلت $count مهمة من الخطة',
+      few: 'أُزيلت $count مهام من الخطة',
+      two: 'أُزيلت مهمتان من الخطة',
+      one: 'أُزيلت من الخطة: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksMovedToast(int count, String title, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُقلت $count مهمة إلى $list',
+      many: 'نُقلت $count مهمة إلى $list',
+      few: 'نُقلت $count مهام إلى $list',
+      two: 'نُقلت مهمتان إلى $list',
+      one: 'نُقلت $title إلى $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksMovedOutToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُخرجت $count مهمة من القوائم',
+      many: 'أُخرجت $count مهمة من القوائم',
+      few: 'أُخرجت $count مهام من القوائم',
+      two: 'أُخرجت مهمتان من القوائم',
+      one: 'أُخرجت $title من قائمتها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksTaggedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عُدّلت وسوم $count مهمة',
+      many: 'عُدّلت وسوم $count مهمة',
+      few: 'عُدّلت وسوم $count مهام',
+      two: 'عُدّلت وسوم مهمتين',
+      one: 'عُدّلت وسوم $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُذفت $count مهمة',
+      many: 'حُذفت $count مهمة',
+      few: 'حُذفت $count مهام',
+      two: 'حُذفت مهمتان',
+      one: 'حُذفت: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRestoredToast(String title) {
+    return 'استُعيدت: $title';
+  }
+
+  @override
+  String tasksAddedToast(String title) {
+    return 'أُضيفت: $title';
+  }
+
+  @override
+  String tasksSavedToast(String title) {
+    return 'حُفظت: $title';
+  }
+
+  @override
+  String get tasksTriageTitle => 'من أيام سابقة';
+
+  @override
+  String get tasksTriageNote => 'لم تُنجز هذه المهام في يومها. ماذا تفعل بها؟';
+
+  @override
+  String get tasksTriageAllToday => 'الكل إلى اليوم';
+
+  @override
+  String get tasksTriageOther => 'لاحقًا';
+
+  @override
+  String get tasksTriageOpen => 'اتخاذ قرار';
+
+  @override
+  String tasksTriagedToast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُسمت $count مهمة',
+      many: 'حُسمت $count مهمة',
+      few: 'حُسمت $count مهام',
+      two: 'حُسمت مهمتان',
+      one: 'حُسمت مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planTitle => 'خطة اليوم';
+
+  @override
+  String planProgress(String done, String count) {
+    return 'أُنجز $done من $count';
+  }
+
+  @override
+  String planRate(String title) {
+    return 'تقييم $title';
+  }
+
+  @override
+  String planLeftOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة من أيام سابقة',
+      many: '$count مهمة من أيام سابقة',
+      few: '$count مهام من أيام سابقة',
+      two: 'مهمتان من أيام سابقة',
+      one: 'مهمة واحدة من يوم سابق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planLeftOverHint => 'اليوم أم لاحقًا أم الحذف؟';
 
   @override
   String get todayAdherence => 'التزام اليوم';

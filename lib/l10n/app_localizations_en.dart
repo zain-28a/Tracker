@@ -67,6 +67,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitSecondShort => 's';
 
   @override
+  String get agendaNew => 'New appointment';
+
+  @override
+  String get agendaEdit => 'Edit appointment';
+
+  @override
+  String get agendaDelete => 'Delete appointment';
+
+  @override
+  String get agendaGone => 'This appointment no longer exists.';
+
+  @override
+  String get agendaSaveFailed => 'The appointment could not be saved. Try again.';
+
+  @override
+  String get agendaTitle => 'Title';
+
+  @override
+  String get agendaTitleHint => 'What is it?';
+
+  @override
+  String get agendaTitleMissing => 'Write a title.';
+
+  @override
+  String get agendaEndsBeforeStart => 'It ends before it starts.';
+
+  @override
+  String get agendaNeverHappens => 'With this repetition it never takes place.';
+
+  @override
+  String get agendaWhen => 'When';
+
+  @override
+  String get agendaAllDay => 'All day';
+
+  @override
+  String agendaAllDayUntil(String day) {
+    return 'All day, until $day';
+  }
+
+  @override
+  String get agendaStarts => 'Starts';
+
+  @override
+  String get agendaEnds => 'Ends';
+
+  @override
+  String agendaFirstOn(String day) {
+    return 'The first one is on $day.';
+  }
+
+  @override
+  String get agendaDetails => 'Details';
+
+  @override
+  String get agendaPlace => 'Place';
+
+  @override
+  String get agendaNote => 'Note';
+
+  @override
+  String get agendaNow => 'Now';
+
+  @override
+  String get agendaToday => 'Appointments';
+
+  @override
+  String get agendaChangeRepeating => 'This appointment repeats. Change which?';
+
+  @override
+  String get agendaDeleteRepeating => 'This appointment repeats. Delete which?';
+
+  @override
+  String agendaAddedToast(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String agendaSavedToast(String title) {
+    return 'Saved: $title';
+  }
+
+  @override
+  String agendaDeletedToast(String title) {
+    return 'Deleted: $title';
+  }
+
+  @override
   String get analyticsPeriodDay => 'Day';
 
   @override
@@ -701,6 +789,249 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryTasks => 'Tasks';
+
+  @override
+  String get libraryNotes => 'Notes';
+
+  @override
+  String get planningToday => 'Today';
+
+  @override
+  String get planningTomorrow => 'Tomorrow';
+
+  @override
+  String get planningYesterday => 'Yesterday';
+
+  @override
+  String get planningTodayIn => 'today';
+
+  @override
+  String get planningTomorrowIn => 'tomorrow';
+
+  @override
+  String get planningYesterdayIn => 'yesterday';
+
+  @override
+  String get planningNextWeek => 'Next week';
+
+  @override
+  String get planningNoDate => 'No date';
+
+  @override
+  String planningDayAndTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get planningTime => 'Time';
+
+  @override
+  String get planningAddTime => 'Add a time';
+
+  @override
+  String get planningRemoveTime => 'Remove the time';
+
+  @override
+  String planningNightNote(String day, String next) {
+    return 'This is the night of $day, in the early hours of $next.';
+  }
+
+  @override
+  String planningEveryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningEveryYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count years',
+      one: 'Every year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planningOnDays(String rule, String days) {
+    return '$rule on $days';
+  }
+
+  @override
+  String planningUntil(String rule, String day) {
+    return '$rule, until $day';
+  }
+
+  @override
+  String planningTimes(int count, String rule) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$rule, $count times',
+      one: '$rule, once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planningRepeat => 'Repeat';
+
+  @override
+  String get planningRepeatNever => 'Never';
+
+  @override
+  String get planningUnitNone => 'Never';
+
+  @override
+  String get planningUnitDay => 'Day';
+
+  @override
+  String get planningUnitWeek => 'Week';
+
+  @override
+  String get planningUnitMonth => 'Month';
+
+  @override
+  String get planningUnitYear => 'Year';
+
+  @override
+  String get planningInterval => 'Interval';
+
+  @override
+  String get planningIntervalMore => 'Longer interval';
+
+  @override
+  String get planningIntervalLess => 'Shorter interval';
+
+  @override
+  String get planningEnds => 'Ends';
+
+  @override
+  String get planningEndsNever => 'Never';
+
+  @override
+  String get planningEndsOn => 'On a date';
+
+  @override
+  String get planningEndsAfter => 'After';
+
+  @override
+  String get planningCount => 'Number of times';
+
+  @override
+  String get planningCountMore => 'More times';
+
+  @override
+  String get planningCountLess => 'Fewer times';
+
+  @override
+  String get planningScopeTitle => 'Which ones?';
+
+  @override
+  String get planningScopeOne => 'Only this one';
+
+  @override
+  String get planningScopeFollowing => 'This and the following';
+
+  @override
+  String get planningScopeAll => 'All of them';
+
+  @override
+  String get quickAddField => 'Write a task or an appointment';
+
+  @override
+  String get quickAddHint => 'Physics review tomorrow 5 pm #uni';
+
+  @override
+  String get quickAddTask => 'New task';
+
+  @override
+  String get quickAddAppointment => 'New appointment';
+
+  @override
+  String get quickAddNote => 'New note';
+
+  @override
+  String get quickAddKindTask => 'Task';
+
+  @override
+  String get quickAddKindAppointment => 'Appointment';
+
+  @override
+  String get quickAddNoTitle => 'Write what it is about';
+
+  @override
+  String quickAddPlanned(String when) {
+    return 'Planned: $when';
+  }
+
+  @override
+  String get quickAddUnplanned => 'No day yet. It goes to the tasks not planned.';
+
+  @override
+  String get quickAddNeedsDay => 'Add a day or a time, such as “Thursday 10 am”.';
+
+  @override
+  String get quickAddWhichHalf => 'Morning or evening?';
+
+  @override
+  String get quickAddWhichHalfDeadline => 'Due in the morning or evening?';
+
+  @override
+  String quickAddUntil(String day) {
+    return 'Until $day';
+  }
+
+  @override
+  String get quickAddPriorityLow => 'Low priority';
+
+  @override
+  String get quickAddPriorityMedium => 'Medium priority';
+
+  @override
+  String get quickAddPriorityHigh => 'High priority';
+
+  @override
+  String get quickAddDismissHint => 'Tap one to keep its words in the title.';
+
+  @override
+  String quickAddDismiss(String meaning, String words) {
+    return '$meaning. Keep “$words” in the title';
+  }
+
+  @override
+  String get quickAddDetails => 'More details';
+
+  @override
   String get backupTasks => 'Tasks';
 
   @override
@@ -1053,6 +1384,551 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellOpenSettings => 'Open settings';
+
+  @override
+  String get shellTabTimeline => 'Timeline';
+
+  @override
+  String get shellTabLibrary => 'Library';
+
+  @override
+  String shellOpenTimer(String name) {
+    return 'Open the timer: $name';
+  }
+
+  @override
+  String get tasksNew => 'New task';
+
+  @override
+  String get tasksEdit => 'Edit task';
+
+  @override
+  String get tasksDelete => 'Delete task';
+
+  @override
+  String get tasksGone => 'This task no longer exists.';
+
+  @override
+  String get tasksSaveFailed => 'The task could not be saved. Try again.';
+
+  @override
+  String get tasksTitle => 'Title';
+
+  @override
+  String get tasksTitleHint => 'What is there to do?';
+
+  @override
+  String get tasksTitleMissing => 'Write a title.';
+
+  @override
+  String get tasksNote => 'Note';
+
+  @override
+  String get tasksWhen => 'When';
+
+  @override
+  String get tasksWorkDate => 'Work on it';
+
+  @override
+  String get tasksWorkDateHint => 'Puts it in the plan of that day';
+
+  @override
+  String get tasksDeadline => 'Deadline';
+
+  @override
+  String get tasksDeadlineHint => 'When it must be done';
+
+  @override
+  String get tasksRepeatNeedsDate => 'A repeating task needs a day to begin on.';
+
+  @override
+  String get tasksWorkPastDeadline => 'The work is planned after the deadline.';
+
+  @override
+  String get tasksEstimate => 'Estimate';
+
+  @override
+  String get tasksEstimateNone => 'No estimate';
+
+  @override
+  String tasksEstimateIs(String duration) {
+    return 'Estimate $duration';
+  }
+
+  @override
+  String get tasksTimeSpent => 'Time spent';
+
+  @override
+  String get tasksTimeNone => 'None yet';
+
+  @override
+  String get tasksNoSessions => 'No time has been spent on this task yet.';
+
+  @override
+  String tasksSessionDeleted(String duration) {
+    return 'Deleted $duration';
+  }
+
+  @override
+  String tasksSpentBefore(String duration) {
+    return '$duration spent before';
+  }
+
+  @override
+  String get tasksSteps => 'Steps';
+
+  @override
+  String get tasksStepAdd => 'Add a step';
+
+  @override
+  String get tasksStepHint => 'Step';
+
+  @override
+  String tasksStepNumber(String number) {
+    return 'Step $number';
+  }
+
+  @override
+  String tasksStepRemove(String title) {
+    return 'Remove the step $title';
+  }
+
+  @override
+  String tasksStepRemoved(String title) {
+    return 'Removed: $title';
+  }
+
+  @override
+  String tasksStepsDone(String ratio) {
+    return '$ratio steps';
+  }
+
+  @override
+  String get tasksDetails => 'Details';
+
+  @override
+  String get tasksPriority => 'Priority';
+
+  @override
+  String get tasksPriorityNone => 'None';
+
+  @override
+  String get tasksPriorityLow => 'Low';
+
+  @override
+  String get tasksPriorityMedium => 'Medium';
+
+  @override
+  String get tasksPriorityHigh => 'High';
+
+  @override
+  String get tasksTags => 'Tags';
+
+  @override
+  String get tasksTagNew => 'New tag';
+
+  @override
+  String get tasksEditTags => 'Tags';
+
+  @override
+  String get tasksTracker => 'Log time to';
+
+  @override
+  String get tasksTrackerNone => 'No tracker';
+
+  @override
+  String get tasksTrackerNote => 'Time spent on the task is logged to this tracker too.';
+
+  @override
+  String get tasksList => 'List';
+
+  @override
+  String get tasksLists => 'Lists';
+
+  @override
+  String get tasksListAll => 'All';
+
+  @override
+  String get tasksListNone => 'No list';
+
+  @override
+  String get tasksListNew => 'New list';
+
+  @override
+  String get tasksListEdit => 'Edit list';
+
+  @override
+  String get tasksListsEdit => 'Edit lists';
+
+  @override
+  String tasksListEditNamed(String name) {
+    return 'Edit the list $name';
+  }
+
+  @override
+  String get tasksListName => 'Name of the list';
+
+  @override
+  String get tasksListNameMissing => 'Write a name.';
+
+  @override
+  String get tasksListDelete => 'Delete the list, keep its tasks';
+
+  @override
+  String tasksListDeletedToast(String name) {
+    return 'Deleted the list $name';
+  }
+
+  @override
+  String get tasksListsEmpty => 'Lists keep tasks that belong together, each in its own color.';
+
+  @override
+  String get tasksListChoose => 'Move to a list';
+
+  @override
+  String tasksListCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name, $count open tasks',
+      one: '$name, 1 open task',
+      zero: '$name, no open tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksViewOpen => 'Open';
+
+  @override
+  String get tasksViewDone => 'Done';
+
+  @override
+  String get tasksViewDeleted => 'Deleted';
+
+  @override
+  String get tasksEmptyOpen => 'Nothing to do. Write down the next thing.';
+
+  @override
+  String get tasksEmptyFilter => 'No task matches the filter.';
+
+  @override
+  String get tasksEmptyDone => 'Finished tasks appear here.';
+
+  @override
+  String get tasksEmptyDeleted => 'Nothing was deleted in the last 30 days.';
+
+  @override
+  String get tasksBucketLeftOver => 'From earlier days';
+
+  @override
+  String get tasksBucketSoon => 'Next 7 days';
+
+  @override
+  String get tasksBucketLater => 'Later';
+
+  @override
+  String get tasksBucketUnplanned => 'Not planned';
+
+  @override
+  String get tasksFilter => 'Filter';
+
+  @override
+  String tasksFilterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filter, $count conditions set',
+      one: 'Filter, 1 condition set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksFilterClear => 'Clear the filter';
+
+  @override
+  String get tasksSearch => 'Search tasks';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasksSelectionClose => 'Stop selecting';
+
+  @override
+  String get tasksActions => 'Actions';
+
+  @override
+  String tasksMore(String title) {
+    return 'More for $title';
+  }
+
+  @override
+  String tasksMarkDone(String title) {
+    return 'Done: $title';
+  }
+
+  @override
+  String get tasksComplete => 'Complete';
+
+  @override
+  String get tasksReopen => 'Reopen';
+
+  @override
+  String get tasksRate => 'Rate';
+
+  @override
+  String get tasksRateTitle => 'How well did it go?';
+
+  @override
+  String tasksQualityIs(String rating) {
+    return 'Quality $rating';
+  }
+
+  @override
+  String tasksDoneAt(String time) {
+    return 'Done at $time';
+  }
+
+  @override
+  String get tasksPlanToday => 'Today';
+
+  @override
+  String get tasksPlanTomorrow => 'Tomorrow';
+
+  @override
+  String get tasksPlanOther => 'Another day';
+
+  @override
+  String get tasksUnplan => 'Remove from the plan';
+
+  @override
+  String get tasksMoveToList => 'Move to a list';
+
+  @override
+  String get tasksDeleteRepeating => 'This task repeats. Delete which?';
+
+  @override
+  String get tasksMoveRepeating => 'This task repeats. Move which?';
+
+  @override
+  String tasksStartTimer(String title) {
+    return 'Start the timer for $title';
+  }
+
+  @override
+  String tasksTimerKept(String duration, String title) {
+    return 'Logged $duration on $title';
+  }
+
+  @override
+  String get tasksTimerCompleteTask => 'Complete the task';
+
+  @override
+  String tasksPlannedFor(String day) {
+    return 'Planned for $day';
+  }
+
+  @override
+  String tasksDeadlineOn(String day) {
+    return 'Due $day';
+  }
+
+  @override
+  String tasksDeadlinePassed(String day) {
+    return 'Was due $day';
+  }
+
+  @override
+  String tasksPostponed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Postponed $count times',
+      two: 'Postponed twice',
+      one: 'Postponed once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksCompletedNext(String title, String day) {
+    return 'Done: $title. Next: $day';
+  }
+
+  @override
+  String tasksCompletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks done',
+      one: 'Done: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksReopenedToast(String title) {
+    return 'Reopened: $title';
+  }
+
+  @override
+  String tasksRatedToast(String title, String rating) {
+    return '$title: $rating';
+  }
+
+  @override
+  String tasksRatingCleared(String title) {
+    return 'Rating removed: $title';
+  }
+
+  @override
+  String tasksPlannedToast(int count, String title, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks moved to $day',
+      one: '$title: $day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksPlannedPastDeadline(String title, String day) {
+    return '$title: $day, after its deadline';
+  }
+
+  @override
+  String tasksUnplannedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks taken out of the plan',
+      one: 'Out of the plan: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksMovedToast(int count, String title, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks moved to $list',
+      one: '$title is in $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksMovedOutToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks taken out of their lists',
+      one: '$title is in no list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksTaggedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tags changed on $count tasks',
+      one: 'Tags changed: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks deleted',
+      one: 'Deleted: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksRestoredToast(String title) {
+    return 'Restored: $title';
+  }
+
+  @override
+  String tasksAddedToast(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String tasksSavedToast(String title) {
+    return 'Saved: $title';
+  }
+
+  @override
+  String get tasksTriageTitle => 'From earlier days';
+
+  @override
+  String get tasksTriageNote => 'These were not finished on their day. What should happen to them?';
+
+  @override
+  String get tasksTriageAllToday => 'All to today';
+
+  @override
+  String get tasksTriageOther => 'Later';
+
+  @override
+  String get tasksTriageOpen => 'Decide';
+
+  @override
+  String tasksTriagedToast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks settled',
+      one: '1 task settled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planTitle => 'Plan for today';
+
+  @override
+  String planProgress(String done, String count) {
+    return '$done of $count done';
+  }
+
+  @override
+  String planRate(String title) {
+    return 'Rate $title';
+  }
+
+  @override
+  String planLeftOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks from earlier days',
+      one: '1 task from an earlier day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planLeftOverHint => 'Today, later, or drop it?';
 
   @override
   String get todayAdherence => 'Today’s adherence';

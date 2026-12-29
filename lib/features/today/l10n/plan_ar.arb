@@ -1,0 +1,7 @@
+{
+  "planTitle": "خطة اليوم",
+  "planProgress": "أُنجز {done} من {count}",
+  "planRate": "تقييم {title}",
+  "planLeftOver": "{count, plural, =1{مهمة واحدة من يوم سابق} =2{مهمتان من أيام سابقة} few{{count} مهام من أيام سابقة} many{{count} مهمة من أيام سابقة} other{{count} مهمة من أيام سابقة}}",
+  "planLeftOverHint": "اليوم أم لاحقًا أم الحذف؟"
+}

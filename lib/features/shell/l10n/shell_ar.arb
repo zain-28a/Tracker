@@ -1,3 +1,6 @@
 {
-  "shellOpenSettings": "فتح الإعدادات"
+  "shellOpenSettings": "فتح الإعدادات",
+  "shellTabTimeline": "الخط الزمني",
+  "shellTabLibrary": "المكتبة",
+  "shellOpenTimer": "فتح المؤقت: {name}"
 }
