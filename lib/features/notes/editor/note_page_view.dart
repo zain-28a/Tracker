@@ -95,7 +95,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
   static const double _maxSheet = 720;
 
   /// The widest the tool bar grows.
-  static const double _maxBar = 440;
+  static const double _maxBar = 500;
 
   late final AppServices _app = AppScope.of(context);
   late final NotePictures _pictures = NotePictures.of(_app);

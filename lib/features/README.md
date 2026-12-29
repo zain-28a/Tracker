@@ -8,6 +8,7 @@ One folder per screen. These are the entry points; each folder's README lists it
   and the notes.
 - `tasks/tasks_screen.dart`: `TasksScreen()`.
 - `tasks/editor/task_editor_screen.dart`: `TaskEditorScreen({String? taskId, Task? draft, String? listId})`.
+- `notes/open_note.dart`: `openNote`, `createNote`; the notes, see `docs/contracts-notes-screens.md`.
 - `agenda/appointment_editor_screen.dart`:
   `AppointmentEditorScreen({AppointmentOccurrence? occurrence, AppointmentDraft? draft})`.
 - `trackers/trackers_screen.dart`: `TrackersScreen()`.

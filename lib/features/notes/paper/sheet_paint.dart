@@ -60,7 +60,7 @@ class SheetPainter extends CustomPainter {
         ],
         Paint()
           ..color = look.print.withValues(alpha: math.min(1, look.print.a * 2.4))
-          ..strokeWidth = step < 14 ? 0.9 : 1.7
+          ..strokeWidth = step < 14 ? 1.25 : 1.7
           ..strokeCap = StrokeCap.round,
       );
       return;

@@ -54,11 +54,7 @@ class NumberMark extends LineMark {
   Widget build(PaperLook look) => Center(
     child: FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(
-        '$number.',
-        textDirection: TextDirection.ltr,
-        style: AppText.figureRow.copyWith(color: look.soft),
-      ),
+      child: Text('$number.', style: AppText.figureRow.copyWith(color: look.soft)),
     ),
   );
 }
