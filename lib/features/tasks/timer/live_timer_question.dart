@@ -22,6 +22,7 @@ Future<void> askAboutLiveTimer(
   required String nextName,
   required Future<void> Function(BuildContext context) startNext,
 }) async {
+  UndoToastHost.maybeOf(context)?.dismiss();
   final services = AppScope.of(context);
   final busy = context.l10n.entryTimerBusyNote(EntryText.isolate(nextName));
   final String note;

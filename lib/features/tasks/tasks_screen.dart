@@ -81,8 +81,15 @@ class _TasksScreenState extends State<TasksScreen> {
     unawaited(_actions.toggle(task));
   }
 
-  void _menu(List<Task> tasks) =>
-      unawaited(showTaskMenu(_actions, tasks, onEdit: _edit, onDone: _controller.clearSelection));
+  void _menu(List<Task> tasks) => unawaited(
+    showTaskMenu(
+      _actions,
+      tasks,
+      onEdit: _edit,
+      onDone: _controller.clearSelection,
+      onSelect: _controller.isSelecting ? null : () => _controller.toggleSelected(tasks.single),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => ColoredBox(

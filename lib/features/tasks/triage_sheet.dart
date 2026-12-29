@@ -28,6 +28,7 @@ Future<void> showTriageSheet(TaskActions actions) async {
     app.logicalDay,
   );
   if (items.isEmpty || !context.mounted) return;
+  UndoToastHost.maybeOf(context)?.dismiss();
   final answers = ValueNotifier<Map<String, TriageDecision>>(const <String, TriageDecision>{});
   final l10n = context.l10n;
   await showAppSheet<void>(
