@@ -1,0 +1,4 @@
+{
+  "shellOpenSettings": "Open settings",
+  "@shellOpenSettings": {"description": "What the round avatar button in the top bar does, for screen readers."}
+}
