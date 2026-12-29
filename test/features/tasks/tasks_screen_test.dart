@@ -88,6 +88,15 @@ void main() {
     expect((await readTask(tester, harness, 'Two')).postponementCount, 0);
   });
 
+  testWidgets('a selection begins from the menu too', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await addTask(tester, harness, 'One', day: 11);
+    await pumpScreen(tester, harness, const TasksScreen());
+    await tapLabel(tester, l10n.tasksMore('One'));
+    await tapText(tester, l10n.tasksSelect);
+    expect(find.text(l10n.tasksSelected(1)), findsOneWidget);
+  });
+
   testWidgets('back lets go of a selection first', (tester) async {
     final harness = await openHarness(tester, 'en');
     await addTask(tester, harness, 'One', day: 10);

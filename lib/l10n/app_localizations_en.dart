@@ -1662,6 +1662,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tasksSelect => 'Select';
+
+  @override
   String get tasksSelectionClose => 'Stop selecting';
 
   @override

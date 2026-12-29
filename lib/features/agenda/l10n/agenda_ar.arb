@@ -11,7 +11,7 @@
   "agendaNeverHappens": "لا يقع الموعد أبدًا مع هذا التكرار.",
   "agendaWhen": "متى",
   "agendaAllDay": "طوال اليوم",
-  "agendaAllDayUntil": "طوال اليوم، حتى {day}",
+  "agendaAllDayUntil": "طوال اليوم، ينتهي {day}",
   "agendaStarts": "يبدأ",
   "agendaEnds": "ينتهي",
   "agendaFirstOn": "أول موعد يوم {day}.",

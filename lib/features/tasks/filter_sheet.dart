@@ -14,6 +14,7 @@ import 'logic/tasks_controller.dart';
 /// Opens the search, the priorities and the tags to filter by. The list
 /// behind the sheet follows every choice at once.
 Future<void> showTaskFilter(BuildContext context, TasksController controller) {
+  UndoToastHost.maybeOf(context)?.dismiss();
   final l10n = context.l10n;
   return showAppSheet<void>(
     context,

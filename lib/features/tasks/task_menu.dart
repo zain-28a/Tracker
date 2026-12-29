@@ -25,19 +25,28 @@ import 'widgets/quality_picker.dart';
 /// here too.
 ///
 /// [actions] carries the context of the screen. [onEdit] opens the one task;
-/// [onDone] runs once an action was taken, to let go of a selection.
+/// [onDone] runs once an action was taken, to let go of a selection. [onSelect]
+/// begins one with the one task, for those who cannot press for long.
 Future<void> showTaskMenu(
   TaskActions actions,
   List<Task> tasks, {
   required ValueChanged<Task> onEdit,
   VoidCallback? onDone,
+  VoidCallback? onSelect,
 }) {
+  UndoToastHost.maybeOf(actions.context)?.dismiss();
   final l10n = actions.context.l10n;
   return showAppSheet<void>(
     actions.context,
     title: tasks.length == 1 ? tasks.single.title : l10n.tasksSelected(tasks.length),
     barrierLabel: l10n.actionClose,
-    builder: (_) => _TaskMenu(actions: actions, tasks: tasks, onEdit: onEdit, onDone: onDone),
+    builder: (_) => _TaskMenu(
+      actions: actions,
+      tasks: tasks,
+      onEdit: onEdit,
+      onDone: onDone,
+      onSelect: onSelect,
+    ),
   );
 }
 
@@ -47,12 +56,14 @@ class _TaskMenu extends StatelessWidget {
     required this.tasks,
     required this.onEdit,
     required this.onDone,
+    required this.onSelect,
   });
 
   final TaskActions actions;
   final List<Task> tasks;
   final ValueChanged<Task> onEdit;
   final VoidCallback? onDone;
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +162,15 @@ class _TaskMenu extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         GroupedList(
           children: <Widget>[
+            if (onSelect case final select? when one != null)
+              GroupedRow(
+                leading: actionIcon(Icons.checklist_rounded),
+                title: l10n.tasksSelect,
+                onPressed: () {
+                  AppSheetController.of(context).close();
+                  select();
+                },
+              ),
             GroupedRow(
               leading: actionIcon(Icons.list_rounded),
               title: l10n.tasksMoveToList,
@@ -221,6 +241,7 @@ Future<LogicalDate?> askForDay(BuildContext context, {LogicalDate? value}) async
 
 /// Asks how well the finished [task] went. The answer closes the sheet.
 Future<void> showRatingSheet(TaskActions actions, Task task) {
+  UndoToastHost.maybeOf(actions.context)?.dismiss();
   final l10n = actions.context.l10n;
   return showAppSheet<void>(
     actions.context,

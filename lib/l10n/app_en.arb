@@ -1467,6 +1467,10 @@
       }
     }
   },
+  "tasksSelect": "Select",
+  "@tasksSelect": {
+    "description": "Begins choosing several tasks, with this one."
+  },
   "tasksSelectionClose": "Stop selecting",
   "tasksActions": "Actions",
   "tasksMore": "More for {title}",
