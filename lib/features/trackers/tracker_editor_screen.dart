@@ -8,6 +8,7 @@ import '../../domain/models/models.dart';
 import '../../ui/controls/controls.dart';
 import 'editor/editor_controller.dart';
 import 'editor/editor_page.dart';
+import 'editor/editor_templates.dart';
 import 'tracker_icons.dart';
 
 /// Creates a tracker, or edits the one with [trackerId].
@@ -16,10 +17,14 @@ import 'tracker_icons.dart';
 /// nothing when the user leaves without saving.
 class TrackerEditorScreen extends StatefulWidget {
   /// Creates the editor. With no [trackerId] it starts a new tracker.
-  const TrackerEditorScreen({super.key, this.trackerId});
+  const TrackerEditorScreen({super.key, this.trackerId, this.template})
+    : assert(trackerId == null || template == null, 'An example only fills a new tracker.');
 
   /// The tracker to edit, or `null` to create one.
   final String? trackerId;
+
+  /// The example a new tracker starts from, or `null` for an empty form.
+  final EditorTemplate? template;
 
   @override
   State<TrackerEditorScreen> createState() => _TrackerEditorScreenState();
@@ -54,7 +59,9 @@ class _TrackerEditorScreenState extends State<TrackerEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.trackerId == null) return EditorPage(create: _create);
+    if (widget.trackerId == null) {
+      return EditorPage(create: _create, template: widget.template);
+    }
     return FutureBuilder<(Tracker?, Set<String>)>(
       future: _loaded,
       builder: (context, snapshot) {

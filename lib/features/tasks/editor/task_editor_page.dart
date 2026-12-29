@@ -11,6 +11,8 @@ import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/agenda/series_editor.dart' show EditScope;
 import '../../../domain/models/tracker.dart';
+import '../../../domain/reminders/reminder.dart';
+import '../../../domain/reminders/reminder_times.dart';
 import '../../../domain/tasks/tasks.dart';
 import '../../../ui/controls/controls.dart';
 import '../../entry/entry_text.dart';
@@ -18,6 +20,7 @@ import '../../planning/date_sheet.dart';
 import '../../planning/form_page.dart';
 import '../../planning/recurrence_sheet.dart';
 import '../../planning/scope_sheet.dart';
+import '../../reminders/reminder_row.dart';
 import '../../trackers/editor/widgets/editor_section.dart';
 import '../lists/list_sheets.dart';
 import '../logic/task_actions.dart';
@@ -248,7 +251,12 @@ class _TaskEditorPageState extends State<TaskEditorPage> {
       value: deadline ? _task.deadline : _task.workDate,
     );
     if (choice == null || !mounted) return;
-    _edit(deadline ? _task.copyWith(deadline: choice.date) : _task.copyWith(workDate: choice.date));
+    final task = deadline
+        ? _task.copyWith(deadline: choice.date)
+        : _task.copyWith(workDate: choice.date);
+    final losesTime =
+        (_task.remindedDate?.hasTime ?? false) && !(task.remindedDate?.hasTime ?? false);
+    _edit(losesTime ? task.copyWith(reminders: ReminderTimes.forWholeDay(task.reminders)) : task);
   }
 
   Future<void> _askRecurrence() async {
@@ -374,6 +382,15 @@ class _TaskEditorPageState extends State<TaskEditorPage> {
             showChevron: true,
             onPressed: () => unawaited(_askRecurrence()),
           ),
+          // There has to be a day to remind of.
+          if (_app.reminders.isSupported)
+            if (_task.remindedDate case final date?)
+              ReminderRow(
+                reminders: _task.reminders,
+                when: planning.taskDate(date),
+                wholeDay: !date.hasTime,
+                onChanged: (reminders) => _edit(_task.copyWith(reminders: reminders)),
+              ),
           GroupedRow(
             title: l10n.tasksEstimate,
             value: _task.estimate == null

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/push_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
@@ -65,7 +65,7 @@ Future<void> showAddSheet(BuildContext context) async {
 void _createTracker(BuildContext context) {
   final navigator = Navigator.of(context, rootNavigator: true);
   AppSheetController.of(context).close();
-  unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const TrackerEditorScreen())));
+  unawaited(pushPage<void>(navigator, (_) => const TrackerEditorScreen()));
 }
 
 class _NewTracker extends StatelessWidget {

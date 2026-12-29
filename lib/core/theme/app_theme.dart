@@ -22,7 +22,7 @@ abstract final class AppTheme {
   );
 
   /// Builds the theme.
-  static ThemeData dark() {
+  static ThemeData dark({PageTransitionsTheme? pageTransitions}) {
     const transparent = Color(0x00000000);
     const scheme = ColorScheme(
       brightness: Brightness.dark,
@@ -75,6 +75,7 @@ abstract final class AppTheme {
       canvasColor: AppColors.black,
       cardColor: AppColors.black,
       dividerColor: AppColors.hairline,
+      pageTransitionsTheme: pageTransitions,
       splashFactory: NoSplash.splashFactory,
       splashColor: transparent,
       highlightColor: transparent,

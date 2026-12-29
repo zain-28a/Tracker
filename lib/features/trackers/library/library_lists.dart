@@ -8,6 +8,7 @@ import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/models/tracker.dart';
 import '../../../ui/controls/controls.dart';
+import '../editor/widgets/template_tiles.dart';
 import 'library_actions.dart';
 import 'reorderable_groups.dart';
 import 'tracker_groups.dart';
@@ -31,10 +32,20 @@ class ActiveList extends StatelessWidget {
     final l10n = context.l10n;
     final controller = actions.controller;
     if (controller.active.isEmpty) {
-      return EmptyState(
-        message: l10n.trackersEmptyActive,
-        actionLabel: l10n.trackersNew,
-        onAction: actions.create,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DepthTile(
+            hero: true,
+            child: EmptyState(
+              glowing: true,
+              message: l10n.trackersEmptyActive,
+              actionLabel: l10n.trackersNew,
+              onAction: actions.create,
+            ),
+          ),
+          TemplateTiles(onChosen: actions.create),
+        ],
       );
     }
     return ReorderableGroups(

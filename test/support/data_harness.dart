@@ -5,6 +5,7 @@ import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/features/reminders/reminder_gateway.dart';
 
 import 'domain_fixtures.dart';
 import 'test_app.dart';
@@ -15,7 +16,10 @@ class DataHarness {
   DataHarness._(this.repositories, this.clock, this.services);
 
   /// Opens a harness with an empty database.
-  static Future<DataHarness> open({AppSettings settings = const AppSettings()}) async {
+  static Future<DataHarness> open({
+    AppSettings settings = const AppSettings(),
+    ReminderGateway reminders = const NoReminders(),
+  }) async {
     final repositories = await SembastRepositories.inMemory();
     final clock = FixedClock(DateTime(2026, 12, 10, 12));
     return DataHarness._(
@@ -26,6 +30,7 @@ class DataHarness {
         repositories: repositories,
         ids: SequentialIds(),
         settings: settings,
+        reminders: reminders,
       ),
     );
   }

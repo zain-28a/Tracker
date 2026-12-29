@@ -1,3 +1,4 @@
+import '../../core/time/logical_day.dart';
 import '../../domain/agenda/appointment.dart';
 import '../../domain/export/csv_export.dart';
 import '../../domain/export/export_bundle.dart';
@@ -6,11 +7,14 @@ import '../../domain/export/import_merge.dart';
 import '../../domain/models/entry.dart';
 import '../../domain/models/json.dart';
 import '../../domain/models/stored_record.dart';
+import '../../domain/models/tracker.dart';
 import '../../domain/notes/note.dart';
 import '../../domain/notes/note_folder.dart';
 import '../../domain/tasks/tasks.dart';
 import '../../domain/timer/timer_state.dart';
+import '../agenda/serial_queue.dart';
 import '../repositories.dart';
+import '../tasks/task_lane.dart';
 import 'service_context.dart';
 import 'service_lanes.dart';
 
@@ -101,8 +105,34 @@ class BackupService {
   /// A record that belongs to another one is left out when that one is
   /// neither in the file nor here: an entry without its tracker, a session
   /// without its task, a changed occurrence without its appointment.
+  ///
+  /// It runs with every other change held back, so a record saved while the
+  /// file is being merged is never overwritten by the older copy the merge had
+  /// read.
   Future<ImportSummary> importJson(String text) async {
     final incoming = ExportCodec.decode(text);
+    return _alone(() => _mergeAll(incoming));
+  }
+
+  /// Runs [action] while no other use case writes: in every queue at once, in
+  /// the order the services take them.
+  Future<T> _alone<T>(Future<T> Function() action) {
+    final repositories = _context.repositories;
+    final queues = <Future<T> Function(Future<T> Function() inner)>[
+      (inner) => runInTaskLane(repositories.tasks, inner),
+      for (final lane in ServiceLane.values) (inner) => _context.inLane(lane, inner),
+      SerialQueue.of(repositories.agenda).run,
+      SerialQueue.of(repositories.noteFolders).run,
+      SerialQueue.of(repositories.notes).run,
+    ];
+    return queues.reversed.fold(
+      action,
+      (inner, enter) =>
+          () => enter(inner),
+    )();
+  }
+
+  Future<ImportSummary> _mergeAll(ExportBundle incoming) async {
     final repositories = _context.repositories;
 
     final categories = await _merge(repositories.categories, incoming.categories);
@@ -112,6 +142,7 @@ class BackupService {
       (entry) => entry.trackerId,
       repositories.trackers,
     );
+    final storedEntries = await repositories.entries.all(includeDeleted: true);
     final results = <MergeResult<StoredRecord>>[
       categories,
       trackers,
@@ -130,6 +161,7 @@ class BackupService {
       await _merge<NoteFolder>(repositories.noteFolders, incoming.noteFolders),
       await _merge<Note>(repositories.notes, incoming.notes),
     ];
+    await _keepOnePerDay(stored: storedEntries, incoming: placeable);
     await _takeTimer(incoming.timer, incoming.taskTimer);
 
     int sum(int Function(MergeResult<StoredRecord> result) count) =>
@@ -190,23 +222,55 @@ class BackupService {
   }
 
   /// One timer runs at a time, whether of a tracker or of a task.
-  Future<void> _takeTimer(TimerState? timer, TaskTimer? taskTimer) =>
-      _context.inLane(ServiceLane.timer, () async {
-        final repositories = _context.repositories;
-        if (await repositories.timer.get() != null) return;
-        if (await repositories.tasks.timer.get() != null) return;
-        if (timer != null) {
-          final tracker = await repositories.trackers.get(timer.trackerId);
-          final usable =
-              tracker != null &&
-              !tracker.isDeleted &&
-              !tracker.isArchived &&
-              (tracker.field(timer.fieldId)?.type.isTimed ?? false);
-          if (usable) return repositories.timer.save(timer);
-        }
-        if (taskTimer != null) {
-          final task = await repositories.tasks.tasks.get(taskTimer.taskId);
-          if (task != null && task.isOpen) await repositories.tasks.timer.save(taskTimer);
-        }
-      });
+  Future<void> _takeTimer(TimerState? timer, TaskTimer? taskTimer) async {
+    final repositories = _context.repositories;
+    if (await repositories.timer.get() != null) return;
+    if (await repositories.tasks.timer.get() != null) return;
+    if (timer != null) {
+      final tracker = await repositories.trackers.get(timer.trackerId);
+      final usable =
+          tracker != null &&
+          !tracker.isDeleted &&
+          !tracker.isArchived &&
+          (tracker.field(timer.fieldId)?.type.isTimed ?? false);
+      if (usable) return repositories.timer.save(timer);
+    }
+    if (taskTimer != null) {
+      final task = await repositories.tasks.tasks.get(taskTimer.taskId);
+      if (task != null && task.isOpen) await repositories.tasks.timer.save(taskTimer);
+    }
+  }
+
+  /// Two devices may each have logged the same day of a "once a day" tracker,
+  /// under two ids. Both would count, so the side with the latest change keeps
+  /// the day and the other moves to "recently deleted".
+  Future<void> _keepOnePerDay({required List<Entry> stored, required List<Entry> incoming}) async {
+    final repositories = _context.repositories;
+    final once = <String>{
+      for (final tracker in await repositories.trackers.all())
+        if (tracker.entryMode == EntryMode.once) tracker.id,
+    };
+    Map<(String, LogicalDate), List<Entry>> onlyIn(List<Entry> side, List<Entry> other) {
+      final shared = <String>{for (final entry in other) entry.id};
+      final days = <(String, LogicalDate), List<Entry>>{};
+      for (final entry in side) {
+        if (entry.isDeleted || entry.isSkip || shared.contains(entry.id)) continue;
+        if (!once.contains(entry.trackerId)) continue;
+        (days[(entry.trackerId, entry.day)] ??= <Entry>[]).add(entry);
+      }
+      return days;
+    }
+
+    DateTime latest(List<Entry> entries) =>
+        entries.map((e) => e.updatedAt).reduce((a, b) => b.isAfter(a) ? b : a);
+
+    final here = onlyIn(stored, incoming);
+    final there = onlyIn(incoming, stored);
+    final losers = <String>[
+      for (final MapEntry(key: day, value: ours) in here.entries)
+        if (there[day] case final theirs?)
+          for (final entry in latest(theirs).isAfter(latest(ours)) ? ours : theirs) entry.id,
+    ];
+    if (losers.isNotEmpty) await repositories.entries.softDelete(losers, _context.now());
+  }
 }

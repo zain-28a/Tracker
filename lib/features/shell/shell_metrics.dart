@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/app_metrics.dart';
+import '../../ui/controls/undo_toast.dart';
 import '../../ui/glass/glass.dart';
 import 'shell_scope.dart';
 
@@ -29,7 +30,8 @@ abstract final class ShellMetrics {
       AppSizes.bottomBarFloat + MediaQuery.viewPaddingOf(context).bottom;
 
   /// The padding of a tab's scroll view, for a view [width] wide: content
-  /// starts clear of the top bar, ends clear of the bottom bar, and is
+  /// starts clear of the top bar, ends clear of the bottom bar and of a toast
+  /// while there is one, and is
   /// centred when the screen is wide. The scroll view itself stays as wide as
   /// the screen, so that the mouse wheel works anywhere on it.
   ///
@@ -43,9 +45,10 @@ abstract final class ShellMetrics {
       math.max(safe.left, centred) + AppSpacing.screenMargin,
       bars ? GlassTopBar.heightOf(context) + barGap : safe.top + AppSpacing.xl,
       math.max(safe.right, centred) + AppSpacing.screenMargin,
-      bars
-          ? bottomBarOffset(context) + GlassBottomBarShape.height + barGap
-          : safe.bottom + AppSpacing.xl,
+      (bars
+              ? bottomBarOffset(context) + GlassBottomBarShape.height + barGap
+              : safe.bottom + AppSpacing.xl) +
+          UndoToastHost.clearanceOf(context),
     );
   }
 }

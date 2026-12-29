@@ -7,10 +7,12 @@ import '../core/settings/app_settings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_metrics.dart';
 import '../core/theme/app_theme.dart';
+import '../features/reminders/reminder_opener.dart';
 import '../features/shell/app_shell.dart';
 import '../ui/controls/undo_toast.dart';
 import '../ui/depth/floating_surface.dart';
 import '../ui/glass/glass.dart';
+import '../ui/navigation/app_page_route.dart';
 import 'app_scope.dart';
 import 'app_scroll_behavior.dart';
 
@@ -47,8 +49,8 @@ class DiscilineApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             onGenerateTitle: (context) => context.l10n.appName,
             color: AppColors.black,
-            theme: AppTheme.dark(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.dark(pageTransitions: AppPageTransitionsBuilder.theme),
+            darkTheme: AppTheme.dark(pageTransitions: AppPageTransitionsBuilder.theme),
             themeMode: ThemeMode.dark,
             locale: language == null ? null : Locale(language),
             // English first: it is the fallback for a device language the
@@ -73,7 +75,11 @@ class DiscilineApp extends StatelessWidget {
                 ),
               ),
             ),
-            home: home ?? const AppShell(),
+            navigatorObservers: <NavigatorObserver>[
+              if (services.glassQuality case final GlassQualityController glass)
+                glass.navigatorObserver,
+            ],
+            home: ReminderOpener(child: home ?? const AppShell()),
           );
         },
       ),

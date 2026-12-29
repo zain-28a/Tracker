@@ -15,6 +15,7 @@ import 'package:disciline/ui/timeline/timeline.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../shell/shell_harness.dart';
 import '../tasks/support.dart';
 
 /// The clock reads noon on Thursday, 10 December 2026.
@@ -286,6 +287,41 @@ void main() {
     await undo(tester, 'en');
     final undone = stored(await db(tester, () => harness.repositories.entries.all()));
     expect(undone.end.toLocal(), range.end);
+  });
+
+  testWidgets('a sideways finger moves the thread, and over the list turns the page', (
+    tester,
+  ) async {
+    final harness = await openHarness(tester, 'en');
+    for (var day = 6; day < 16; day++) {
+      await addTask(tester, harness, 'Task $day', day: day);
+    }
+    await pumpScreen(tester, harness, const AppShell());
+    await tester.tap(tabNamed(stringsOf('en').shellTabTimeline));
+    await settle(tester);
+    final view = find.byType(TimelineView);
+    for (final pace in [1.5, 4.0, 15.0, 80.0]) {
+      for (final direction in [-1, 1]) {
+        final before = controllerOf(tester).leading!;
+        final finger = await tester.startGesture(Offset(195.0 - direction * 60, threadY(tester)));
+        for (var i = 0; i < 120 / pace; i++) {
+          await finger.moveBy(Offset(pace * direction, 0));
+          await tester.pump(const Duration(milliseconds: 8));
+        }
+        expect(tester.getTopLeft(view).dx, 0, reason: 'at $pace a frame');
+        await finger.up();
+        await settle(tester);
+        expect(controllerOf(tester).leading!.isAfter(before), direction < 0);
+        expect(tester.getTopLeft(view).dx, 0);
+      }
+    }
+    final before = controllerOf(tester).leading;
+    await tester.fling(find.byType(AgendaList), const Offset(200, 0), 1200);
+    await settle(tester);
+    expect(find.byType(TimelineView), findsNothing);
+    await tester.tap(tabNamed(stringsOf('en').shellTabTimeline));
+    await settle(tester);
+    expect(controllerOf(tester).leading, before);
   });
 
   testWidgets('a year of six thousand items stays smooth', (tester) async {
