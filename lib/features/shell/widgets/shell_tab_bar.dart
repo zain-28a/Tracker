@@ -104,6 +104,7 @@ class ShellTabBar extends StatelessWidget {
                     gives: !(bubble && i == page),
                     // The round lower corners of the bubble take some.
                     spare: bubble ? 18 : 10,
+                    rise: bubble ? 2.5 : 0,
                     onPressed: () => onSelected(i),
                   ),
                 ),
@@ -180,6 +181,7 @@ class _Tab extends StatelessWidget {
     required this.selected,
     required this.gives,
     required this.spare,
+    required this.rise,
     required this.onPressed,
   });
 
@@ -199,6 +201,9 @@ class _Tab extends StatelessWidget {
 
   /// The room its large label leaves at its sides.
   final double spare;
+
+  /// How far its large label rises.
+  final double rise;
   final VoidCallback onPressed;
 
   static const double _idleIcon = 21;
@@ -250,7 +255,7 @@ class _Tab extends StatelessWidget {
               ),
             ),
             _at(
-              _labelY,
+              _labelY - rise * t,
               24,
               _CrossFade(
                 t: t,
