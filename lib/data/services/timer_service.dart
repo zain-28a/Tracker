@@ -2,6 +2,7 @@ import '../../domain/models/entry.dart';
 import '../../domain/models/field_value.dart';
 import '../../domain/models/stored_record.dart';
 import '../../domain/timer/timer_state.dart';
+import '../tasks/task_timer_busy.dart';
 import 'entry_service.dart';
 import 'service_context.dart';
 import 'service_lanes.dart';
@@ -43,6 +44,10 @@ class TimerService {
 
   /// Starts a timer for the tracker. It fills [fieldId], or the tracker's
   /// `timerField` when none is given.
+  ///
+  /// One timer runs at a time in the whole app: throws a
+  /// [TimerBusyException] when a tracker is being timed, and a
+  /// [TaskTimerBusyException] when a task is.
   Future<TimerState> start(String trackerId, {String? fieldId}) =>
       _context.inLane(ServiceLane.timer, () => _start(trackerId, fieldId));
 
@@ -50,6 +55,8 @@ class TimerService {
     final repo = _context.repositories.timer;
     final live = await repo.get();
     if (live != null) throw TimerBusyException(live);
+    final timed = await _context.repositories.tasks.timer.get();
+    if (timed != null) throw TaskTimerBusyException(timed);
     final tracker = await _context.repositories.trackers.get(trackerId);
     if (tracker == null || tracker.isDeleted) throw RecordNotFoundException('tracker', trackerId);
     final field = fieldId == null ? tracker.timerField : tracker.field(fieldId);

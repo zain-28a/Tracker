@@ -6,8 +6,12 @@ import '../core/settings/app_settings.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
 import '../core/time/logical_day.dart';
+import '../data/agenda/appointment_service.dart';
+import '../data/notes/note_folder_service.dart';
+import '../data/notes/note_service.dart';
 import '../data/repositories.dart';
 import '../data/services/services.dart';
+import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
 import '../ui/glass/glass_quality.dart';
 
@@ -16,10 +20,9 @@ import '../ui/glass/glass_quality.dart';
 ///
 /// State objects take what they need from here through their constructors;
 /// widgets read it with `AppScope.of(context)`.
-@immutable
 class AppServices {
   /// Bundles the services.
-  const AppServices({
+  AppServices({
     required this.clock,
     required this.feedback,
     required this.settings,
@@ -64,11 +67,52 @@ class AppServices {
   /// Start, pause, resume, finish and discard the live timer.
   TimerService get timerService => TimerService(_context, entryService);
 
+  /// Tasks, their lists and their timer: `tasks.tasks`, `tasks.lists`,
+  /// `tasks.timers`. Read through `repositories.tasks`.
+  late final TaskServices tasks = TaskServices(
+    context: _context,
+    repositories: repositories.tasks,
+    entries: entryService,
+  );
+
+  /// Read, create, edit and delete appointments.
+  late final AppointmentService appointments = AppointmentService(
+    repository: repositories.agenda,
+    clock: clock,
+    ids: ids,
+    currentLogicalDay: () => settings.value.logicalDay,
+  );
+
+  /// Read, write, file and delete notes.
+  late final NoteService notes = NoteService(
+    repository: repositories.notes,
+    clock: clock,
+    ids: ids,
+  );
+
+  /// Create, rename, delete and reorder the folders of the notes.
+  late final NoteFolderService noteFolders = NoteFolderService(
+    repository: repositories.noteFolders,
+    clock: clock,
+    ids: ids,
+  );
+
   /// Create, rename, delete and reorder categories.
   CategoryService get categoryService => CategoryService(_context);
 
   /// Export and import.
   BackupService get backupService => BackupService(_context);
+
+  /// Removes for good everything deleted more than 30 days ago. Run once at
+  /// start-up.
+  Future<void> purgeExpired() async {
+    final cutoff = clock.now().toUtc().subtract(TrackerService.retention);
+    await trackerService.purgeExpired();
+    await tasks.tasks.purgeExpired();
+    await appointments.purgeDeletedBefore(cutoff);
+    await notes.purgeDeletedBefore(cutoff);
+    await noteFolders.purgeDeletedBefore(cutoff);
+  }
 
   /// The logical-day rule for the current day start hour.
   LogicalDay get logicalDay => settings.value.logicalDay;

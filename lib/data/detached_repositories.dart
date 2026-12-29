@@ -1,10 +1,18 @@
 import '../core/time/logical_day.dart';
+import '../domain/agenda/agenda.dart';
+import '../domain/agenda/appointment.dart';
 import '../domain/models/category.dart';
 import '../domain/models/entry.dart';
 import '../domain/models/stored_record.dart';
 import '../domain/models/tracker.dart';
+import '../domain/notes/note.dart';
+import '../domain/notes/note_folder.dart';
+import '../domain/tasks/tasks.dart';
 import '../domain/timer/timer_state.dart';
+import 'agenda/agenda_repository.dart';
+import 'notes/note_repository.dart';
 import 'repositories.dart';
+import 'tasks/task_repositories.dart';
 
 /// A [Repositories] with no storage behind it: every read is empty and every
 /// write is dropped. Widget tests that touch no data use it; tests that need
@@ -24,6 +32,18 @@ class DetachedRepositories implements Repositories {
 
   @override
   TimerRepository get timer => const _DetachedTimer();
+
+  @override
+  TaskRepositories get tasks => const _DetachedTaskSet();
+
+  @override
+  AgendaRepository get agenda => const _DetachedAgenda();
+
+  @override
+  NoteRepository get notes => const _DetachedNotes();
+
+  @override
+  NoteFolderRepository get noteFolders => const _DetachedNoteFolders();
 
   @override
   SettingsRepository get settings => const _DetachedSettings();
@@ -140,4 +160,153 @@ class _DetachedSettings implements SettingsRepository {
 
   @override
   Future<void> write(Map<String, Object?> settings) async {}
+}
+
+class _DetachedTaskSet implements TaskRepositories {
+  const _DetachedTaskSet();
+
+  @override
+  TaskRepository get tasks => const _DetachedTasks();
+
+  @override
+  TaskListRepository get lists => const _DetachedTaskLists();
+
+  @override
+  TaskSessionRepository get sessions => const _DetachedTaskSessions();
+
+  @override
+  TaskTimerRepository get timer => const _DetachedTaskTimer();
+}
+
+class _DetachedTasks extends _DetachedRecords<Task> implements TaskRepository {
+  const _DetachedTasks();
+
+  @override
+  Stream<List<Task>> watchAll() => _none<Task>();
+
+  @override
+  Stream<List<Task>> watchOpen() => _none<Task>();
+
+  @override
+  Stream<List<Task>> watchPlan(LogicalDate day) => _none<Task>();
+
+  @override
+  Stream<List<Task>> watchLeftOver(LogicalDate today) => _none<Task>();
+
+  @override
+  Stream<Task?> watch(String id) => Stream<Task?>.value(null);
+
+  @override
+  Future<List<Task>> forSeries(String seriesId) async => <Task>[];
+
+  @override
+  Future<void> write({
+    Iterable<Task> save = const <Task>[],
+    Iterable<String> remove = const <String>[],
+  }) async {}
+}
+
+class _DetachedTaskLists extends _DetachedRecords<TaskList> implements TaskListRepository {
+  const _DetachedTaskLists();
+
+  @override
+  Stream<List<TaskList>> watchAll() => _none<TaskList>();
+
+  @override
+  Future<void> reorder(List<String> orderedIds, DateTime at) async {}
+}
+
+class _DetachedTaskSessions extends _DetachedRecords<TaskSession> implements TaskSessionRepository {
+  const _DetachedTaskSessions();
+
+  @override
+  Stream<List<TaskSession>> watchAll() => _none<TaskSession>();
+
+  @override
+  Stream<List<TaskSession>> watchTask(String taskId) => _none<TaskSession>();
+
+  @override
+  Stream<List<TaskSession>> watchRange(LogicalDate first, LogicalDate last) => _none<TaskSession>();
+
+  @override
+  Future<void> purgeForTasks(Iterable<String> taskIds) async {}
+}
+
+class _DetachedTaskTimer implements TaskTimerRepository {
+  const _DetachedTaskTimer();
+
+  @override
+  Stream<TaskTimer?> watch() => Stream<TaskTimer?>.value(null);
+
+  @override
+  Future<TaskTimer?> get() async => null;
+
+  @override
+  Future<void> save(TaskTimer timer) async {}
+
+  @override
+  Future<void> clear() async {}
+}
+
+class _DetachedAgenda implements AgendaRepository {
+  const _DetachedAgenda();
+
+  static const AgendaSnapshot _empty = AgendaSnapshot();
+
+  @override
+  RecordRepository<AppointmentSeries> get series => const _DetachedSeries();
+
+  @override
+  RecordRepository<AppointmentException> get exceptions => const _DetachedExceptions();
+
+  @override
+  Stream<AgendaSnapshot> watch() => Stream<AgendaSnapshot>.value(_empty);
+
+  @override
+  Future<AgendaSnapshot> snapshot() async => _empty;
+
+  @override
+  Future<List<AppointmentException>> exceptionsOf(String seriesId) async =>
+      <AppointmentException>[];
+
+  @override
+  Future<void> saveTogether({
+    Iterable<AppointmentSeries> series = const <AppointmentSeries>[],
+    Iterable<AppointmentException> exceptions = const <AppointmentException>[],
+  }) async {}
+
+  @override
+  Future<void> purgeDeletedBefore(DateTime cutoff) async {}
+}
+
+class _DetachedSeries extends _DetachedRecords<AppointmentSeries> {
+  const _DetachedSeries();
+}
+
+class _DetachedExceptions extends _DetachedRecords<AppointmentException> {
+  const _DetachedExceptions();
+}
+
+class _DetachedNotes extends _DetachedRecords<Note> implements NoteRepository {
+  const _DetachedNotes();
+
+  @override
+  Stream<List<Note>> watchAll() => _none<Note>();
+
+  @override
+  Stream<Note?> watch(String id) => Stream<Note?>.value(null);
+
+  @override
+  Future<List<Note>> updateEach(Iterable<String> ids, Note? Function(Note note) change) async =>
+      <Note>[];
+}
+
+class _DetachedNoteFolders extends _DetachedRecords<NoteFolder> implements NoteFolderRepository {
+  const _DetachedNoteFolders();
+
+  @override
+  Stream<List<NoteFolder>> watchAll() => _none<NoteFolder>();
+
+  @override
+  Future<void> reorder(List<String> orderedIds, DateTime at) async {}
 }

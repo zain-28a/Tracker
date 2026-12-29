@@ -5,6 +5,9 @@ import '../domain/models/entry.dart';
 import '../domain/models/stored_record.dart';
 import '../domain/models/tracker.dart';
 import '../domain/timer/timer_state.dart';
+import 'agenda/agenda_repository.dart';
+import 'notes/note_repository.dart';
+import 'tasks/task_repositories.dart';
 
 export 'detached_repositories.dart';
 
@@ -136,6 +139,18 @@ abstract interface class Repositories {
 
   /// The live timer.
   TimerRepository get timer;
+
+  /// The tasks, their lists, sessions and live timer.
+  TaskRepositories get tasks;
+
+  /// The appointments.
+  AgendaRepository get agenda;
+
+  /// The notes.
+  NoteRepository get notes;
+
+  /// The folders of the notes.
+  NoteFolderRepository get noteFolders;
 
   /// The stored settings.
   SettingsRepository get settings;

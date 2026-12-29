@@ -24,6 +24,6 @@ Future<AppServices> bootstrap() async {
     glassQuality: glassQuality,
     repositories: repositories,
   );
-  await Future.wait(<Future<void>>[glassQuality.start(), services.trackerService.purgeExpired()]);
+  await Future.wait(<Future<void>>[glassQuality.start(), services.purgeExpired()]);
   return services;
 }

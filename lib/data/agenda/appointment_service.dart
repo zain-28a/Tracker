@@ -111,6 +111,11 @@ class AppointmentService {
   Future<UndoToken> delete(AppointmentOccurrence occurrence, {required EditScope scope}) =>
       _change(occurrence, (editor) => editor.delete(occurrence.date, scope: scope));
 
+  /// Deletes the whole series [seriesId] by its id. Screens that hold an
+  /// occurrence use [delete].
+  Future<void> deleteSeries(String seriesId) =>
+      _queue.run(() => _repository.series.softDelete(<String>[seriesId], _now));
+
   /// The deleted appointments, most recently deleted first.
   Stream<List<AppointmentSeries>> watchDeleted() => _repository.series.watchDeleted();
 

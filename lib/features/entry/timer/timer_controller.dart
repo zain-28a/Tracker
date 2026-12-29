@@ -144,6 +144,7 @@ class TimerActions {
       runInLane(_services.repositories, ServiceLane.timer, () async {
         final repo = _services.repositories.timer;
         if (await repo.get() != null) return false;
+        if (await _services.repositories.tasks.timer.get() != null) return false;
         await repo.save(state);
         return true;
       });

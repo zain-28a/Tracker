@@ -8,4 +8,6 @@ IndexedDB on the web, memory in tests.
   `AppScope` carries. Live reads are streams; one-off reads are futures.
 - `detached_repositories.dart`: `DetachedRepositories`, storage-less, for widget tests.
 - `sembast/`: the implementation. `SembastRepositories.open()` and `.inMemory()`.
+- `tasks/`, `agenda/`, `notes/`: the interfaces, storage and use cases of tasks, appointments and
+  notes. `Repositories` carries their repositories, `AppServices` their services.
 - `services/`: the use cases. Screens write through these, never straight to a repository.

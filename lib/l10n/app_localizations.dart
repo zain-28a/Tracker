@@ -1113,6 +1113,84 @@ abstract class AppLocalizations {
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
 
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get backupTasks;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Task lists'**
+  String get backupTaskLists;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent on tasks'**
+  String get backupTaskSessions;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get backupAppointments;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed dates of repeating appointments'**
+  String get backupAppointmentChanges;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get backupNotes;
+
+  /// A kind of record in the import summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Note folders'**
+  String get backupNoteFolders;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get settingsDeletedTask;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Task list'**
+  String get settingsDeletedTaskList;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get settingsDeletedAppointment;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get settingsDeletedNote;
+
+  /// Says what a row of the recently deleted list was.
+  ///
+  /// In en, this message translates to:
+  /// **'Note folder'**
+  String get settingsDeletedNoteFolder;
+
+  /// Stands for the name of a deleted note without words.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get settingsDeletedUntitled;
+
   /// No description provided for @settingsSectionGeneral.
   ///
   /// In en, this message translates to:
