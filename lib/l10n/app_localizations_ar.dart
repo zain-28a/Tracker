@@ -1140,7 +1140,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesTags => 'الوسوم';
 
   @override
-  String get notesSavePicture => 'حفظ كصورة';
+  String get notesSavePicture => 'حفظ على شكل صورة';
 
   @override
   String get notesLinkedHere => 'الملاحظات المرتبطة';
