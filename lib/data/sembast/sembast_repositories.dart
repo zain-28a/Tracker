@@ -15,6 +15,7 @@ import '../repositories.dart';
 import '../tasks/sembast_task_repositories.dart';
 import '../tasks/task_repositories.dart';
 import 'database_opener.dart';
+import 'live_timers.dart';
 import 'sembast_records.dart';
 
 /// The sembast-backed [Repositories]: one database with the stores `trackers`,
@@ -26,7 +27,7 @@ class SembastRepositories implements Repositories {
     : trackers = _Trackers(database),
       entries = _Entries(database),
       categories = _Categories(database),
-      timer = _Timer(database),
+      timers = _Timers(database),
       tasks = SembastTaskRepositories(database),
       agenda = SembastAgendaRepository(database),
       notes = SembastNoteRepository(database),
@@ -57,7 +58,7 @@ class SembastRepositories implements Repositories {
   final CategoryRepository categories;
 
   @override
-  final TimerRepository timer;
+  final TimerRepository timers;
 
   @override
   final TaskRepositories tasks;
@@ -190,35 +191,17 @@ class _Categories extends SembastRecords<Category> implements CategoryRepository
   Future<void> reorder(List<String> orderedIds, DateTime at) => applyOrder(orderedIds, at);
 }
 
-class _Timer implements TimerRepository {
-  _Timer(this._db);
-
-  final Database _db;
-  final RecordRef<String, Map<String, Object?>> _record = stringMapStoreFactory
-      .store('timer')
-      .record('live');
-
-  TimerState? _decode(Map<String, Object?>? value) {
-    if (value == null) return null;
-    try {
-      return TimerState.fromJson(value, 'timer.live');
-    } on FormatException {
-      return null;
-    }
-  }
+class _Timers extends SembastLiveTimers<TimerState> implements TimerRepository {
+  _Timers(Database db) : super(db, 'timer', TimerState.fromJson);
 
   @override
-  Stream<TimerState?> watch() =>
-      _record.onSnapshot(_db).map((snapshot) => _decode(snapshot?.value));
+  String subjectOf(TimerState timer) => timer.trackerId;
 
   @override
-  Future<TimerState?> get() async => _decode(await _record.get(_db));
+  DateTime startOf(TimerState timer) => timer.startedAt;
 
   @override
-  Future<void> save(TimerState state) => _record.put(_db, state.toJson());
-
-  @override
-  Future<void> clear() => _record.delete(_db);
+  Map<String, Object?> encode(TimerState timer) => timer.toJson();
 }
 
 class _Settings implements SettingsRepository {

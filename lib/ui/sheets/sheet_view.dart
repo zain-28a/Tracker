@@ -85,7 +85,7 @@ class _SheetViewState extends State<SheetView>
   void animateTo(SheetDetent detent) {
     if (_closing || !_opened) return;
     _detent = _metrics.nearest(detent);
-    _settle(AppSprings.smooth);
+    _settle();
   }
 
   @override
@@ -132,7 +132,7 @@ class _SheetViewState extends State<SheetView>
     }
     _snapPending = target != _detent;
     _detent = target;
-    _settle(AppSprings.gesture, velocity: velocity);
+    _settle(velocity: velocity);
   }
 
   Future<void> _requestClose(double velocity) async {
@@ -141,7 +141,7 @@ class _SheetViewState extends State<SheetView>
     // The content may have refused: go back to where the sheet was.
     if (!mounted || _closing) return;
     _closeVelocity = null;
-    _settle(AppSprings.gesture);
+    _settle();
   }
 
   // Android's back gesture: the sheet gives way downward with the finger, and
@@ -180,7 +180,7 @@ class _SheetViewState extends State<SheetView>
 
   @override
   void handleCancelBackGesture() {
-    if (_endBack() && !_closing) _settle(AppSprings.gesture);
+    if (_endBack() && !_closing) _settle();
   }
 
   bool _endBack() {
@@ -192,13 +192,22 @@ class _SheetViewState extends State<SheetView>
 
   // Movement.
 
-  void _settle(SpringDescription spring, {double? velocity}) {
+  /// Half a pixel from its place the sheet is there.
+  static const double _rest = 0.5;
+
+  void _settle({double? velocity}) {
     final height = _metrics.heightOf(_detent);
     if (_reduced) {
       // Resizing in place: critically damped, no overshoot.
-      _extent.animateTo(height, spring: spring, velocity: 0, policy: MotionPolicy.of(context));
+      _extent.animateTo(
+        height,
+        spring: AppSprings.travel,
+        velocity: 0,
+        restWithin: _rest,
+        policy: MotionPolicy.of(context),
+      );
     } else {
-      _extent.animateTo(height, spring: spring, velocity: velocity);
+      _extent.animateTo(height, spring: AppSprings.travel, velocity: velocity, restWithin: _rest);
     }
   }
 
@@ -210,7 +219,7 @@ class _SheetViewState extends State<SheetView>
       _fade.animateTo(1, spring: AppSprings.effects, policy: MotionPolicy.of(context));
     } else {
       _fade.jumpTo(1);
-      _settle(AppSprings.smooth);
+      _settle();
     }
   }
 
@@ -224,7 +233,7 @@ class _SheetViewState extends State<SheetView>
       // Aim below the edge, so that the last pixels do not crawl.
       _extent.animateTo(
         -_extent.value * 0.08 - 12,
-        spring: AppSprings.snappy,
+        spring: AppSprings.travel,
         velocity: _closeVelocity,
       );
     }
@@ -280,7 +289,7 @@ class _SheetViewState extends State<SheetView>
       _open();
     } else if (changed && !_dragging) {
       _detent = _metrics.nearest(_detent);
-      _settle(AppSprings.smooth);
+      _settle();
     }
   }
 

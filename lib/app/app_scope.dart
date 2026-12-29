@@ -17,6 +17,7 @@ import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
 import '../features/reminders/reminder_gateway.dart';
+import '../features/tasks/timer/live_timer.dart';
 import '../ui/glass/glass_quality.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
@@ -64,6 +65,9 @@ class AppServices {
   /// for the permission; `ReminderScheduler` does the scheduling.
   final ReminderGateway reminders;
 
+  /// Which live timer is in front, wherever several are shown.
+  final FrontTimer frontTimer = FrontTimer();
+
   ServiceContext get _context => ServiceContext(
     repositories: repositories,
     clock: clock,
@@ -77,10 +81,10 @@ class AppServices {
   /// Log, edit and delete entries; mark days skipped.
   EntryService get entryService => EntryService(_context);
 
-  /// Start, pause, resume, finish and discard the live timer.
+  /// Start, pause, resume, finish and discard the live timers of trackers.
   TimerService get timerService => TimerService(_context, entryService);
 
-  /// Tasks, their lists and their timer: `tasks.tasks`, `tasks.lists`,
+  /// Tasks, their lists and their timers: `tasks.tasks`, `tasks.lists`,
   /// `tasks.timers`. Read through `repositories.tasks`.
   late final TaskServices tasks = TaskServices(
     context: _context,

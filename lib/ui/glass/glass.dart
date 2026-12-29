@@ -9,3 +9,6 @@ export 'glass_panels.dart';
 export 'glass_quality.dart';
 export 'glass_shader.dart' show GlassShader;
 export 'glass_surface.dart';
+export 'liquid/drop_physics.dart' show DropTarget;
+export 'liquid/drop_shape.dart' show DropObstacle;
+export 'liquid/liquid_lens.dart' show LiquidLens;

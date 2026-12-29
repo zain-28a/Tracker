@@ -3,6 +3,7 @@ import '../../../data/services/service_lanes.dart';
 import '../../../data/services/services.dart';
 import '../../../domain/models/models.dart';
 import '../../../domain/tasks/tasks.dart';
+import 'live_timer.dart';
 
 /// What finishing a task's timer produced.
 class TaskTimerFinish {
@@ -20,7 +21,7 @@ class TaskTimerFinish {
   final UndoToken undo;
 }
 
-/// Finishing and discarding the live task timer, both with undo, as
+/// Finishing and discarding the live timer of a task, both with undo, as
 /// `TimerActions` does for trackers.
 class TaskTimerActions {
   /// Creates the actions over [_services].
@@ -28,13 +29,13 @@ class TaskTimerActions {
 
   final AppServices _services;
 
-  /// Ends the live timer and keeps its time. `null` when there was none, or
-  /// when it ran for less than a second.
-  Future<TaskTimerFinish?> finish() async {
+  /// Ends the timer of the task and keeps its time. `null` when there was none,
+  /// or when it ran for less than a second.
+  Future<TaskTimerFinish?> finish(String taskId) async {
     final repositories = _services.repositories;
-    final timer = await repositories.tasks.timer.get();
+    final timer = await repositories.tasks.timers.of(taskId);
     if (timer == null) return null;
-    final task = await repositories.tasks.tasks.get(timer.taskId);
+    final task = await repositories.tasks.tasks.get(taskId);
     // A "once a day" tracker has the time added to its one entry, and a
     // skipped day loses its mark: keep both for the undo.
     final trackerId = task?.trackerId;
@@ -47,12 +48,14 @@ class TaskTimerActions {
         ))
           entry.id: entry,
     };
-    final session = await _services.tasks.timers.finish();
+    final session = await _services.tasks.timers.finish(taskId);
     if (session == null || task == null) return null;
     return TaskTimerFinish(
       session: session,
       task: task,
       undo: UndoToken(() async {
+        // The task is being timed anew: its earlier time stays, not to be lost.
+        if (!await _restore(timer)) return;
         await _services.tasks.timers.deleteSession(session.id);
         final entryId = session.entryId;
         if (entryId != null) {
@@ -66,18 +69,17 @@ class TaskTimerActions {
             if (entry.isSkip) await _services.entryService.restore(entry.id);
           }
         }
-        await _restore(timer);
       }),
     );
   }
 
-  /// Throws the live timer away. `null` when there was none. Undoing brings it
-  /// back; if another timer has started meanwhile, the time is kept as a
-  /// session instead, so it is never lost.
-  Future<UndoToken?> discard() async {
-    final timer = await _services.repositories.tasks.timer.get();
+  /// Throws the timer of the task away. `null` when there was none. Undoing
+  /// brings it back; if the task is being timed anew by then, the time is kept
+  /// as a session instead, so it is never lost.
+  Future<UndoToken?> discard(String taskId) async {
+    final timer = await _services.repositories.tasks.timers.of(taskId);
     if (timer == null) return null;
-    await _services.tasks.timers.discard();
+    await _services.tasks.timers.discard(taskId);
     final session = timer.finish(_services.clock.now().toUtc());
     return UndoToken(() async {
       if (await _restore(timer)) return;
@@ -87,10 +89,10 @@ class TaskTimerActions {
 
   Future<bool> _restore(TaskTimer timer) =>
       runInLane(_services.repositories, ServiceLane.timer, () async {
-        final repositories = _services.repositories;
-        if (await repositories.timer.get() != null) return false;
-        if (await repositories.tasks.timer.get() != null) return false;
-        await repositories.tasks.timer.save(timer);
+        final repo = _services.repositories.tasks.timers;
+        if (await repo.of(timer.taskId) != null) return false;
+        _services.frontTimer.show(LiveTaskTimer.idOf(timer.taskId));
+        await repo.save(timer);
         return true;
       });
 }

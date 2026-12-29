@@ -11,6 +11,7 @@ import '../features/reminders/local_reminder_gateway.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/reminders/reminder_scheduler.dart';
 import '../ui/glass/glass_quality.dart';
+import '../ui/glass/liquid/liquid_lens.dart';
 import 'app_scope.dart';
 
 /// Creates the app's services before the first frame.
@@ -39,7 +40,11 @@ Future<AppServices> bootstrap() async {
     notePictures: PictureStore.platform(),
     reminders: hasReminders ? LocalReminderGateway() : const NoReminders(),
   );
-  await Future.wait(<Future<void>>[glassQuality.start(), services.purgeExpired()]);
+  await Future.wait(<Future<void>>[
+    glassQuality.start(),
+    LiquidLens.load(),
+    services.purgeExpired(),
+  ]);
   // Not waited for: the first frame does not depend on it.
   unawaited(ReminderScheduler(services).start());
   return services;

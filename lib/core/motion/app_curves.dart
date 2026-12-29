@@ -12,7 +12,7 @@ abstract final class AppCurves {
   /// Something leaving: cubic (0.3, 0, 0.8, 0.15).
   static const Curve exit = Cubic(0.3, 0, 0.8, 0.15);
 
-  /// An iOS-style page push over [AppDurations.page].
+  /// An iOS-style page push over 500 ms.
   static const Curve page = Curves.fastEaseInToSlowEaseOut;
 
   /// A figure rolling to its new value: an ease-out that lands without passing

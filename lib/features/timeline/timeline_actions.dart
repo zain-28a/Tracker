@@ -94,11 +94,7 @@ class TimelineActions {
     } on AppointmentValidationException {
       _app.feedback.play(FeedbackToken.error);
       toasts.show(
-        UndoToastData(
-          message: l10n.timelineChangeFailed,
-          undoLabel: l10n.actionClose,
-          onUndo: () {},
-        ),
+        UndoToastData.notice(message: l10n.timelineChangeFailed, closeLabel: l10n.actionClose),
       );
     } finally {
       // What was stored comes back through the streams a moment later.

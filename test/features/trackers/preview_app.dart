@@ -15,6 +15,7 @@ import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
+import 'package:disciline/ui/glass/liquid/liquid_lens.dart';
 import 'package:flutter/widgets.dart';
 
 Future<void> main() async {
@@ -34,6 +35,7 @@ Future<void> main() async {
     repositories: await SembastRepositories.inMemory(),
   );
   await glassQuality.start();
+  await LiquidLens.load();
   if (query['empty'] == null) await _seed(services, arabic: arabic);
   runApp(DiscilineApp(services: services));
 }

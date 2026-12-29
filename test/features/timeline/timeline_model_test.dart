@@ -44,7 +44,7 @@ void main() {
     List<Entry> entries = const [],
     List<TaskSession> sessions = const [],
     List<Task> tasks = const [],
-    LiveTimer? live,
+    List<LiveTimer> live = const <LiveTimer>[],
     TimelinePreview? preview,
   }) => TimelineModel.of(
     rule: rule,
@@ -151,8 +151,21 @@ void main() {
       logicalDay: rule,
     );
     LiveTaskTimer live(TaskTimer timer) => LiveTaskTimer(timer, timed, const Color(0xFFFFFFFF));
-    expect(model(live: live(timer)).data.spans.single.end, isNull);
-    expect(model(live: live(timer.pause(now))).data.spans.single.end, now);
+    expect(model(live: <LiveTimer>[live(timer)]).data.spans.single.end, isNull);
+    final other = task('other');
+    final both = model(
+      live: <LiveTimer>[
+        live(timer),
+        LiveTaskTimer(
+          TaskTimer.start(id: 'o', taskId: 'other', now: now, logicalDay: const LogicalDay()),
+          other,
+          const Color(0xFFFFFFFF),
+        ),
+      ],
+    );
+    expect(both.data.spans.map((span) => span.end), <DateTime?>[null, null]);
+    expect(both.data.spans.map((span) => span.id).toSet(), hasLength(2));
+    expect(model(live: <LiveTimer>[live(timer.pause(now))]).data.spans.single.end, now);
   });
 
   test('a preview moves one item only', () {

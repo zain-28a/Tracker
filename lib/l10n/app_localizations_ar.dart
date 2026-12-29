@@ -785,20 +785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get entryTimerBusyTitle => 'يوجد مؤقت آخر';
-
-  @override
-  String entryTimerBusyNote(String tracker) {
-    return 'يعمل مؤقت واحد فقط في كل مرة. أنهِ هذا المؤقت أو تجاهله لبدء $tracker.';
-  }
-
-  @override
-  String get entryTimerFinishAndStart => 'إنهاء وبدء';
-
-  @override
-  String get entryTimerDiscardAndStart => 'تجاهل وبدء';
-
-  @override
   String get entryTimerReplaceTitle => 'لهذا اليوم تسجيل سابق';
 
   @override
@@ -2491,6 +2477,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGlassReturn => 'العودة إلى الكاسر للضوء';
 
   @override
+  String get settingsBarIndicator => 'مؤشر الشريط السفلي';
+
+  @override
+  String get settingsBarIndicatorBubble => 'فقاعة';
+
+  @override
+  String get settingsBarIndicatorPill => 'كبسولة';
+
+  @override
+  String get settingsBarIndicatorBubbleHint =>
+      'قطرة زجاج سائل تنزلق فوق التبويبات. اضغط عليها مطولًا لسحبها.';
+
+  @override
+  String get settingsBarIndicatorPillHint => 'كبسولة مضيئة خلف التبويب المفتوح';
+
+  @override
+  String get settingsBarIndicatorUnavailable =>
+      'مع الزجاج الصلب أو تقليل الحركة تظهر الكبسولة بدل الفقاعة.';
+
+  @override
   String get settingsMotion => 'الحركة';
 
   @override
@@ -2604,10 +2610,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsImportTimer => 'المؤقت الجاري';
+  String settingsImportTimer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مؤقت جارٍ',
+      many: '$count مؤقتًا جاريًا',
+      few: '$count مؤقتات جارية',
+      two: 'مؤقتان جاريان',
+      one: 'مؤقت جارٍ واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get settingsImportTimerHint => 'يستمر على هذا الجهاز';
+  String settingsImportTimerHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تستمر على هذا الجهاز',
+      many: 'تستمر على هذا الجهاز',
+      few: 'تستمر على هذا الجهاز',
+      two: 'يستمران على هذا الجهاز',
+      one: 'يستمر على هذا الجهاز',
+    );
+    return '$_temp0';
+  }
 
   @override
   String settingsImportKept(int count) {
@@ -3604,6 +3632,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String todayTimerPlace(int place, int count) {
+    return '$place من $count';
+  }
+
+  @override
   String get editorTitleNew => 'متتبع جديد';
 
   @override
@@ -3712,54 +3745,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorIconChange => 'تغيير الأيقونة';
 
   @override
-  String editorIconName(String icon) {
-    String _temp0 = intl.Intl.selectLogic(icon, {
-      'book': 'كتاب',
-      'study': 'دراسة',
-      'write': 'قلم',
-      'work': 'عمل',
-      'laptop': 'حاسوب محمول',
-      'code': 'برمجة',
-      'science': 'علوم',
-      'language': 'لغة',
-      'run': 'جري',
-      'walk': 'مشي',
-      'gym': 'أثقال',
-      'bike': 'دراجة',
-      'swim': 'سباحة',
-      'ball': 'كرة قدم',
-      'heart': 'قلب',
-      'weight': 'ميزان',
-      'food': 'طعام',
-      'protein': 'بيضة',
-      'water': 'ماء',
-      'coffee': 'قهوة',
-      'medicine': 'دواء',
-      'smoke': 'تدخين',
-      'sleep': 'قمر',
-      'wake': 'شمس',
-      'mind': 'تأمل',
-      'mood': 'مزاج',
-      'pray': 'مسجد',
-      'phone': 'هاتف',
-      'screen': 'تلفاز',
-      'game': 'ألعاب',
-      'music': 'موسيقى',
-      'art': 'فن',
-      'camera': 'كاميرا',
-      'money': 'مال',
-      'home': 'منزل',
-      'clean': 'تنظيف',
-      'people': 'أشخاص',
-      'pet': 'حيوان أليف',
-      'plant': 'نبتة',
-      'car': 'سيارة',
-      'travel': 'سفر',
-      'timer': 'مؤقت',
-      'chart': 'رسم بياني',
-      'star': 'نجمة',
-      'check': 'علامة صح',
-      'other': 'أيقونة',
+  String get editorIconTabIcons => 'أيقونات';
+
+  @override
+  String get editorIconTabEmoji => 'إيموجي';
+
+  @override
+  String get editorIconTabLetters => 'أحرف';
+
+  @override
+  String get editorIconSearch => 'ابحث عن أيقونة';
+
+  @override
+  String get editorIconOutline => 'مفرّغة';
+
+  @override
+  String get editorIconNoResults => 'لا توجد أيقونة تطابق هذا البحث';
+
+  @override
+  String get editorIconNoResultsHint => 'جرّب كلمة أخرى، أو استخدم إيموجي أو أحرفًا.';
+
+  @override
+  String get editorIconSuggested => 'مقترحة';
+
+  @override
+  String editorIconSuggestion(String name) {
+    return 'أيقونة مقترحة: $name';
+  }
+
+  @override
+  String get editorIconRecent => 'المستخدمة مؤخرًا';
+
+  @override
+  String get editorIconEmojiHint => 'اكتب إيموجي';
+
+  @override
+  String get editorIconLettersHint => 'حرف أو حرفان';
+
+  @override
+  String editorIconGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'study': 'الدراسة',
+      'work': 'العمل',
+      'health': 'الصحة',
+      'sleep': 'النوم',
+      'fitness': 'الرياضة',
+      'food': 'الطعام',
+      'drink': 'المشروبات',
+      'faith': 'العبادة',
+      'money': 'المال',
+      'home': 'المنزل',
+      'family': 'العائلة',
+      'hobbies': 'الهوايات',
+      'travel': 'السفر',
+      'technology': 'التقنية',
+      'quit': 'الإقلاع',
+      'mood': 'المزاج',
+      'nature': 'الطبيعة',
+      'animals': 'الحيوانات',
+      'vehicles': 'المركبات',
+      'other': 'الرموز',
     });
     return '$_temp0';
   }

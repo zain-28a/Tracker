@@ -14,13 +14,9 @@ import '../../ui/controls/controls.dart';
 import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
-import '../entry/timer/timer_sheet.dart';
 import '../reports/widgets/week_review_tile.dart';
 import '../shell/shell_metrics.dart';
 import '../slots/notes_slot.dart';
-import '../tasks/timer/live_timer.dart';
-import '../tasks/timer/task_timer_flow.dart';
-import '../tasks/timer/task_timer_sheet.dart';
 import '../trackers/editor/editor_templates.dart';
 import '../trackers/editor/widgets/template_tiles.dart';
 import '../trackers/tracker_editor_screen.dart';
@@ -32,13 +28,13 @@ import 'widgets/appointments_section.dart';
 import 'widgets/board_entrance.dart';
 import 'widgets/plan_section.dart';
 import 'widgets/spring_reveal.dart';
-import 'widgets/timer_tile.dart';
+import 'widgets/timer_stack.dart';
 import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
 import 'widgets/welcome_tile.dart';
 
-/// The Today tab, in the order the owner decided: the day strip, the running
-/// timer, the plan of the day, today's trackers under the overall adherence,
+/// The Today tab, in the order the owner decided (62): the day strip, the
+/// overall adherence, the live timers, the plan of the day, today's trackers,
 /// the appointments and the quick note. A part with nothing in it is not
 /// shown.
 ///
@@ -114,35 +110,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     _toast(host, message, await _actions.addOne(tracker));
   }
 
-  void _openTimer(LiveTimer timer) {
-    UndoToastHost.of(context).dismiss();
-    unawaited(timer is LiveTaskTimer ? showTaskTimerSheet(context) : showTimerSheet(context));
-  }
-
-  void _startTimer(Tracker tracker) {
-    // With another timer live, the start asks in a sheet first.
-    if (_live != null) UndoToastHost.of(context).dismiss();
-    unawaited(startTrackerTimer(context, trackerId: tracker.id));
-  }
-
-  void _setPaused(LiveTimer live, bool paused) {
-    if (live is LiveTaskTimer) {
-      final timer = _app.tasks.timers;
-      unawaited(paused ? timer.pause() : timer.resume());
-    } else {
-      final timer = _app.timerService;
-      unawaited(paused ? timer.pause() : timer.resume());
-    }
-  }
-
-  /// The one live timer, of a tracker or of a task.
-  LiveTimer? get _live => switch (_controller.snapshot) {
-    TodaySnapshot(timer: final timer?, timedTracker: final tracker?) => LiveTrackerTimer(
-      timer,
-      tracker,
-    ),
-    _ => _planning.taskTimer,
-  };
+  void _startTimer(Tracker tracker) => unawaited(startTrackerTimer(context, trackerId: tracker.id));
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -187,25 +155,13 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
               child: _entering(index, child),
             ),
     );
-    final live = _live;
-    final timer = part(
-      1,
-      live == null
-          ? null
-          : TimerTile(
-              timer: live,
-              onOpen: () => _openTimer(live),
-              onPausedChanged: (paused) => _setPaused(live, paused),
-              onFinish: () => unawaited(
-                live is LiveTaskTimer ? finishTaskTimer(context) : finishLiveTimer(context),
-              ),
-            ),
-    );
-    final plan = part(2, _planning.hasPlan ? PlanSection(planning: _planning) : null);
+    final live = _planning.timers.value;
     final hero = part(
-      3,
+      1,
       snapshot.hasAdherence ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70) : null,
     );
+    final timers = part(2, live.isEmpty ? null : TimerStack(timers: live));
+    final plan = part(3, _planning.hasPlan ? PlanSection(planning: _planning) : null);
     final trackers = part(3, _trackerPart(context, snapshot, hasPlanning: hasPlanning));
     final appointments = part(
       4,
@@ -213,9 +169,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     );
     final note = part(5, notesSlot.today?.call(context));
 
-    // Two columns only when there is something for both.
-    final hasLeft = _planning.hasPlan || _planning.appointments.isNotEmpty || live != null;
-    if (wide && (hasLeft || snapshot.hasAdherence)) {
+    // Two columns only when there is something for both. They read in the same
+    // order, down the first and then the second.
+    if (wide && (snapshot.hasAdherence || live.isNotEmpty || _planning.hasPlan)) {
       Widget column(List<Widget> children) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
@@ -226,9 +182,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              column(<Widget>[timer, plan, if (!hasPlanning) hero, appointments, note]),
+              column(<Widget>[hero, timers, plan]),
               gap,
-              column(<Widget>[if (hasPlanning) hero, trackers]),
+              column(<Widget>[trackers, appointments, note]),
             ],
           ),
         ],
@@ -236,7 +192,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[strip, timer, plan, hero, trackers, appointments, note],
+      children: <Widget>[strip, hero, timers, plan, trackers, appointments, note],
     );
   }
 

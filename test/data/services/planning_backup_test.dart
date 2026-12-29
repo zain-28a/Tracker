@@ -4,8 +4,6 @@
 import 'dart:convert';
 
 import 'package:disciline/core/settings/app_settings.dart';
-import 'package:disciline/data/services/services.dart';
-import 'package:disciline/data/tasks/tasks_data.dart';
 import 'package:disciline/domain/agenda/agenda.dart';
 import 'package:disciline/domain/agenda/appointment_details.dart';
 import 'package:disciline/domain/agenda/appointment_time.dart';
@@ -69,7 +67,7 @@ void main() {
     await from.services.tasks.tasks.moveToList(<String>[essay.id], list.id);
     await from.services.tasks.timers.start(essay.id);
     from.goTo(10, 13);
-    await from.services.tasks.timers.finish();
+    await from.services.tasks.timers.finish(essay.id);
     await from.services.tasks.tasks.delete(<String>[(await _addTask(from, 'Gone')).id]);
     await _addWeekly(from);
     final folder = await from.services.noteFolders.create('Ideas');
@@ -101,7 +99,7 @@ void main() {
     );
     expect(await _calendar(to), <String>['10 Lecture', '17 Exam', '24 Lecture', '31 Lecture']);
     expect((await to.repositories.tasks.sessions.all()).single.elapsed, const Duration(hours: 1));
-    expect(await to.repositories.tasks.timer.get(), isNotNull);
+    expect(await to.repositories.tasks.timers.all(), hasLength(1));
 
     final again = await to.services.backupService.importJson(await export(from));
     expect(again.changedAnything, isFalse);
@@ -153,7 +151,7 @@ void main() {
     expect(before.planning[PlanningKind.tasks]!.archived, 1);
     expect(before.planning[PlanningKind.appointments]!.added, 1);
     expect(before.planning[PlanningKind.notes]!.added, 1);
-    expect(before.bringsTimer, isTrue);
+    expect(before.timers, 1);
     await to.services.backupService.importJson(text);
     expect((await preview()).hasChanges, isFalse);
   });
@@ -169,7 +167,8 @@ void main() {
       'appointmentExceptions',
       'noteFolders',
       'notes',
-      'taskTimer',
+      'taskTimers',
+      'timers',
     ]) {
       expect(json.remove(key), isNotNull, reason: key);
     }
@@ -259,49 +258,47 @@ void main() {
     await to.services.backupService.importJson(jsonEncode(json));
     expect(await to.repositories.tasks.sessions.all(includeDeleted: true), isEmpty);
     expect(await to.repositories.agenda.exceptions.all(includeDeleted: true), isEmpty);
-    expect(await to.repositories.tasks.timer.get(), isNull);
+    expect(await to.repositories.tasks.timers.all(), isEmpty);
   });
 
-  test('a task timer is not taken over a live tracker timer', () async {
+  test('a file of version 2 brings its only timer', () async {
+    final json = jsonDecode(await export(from)) as Map<String, Object?>;
+    json['schemaVersion'] = 2;
+    json['taskTimer'] = (json.remove('taskTimers')! as List<Object?>).single;
+    expect(json.remove('timers'), isEmpty);
+    json['timer'] = null;
+    final text = jsonEncode(json);
+    final preview = await ImportPreview.read(
+      text,
+      to.repositories,
+      current: to.services.settings.value,
+    );
+    expect(preview.timers, 1);
+    await to.services.backupService.importJson(text);
+    expect(await to.repositories.tasks.timers.all(), await from.repositories.tasks.timers.all());
+  });
+
+  test('timers of trackers and tasks all go through a file, beside those here', () async {
+    await from.addTracker(id: 'u');
+    await from.services.timerService.start('t');
+    await from.services.timerService.start('u');
+    await from.services.timerService.pause('u');
     await to.addTracker(id: 'mine');
     await to.services.timerService.start('mine');
-    await to.services.backupService.importJson(await export(from));
-    expect(await to.repositories.tasks.timer.get(), isNull);
-    expect((await to.repositories.timer.get())!.trackerId, 'mine');
-  });
-
-  test('one timer at a time, both ways', () async {
-    await expectLater(
-      from.services.timerService.start('t'),
-      throwsA(isA<TaskTimerBusyException>()),
+    final text = await export(from);
+    final preview = await ImportPreview.read(
+      text,
+      to.repositories,
+      current: to.services.settings.value,
     );
-    expect(await from.repositories.timer.get(), isNull);
-
-    await from.services.tasks.timers.discard();
-    await from.services.timerService.start('t');
-    final task = await _addTask(from, 'Other');
-    await expectLater(
-      from.services.tasks.timers.start(task.id),
-      throwsA(isA<TimerBusyException>()),
+    expect(preview.timers, 3);
+    await to.services.backupService.importJson(text);
+    expect(
+      (await to.repositories.timers.all()).map((timer) => timer.trackerId),
+      unorderedEquals(<String>['t', 'u', 'mine']),
     );
-    expect(await from.repositories.tasks.timer.get(), isNull);
-  });
-
-  test('two starts at the same moment leave one timer', () async {
-    await from.services.tasks.timers.discard();
-    final task = await _addTask(from, 'Other');
-    Future<bool> starts(Future<Object?> start) =>
-        start.then((_) => true, onError: (Object _) => false);
-    final started = await Future.wait(<Future<bool>>[
-      starts(from.services.timerService.start('t')),
-      starts(from.services.tasks.timers.start(task.id)),
-    ]);
-    expect(started.where((ok) => ok), hasLength(1));
-    final live = <Object?>[
-      await from.repositories.timer.get(),
-      await from.repositories.tasks.timer.get(),
-    ];
-    expect(live.nonNulls, hasLength(1));
+    expect((await to.repositories.timers.of('u'))!.isPaused, isTrue);
+    expect(await to.repositories.tasks.timers.all(), hasLength(1));
   });
 
   test('the purge takes what was deleted more than 30 days ago', () async {

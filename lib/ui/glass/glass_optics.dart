@@ -75,6 +75,37 @@ class GlassMaterial {
     haze: 0.06,
   );
 
+  /// A slab under the top bar with names on it: dark enough to read them over
+  /// what scrolls beneath, clear enough to see it bend at the edges.
+  static const GlassMaterial slab = GlassMaterial(
+    refraction: 22,
+    bezel: 16,
+    blur: 2.4,
+    tint: Color(0x8F0C0C0F),
+    frostedTint: Color(0xB8101013),
+    rim: 0.42,
+    rimSide: 0.06,
+    haze: 0.05,
+  );
+
+  /// A bubble that slides over names on a [slab], stirred up by [energy], 0 to
+  /// 1. As clear as the lens of a wheel, with a breath of light in it, so that
+  /// it is seen where nothing passes under its edges.
+  factory GlassMaterial.bubble(double energy) => GlassMaterial(
+    refraction: 11 + 7 * energy,
+    bezel: 13,
+    blur: 0,
+    tint: const Color(0x1CFFFFFF),
+    saturation: 1,
+    chroma: 0.12,
+    rim: 0.5 + 0.12 * energy,
+    rimSide: 0.1,
+    haze: 0.08,
+    frostedTint: const Color(0xD9242428),
+    solidFace: const <Color>[Color(0xFF2A2A2E), Color(0xFF1C1C1F)],
+    clearWhenIdle: true,
+  );
+
   /// The lens over the chosen row of a wheel, stirred up by [energy], 0 to 1.
   ///
   /// Clear and sharp in the middle, where the value is read; the bend and a

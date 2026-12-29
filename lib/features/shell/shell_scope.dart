@@ -32,6 +32,23 @@ class ShellScope extends InheritedWidget {
   bool updateShouldNotify(ShellScope oldWidget) => hasSidebar != oldWidget.hasSidebar;
 }
 
+/// Room that a screen takes under the top bar for something of its own that
+/// stays while the content scrolls beneath it.
+class ShellInset extends InheritedWidget {
+  /// Takes [top] pixels from [child].
+  const ShellInset({super.key, required this.top, required super.child});
+
+  /// The room.
+  final double top;
+
+  /// The room taken above [context], 0 without any.
+  static double topOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellInset>()?.top ?? 0;
+
+  @override
+  bool updateShouldNotify(ShellInset oldWidget) => top != oldWidget.top;
+}
+
 /// The places of the shell that answer for themselves, by their name: a
 /// `ShellTab` or a [LibrarySection].
 class ShellPlaces {

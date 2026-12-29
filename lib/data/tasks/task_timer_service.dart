@@ -8,16 +8,13 @@ import '../../domain/timer/timer_state.dart';
 import '../services/entry_service.dart';
 import '../services/service_context.dart';
 import '../services/service_lanes.dart';
-import '../services/timer_service.dart';
 import '../services/undo_token.dart';
 import 'task_lane.dart';
 import 'task_repositories.dart';
-import 'task_timer_busy.dart';
 
-export 'task_timer_busy.dart';
-
-/// The use cases on the live task timer and on the sessions it leaves.
-/// Watch it with `TaskRepositories.timer.watch()` and show
+/// The use cases on the live timers of tasks and on the sessions they leave.
+/// Any number run at a time, at most one for each task (owner decision 61).
+/// Watch them with `TaskRepositories.timers.watchAll()` and show
 /// `timer.elapsed(clock.now())`.
 class TaskTimerService {
   /// Creates the service.
@@ -27,21 +24,14 @@ class TaskTimerService {
   final TaskRepositories _tasks;
   final EntryService _entries;
 
-  /// Starts timing the task [taskId], or resumes its timer when it is
-  /// already the live one.
-  ///
-  /// One timer runs at a time in the whole app: throws a
-  /// [TimerBusyException] when a tracker is being timed, and a
-  /// [TaskTimerBusyException] when another task is. Throws a
-  /// [RecordNotFoundException] when there is no such open task.
+  /// Starts timing the task [taskId], or resumes its timer when it is being
+  /// timed already. Throws a [RecordNotFoundException] when there is no such
+  /// open task.
   Future<TaskTimer> start(String taskId) => runInTaskLane(_tasks, () async {
     final task = await _tasks.tasks.get(taskId);
     if (task == null || !task.isOpen) throw RecordNotFoundException('open task', taskId);
     return _context.inLane(ServiceLane.timer, () async {
-      final tracked = await _context.repositories.timer.get();
-      if (tracked != null) throw TimerBusyException(tracked);
-      final live = await _tasks.timer.get();
-      if (live != null && live.taskId != taskId) throw TaskTimerBusyException(live);
+      final live = await _tasks.timers.of(taskId);
       final now = _context.now();
       final timer =
           live?.resume(now) ??
@@ -51,46 +41,52 @@ class TaskTimerService {
             now: now,
             logicalDay: _context.logicalDay,
           );
-      if (!identical(timer, live)) await _tasks.timer.save(timer);
+      if (!identical(timer, live)) await _tasks.timers.save(timer);
       return timer;
     });
   });
 
-  /// Pauses the live timer. Does nothing when there is none or it is paused.
-  Future<void> pause() => _change((timer) => timer.pause(_context.now()));
+  /// Pauses the timer of the task. Does nothing when it has none or it is
+  /// paused.
+  Future<void> pause(String taskId) => _change(taskId, (timer) => timer.pause(_context.now()));
 
-  /// Resumes the live timer. Does nothing when there is none or it runs.
-  Future<void> resume() => _change((timer) => timer.resume(_context.now()));
+  /// Resumes the timer of the task. Does nothing when it has none or it runs.
+  Future<void> resume(String taskId) => _change(taskId, (timer) => timer.resume(_context.now()));
 
-  /// Throws the live timer away without keeping its time.
-  Future<void> discard() => _context.inLane(ServiceLane.timer, _tasks.timer.clear);
+  /// Throws the timer of the task away without keeping its time.
+  Future<void> discard(String taskId) =>
+      _context.inLane(ServiceLane.timer, () => _tasks.timers.clear(taskId));
 
-  /// Ends the live timer and returns the stored session, or `null` when
-  /// there was none or it ran for less than a second.
+  /// Ends the timer of the task and returns the stored session, or `null`
+  /// when there was none or it ran for less than a second.
   ///
   /// When the task is linked to a tracker with a duration or time-range
   /// field, the session is logged there too, for the day it started in:
   /// as an entry of its own, or, in a "once a day" tracker, added to the
   /// day's entry. If the tracker is gone or archived only the session is
   /// kept.
-  Future<TaskSession?> finish() => _context.inLane(ServiceLane.timer, () => _finish(null));
+  Future<TaskSession?> finish(String taskId) =>
+      _context.inLane(ServiceLane.timer, () => _finish(taskId));
 
-  /// [finish], but only when the live timer belongs to one of [taskIds].
-  Future<TaskSession?> finishFor(Set<String> taskIds) =>
-      _context.inLane(ServiceLane.timer, () => _finish(taskIds));
+  /// [finish] for each of [taskIds] that is being timed.
+  Future<void> finishFor(Set<String> taskIds) => _context.inLane(ServiceLane.timer, () async {
+    for (final taskId in taskIds) {
+      await _finish(taskId);
+    }
+  });
 
-  Future<TaskSession?> _finish(Set<String>? only) async {
-    final live = await _tasks.timer.get();
-    if (live == null || (only != null && !only.contains(live.taskId))) return null;
+  Future<TaskSession?> _finish(String taskId) async {
+    final live = await _tasks.timers.of(taskId);
+    if (live == null) return null;
     final now = _context.now();
     // Stop the count first. If the app is killed before the timer is
     // cleared, finishing again then yields the very same session.
     final stopped = live.pause(now);
-    if (!identical(stopped, live)) await _tasks.timer.save(stopped);
+    if (!identical(stopped, live)) await _tasks.timers.save(stopped);
     var session = stopped.finish(now);
-    final task = await _tasks.tasks.get(live.taskId);
+    final task = await _tasks.tasks.get(taskId);
     if (task == null || session.elapsed == Duration.zero) {
-      await _tasks.timer.clear();
+      await _tasks.timers.clear(taskId);
       return null;
     }
     await _tasks.sessions.save(session);
@@ -99,7 +95,7 @@ class TaskTimerService {
       session = session.copyWith(entryId: entry.id);
       await _tasks.sessions.save(session);
     }
-    await _tasks.timer.clear();
+    await _tasks.timers.clear(taskId);
     return session;
   }
 
@@ -179,11 +175,11 @@ class TaskTimerService {
     });
   }
 
-  Future<void> _change(TaskTimer Function(TaskTimer timer) change) =>
+  Future<void> _change(String taskId, TaskTimer Function(TaskTimer timer) change) =>
       _context.inLane(ServiceLane.timer, () async {
-        final live = await _tasks.timer.get();
+        final live = await _tasks.timers.of(taskId);
         if (live == null) return;
         final next = change(live);
-        if (!identical(next, live)) await _tasks.timer.save(next);
+        if (!identical(next, live)) await _tasks.timers.save(next);
       });
 }

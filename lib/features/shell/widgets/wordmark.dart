@@ -9,6 +9,10 @@ class Wordmark extends StatelessWidget {
   /// Creates the wordmark.
   const Wordmark({super.key});
 
+  /// What it takes of the width of the top bar, with the margins of the bar and
+  /// a gap.
+  static const double room = 194;
+
   @override
   Widget build(BuildContext context) => Transform.scale(
     scaleY: AppText.wordmarkStretch,

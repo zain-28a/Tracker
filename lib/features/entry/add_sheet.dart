@@ -8,22 +8,18 @@ import '../../app/push_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
-import '../../domain/timer/timer_state.dart';
 import '../../ui/controls/controls.dart';
 import '../../ui/sheets/app_sheet.dart';
 import '../quick_add/quick_add_form.dart';
 import '../quick_add/quick_add_panel.dart';
 import '../tasks/timer/live_timer.dart';
-import '../tasks/timer/task_timer_flow.dart';
-import '../tasks/timer/task_timer_sheet.dart';
+import '../tasks/timer/live_timer_actions.dart';
 import '../trackers/editor/widgets/reveal.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'add_choices.dart';
 import 'add_targets.dart';
 import 'entry_sheet.dart';
 import 'sheet_flow.dart';
-import 'timer/timer_flow.dart';
-import 'timer/timer_sheet.dart';
 
 /// Opens the quick-add sheet behind the round add button: write a task or an
 /// appointment, pick a tracker to log, or create a new one. The future completes when the sheet has closed.
@@ -33,8 +29,7 @@ Future<void> showAddSheet(BuildContext context) async {
   final today = services.today;
   final trackers = await repositories.trackers.watchActive().first;
   final entries = await repositories.entries.inRange(today.addDays(-13), today);
-  final timer = await repositories.timer.get();
-  final taskTimer = await readLiveTaskTimer(repositories);
+  final timers = await readLiveTimers(repositories);
   if (!context.mounted) return;
   final form = QuickAddForm(services);
   final choices = AddChoices(trackers: trackers, entries: entries, today: today);
@@ -43,13 +38,7 @@ Future<void> showAddSheet(BuildContext context) async {
     title: context.l10n.entryAddTitle,
     builder: (_) => PageOwner(
       onDispose: form.dispose,
-      child: _AddBody(
-        form: form,
-        screen: context,
-        choices: choices,
-        timer: timer,
-        taskTimer: taskTimer,
-      ),
+      child: _AddBody(form: form, screen: context, choices: choices, timers: timers),
     ),
     footer: (_) => ListenableBuilder(
       listenable: form,
@@ -84,8 +73,7 @@ class _AddBody extends StatefulWidget {
     required this.form,
     required this.screen,
     required this.choices,
-    required this.timer,
-    required this.taskTimer,
+    required this.timers,
   });
 
   final QuickAddForm form;
@@ -93,8 +81,7 @@ class _AddBody extends StatefulWidget {
   /// The context under the sheet.
   final BuildContext screen;
   final AddChoices choices;
-  final TimerState? timer;
-  final LiveTaskTimer? taskTimer;
+  final List<LiveTimer> timers;
 
   @override
   State<_AddBody> createState() => _AddBodyState();
@@ -148,28 +135,19 @@ class _AddBodyState extends State<_AddBody> {
         onAction: () => _createTracker(context),
       );
     }
-    final timer = widget.timer;
-    final timed = timer == null ? null : choices.byId(timer.trackerId);
+    final timed = <String>{
+      for (final timer in widget.timers)
+        if (timer is LiveTrackerTimer) timer.tracker.id,
+    };
     final shown = choices.matching(_query.text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (timer != null && timed != null) ...<Widget>[
+        if (widget.timers.isNotEmpty) ...<Widget>[
           GroupedList(
             children: <Widget>[
-              LiveTimerRow(
-                tracker: timed,
-                state: timer,
-                onPressed: () => _go(() => showTimerSheet(context)),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (widget.taskTimer case final live?) ...<Widget>[
-          GroupedList(
-            children: <Widget>[
-              LiveTaskTimerRow(live: live, onPressed: () => _go(() => showTaskTimerSheet(context))),
+              for (final timer in widget.timers)
+                LiveTimerRow(timer: timer, onPressed: () => _go(() => timer.open(context))),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -197,7 +175,7 @@ class _AddBodyState extends State<_AddBody> {
         else
           AddTargets(
             trackers: shown,
-            stateOf: (tracker) => tracker.id == timed?.id
+            stateOf: (tracker) => timed.contains(tracker.id)
                 ? AddTargetState.timing
                 : choices.isMet(tracker)
                 ? AddTargetState.done

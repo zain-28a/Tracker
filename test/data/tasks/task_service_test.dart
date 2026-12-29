@@ -142,7 +142,7 @@ void main() {
       final next = (await h.tasks.complete(<String>['a'])).created.single;
       await h.timers.start(next.id);
       h.wait(5);
-      await h.timers.finish();
+      await h.timers.finish(next.id);
       await h.tasks.reopen(<String>['a']);
       expect(await h.liveIds(), <String>{'a', next.id});
     });
@@ -281,7 +281,7 @@ void main() {
     await h.add('a');
     await h.timers.start('a');
     h.wait(5);
-    await h.timers.finish();
+    await h.timers.finish('a');
     await h.tasks.delete(<String>['a']);
     h.base.clock.advance(const Duration(days: 29));
     await h.tasks.purgeExpired();
