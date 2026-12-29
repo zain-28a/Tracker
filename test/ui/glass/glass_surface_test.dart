@@ -78,7 +78,7 @@ void main() {
     final services = await pumpApp(tester, _surface());
     await tester.pump();
     expect(_filters(tester), 1);
-    await services.settings.update((s) => s.copyWith(glassQuality: GlassQuality.solid));
+    await services.settings.update((s) => s.copyWith(glassChoice: GlassChoice.solid));
     await tester.pump();
     expect(_filters(tester), 0);
   });

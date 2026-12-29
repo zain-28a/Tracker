@@ -11,6 +11,7 @@ import 'backup/backup_files.dart';
 import 'sections/data_section.dart';
 import 'sections/feel_section.dart';
 import 'sections/general_section.dart';
+import 'sections/glass_section.dart';
 
 /// The Settings tab: language, day start hour, feedback, glass, motion,
 /// export, import, what was deleted lately and the version.
@@ -61,7 +62,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Expanded(child: _column(const <Widget>[GeneralSection(), FeelSection()])),
+                      Expanded(
+                        child: _column(const <Widget>[
+                          GeneralSection(),
+                          FeelSection(),
+                          GlassSection(),
+                        ]),
+                      ),
                       const SizedBox(width: AppSpacing.xl),
                       Expanded(child: _column(<Widget>[data, about])),
                     ],
@@ -73,6 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: _column(<Widget>[
                         const GeneralSection(),
                         const FeelSection(),
+                        const GlassSection(),
                         data,
                         about,
                       ]),

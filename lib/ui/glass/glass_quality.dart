@@ -10,14 +10,26 @@ import 'glass_governor.dart';
 import 'glass_shader.dart';
 import 'render_glass.dart';
 
+/// Why the glass is not drawn as the user's choice asks.
+enum GlassLimit {
+  /// The device draws it too slowly, so the automatic choice went lower.
+  slow,
+
+  /// The renderer cannot run the shader.
+  unsupported,
+
+  /// The device asks for high contrast.
+  highContrast,
+}
+
 /// Decides which glass tier the app draws.
 ///
 /// The tier is the cheapest of: what the user chose, what the renderer can
-/// do, what accessibility asks for (high contrast means solid), and what the
-/// governor allows. The governor steps down one tier at a time, only when most
-/// frames are truly slow for a long stretch, and never steps up on its own.
-/// What it decided lasts for the session and is not stored: the next start, or
-/// choosing a glass setting again, begins at the user's tier.
+/// do and what accessibility asks for (high contrast means solid). Under
+/// [GlassChoice.automatic] alone the governor may lower it further, one tier
+/// at a time, when most frames are truly slow for a long stretch. It never
+/// steps up on its own. What it decided lasts for the session and is not
+/// stored: the next start, or a change of the setting, begins at the top.
 class GlassQualityController extends ChangeNotifier
     with WidgetsBindingObserver
     implements ValueListenable<GlassQuality> {
@@ -31,7 +43,7 @@ class GlassQualityController extends ChangeNotifier
     GlassGovernor? governor,
     this.measureFrames = !kDebugMode,
   }) : _governor = governor ?? GlassGovernor(),
-       _requested = _settings.value.glassQuality;
+       _choice = _settings.value.glassChoice;
 
   final ValueListenable<AppSettings> _settings;
   final GlassGovernor _governor;
@@ -39,7 +51,7 @@ class GlassQualityController extends ChangeNotifier
   /// Whether frame timings may lower the tier.
   final bool measureFrames;
 
-  GlassQuality _requested;
+  GlassChoice _choice;
   GlassQuality _governed = GlassQuality.refractive;
   late GlassQuality _value = _resolveNow();
   bool _started = false;
@@ -51,6 +63,20 @@ class GlassQualityController extends ChangeNotifier
 
   /// The best tier the governor still allows this session.
   GlassQuality get governed => _governed;
+
+  /// What keeps the glass from being drawn as chosen, or `null` when it is.
+  GlassLimit? get limit {
+    if (_value.index <= _choice.quality.index) return null;
+    if (_isHighContrast) return GlassLimit.highContrast;
+    return _governed.index >= _value.index ? GlassLimit.slow : GlassLimit.unsupported;
+  }
+
+  static bool get _isHighContrast =>
+      WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.highContrast;
+
+  /// Tells the governor when a page or a sheet starts to move, whose first
+  /// frames cost time that is not the glass'. Give it to the navigator.
+  late final NavigatorObserver navigatorObserver = _TransitionObserver(_governor);
 
   /// Combines the four sources into one tier.
   static GlassQuality resolve({
@@ -67,9 +93,9 @@ class GlassQualityController extends ChangeNotifier
   }
 
   GlassQuality _resolveNow() => resolve(
-    requested: _requested,
+    requested: _choice.quality,
     shaderReady: GlassShader.isReady,
-    highContrast: WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.highContrast,
+    highContrast: _isHighContrast,
     governed: _governed,
   );
 
@@ -80,15 +106,16 @@ class GlassQualityController extends ChangeNotifier
     _started = true;
     WidgetsBinding.instance.addObserver(this);
     _settings.addListener(_onSettings);
+    _onSettings();
     if (measureFrames) SchedulerBinding.instance.addTimingsCallback(_onTimings);
     await GlassShader.load();
     if (!_disposed) _update();
   }
 
   void _onSettings() {
-    final requested = _settings.value.glassQuality;
-    if (requested == _requested) return;
-    _requested = requested;
+    final choice = _settings.value.glassChoice;
+    if (choice == _choice) return;
+    _choice = choice;
     _governed = GlassQuality.refractive;
     _governor.reset();
     _update();
@@ -97,24 +124,44 @@ class GlassQualityController extends ChangeNotifier
   @override
   void didChangeAccessibilityFeatures() => _update();
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _governor.settle();
+  }
+
+  /// When the last frame was done, in microseconds.
+  int? _lastFinish;
+
   void _onTimings(List<ui.FrameTiming> timings) {
-    if (!GlassActivity.isFiltering) return;
+    if (_choice != GlassChoice.automatic || !GlassActivity.isFiltering) {
+      _lastFinish = null;
+      return;
+    }
     final rate = WidgetsBinding.instance.platformDispatcher.implicitView?.display.refreshRate ?? 0;
     // Some devices report 0 or nonsense; judge those as 60 Hz.
     final hertz = rate >= 30 && rate <= 240 ? rate : 60;
     final budget = Duration(microseconds: (1000000 / hertz).round());
     for (final timing in timings) {
-      if (reportFrame(raster: timing.rasterDuration, budget: budget)) return;
+      final finish = timing.timestampInMicroseconds(ui.FramePhase.rasterFinish);
+      final last = _lastFinish;
+      _lastFinish = finish;
+      if (last == null) continue;
+      final interval = Duration(microseconds: finish - last);
+      if (reportFrame(raster: timing.rasterDuration, interval: interval, budget: budget)) return;
     }
   }
 
   /// Gives one frame to the governor. Returns true when the tier went down.
   @visibleForTesting
-  bool reportFrame({required Duration raster, required Duration budget}) {
-    if (_value == GlassQuality.solid) return false;
-    if (!_governor.addFrame(raster: raster, budget: budget)) return false;
+  bool reportFrame({
+    required Duration raster,
+    required Duration interval,
+    required Duration budget,
+  }) {
+    if (_choice != GlassChoice.automatic || _value == GlassQuality.solid) return false;
+    if (!_governor.addFrame(raster: raster, interval: interval, budget: budget)) return false;
     _governed = GlassQuality.values[_value.index + 1];
-    debugPrint('Glass steps down to ${_governed.name}: frames were missed.');
+    debugPrint('Glass steps down to ${_governed.name}: this device draws them too slowly.');
     _update();
     return true;
   }
@@ -136,6 +183,22 @@ class GlassQualityController extends ChangeNotifier
     }
     super.dispose();
   }
+}
+
+class _TransitionObserver extends NavigatorObserver {
+  _TransitionObserver(this._governor);
+
+  final GlassGovernor _governor;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _governor.settle();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _governor.settle();
+
+  @override
+  void didStartUserGesture(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _governor.settle();
 }
 
 /// Provides the glass tier to the surfaces below. `AppScope` mounts the app's.

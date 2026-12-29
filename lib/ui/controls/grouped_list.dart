@@ -111,6 +111,7 @@ class GroupedRow extends StatelessWidget {
     this.onPressed,
     this.onLongPress,
     this.semanticLabel,
+    this.selected,
   });
 
   /// The name.
@@ -144,6 +145,9 @@ class GroupedRow extends StatelessWidget {
   /// Replaces what assistive technology reads.
   final String? semanticLabel;
 
+  /// Announces whether the row is the chosen one of several.
+  final bool? selected;
+
   static const double _minHeight = 48;
   static const double _padding = 11;
   static const double _trailingPadding = 4;
@@ -158,6 +162,7 @@ class GroupedRow extends StatelessWidget {
         // A row is wide: a deeper dip would pull its ends visibly inward.
         pressedScale: 0.985,
         semanticLabel: semanticLabel,
+        selected: selected,
         excludeSemantics: semanticLabel != null,
         borderRadius: AppRadii.tileInnerBorder,
         onPressedChanged: onPressedChanged,

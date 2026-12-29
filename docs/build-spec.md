@@ -108,7 +108,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   `/home/user/zain-28a/waffr/lib/widgets/glass/` (a working Flutter liquid glass with a `bleed`
   option, read-only reference). Glass is only for floating chrome: top bar, bottom bar, sheets,
   toasts. Never on tiles, never glass on glass.
-- **Glass quality tiers** behind one widget, with a user setting "Glass: refractive / frosted /
+- **Glass quality tiers** behind one widget, with a user setting "Glass: automatic / refractive / frosted /
   solid": refractive (shader), frosted (blur plus painted rim and sheen), solid (opaque dark
   surface with the same painted rim). Default is **refractive** wherever the shader filter is
   supported (owner's choice; the research recommends frosted by default, the owner accepted the

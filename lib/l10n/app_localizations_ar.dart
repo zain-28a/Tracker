@@ -842,13 +842,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGlassSolid => 'صلب';
 
   @override
-  String get settingsGlassHint =>
-      'الزجاج الكاسر للضوء يستهلك البطارية أكثر، وقد يخفّض التطبيق المستوى تلقائيًا إن لم يواكبه الجهاز.';
+  String get settingsGlassAutomatic => 'تلقائي';
 
   @override
-  String settingsGlassShowing(String tier) {
-    return 'المعروض الآن: $tier';
-  }
+  String get settingsGlassAutomaticHint => 'أفضل مظهر يستطيع هذا الجهاز مواكبته';
+
+  @override
+  String get settingsGlassRefractiveHint => 'يحني صورة ما خلفه، وهو الأكثر استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassFrostedHint => 'يموّه ما خلفه';
+
+  @override
+  String get settingsGlassSolidHint => 'سطح داكن معتم، وهو الأقل استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassNow => 'المعروض الآن';
+
+  @override
+  String get settingsGlassSlow => 'خفّض التطبيق المستوى لأن هذا الجهاز كان يرسم الزجاج ببطء شديد.';
+
+  @override
+  String get settingsGlassUnsupported => 'لا يستطيع هذا الجهاز رسم الزجاج الكاسر للضوء.';
+
+  @override
+  String get settingsGlassContrast =>
+      'التباين العالي مفعّل في إعدادات جهازك، لذلك يظهر الزجاج صلبًا.';
+
+  @override
+  String get settingsGlassReturn => 'العودة إلى الكاسر للضوء';
 
   @override
   String get settingsMotion => 'الحركة';

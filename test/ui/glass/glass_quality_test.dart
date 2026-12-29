@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const Duration _budget = Duration(microseconds: 16667);
 const Duration _fast = Duration(milliseconds: 5);
-const Duration _slow = Duration(milliseconds: 30);
+const Duration _slow = Duration(milliseconds: 40);
 
 GlassGovernor _governor() => GlassGovernor(warmUpFrames: 5, windowFrames: 20, windowsToTrip: 2);
 
@@ -49,9 +49,10 @@ void main() {
   });
 
   group('governor', () {
-    int framesUntilTrip(GlassGovernor governor, Duration Function(int frame) raster, int limit) {
+    /// Feeds frames whose raster time and interval are both [time].
+    int framesUntilTrip(GlassGovernor governor, Duration Function(int frame) time, int limit) {
       for (var i = 0; i < limit; i++) {
-        if (governor.addFrame(raster: raster(i), budget: _budget)) return i + 1;
+        if (governor.addFrame(raster: time(i), interval: time(i), budget: _budget)) return i + 1;
       }
       return -1;
     }
@@ -73,27 +74,48 @@ void main() {
       const hertz120 = Duration(microseconds: 8333);
       bool miss(int milliseconds, Duration budget) => GlassGovernor.isMiss(
         raster: Duration(milliseconds: milliseconds),
+        interval: Duration(milliseconds: milliseconds),
         budget: budget,
       );
-      // 60 to 90 frames a second on a 120 Hz phone.
-      expect(miss(11, hertz120), isFalse);
-      expect(miss(17, hertz120), isFalse);
-      expect(miss(20, hertz120), isFalse);
-      expect(miss(21, hertz120), isTrue);
-      // At 60 Hz the floor is one and a half frames.
-      expect(miss(24, _budget), isFalse);
-      expect(miss(26, _budget), isTrue);
+      // Anything down to about 30 frames a second is let be.
+      for (final time in <int>[11, 17, 25, 32]) {
+        expect(miss(time, hertz120), isFalse, reason: '$time ms');
+        expect(miss(time, _budget), isFalse, reason: '$time ms');
+      }
+      expect(miss(33, hertz120), isTrue);
+      expect(miss(33, _budget), isTrue);
+      expect(miss(45, const Duration(microseconds: 33333)), isFalse, reason: 'a 30 Hz display');
     });
 
-    test('by default it takes five bad windows in a row after a long warm-up', () {
-      expect(framesUntilTrip(GlassGovernor(), (_) => _slow, 5000), 240 + 5 * 180);
-      // Half of the frames slow is still not enough.
-      expect(framesUntilTrip(GlassGovernor(), (i) => i.isEven ? _slow : _fast, 5000), -1);
+    test('needs both signals: raster time alone may be waiting, an interval a pause', () {
+      bool miss(Duration raster, Duration interval) =>
+          GlassGovernor.isMiss(raster: raster, interval: interval, budget: _budget);
+      expect(miss(_slow, _slow), isTrue);
+      expect(miss(_slow, _budget), isFalse);
+      expect(miss(_fast, _slow), isFalse);
+    });
+
+    test('by default it takes eight windows in a row, most of their frames slow', () {
+      expect(framesUntilTrip(GlassGovernor(), (_) => _slow, 9000), 240 + 8 * 180);
+      expect(framesUntilTrip(GlassGovernor(), (i) => i % 5 < 3 ? _slow : _fast, 9000), -1);
       // A good window starts the count over.
       expect(
-        framesUntilTrip(GlassGovernor(), (i) => (i - 240) ~/ 180 % 5 == 4 ? _fast : _slow, 20000),
+        framesUntilTrip(GlassGovernor(), (i) => (i - 240) ~/ 180 % 8 == 7 ? _fast : _slow, 20000),
         -1,
       );
+    });
+
+    test('leaves out hitches, gaps, and the frames after a transition', () {
+      const long = Duration(milliseconds: 300);
+      final governor = _governor();
+      // One frame short of tripping.
+      expect(framesUntilTrip(governor, (_) => _slow, 5 + 39), -1);
+      for (var i = 0; i < 50; i++) {
+        expect(governor.addFrame(raster: long, interval: long, budget: _budget), isFalse);
+        expect(governor.addFrame(raster: _slow, interval: long, budget: _budget), isFalse);
+      }
+      governor.settle();
+      expect(framesUntilTrip(governor, (_) => _slow, 100), governor.settleFrames + 1);
     });
 
     test('measures afresh after it trips', () {
@@ -109,7 +131,7 @@ void main() {
 
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
-      settings = ValueNotifier<AppSettings>(const AppSettings(glassQuality: GlassQuality.frosted));
+      settings = ValueNotifier<AppSettings>(const AppSettings());
       controller = GlassQualityController(
         settings: settings,
         governor: _governor(),
@@ -122,38 +144,54 @@ void main() {
       settings.dispose();
     });
 
-    void miss(int frames) {
+    void feed(int frames, Duration time) {
       for (var i = 0; i < frames; i++) {
-        controller.reportFrame(raster: _slow, budget: _budget);
+        controller.reportFrame(raster: time, interval: time, budget: _budget);
       }
     }
 
+    void choose(GlassChoice choice) => settings.value = AppSettings(glassChoice: choice);
+
     test('follows the setting', () async {
+      choose(GlassChoice.frosted);
       await controller.start();
       expect(controller.value, GlassQuality.frosted);
+      expect(controller.limit, isNull);
       var changes = 0;
       controller.addListener(() => changes++);
-      settings.value = const AppSettings(glassQuality: GlassQuality.solid);
+      choose(GlassChoice.solid);
       expect(controller.value, GlassQuality.solid);
-      settings.value = const AppSettings(glassQuality: GlassQuality.solid, dayStartHour: 4);
+      settings.value = const AppSettings(glassChoice: GlassChoice.solid, dayStartHour: 4);
       expect(changes, 1);
     });
 
-    test('steps down once for a sustained miss and does not come back up', () async {
+    test('automatic steps down for a sustained miss, says why and stays there', () async {
       await controller.start();
-      miss(45);
+      // Tests cannot run the shader, so automatic begins at frosted.
+      expect(controller.value, GlassQuality.frosted);
+      expect(controller.limit, GlassLimit.unsupported);
+      feed(45, _slow);
       expect(controller.value, GlassQuality.solid);
-      for (var i = 0; i < 500; i++) {
-        controller.reportFrame(raster: _fast, budget: _budget);
-      }
+      expect(controller.limit, GlassLimit.slow);
+      feed(500, _fast);
       expect(controller.value, GlassQuality.solid);
+    });
+
+    test('an explicit choice is final', () async {
+      choose(GlassChoice.frosted);
+      await controller.start();
+      feed(5000, _slow);
+      expect(controller.value, GlassQuality.frosted);
+      expect(controller.limit, isNull);
     });
 
     test('choosing a setting again lifts the governor', () async {
       await controller.start();
-      miss(45);
-      settings.value = const AppSettings(glassQuality: GlassQuality.solid);
-      settings.value = const AppSettings(glassQuality: GlassQuality.frosted);
+      feed(45, _slow);
+      choose(GlassChoice.refractive);
+      expect(controller.governed, GlassQuality.refractive);
+      expect(controller.limit, GlassLimit.unsupported);
+      choose(GlassChoice.automatic);
       expect(controller.value, GlassQuality.frosted);
     });
 

@@ -791,13 +791,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassSolid => 'Solid';
 
   @override
-  String get settingsGlassHint =>
-      'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.';
+  String get settingsGlassAutomatic => 'Automatic';
 
   @override
-  String settingsGlassShowing(String tier) {
-    return 'Showing now: $tier';
-  }
+  String get settingsGlassAutomaticHint => 'The best look this device can keep up with';
+
+  @override
+  String get settingsGlassRefractiveHint => 'Bends what is behind it and uses the most battery';
+
+  @override
+  String get settingsGlassFrostedHint => 'Blurs what is behind it';
+
+  @override
+  String get settingsGlassSolidHint => 'A plain dark surface that uses the least battery';
+
+  @override
+  String get settingsGlassNow => 'Showing now';
+
+  @override
+  String get settingsGlassSlow =>
+      'The app went down a level because this device was drawing the glass too slowly.';
+
+  @override
+  String get settingsGlassUnsupported => 'This device cannot draw refractive glass.';
+
+  @override
+  String get settingsGlassContrast =>
+      'High contrast is on in your device settings, so the glass is solid.';
+
+  @override
+  String get settingsGlassReturn => 'Return to refractive';
 
   @override
   String get settingsMotion => 'Motion';

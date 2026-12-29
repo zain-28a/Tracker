@@ -74,6 +74,10 @@ class DiscilineApp extends StatelessWidget {
                 ),
               ),
             ),
+            navigatorObservers: <NavigatorObserver>[
+              if (services.glassQuality case final GlassQualityController glass)
+                glass.navigatorObserver,
+            ],
             home: home ?? const AppShell(),
           );
         },
