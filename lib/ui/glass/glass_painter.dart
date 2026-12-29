@@ -60,7 +60,7 @@ class GlassPainter {
   /// Lays [tint] over a filtered backdrop.
   void paintTint(Canvas canvas, Color tint) => canvas.drawPath(path, Paint()..color = tint);
 
-  /// Lights the bezel: specular, rim, and shade on the far side.
+  /// Lights the bezel: the rim, the thickness, and shade on the far side.
   void paintBezelLight(Canvas canvas) {
     final mesh = _bezelLight ??= _buildBezelLight();
     canvas.save();
@@ -136,7 +136,7 @@ class GlassPainter {
     _bezelLight = null;
   }
 
-  /// A 1 px line just inside the outline: half of the 2 px stroke is clipped.
+  /// A hairline just inside the outline: half of the stroke is clipped.
   void _paintRim(Canvas canvas, Shader shader) {
     canvas.save();
     canvas.clipPath(path);
@@ -144,7 +144,7 @@ class GlassPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
+        ..strokeWidth = 1.4
         ..shader = shader,
     );
     canvas.restore();
@@ -167,7 +167,7 @@ class GlassPainter {
 
   /// Distances in from the outline at which the light is evaluated: dense
   /// where the rim falls off, sparse where little is left.
-  static const List<double> _rings = <double>[0, 0.4, 0.95, 1.5, 2.5, 4, 6.5, 10, 15, 21];
+  static const List<double> _rings = <double>[0, 0.3, 0.7, 1.1, 2.5, 4, 6.5, 10, 15, 21];
 
   ui.Vertices _buildBezelLight() {
     final points = geometry.outline();
@@ -195,7 +195,9 @@ class GlassPainter {
           bezel: bezel,
           normal: geometry.normalAt(p),
           toLight: toLight,
-          specular: material.specular,
+          rim: material.rim,
+          rimSide: material.rimSide,
+          haze: material.haze,
           shade: material.shade,
         );
         final optic = geometry.opticAt(p);

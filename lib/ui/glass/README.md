@@ -25,6 +25,16 @@ tier, in Dart for everything else. The painter walks the outline and evaluates t
 vertex of a mesh, so the rim follows corners and cradle as it does in the shader. A test renders both
 over black and compares the pixels.
 
+## The rim is a reflection, not an outline
+
+Owner decision 54. A hairline of about 1 px runs along the outline. Its strength follows how the edge
+faces the light: full on a short arc above and to the left, a weaker answer opposite, `rimSide` in
+between (`GlassOptics.reflection`). `haze` adds a trace of thickness over the bezel. Large surfaces
+(sheets, the top bar) get less of both. The shader ties the light to what is behind the glass: dim
+over black (`GlassOptics.inTheDark`), brighter and with a hint of its colour over content. The painted
+tiers cannot see their backdrop and stay at the dim value. A sheet stands out from black by its
+slightly lighter body, not by more white.
+
 ## Things worth knowing
 
 - The shader works in screen pixels. `GlassFilterLayer` works out where the glass is each time the
