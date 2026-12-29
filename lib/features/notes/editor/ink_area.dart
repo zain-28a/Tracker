@@ -20,6 +20,7 @@ class InkArea extends StatefulWidget {
     required this.width,
     required this.onScroll,
     required this.onZoomed,
+    this.skips,
   });
 
   /// The open note.
@@ -33,6 +34,9 @@ class InkArea extends StatefulWidget {
 
   /// Scrolls the note by some pixels, for two fingers on the drawing.
   final ValueChanged<double> onScroll;
+
+  /// Whether a pointer that comes down here is meant for something above.
+  final bool Function(PointerDownEvent event)? skips;
 
   /// Called with the engine when the drawing is magnified or whole again.
   final void Function(InkController ink, bool zoomed) onZoomed;
@@ -122,6 +126,7 @@ class _InkAreaState extends State<InkArea> with AutomaticKeepAliveClientMixin {
       // A stylus draws at any time; a finger or a mouse once the pen is taken.
       enabled: tools.isDrawing || tools.stylusSeen,
       onScrollAround: widget.onScroll,
+      skips: widget.skips,
     );
   }
 }

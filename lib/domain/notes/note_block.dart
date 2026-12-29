@@ -279,24 +279,8 @@ class InkBlock extends NoteBlock {
 
   @override
   bool operator ==(Object other) =>
-      other is InkBlock && other.id == id && _sameJson(other.drawing, drawing);
+      other is InkBlock && other.id == id && sameJson(other.drawing, drawing);
 
   @override
   int get hashCode => Object.hash(id, drawing.length);
-
-  static bool _sameJson(Object? a, Object? b) {
-    if (identical(a, b)) return true;
-    if (a is Map && b is Map) {
-      return a.length == b.length &&
-          a.entries.every((e) => b.containsKey(e.key) && _sameJson(e.value, b[e.key]));
-    }
-    if (a is List && b is List) {
-      if (a.length != b.length) return false;
-      for (var i = 0; i < a.length; i++) {
-        if (!_sameJson(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    return a == b;
-  }
 }

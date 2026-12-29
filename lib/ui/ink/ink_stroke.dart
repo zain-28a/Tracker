@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Offset;
 
 import '../../domain/models/json.dart';
 import 'ink_codec.dart';
@@ -67,7 +68,9 @@ class InkStroke {
     required this._positions,
     required this._pressures,
     required this._tilts,
-  }) {
+  }) : anchor = null,
+       _anchorTop = 0,
+       _shift = 0 {
     final positions = _positions;
     var left = positions[0], right = left, top = positions[1], bottom = top;
     for (var i = 2; i < positions.length; i += 2) {
@@ -80,6 +83,23 @@ class InkStroke {
     this.right = right * quantum;
     this.top = top * quantum;
     this.bottom = bottom * quantum;
+  }
+
+  InkStroke._like(InkStroke other, {int? color, this.anchor, this._anchorTop = 0, this._shift = 0})
+    : brush = other.brush,
+      color = color ?? other.color,
+      width = other.width,
+      _positions = other._positions,
+      _pressures = other._pressures,
+      _tilts = other._tilts {
+    final moved = (_shift - other._shift) * quantum;
+    left = other.left;
+    right = other.right;
+    top = other.top + moved;
+    bottom = other.bottom + moved;
+    if (this.color != other.color) return;
+    if (_shift == other._shift) _json = other._json;
+    if (_shift - _anchorTop == other._shift - other._anchorTop) _stored = other._stored;
   }
 
   /// Creates a stroke through [points], of which there must be at least one.
@@ -166,13 +186,74 @@ class InkStroke {
   /// Bounds of the centre line, without the line's width.
   late final double left, top, right, bottom;
 
+  /// What the stroke stands on, on a page whose content moves: the id of a
+  /// line of text or of a picture. `null` on a page of its own.
+  final String? anchor;
+
+  // The top of [anchor] when the stroke was placed, and how far the stroke has
+  // been moved down from [_positions]; both in quanta.
+  final int _anchorTop;
+  final int _shift;
+
+  /// The same for every copy that differs only in colour or height on the page.
+  Object get shape => _positions;
+
+  /// How far down the page the stroke lies from its [shape].
+  double get shift => _shift * quantum;
+
+  /// The stroke moved along with [anchor], whose top is now at [top] quanta.
+  InkStroke carriedTo(int top) => top == _anchorTop
+      ? this
+      : InkStroke._like(this, anchor: anchor, anchorTop: top, shift: _shift + top - _anchorTop);
+
+  /// The stroke where it is, standing on [anchor] from now on, whose top is at
+  /// [top] quanta.
+  InkStroke anchoredTo(String anchor, int top) =>
+      InkStroke._like(this, anchor: anchor, anchorTop: top, shift: _shift);
+
+  /// The stroke at the same distance from the top of another [anchor].
+  InkStroke handedTo(String anchor) =>
+      InkStroke._like(this, anchor: anchor, anchorTop: _anchorTop, shift: _shift);
+
+  /// The stroke as seen from the top of its anchor, standing on nothing: what
+  /// is stored.
+  InkStroke get fromAnchor => anchor == null && _anchorTop == 0
+      ? this
+      : _stored ??= InkStroke._like(this, shift: _shift - _anchorTop);
+
+  // Handed on as the stroke is carried about, so that its JSON is made once.
+  InkStroke? _stored;
+
+  /// The stroke in another [color].
+  InkStroke recolored(int color) => color == this.color
+      ? this
+      : InkStroke._like(this, color: color, anchor: anchor, anchorTop: _anchorTop, shift: _shift);
+
+  /// The stroke made [scale] times as large around [pivot], line and all, and
+  /// then moved by [by]. It stands on nothing.
+  InkStroke transformed({double scale = 1, Offset pivot = Offset.zero, Offset by = Offset.zero}) =>
+      InkStroke(
+        brush: brush,
+        color: color,
+        width: width * scale,
+        points: <InkPoint>[
+          for (final point in points)
+            InkPoint(
+              (point.x - pivot.dx) * scale + pivot.dx + by.dx,
+              (point.y - pivot.dy) * scale + pivot.dy + by.dy,
+              pressure: point.pressure,
+              tilt: point.tilt,
+            ),
+        ],
+      );
+
   /// How many points the stroke has, at least one.
   int get length => _pressures.length;
 
   /// The point at [index].
   InkPoint pointAt(int index) => InkPoint(
     _positions[index * 2] * quantum,
-    _positions[index * 2 + 1] * quantum,
+    (_positions[index * 2 + 1] + _shift) * quantum,
     pressure: _pressures[index] / _pressureMax,
     tilt: _tilts[index] / _tiltMax,
   );
@@ -180,9 +261,12 @@ class InkStroke {
   /// All points, in drawing order.
   Iterable<InkPoint> get points => Iterable<InkPoint>.generate(length, pointAt);
 
-  /// A stroke of the same look through other [points].
-  InkStroke withPoints(List<InkPoint> points) =>
-      InkStroke(brush: brush, color: color, width: width, points: points);
+  /// A stroke of the same look, on the same anchor, through other [points].
+  InkStroke withPoints(List<InkPoint> points) {
+    final stroke = InkStroke(brush: brush, color: color, width: width, points: points);
+    final anchor = this.anchor;
+    return anchor == null ? stroke : stroke.anchoredTo(anchor, _anchorTop);
+  }
 
   /// The compact JSON form: `t` brush, `c` colour, `w` width, `d` positions,
   /// and `p` (pressure) and `i` (inclination) only where they carry anything.
@@ -199,11 +283,22 @@ class InkStroke {
     },
     'c': color,
     'w': width,
-    'd': InkCodec.encodeCurve(_positions),
+    'd': InkCodec.encodeCurve(_shift == 0 ? _positions : _shifted()),
     if (_pressures.any((level) => level != _pressureDefault))
       'p': InkCodec.encodeLevels(_pressures),
     if (_tilts.any((level) => level != 0)) 'i': InkCodec.encodeLevels(_tilts),
   };
+
+  Int32List _shifted() {
+    final positions = Int32List.fromList(_positions);
+    for (var i = 1; i < positions.length; i += 2) {
+      positions[i] += _shift;
+    }
+    return positions;
+  }
+
+  /// [value] page units as whole quanta, for the tops of anchors.
+  static int quantaOf(double value) => (value / quantum).round();
 
   static int _toQuanta(double value) {
     if (!value.isFinite) throw ArgumentError.value(value, 'position', 'must be finite');
@@ -227,6 +322,9 @@ class InkStroke {
           other.brush == brush &&
           other.color == color &&
           other.width == width &&
+          other.anchor == anchor &&
+          other._shift - other._anchorTop == _shift - _anchorTop &&
+          other._shift == _shift &&
           sameItems(other._positions, _positions) &&
           sameItems(other._pressures, _pressures) &&
           sameItems(other._tilts, _tilts);

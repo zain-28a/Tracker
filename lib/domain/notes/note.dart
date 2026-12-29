@@ -93,6 +93,7 @@ class Note implements StoredRecord {
     required this.editedAt,
     this.title = '',
     this.page = const NotePage(),
+    this.inkOver = const <String, Object?>{},
     this.folderId,
     Iterable<String> tags = const <String>[],
     Iterable<NoteLink> links = const <NoteLink>[],
@@ -112,6 +113,9 @@ class Note implements StoredRecord {
       title: json.optString('title') ?? '',
       document: NoteDocument(json.objects('blocks', NoteBlock.read)),
       page: NotePage.read(value is Map ? value['page'] : null),
+      inkOver: json.optObject('inkOver') == null
+          ? const <String, Object?>{}
+          : json.entries('inkOver'),
       folderId: json.optString('folderId'),
       tags: json.strings('tags'),
       links: json.objects('links', NoteLink.read),
@@ -136,6 +140,11 @@ class Note implements StoredRecord {
 
   /// The look of its paper.
   final NotePage page;
+
+  /// What was drawn over the text and the pictures. As with the drawing of an
+  /// `InkBlock`, notes store it and hand it back without looking inside, and
+  /// it is empty as long as there is nothing.
+  final JsonMap inkOver;
 
   /// The folder it is in, or `null`. The folder may have been deleted; the
   /// note then counts as being in none.
@@ -173,7 +182,7 @@ class Note implements StoredRecord {
   bool get isArchived => archivedAt != null;
 
   /// Whether nothing has been written in it.
-  bool get isBlank => title.trim().isEmpty && document.isBlank;
+  bool get isBlank => title.trim().isEmpty && document.isBlank && inkOver.isEmpty;
 
   /// The title, or the first line of the body when there is none; empty when
   /// the note has no words at all.
@@ -200,6 +209,7 @@ class Note implements StoredRecord {
     String? title,
     NoteDocument? document,
     NotePage? page,
+    JsonMap? inkOver,
     Object? folderId = unset,
     Iterable<String>? tags,
     Iterable<NoteLink>? links,
@@ -215,6 +225,7 @@ class Note implements StoredRecord {
     title: title ?? this.title,
     document: document ?? this.document,
     page: page ?? this.page,
+    inkOver: inkOver ?? this.inkOver,
     folderId: identical(folderId, unset) ? this.folderId : folderId as String?,
     tags: tags ?? this.tags,
     links: links ?? this.links,
@@ -233,6 +244,7 @@ class Note implements StoredRecord {
     'title': title,
     'blocks': document.toJson(),
     if (page != const NotePage()) 'page': page.toJson(),
+    if (inkOver.isNotEmpty) 'inkOver': inkOver,
     'folderId': folderId,
     'tags': tags,
     'links': <JsonMap>[for (final link in links) link.toJson()],
@@ -252,6 +264,7 @@ class Note implements StoredRecord {
       other.title == title &&
       other.document == document &&
       other.page == page &&
+      sameJson(other.inkOver, inkOver) &&
       other.folderId == folderId &&
       sameItems(other.tags, tags) &&
       sameItems(other.links, links) &&

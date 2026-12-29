@@ -196,6 +196,8 @@ class NoteLineField extends StatelessWidget {
                     textInputAction: TextInputAction.newline,
                     textCapitalization: TextCapitalization.sentences,
                     maxLines: null,
+                    // A stylus draws here; it does not write letters.
+                    stylusHandwritingEnabled: false,
                     cursorWidth: 2,
                     cursorRadius: const Radius.circular(1),
                     // Clear of the bars above and below.

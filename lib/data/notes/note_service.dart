@@ -1,5 +1,6 @@
 import '../../core/time/clock.dart';
 import '../../domain/ids.dart';
+import '../../domain/models/json.dart';
 import '../../domain/models/stored_record.dart';
 import '../../domain/notes/note.dart';
 import '../../domain/notes/note_block.dart';
@@ -58,7 +59,7 @@ class NoteService {
     );
   }
 
-  /// Stores the title, body and paper of [note], and nothing else of it when it
+  /// Stores the title, body, ink and paper of [note], and nothing else of it when it
   /// is already stored: this is what the editor's autosave calls. A blank new
   /// note is not stored, and neither is content that has not changed.
   ///
@@ -66,7 +67,12 @@ class NoteService {
   /// [RecordNotFoundException] when it has been deleted.
   Future<Note> saveContent(Note note) => _save(
     note,
-    (stored) => stored.copyWith(title: note.title, document: note.document, page: note.page),
+    (stored) => stored.copyWith(
+      title: note.title,
+      document: note.document,
+      page: note.page,
+      inkOver: note.inkOver,
+    ),
   );
 
   /// Stores all of [note]: title, body, folder, tags, links, colour, pin and
@@ -86,7 +92,10 @@ class NoteService {
     if (stored.isDeleted) throw RecordNotFoundException('note', note.id);
     final merged = merge(stored).copyWith(updatedAt: stored.updatedAt, editedAt: stored.editedAt);
     if (merged == stored) return stored;
-    final contentChanged = merged.title != stored.title || merged.document != stored.document;
+    final contentChanged =
+        merged.title != stored.title ||
+        merged.document != stored.document ||
+        !sameJson(merged.inkOver, stored.inkOver);
     final saved = merged.copyWith(updatedAt: now, editedAt: contentChanged ? now : null);
     await _repository.save(saved);
     return saved;
