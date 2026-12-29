@@ -12,6 +12,7 @@ import '../../domain/agenda/series_editor.dart';
 import '../../domain/recurrence/recurrence.dart';
 import '../../ui/controls/controls.dart';
 import '../entry/entry_text.dart';
+import '../planning/planning_text.dart';
 import '../planning/scope_sheet.dart';
 
 /// Creating, changing and deleting appointments, each with the toast that
@@ -33,12 +34,18 @@ class AppointmentActions {
   /// first day. Throws [AppointmentValidationException].
   Future<void> create(AppointmentDetails details, {Recurrence? recurrence}) async {
     final (toasts, l10n, service) = _surroundings();
+    final text = PlanningText.of(context);
     final series = await service.create(details, recurrence: withWeekdays(recurrence, details));
+    final title = EntryText.isolate(series.details.title);
+    final day = series.details.time.firstDate;
     _offer(
       toasts,
       l10n,
       service,
-      l10n.agendaAddedToast(EntryText.isolate(series.details.title)),
+      // Today shows it at once; any other day has to be named.
+      day == text.today
+          ? l10n.agendaAddedToast(title)
+          : l10n.agendaAddedOnToast(text.day(day, inSentence: true), title),
       UndoToken(() => service.deleteSeries(series.id)),
     );
   }

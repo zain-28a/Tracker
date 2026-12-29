@@ -4,8 +4,8 @@
 // one signed distance field: a rounded rectangle, optionally with a round cradle
 // carved out of it by a smooth subtraction. Inside a band along the outline (the
 // bezel) the surface curves down as a squircle; a vertical ray meeting it bends
-// by Snell's law, so each pixel shows the backdrop from further in. The same
-// surface normal gives the specular and the rim, so light follows the shape.
+// by Snell's law, so each pixel shows the backdrop from further in. The normal
+// of the outline turns the rim light, which picks up what is behind the glass.
 //
 // The maths is mirrored in Dart: lib/ui/glass/glass_geometry.dart (the field)
 // and lib/ui/glass/glass_optics.dart (refraction and light). Change both.
@@ -33,12 +33,13 @@ uniform vec4 uFade;
 uniform vec4 uOptics;
 // Surface tint, not premultiplied.
 uniform vec4 uTint;
-// Direction toward the light (unit), light strength, one logical pixel.
+// Direction toward the light (unit), rim at its best, one logical pixel.
 uniform vec4 uLight;
 // Touch light: x, y, radius, strength.
 uniform vec4 uTouch;
-// Backdrop saturation, shade on the side away from the light.
-uniform vec2 uTone;
+// Backdrop saturation, shade on the side away from the light, rim along the
+// sides, haze over the bezel.
+uniform vec4 uTone;
 // Set by the engine: the backdrop.
 uniform sampler2D uBackdrop;
 
@@ -47,7 +48,8 @@ out vec4 fragColor;
 const float IOR = 1.5;
 const float BASE = 0.35;          // glass below the bezel, in bezel heights
 const float SHIFT_PEAK = 0.7477;  // largest value of the refraction curve
-const float LIGHT_Z = 0.9;        // height of the light over the surface
+const float IN_THE_DARK = 0.78;   // light left over plain black
+const float COUNTER_LIGHT = 0.3;  // light returned on the side away from it
 const int TAPS = 9;
 
 vec4 backdrop(vec2 pixel) {
@@ -92,17 +94,6 @@ float refraction(float t) {
   float cos2 = sqrt(1.0 - sin2 * sin2);
   float bend = (sin1 * cos2 - cos1 * sin2) / (cos1 * cos2 + sin1 * sin2);
   return bend * (BASE + bezelHeight(x)) / SHIFT_PEAK;
-}
-
-float pow6(float x) {
-  float x2 = x * x;
-  return x2 * x2 * x2;
-}
-
-// Highlight of a light over the bezel, less what the flat top already returns.
-float highlight(vec3 surface, vec2 direction) {
-  vec3 light = normalize(vec3(direction, LIGHT_Z));
-  return max(pow6(max(dot(surface, light), 0.0)) - pow6(light.z), 0.0);
 }
 
 void main() {
@@ -152,27 +143,32 @@ void main() {
 
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = clamp(mix(vec3(luma), color, uTone.x), 0.0, 1.0);
+  vec3 behind = color;
   color = mix(color, uTint.rgb, uTint.a);
 
-  // Light from the surface normal of the bezel.
-  vec3 surface = normalize(vec3(normal * min(bezelSlope(max(t, 0.001)) * 0.6, 6.0), 1.0));
+  // The rim: a hairline that shines on a short arc toward the light, answers
+  // more weakly on the far side and all but goes out in between.
   float facing = dot(normal, uLight.xy);
-  float line = max(1.0 - max(inside / uLight.w - 0.4, 0.0) / 1.1, 0.0);
-  float white = highlight(surface, uLight.xy) * 0.68
-      + highlight(surface, -uLight.xy) * 0.29
-      + edge * edge * edge * 0.16
-      + edge * edge * 0.05
-      + line * (0.12 + 0.6 * max(facing, 0.0) + 0.3 * max(-facing, 0.0));
-  white = clamp(white * uLight.z, 0.0, 1.0) * optic;
-  float shade = uTone.y * edge * edge * max(-facing, 0.0) * optic;
+  float toward = max(facing, 0.0);
+  float away = max(-facing, 0.0);
+  float reflection = toward * toward * toward + COUNTER_LIGHT * away * away * away;
+  float line = max(1.0 - max(inside / uLight.w - 0.3, 0.0) / 0.8, 0.0);
+  float white = line * mix(uTone.z, uLight.z, reflection)
+      + uTone.w * edge * edge * edge * (0.4 + 0.6 * toward);
+  // Glass shines with what is around it: dim over black, and with a hint of
+  // the colour behind it over something bright.
+  float bright = smoothstep(0.0, 0.7, luma);
+  white = clamp(white * mix(IN_THE_DARK, 1.25, bright), 0.0, 1.0) * optic;
+  vec3 shine = mix(vec3(1.0), behind / max(max(behind.r, behind.g), max(behind.b, 0.001)), 0.35 * bright);
+  float shade = uTone.y * edge * edge * away * optic;
 
   // Touch light: a soft pool under the finger that also catches the rim.
   float pool = clamp(1.0 - length(frag - uTouch.xy) / max(uTouch.z, 0.001), 0.0, 1.0);
   pool = pool * pool * uTouch.w;
-  float touch = clamp(pool * (0.16 + 0.5 * line * optic), 0.0, 1.0);
+  float touch = clamp(pool * (0.16 + 0.3 * line * optic), 0.0, 1.0);
 
   color *= 1.0 - shade;
-  color = mix(color, vec3(1.0), white);
+  color = mix(color, shine, white);
   color = mix(color, vec3(1.0), touch);
 
   // Premultiplied: the backdrop is opaque except behind a transparent window.

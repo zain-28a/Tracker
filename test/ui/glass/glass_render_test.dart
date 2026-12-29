@@ -140,7 +140,9 @@ void main() {
       tint: Color(0x00000000),
       saturation: 1,
       chroma: 0,
-      specular: 0,
+      rim: 0,
+      rimSide: 0,
+      haze: 0,
       shade: 0,
     );
     final shot = await _shoot(

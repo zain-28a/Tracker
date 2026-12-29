@@ -27,9 +27,9 @@ import 'shell_metrics.dart';
 import 'shell_scope.dart';
 import 'widgets/add_button.dart';
 import 'widgets/live_timer_pill.dart';
+import 'widgets/shell_pager.dart';
 import 'widgets/shell_sidebar.dart';
 import 'widgets/shell_tab_bar.dart';
-import 'widgets/shell_tab_view.dart';
 import 'widgets/wordmark.dart';
 
 export 'shell_destinations.dart' show ShellTab;
@@ -41,7 +41,8 @@ export 'shell_destinations.dart' show ShellTab;
 /// Screens fill the whole frame and scroll under both bars;
 /// [ShellMetrics.scrollPadding] keeps their content clear at rest. The shell
 /// listens to their scrolling and switches a bar's backdrop filter off while
-/// nothing lies beneath it.
+/// nothing lies beneath it. The bars stand still; the screens change beneath
+/// them, side by side (owner decision 56).
 class AppShell extends StatefulWidget {
   /// Creates the shell, open on Today. [timeline] is replaced in tests only.
   const AppShell({super.key, this.timeline = timelineSlot});
@@ -53,8 +54,8 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
-  ShellTab _tab = ShellTab.today;
+class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin {
+  late final ShellPagerController _pager = ShellPagerController(vsync: this, count: _tabs.length);
 
   final LibraryState _library = LibraryState();
   late final LiveTimerWatcher _timer;
@@ -62,28 +63,32 @@ class _AppShellState extends State<AppShell> {
   /// Keeps the screens when a resize swaps the bars for the sidebar.
   final GlobalKey _views = GlobalKey();
 
-  /// What lies under the bars, for each tab.
-  final Map<ShellTab, ValueNotifier<_Beneath>> _beneath = <ShellTab, ValueNotifier<_Beneath>>{
-    for (final tab in ShellTab.values) tab: ValueNotifier<_Beneath>((top: false, bottom: false)),
-  };
+  late final List<ShellTab> _tabs = ShellTab.available(widget.timeline);
+
+  ShellTab get _tab => _tabs[_pager.page.value];
+
+  /// What lies under the bars in each tab that has been laid out.
+  final Map<ShellTab, _Beneath> _beneath = <ShellTab, _Beneath>{};
+
+  /// What lies under the bars now: of the open tab, and while the pages move
+  /// also of the one beside it.
+  final ValueNotifier<_Beneath> _underBars = ValueNotifier<_Beneath>((top: false, bottom: false));
 
   final Map<ShellTab, ScrollController> _scroll = <ShellTab, ScrollController>{
     for (final tab in ShellTab.values) tab: ScrollController(debugLabel: tab.name),
   };
 
-  List<ShellTab> get _tabs => ShellTab.available(widget.timeline);
-
   @override
   void initState() {
     super.initState();
+    _pager.addListener(_readBars);
     _timer = LiveTimerWatcher(AppScope.of(context).repositories);
   }
 
   @override
   void dispose() {
-    for (final notifier in _beneath.values) {
-      notifier.dispose();
-    }
+    _pager.dispose();
+    _underBars.dispose();
     for (final controller in _scroll.values) {
       controller.dispose();
     }
@@ -96,7 +101,7 @@ class _AppShellState extends State<AppShell> {
     if (tab == _tab) {
       _scrollToTop(tab);
     } else {
-      setState(() => _tab = tab);
+      _pager.goTo(_tabs.indexOf(tab), policy: MotionPolicy.of(context));
     }
   }
 
@@ -130,7 +135,18 @@ class _AppShellState extends State<AppShell> {
   void _readMetrics(ShellTab tab, ScrollMetrics metrics) {
     if (metrics.axis != Axis.vertical) return;
     // Half a pixel, so that a spring's last fraction does not count.
-    _beneath[tab]!.value = (top: metrics.extentBefore > 0.5, bottom: metrics.extentAfter > 0.5);
+    _beneath[tab] = (top: metrics.extentBefore > 0.5, bottom: metrics.extentAfter > 0.5);
+    _readBars();
+  }
+
+  void _readBars() {
+    var top = false, bottom = false;
+    for (final MapEntry(key: tab, value: beneath) in _beneath.entries) {
+      if (!_pager.isVisible(_tabs.indexOf(tab))) continue;
+      top |= beneath.top;
+      bottom |= beneath.bottom;
+    }
+    _underBars.value = (top: top, bottom: bottom);
   }
 
   Widget _screen(BuildContext context, int index) {
@@ -160,26 +176,29 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _screens() =>
-      ShellTabView(key: _views, index: _tabs.indexOf(_tab), count: _tabs.length, builder: _screen);
+  Widget _screens() => ShellPager(key: _views, controller: _pager, builder: _screen);
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final hasSidebar = width >= ShellMetrics.sidebarFrom;
-    return PopScope(
-      // Back returns to Today first, and leaves the app from there.
-      canPop: _tab == ShellTab.today,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _tab = ShellTab.today);
-      },
-      child: ShellScope(
-        hasSidebar: hasSidebar,
-        openLibrary: _openLibrary,
+    return ShellScope(
+      hasSidebar: hasSidebar,
+      openLibrary: _openLibrary,
+      child: ValueListenableBuilder<int>(
+        valueListenable: _pager.page,
         child: Scaffold(
           backgroundColor: AppColors.black,
           resizeToAvoidBottomInset: false,
           body: hasSidebar ? _withSidebar(context, width) : _withBars(context),
+        ),
+        builder: (context, _, child) => PopScope(
+          // Back returns to Today first, and leaves the app from there.
+          canPop: _tab == ShellTab.today,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _select(ShellTab.today);
+          },
+          child: child!,
         ),
       ),
     );
@@ -195,7 +214,7 @@ class _AppShellState extends State<AppShell> {
           SizedBox(
             width: ShellMetrics.sidebarWidth,
             child: ListenableBuilder(
-              listenable: _library,
+              listenable: Listenable.merge(<Listenable>[_library, _pager.page]),
               builder: (context, _) => ShellSidebar(
                 timer: _timer,
                 onAdd: _add,
@@ -245,7 +264,6 @@ class _AppShellState extends State<AppShell> {
   Widget _withBars(BuildContext context) {
     final l10n = context.l10n;
     final safe = MediaQuery.viewPaddingOf(context);
-    final tabs = _tabs;
     return Stack(
       children: <Widget>[
         Positioned.fill(child: _screens()),
@@ -256,7 +274,7 @@ class _AppShellState extends State<AppShell> {
           child: _Centred(
             maxWidth: ShellMetrics.contentMaxWidth,
             child: ValueListenableBuilder<_Beneath>(
-              valueListenable: _beneath[_tab]!,
+              valueListenable: _underBars,
               builder: (context, beneath, _) => GlassTopBar(
                 contentUnderneath: beneath.top,
                 leading: const Wordmark(),
@@ -272,16 +290,17 @@ class _AppShellState extends State<AppShell> {
           child: _Centred(
             maxWidth: ShellMetrics.bottomBarMaxWidth,
             child: ValueListenableBuilder<_Beneath>(
-              valueListenable: _beneath[_tab]!,
+              valueListenable: _underBars,
               builder: (context, beneath, child) => GlassBottomBar(
                 contentUnderneath: beneath.bottom,
                 button: AddButton(onPressed: _add),
                 child: child!,
               ),
               child: ShellTabBar(
-                labels: <String>[for (final tab in tabs) tab.label(l10n)],
-                selected: tabs.indexOf(_tab),
-                onSelected: (index) => _select(tabs[index]),
+                destinations: <ShellDestination>[for (final tab in _tabs) tab.destination(l10n)],
+                leading: _tabs.indexOf(ShellTab.analytics),
+                pager: _pager,
+                onSelected: (index) => _select(_tabs[index]),
               ),
             ),
           ),
@@ -291,13 +310,15 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// The live timer, where no tile shows it.
-  Widget? _trailing() => _tab == ShellTab.today
-      ? null
-      : ValueListenableBuilder<LiveTimer?>(
-          valueListenable: _timer,
-          builder: (context, timer, _) =>
-              timer == null ? const SizedBox.shrink() : LiveTimerPill(timer: timer),
-        );
+  Widget _trailing() => ListenableBuilder(
+    listenable: Listenable.merge(<Listenable>[_pager.page, _timer]),
+    builder: (context, _) {
+      final timer = _timer.value;
+      return _tab == ShellTab.today || timer == null
+          ? const SizedBox.shrink()
+          : LiveTimerPill(timer: timer);
+    },
+  );
 }
 
 /// Whether content lies under the top and the bottom bar.

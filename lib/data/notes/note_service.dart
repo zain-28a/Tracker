@@ -23,7 +23,7 @@ class NoteService {
   final NoteRepository _repository;
   final Clock _clock;
   final IdGenerator _ids;
-  final SerialQueue _queue = SerialQueue();
+  late final SerialQueue _queue = SerialQueue.of(_repository);
 
   DateTime get _now => _clock.now().toUtc();
 

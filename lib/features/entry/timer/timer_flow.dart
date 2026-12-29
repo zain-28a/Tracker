@@ -58,7 +58,7 @@ Future<void> startTrackerTimer(
       today,
       today,
       trackerId: trackerId,
-    )).where((entry) => !entry.isSkip).firstOrNull?.values[field.id];
+    )).where((entry) => !entry.isSkip).lastOrNull?.values[field.id];
     if (!context.mounted) return;
     if (value != null) {
       services.feedback.play(FeedbackToken.selection);

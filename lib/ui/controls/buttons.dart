@@ -349,12 +349,10 @@ class _ButtonContent extends StatelessWidget {
     children: <Widget>[
       if (icon != null) ...<Widget>[icon!, const SizedBox(width: AppSpacing.sm)],
       Flexible(
-        child: Text(
-          label,
-          style: style,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
+        // Large text on a narrow phone: a smaller word beats a cut one.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, style: style, maxLines: 1, textAlign: TextAlign.center),
         ),
       ),
     ],

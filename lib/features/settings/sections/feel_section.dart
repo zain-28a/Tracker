@@ -7,10 +7,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/motion/motion_policy.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../../ui/controls/controls.dart';
-import '../../../ui/glass/glass_quality.dart';
 import '../widgets/setting_block.dart';
 
-/// Vibration, glass and motion.
+/// Vibration and motion.
 ///
 /// Sounds are not here: this stage ships no sounds, and a switch that changes
 /// nothing would be a dead control.
@@ -33,7 +32,6 @@ class FeelSection extends StatelessWidget {
               title: context.l10n.settingsHaptics,
               subtitle: context.l10n.settingsHapticsNone,
             ),
-          _glass(context, settings),
           _motion(context, settings),
         ],
       );
@@ -72,32 +70,6 @@ class FeelSection extends StatelessWidget {
           ?device,
           if (settings.haptics == HapticsLevel.light) l10n.settingsHapticsLightHint,
         ],
-      ],
-    );
-  }
-
-  Widget _glass(BuildContext context, AppSettings settings) {
-    final l10n = context.l10n;
-    final app = AppScope.of(context);
-    final drawn = GlassQualityScope.of(context);
-    String name(GlassQuality quality) => switch (quality) {
-      GlassQuality.refractive => l10n.settingsGlassRefractive,
-      GlassQuality.frosted => l10n.settingsGlassFrosted,
-      GlassQuality.solid => l10n.settingsGlassSolid,
-    };
-    return SettingBlock(
-      title: l10n.settingsGlass,
-      control: SegmentedControl<GlassQuality>(
-        segments: <Segment<GlassQuality>>[
-          for (final quality in GlassQuality.values)
-            Segment<GlassQuality>(value: quality, label: name(quality)),
-        ],
-        selected: settings.glassQuality,
-        onChanged: (quality) => app.settings.update((s) => s.copyWith(glassQuality: quality)),
-      ),
-      notes: <String>[
-        l10n.settingsGlassHint,
-        if (drawn != settings.glassQuality) l10n.settingsGlassShowing(name(drawn)),
       ],
     );
   }

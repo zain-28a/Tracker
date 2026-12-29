@@ -136,6 +136,35 @@ void main() {
     expect((await to.repositories.tasks.tasks.all()).single.title, 'Mine');
   });
 
+  test('changes made during an import are not overwritten by it', () async {
+    final text = await export(from);
+    final h = from;
+    h.clock.advance(const Duration(hours: 1));
+    final essay = (await h.repositories.tasks.tasks.all()).firstWhere((t) => t.title == 'Essay');
+    final lecture = (await h.services.appointments.watchDays(dec(24), dec(24)).first).single;
+    final note = (await h.repositories.notes.all()).single;
+    final folder = (await h.repositories.noteFolders.all()).single;
+    // The stored copies are older than the file, so that the file writes too.
+    final newer = text.replaceAll('"updatedAt": "2026-12-10', '"updatedAt": "2026-12-11');
+    expect(newer, isNot(text));
+    h.goTo(12);
+    await Future.wait(<Future<void>>[
+      h.services.backupService.importJson(newer),
+      h.services.tasks.tasks.save(essay.copyWith(title: 'Changed')),
+      h.services.appointments.edit(
+        lecture,
+        lecture.details.copyWith(title: 'Changed'),
+        scope: EditScope.all,
+      ),
+      h.services.notes.save(note.copyWith(title: 'Changed')),
+      h.services.noteFolders.rename(folder.id, 'Changed'),
+    ]);
+    expect((await h.repositories.tasks.tasks.get(essay.id))!.title, 'Changed');
+    expect(await _calendar(h), contains('24 Changed'));
+    expect((await h.repositories.notes.get(note.id))!.title, 'Changed');
+    expect((await h.repositories.noteFolders.all()).single.name, 'Changed');
+  });
+
   test('on a collision the newer copy wins, on either side', () async {
     final old = await export(from);
     await to.services.backupService.importJson(old);

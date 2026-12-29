@@ -4,7 +4,7 @@ Fragment shaders compiled by the Flutter tool (declared under `flutter: shaders:
 
 - `liquid_glass.frag`: the refractive tier of the glass surfaces in `lib/ui/glass/`. It bends the
   backdrop along the bezel of a rounded rectangle, or of the bottom bar with its cradle, splits the
-  colours slightly, and adds tint, specular, rim and touch light.
+  colours slightly, and adds tint, rim and touch light.
 
 Rules for editing it:
 
