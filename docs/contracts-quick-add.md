@@ -18,6 +18,7 @@ class Recurrence {   // immutable, value equality
   int countBefore(LogicalDate start, LogicalDate date);       // for splitting a counted series
   bool get isEndless;
   Recurrence copyWith({...});   // null clears until and count
+  Recurrence shiftedDays(int days);   // weekdays and until moved; move the start as well
 }
 ```
 
@@ -25,7 +26,9 @@ class Recurrence {   // immutable, value equality
   occurrence: `count`, `interval` and "the 31st" are all counted from it.
 - `from`, `to` and `until` are included.
 - A weekly rule with weekdays has the start as an occurrence only if its weekday is chosen. If you
-  need the first real date, ask `next(start, start.previous)`.
+  need the first real date, ask `next(start, start.previous)`. Such a start takes nothing from
+  `count`: 3 times every Tuesday is three Tuesdays. Tasks differ on purpose: a task on a Monday that
+  repeats on Tuesdays exists on that Monday, so `TaskRecurrence` counts it as the first of the 3.
 - Every second week is counted in weeks that begin on `kWeekStart`.
 - Monthly and yearly dates clamp to the month's last day and recover afterwards.
 
@@ -42,7 +45,8 @@ class QuickAddResult {
   QuickAddMoment? start;           // work date of a task, start of an appointment
   Duration? duration;              // typed, or the length of "5 to 6pm"
   QuickAddMoment? deadline;
-  Recurrence? recurrence;          // count it from start!.date
+  Recurrence? recurrence;          // logical days: count it from start!.date (tasks)
+  Recurrence? calendarRecurrence;  // calendar dates: count it from start!.instant (appointments)
   List<String> tags;               // without '#', as typed, each once
   QuickAddPriority? priority;      // low, medium, high; named as in the spec
 }
@@ -71,6 +75,9 @@ enum QuickAddTokenKind { date, time, duration, deadline, recurrence, tag, priori
 - **Small hours**: `date` is the logical day. "5 January 3am" gives `date` 4 January and `instant`
   5 January 03:00; "Thursday 1 at night" gives Thursday and the early hours of Friday. Show the
   calendar date from `instant` when there is one.
+- **Repeating in the small hours**: "every Friday at 3am" is the end of the logical Thursday, so
+  `recurrence` is a rule for Thursdays and `calendarRecurrence` one for Fridays. The
+  `RecurrenceToken` holds the rule as typed; show that one.
 
 ### How wordings are read
 
@@ -82,6 +89,12 @@ enum QuickAddTokenKind { date, time, duration, deadline, recurrence, tag, priori
 | «الخميس الجاي» | the next one, as in speech |
 | "next week", "next month" | the first day of it |
 | "at 6" with no am or pm | 7 to 11 morning, 12 to 6 afternoon; if that has passed today, tonight |
+| "the 1st of every month", «يوم 15 من كل شهر» | monthly, from the next such day |
+| "every other Sunday", "every 2 days at 6am" | begins at the first Sunday, or the first 6:00, still to come |
+| "every day until Friday at 9am" | the hour belongs to the repetition, not to its end |
+| "tomorrow 3am", typed at 1:30 at night | the night after next sunrise, not in an hour and a half |
+| «الجمعة 10 ونص», «من 3 لـ 4 ونص», «عالتسعة» | times; «5 ونص كيلو» is not |
+| «كل جمعة غدا» | «غدا» beside a repetition is lunch and stays; «غدًا» is tomorrow |
 | "before Thursday", "by Thursday" | the deadline is Thursday; `isBefore` tells them apart |
 | "tomorrow evening" | dawn 5, morning 9, noon 12, afternoon 15, evening 18, night 21 |
 | «لحد»، «حتى»، "until" and a date | the end of the repetition; with none, the Arabic is a deadline |

@@ -27,6 +27,16 @@ class QuickAddGrammar extends LexemeReader
   @override
   final LogicalDate today;
 
+  /// Whether something in the line repeats.
+  bool _repeats(Set<String> dismissed) {
+    for (var i = 0; i < length; i++) {
+      final found = canStart(i) ? recurrenceAt(i) : null;
+      if (found is! RecurrenceFinding || !canEnd(found.end)) continue;
+      if (!dismissed.contains(keyOf(found))) return true;
+    }
+    return false;
+  }
+
   /// The key under which the lexemes of [finding] can be dismissed: their
   /// folded text, whatever the spacing.
   String keyOf(Finding finding) =>
@@ -51,7 +61,8 @@ class QuickAddGrammar extends LexemeReader
     final findings = <Finding>[];
     var i = 0;
     while (i < length) {
-      final finding = canStart(i) ? _firstOf(rules, i) : null;
+      var finding = canStart(i) ? _firstOf(rules, i) : null;
+      if (finding is UntilFinding && _repeats(dismissed)) finding = finding.withoutTime;
       if (finding == null) {
         i++;
         continue;

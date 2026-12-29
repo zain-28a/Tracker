@@ -126,6 +126,16 @@ void main() {
       ]);
     });
 
+    test('a start whose weekday is not chosen takes nothing from the count', () {
+      final rule = weekly.copyWith(count: 2, weekdays: <int>{DateTime.tuesday});
+      // Wednesday the 2nd.
+      expect(list(rule, '2026-12-02', '2026-12-01', '2027-02-01'), <String>[
+        '2026-12-08',
+        '2026-12-15',
+      ]);
+      expect(rule.countBefore(d('2026-12-02'), d('2026-12-08')), 0);
+    });
+
     test('with both, the first to come ends it', () {
       final rule = daily.copyWith(count: 5, until: d('2026-12-02'));
       expect(list(rule, '2026-12-01', '2026-12-01', '2026-12-31'), hasLength(2));
@@ -201,6 +211,21 @@ void main() {
       ]) {
         expect(() => Recurrence.fromJson(json), throwsA(isA<ModelFormatException>()));
       }
+    });
+
+    test('shiftedDays moves the same dates', () {
+      final rule = weekly.copyWith(weekdays: <int>{1, 4}, until: d('2026-12-31'));
+      for (final days in <int>[-1, 1]) {
+        final shifted = rule.shiftedDays(days);
+        final start = d('2026-12-07');
+        expect(
+          shifted.occurrences(start.addDays(days), from: start.addDays(-9), to: d('2027-02-01')),
+          rule
+              .occurrences(start, from: start, to: d('2027-02-01'))
+              .map((date) => date.addDays(days)),
+        );
+      }
+      expect(rule.shiftedDays(-1).weekdays, <int>{7, 3});
     });
 
     test('copyWith clears an end with null', () {

@@ -145,6 +145,15 @@ class Recurrence {
     count: identical(count, unset) ? this.count : count as int?,
   );
 
+  /// The rule for the same dates moved by [days]: its weekdays and [until]
+  /// move, and the start it is asked with has to move along.
+  Recurrence shiftedDays(int days) => copyWith(
+    weekdays: <int>{
+      for (final weekday in weekdays) (weekday - 1 + days) % DateTime.daysPerWeek + 1,
+    },
+    until: until?.addDays(days),
+  );
+
   /// The rule as JSON.
   Map<String, Object?> toJson() => <String, Object?>{
     'unit': unit.name,

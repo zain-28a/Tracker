@@ -46,7 +46,10 @@ mixin DeadlineRules on LexemeReader, AmountRules, CalendarRules, DateRules, Time
       return UntilFinding(i, deadline.end, deadline, mayBeDeadline: isArabic);
     }
     if (lead.value == _DeadlineLead.until) return null;
-    final time = timeAt(lead.end);
+    // Alone, "midnight" may be a name; "by midnight" is the hour.
+    final time = at(lead.end) == 'midnight'
+        ? TimeFinding(lead.end, lead.end + 1, start: TimeRules.midnight)
+        : timeAt(lead.end);
     if (time is TimeFinding && time.until == null) {
       // "by 5pm tomorrow".
       final after = dateAt(time.end);
