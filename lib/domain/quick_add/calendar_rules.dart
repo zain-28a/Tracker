@@ -31,7 +31,7 @@ mixin CalendarRules on LexemeReader, AmountRules {
         _slashDate(i, isLed: isLed, isDayFirst: isArabicLed, weekday: weekday) ??
         _dayThenMonth(i) ??
         _monthThenDay(i) ??
-        _dayOfMonth(i, isLed: isLed, isDayLed: isDayLed);
+        _dayOfMonth(i, isLed: isLed, isDayLed: isDayLed, isAfterWeekday: weekday != null);
   }
 
   /// The date, or `null` when it does not exist or, with a [year], is past.
@@ -125,7 +125,7 @@ mixin CalendarRules on LexemeReader, AmountRules {
   static const Set<String> _suffixes = <String>{'st', 'nd', 'rd', 'th'};
 
   /// A day number, perhaps with its English suffix.
-  ({int value, int end, bool isOrdinal})? _day(int i) {
+  ({int value, int end, bool isOrdinal})? dayNumber(int i) {
     final ordinal = _ordinalDays[at(i)];
     if (ordinal != null) return (value: ordinal, end: i + 1, isOrdinal: true);
     final digits = _digits(i);
@@ -141,7 +141,7 @@ mixin CalendarRules on LexemeReader, AmountRules {
 
   ({LogicalDate date, int end})? _dayThenMonth(int i) {
     final start = at(i) == 'the' ? i + 1 : i;
-    final day = _day(start);
+    final day = dayNumber(start);
     if (day == null) return null;
     var next = day.end;
     if (at(next) == 'of' || at(next) == '-') next++;
@@ -170,7 +170,7 @@ mixin CalendarRules on LexemeReader, AmountRules {
     // Arabic never puts the month first.
     if (named == null || at(i).codeUnitAt(0) > 0x7F) return null;
     final start = at(named.end) == 'the' ? named.end + 1 : named.end;
-    final day = isNumber(start) || at(start - 1) == 'the' ? _day(start) : null;
+    final day = isNumber(start) || at(start - 1) == 'the' ? dayNumber(start) : null;
     if (day == null) return null;
     // "March 3 km" and "May 5 people" count something; a date is followed
     // by a break, a time or a lower-case joining word.
@@ -198,9 +198,14 @@ mixin CalendarRules on LexemeReader, AmountRules {
   };
 
   /// "the 15th", "15th of next month", «15 بالشهر».
-  ({LogicalDate date, int end})? _dayOfMonth(int i, {required bool isLed, required bool isDayLed}) {
+  ({LogicalDate date, int end})? _dayOfMonth(
+    int i, {
+    required bool isLed,
+    required bool isDayLed,
+    required bool isAfterWeekday,
+  }) {
     final hasArticle = at(i) == 'the';
-    final day = _day(hasArticle ? i + 1 : i);
+    final day = dayNumber(hasArticle ? i + 1 : i);
     if (day == null || day.value < 1 || day.value > 31) return null;
     final nextMonth = skip(_ofNextMonth, day.end);
     if (nextMonth != null) {
@@ -209,8 +214,12 @@ mixin CalendarRules on LexemeReader, AmountRules {
     }
     final month = skip(_ofTheMonth, day.end);
     if (month == null) {
-      // "on the 15th", but not "on the 15th floor" or "on the second try".
-      final isDate = isLed && hasArticle && isNumber(i + 1) && day.isOrdinal;
+      // "on the 15th" and "Sunday the 10th", but not "on the 15th floor" or
+      // "on the second try".
+      final isDate =
+          day.isOrdinal &&
+          isNumber(hasArticle ? i + 1 : i) &&
+          (isAfterWeekday || (isLed && hasArticle));
       final isBroken = day.end >= length || _isBreak(day.end);
       // «يوم 15 الساعة 4» is a date; «يوم 15» alone may be day 15 of a plan.
       final isTimedDay = isDayLed && isNumber(i) && timeStartsAt(day.end);
@@ -239,7 +248,7 @@ mixin CalendarRules on LexemeReader, AmountRules {
     if (month != null) {
       // "next month on the 3rd", «الشهر الجاي يوم 5».
       final on = skip(const <String>{'on the', 'the', 'يوم', 'بيوم'}, month);
-      final day = on == null ? null : _day(on);
+      final day = on == null ? null : dayNumber(on);
       final date = LogicalDate(today.year, today.month + 1, day?.value ?? 1);
       return day != null && date.day == day.value
           ? (date: date, end: day.end)
