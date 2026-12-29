@@ -19,7 +19,7 @@ abstract final class AppColors {
   static const Color soft = Color(0xFFD4D4DA);
 
   /// Inactive tab labels on glass.
-  static const Color tabIdle = Color(0xFFC4C4CA);
+  static const Color tabIdle = Color(0xFFDCDCE2);
 
   /// Hairline separators inside tiles and lists.
   static const Color hairline = Color(0xFF1C1C1F);

@@ -97,7 +97,9 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   inside the bar's height and a third rises above the bar. The glass rim and refraction follow
   the cradle. The add button is a clean white disc, 62 px, with a plain plus of two short bars,
   with a restrained white glow (the owner found a strong glow too much): a faint light on the
-  glass close to it and a slightly brighter rim on the cradle. Two tabs on each side. Stage 1 tabs, left to right: Today, Trackers, (add), Analytics,
+  glass close to it and a slightly brighter rim on the cradle. Two tabs on each side, each an icon over a label; the open one is
+  larger and stands on a lit pill (owner decision 52). The screens lie side by side and are swiped
+  (decision 56). Stage 1 tabs, left to right: Today, Trackers, (add), Analytics,
   Settings. The exact shape maths is in `prototypes/liquid-glass.js`, function `buildBumpMaps`
   with `{ rise: 26, r: 37, cy: 38, smooth: 7, dip: true }` on a bar 66 px tall.
 - **Liquid glass** must be real refraction (decision 37): displacement from the shape's signed
