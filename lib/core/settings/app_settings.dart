@@ -204,6 +204,11 @@ class AppSettings {
     celebratedStreaks: celebratedStreaks ?? this.celebratedStreaks,
   );
 
+  /// These settings, read from a file, as this device takes them over: what
+  /// was already shown to the user here, as [current] knows it, stays known.
+  AppSettings takenOverFrom(AppSettings current) =>
+      copyWith(introSeen: current.introSeen, celebratedStreaks: current.celebratedStreaks);
+
   /// A JSON-safe map, for storage and export.
   Map<String, Object?> toMap() => <String, Object?>{
     'languageCode': languageCode,
