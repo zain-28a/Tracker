@@ -144,10 +144,9 @@ class _TodayHeroState extends State<TodayHero> with SingleTickerProviderStateMix
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              // One day is a dot and two are a slope that says nothing: until
-              // there are three, the week stands as rings that wait to be
-              // filled.
-              if (values.length < 3)
+              // A few days do not make a line: until there are enough, the week
+              // stands as rings that wait to be filled.
+              if (values.length < WeekRings.daysForLine)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: WeekRings(

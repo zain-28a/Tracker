@@ -199,9 +199,9 @@ void main() {
         const FieldDefinition.number(id: 'f', name: 'n'),
         goal: const Goal.atLeast(8),
       );
-      // Three days, so that Today and Analytics draw their line.
+      // Five days, so that Today and Analytics draw their line.
       await tester.runAsync(() async {
-        for (final day in <int>[11, 12, 13]) {
+        for (final day in <int>[11, 12, 13, 14]) {
           harness.goTo(day);
           await harness.services.entryService.log(
             trackerId: tracker.id,
