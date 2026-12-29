@@ -20,11 +20,17 @@ abstract final class AppSprings {
   /// Lists, small changes, icon morphs. 0.35 s, no bounce.
   static final SpringDescription snappy = _spring(350, 0);
 
-  /// The default: navigation, a sheet opened by a tap, a tile expanding.
+  /// The default for things that change in place: a tile expanding, a fill.
   /// 0.50 s, no bounce.
   static final SpringDescription smooth = _spring(500, 0);
 
-  /// A sheet or card released from a drag with speed. 0.50 s, bounce 0.15.
+  /// Pages, the main screens side by side, and sheets, by tap or by finger
+  /// (owner decision 59). 0.36 s and a hair under critical damping: it arrives
+  /// without a slow tail, and swings past by less than half a pixel. Run it
+  /// with a rest of half a pixel; see `SettlingSpring`.
+  static final SpringDescription travel = _spring(360, 0.08);
+
+  /// A card released from a drag with speed. 0.50 s, bounce 0.15.
   static final SpringDescription gesture = _spring(500, 0.15);
 
   /// Rare celebratory moments only. 0.45 s, bounce 0.25.
@@ -74,7 +80,10 @@ abstract final class AppDurations {
   /// A wheel row settling after a tap, a dragged sheet settling: 300 ms.
   static const Duration medium = Duration(milliseconds: 300);
 
-  /// An iOS-style page push, with [AppCurves.page]: 500 ms.
+  /// About how long a page is on the move with [AppSprings.travel]: 360 ms.
+  static const Duration travel = Duration(milliseconds: 360);
+
+  /// A list scrolling back to its top: 500 ms.
   static const Duration page = Duration(milliseconds: 500);
 
   /// Digits rolling to a new value: 650 ms, no overshoot.

@@ -4,8 +4,9 @@ Motion tokens and the shared interaction primitives. Everything that moves uses 
 
 - `app_springs.dart`
   - `AppSprings`: the spring tokens of table 1 (`press`, `release`, `snappy`, `smooth`, `gesture`,
-    `playful`, `interactive`, `effects`, `slow`, `tilt`) and `withoutBounce`.
-  - `AppDurations`: `instant`, `fast`, `exit`, `base`, `medium`, `page`, `roll`, `chartDraw`,
+    `playful`, `interactive`, `effects`, `slow`, `tilt`) and `withoutBounce`;
+    `travel` is the one of pages, main screens and sheets (owner decision 59).
+  - `AppDurations`: `instant`, `fast`, `exit`, `base`, `medium`, `travel`, `page`, `roll`, `chartDraw`,
     `reducedFade`.
 - `app_curves.dart`
   - `AppCurves`: `standard`, `enter`, `exit`, `page`, and the content-swap intervals.
@@ -17,6 +18,8 @@ Motion tokens and the shared interaction primitives. Everything that moves uses 
   - `MotionPolicyScope` and `MotionPolicyResolver`: how the app root provides the policy.
 - `spring_controller.dart`
   - `SpringController`: a listenable value; `animateTo` retargets with the current velocity.
+- `settling_spring.dart`
+  - `SettlingSpring`: a spring without a slow tail; `animateTo(restWithin:)` uses it.
 - `pressable.dart`
   - `Pressable`: the press response, feedback, semantics, keyboard and mouse support of every
     tappable control.

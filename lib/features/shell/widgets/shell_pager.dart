@@ -84,6 +84,9 @@ class ShellPagerController extends ChangeNotifier {
   /// pager, which knows its width.
   double _share = 1;
 
+  /// The width of a step in pixels. Set by the pager.
+  double _step = 400;
+
   /// Whether any of page [index] is on the screen. A spring that swings a hair
   /// past its page shows only the gap.
   bool isVisible(int index) {
@@ -139,7 +142,13 @@ class ShellPagerController extends ChangeNotifier {
     }
     _page.value = index;
     _scroll
-        .animateTo(place, spring: AppSprings.gesture, velocity: velocity, policy: policy)
+        .animateTo(
+          place,
+          spring: AppSprings.travel,
+          velocity: velocity,
+          restWithin: 0.5 / _step,
+          policy: policy,
+        )
         .whenCompleteOrCancel(() {
           if (!_disposed && !isMoving) _rest(index);
         });
@@ -290,7 +299,9 @@ class _ShellPagerState extends State<ShellPager> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final step = constraints.maxWidth + ShellPager.gap;
-      _controller._share = constraints.maxWidth / step;
+      _controller
+        .._share = constraints.maxWidth / step
+        .._step = step;
       final edges = MediaQuery.systemGestureInsetsOf(context);
       return RawGestureDetector(
         excludeFromSemantics: true,

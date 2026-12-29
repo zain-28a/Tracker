@@ -52,7 +52,7 @@ class AppSheetRoute extends PopupRoute<Object?> {
   /// How long the route waits for the sheet to leave. The spring that closes
   /// it aims below the screen and is past the edge well before this.
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 420);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 340);
 
   @override
   void install() {
