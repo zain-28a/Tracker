@@ -35,6 +35,10 @@ class WeekRings extends StatelessWidget {
   /// What assistive technology reads for the whole row.
   final String semanticLabel;
 
+  /// The fewest days of a week that make a line. One is a dot, and two or
+  /// three are a lone slope at the edge of an empty chart.
+  static const int daysForLine = 5;
+
   static const double _largest = 36;
 
   @override
