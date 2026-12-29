@@ -910,3 +910,15 @@ abstract final class ShellMetrics {
 - Every tab gives its scroll view `ShellMetrics.scrollPadding(context, width)`, with `width` from a
   `LayoutBuilder`: content starts clear of the top bar, ends clear of the bottom bar and stays
   centred on a wide screen, while the mouse wheel works across the whole width.
+
+## Navigation: `lib/ui/navigation`
+
+```dart
+Navigator.of(context).push(AppPageRoute<void>(builder: (_) => const SomeScreen()));
+```
+
+- The one route for full screens. Pages come in from the right and leave to the right in both
+  languages, on an interruptible spring; reduced motion fades instead.
+- Android's back gesture moves the page (and draws a sheet down) as the finger goes; a swipe from the
+  left edge does it on iOS. A `PopScope` with `canPop: false` keeps the page still.
+- The app theme uses the same movement for any other page route, so the screen below gives way too.
