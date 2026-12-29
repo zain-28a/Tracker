@@ -132,13 +132,12 @@ class AppointmentService {
     if (series == null || series.isDeleted || !series.dates.includes(occurrence.date)) {
       throw RecordNotFoundException('appointment', occurrence.key);
     }
+    final exceptions = await _repository.exceptionsOf(series.id);
+    if (Agenda.exceptionsBySeries(exceptions)[series.id]?[occurrence.date]?.isCancelled ?? false) {
+      throw RecordNotFoundException('appointment', occurrence.key);
+    }
     final plan = decide(
-      SeriesEditor(
-        series: series,
-        exceptions: await _repository.exceptionsOf(series.id),
-        now: _now,
-        newId: _ids.newId,
-      ),
+      SeriesEditor(series: series, exceptions: exceptions, now: _now, newId: _ids.newId),
     );
     return _apply(plan);
   });

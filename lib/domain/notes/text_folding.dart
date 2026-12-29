@@ -10,8 +10,15 @@ class FoldedText {
   final List<int> _offsets;
 
   /// The range of the original that `text[start, end)` came from, with any
-  /// marks that were dropped after its last letter.
-  (int, int) originalRange(int start, int end) => (_offsets[start], _offsets[end]);
+  /// marks that were dropped after its last letter. Half of a letter that
+  /// folds to two gives the whole letter.
+  (int, int) originalRange(int start, int end) {
+    var last = end;
+    while (last > start && last + 1 < _offsets.length && _offsets[last] == _offsets[last - 1]) {
+      last++;
+    }
+    return (_offsets[start], _offsets[last]);
+  }
 }
 
 /// Makes texts that a reader would call the same compare as the same.

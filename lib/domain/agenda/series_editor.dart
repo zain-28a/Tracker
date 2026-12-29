@@ -85,7 +85,8 @@ class SeriesEditor {
   /// repeating and leaves the edited occurrence on its own. Changing the rule
   /// for [EditScope.thisOne] is an [ArgumentError].
   ///
-  /// Returns `null` when the changed rule would have no occurrence at all.
+  /// Returns `null` when the changed rule would leave no occurrence at all,
+  /// also when it leaves only cancelled ones.
   AgendaPlan? edit(
     LogicalDate date,
     AppointmentDetails edited, {
@@ -101,7 +102,9 @@ class SeriesEditor {
       return _editOne(date, edited);
     }
     if (scope == EditScope.thisAndFollowing && date != series.dates.first) {
-      final late = _split(date);
+      final ended = _endedBefore(date);
+      final splits = _hasOccurrence(ended.dates, _exceptions);
+      final late = _split(date, id: splits ? newId() : series.id);
       final AgendaPlan? rest;
       if (newRule == series.recurrence) {
         rest = _editAll(late.series, late.exceptions, date, edited, late.series.recurrence);
@@ -116,8 +119,13 @@ class SeriesEditor {
       }
       if (rest == null) return null;
       return AgendaPlan(
-        series: <AppointmentSeries>[_endedBefore(date), ...rest.series],
-        exceptions: _combined(late.moved, rest.exceptions),
+        series: <AppointmentSeries>[if (splits) ended, ...rest.series],
+        exceptions: _combined(<AppointmentException>[
+          if (!splits)
+            for (final exception in _exceptions.values)
+              if (exception.date.isBefore(date)) exception.copyWith(updatedAt: now, deletedAt: now),
+          ...late.moved,
+        ], rest.exceptions),
       );
     }
     return _editAll(series, _exceptions, date, edited, newRule);
@@ -191,17 +199,18 @@ class SeriesEditor {
       series.withDates(series.dates.endingBefore(date), updatedAt: now);
 
   /// The half of the series from [date] on, as a series of its own that has
-  /// taken over the later exceptions.
+  /// taken over the later exceptions. It gets a new [id], or keeps the old
+  /// one when every earlier occurrence is cancelled and nothing would be left
+  /// of the first half.
   ({
     AppointmentSeries series,
     Map<LogicalDate, AppointmentException> exceptions,
     List<AppointmentException> moved,
   })
-  _split(LogicalDate date) {
-    final id = newId();
+  _split(LogicalDate date, {required String id}) {
     final half = series
         .withDates(series.dates.startingAt(date), updatedAt: now)
-        .copyWith(id: id, createdAt: now);
+        .copyWith(id: id, createdAt: id == series.id ? null : now);
     final exceptions = <LogicalDate, AppointmentException>{
       for (final exception in _exceptions.values)
         if (!exception.date.isBefore(date))
@@ -252,10 +261,14 @@ class SeriesEditor {
     final next = target
         .copyWith(details: changed.applyTo(target.details).copyWith(time: time))
         .withDates(dates, updatedAt: now);
-    return AgendaPlan(
-      series: <AppointmentSeries>[next],
-      exceptions: _carried(exceptions, dates, move, changed),
-    );
+    final carried = _carried(exceptions, date, dates, move, changed);
+    final live = Agenda.exceptionsBySeries(<AppointmentException>[
+      ...carried,
+      for (final exception in exceptions.values)
+        if (!carried.any((other) => other.id == exception.id)) exception,
+    ])[target.id];
+    if (!_hasOccurrence(dates, live ?? const <LogicalDate, AppointmentException>{})) return null;
+    return AgendaPlan(series: <AppointmentSeries>[next], exceptions: carried);
   }
 
   /// [moved] under the changed [rule]. When only the end changed, the pattern
@@ -279,19 +292,23 @@ class SeriesEditor {
   /// The [exceptions] after the series changed: moved with their dates,
   /// without the values the edit replaced, and deleted when nothing is left
   /// of them. Only those that differ from before are returned.
+  ///
+  /// A moved weekday can land on another chosen one. Where the occurrence
+  /// that was [edited] lands, only its own exception may stay.
   List<AppointmentException> _carried(
     Map<LogicalDate, AppointmentException> exceptions,
+    LogicalDate edited,
     SeriesDates dates,
     SeriesMove move,
     AppointmentChange changed,
   ) {
     final result = <AppointmentException>[];
-    final taken = <LogicalDate>{};
+    final taken = <LogicalDate>{move.map(edited)};
     for (final exception in exceptions.values) {
       final date = move.map(exception.date);
       final change = exception.change?.without(changed);
       final keeps = change == null || !change.isEmpty;
-      if (!keeps || !dates.includes(date) || !taken.add(date)) {
+      if (!keeps || !dates.includes(date) || !(taken.add(date) || exception.date == edited)) {
         result.add(exception.copyWith(updatedAt: now, deletedAt: now));
       } else if (date != exception.date || change != exception.change) {
         result.add(exception.copyWith(date: date, change: change, updatedAt: now));
