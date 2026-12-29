@@ -145,6 +145,8 @@ class GroupedRow extends StatelessWidget {
   final String? semanticLabel;
 
   static const double _minHeight = 48;
+  static const double _padding = 11;
+  static const double _trailingPadding = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -168,14 +170,26 @@ class GroupedRow extends StatelessWidget {
     final line = Row(
       children: <Widget>[
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(title, style: AppText.rowTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-              if (subtitle != null)
-                Text(subtitle!, style: AppText.meta, maxLines: 2, overflow: TextOverflow.ellipsis),
-            ],
+          child: Padding(
+            // Two lines beside a control would otherwise touch the hairlines.
+            // One line stays shorter than the control's target either way.
+            padding: EdgeInsets.symmetric(
+              vertical: trailing == null ? 0 : _padding - _trailingPadding,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(title, style: AppText.rowTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: AppText.meta,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
           ),
         ),
         if (value != null)
@@ -221,7 +235,9 @@ class GroupedRow extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: _minHeight),
                 child: Padding(
                   // A control brings its own 44 px target; no need to pad it twice.
-                  padding: EdgeInsets.symmetric(vertical: trailing == null ? 11 : 4),
+                  padding: EdgeInsets.symmetric(
+                    vertical: trailing == null ? _padding : _trailingPadding,
+                  ),
                   child: track == null
                       ? line
                       : Column(

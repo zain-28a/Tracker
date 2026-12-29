@@ -84,6 +84,7 @@ class _DurationInputState extends State<DurationInput> {
 
   @override
   Widget build(BuildContext context) => _WheelWell(
+    direction: directionOfText(widget.hourUnit),
     children: <Widget>[
       _UnitWheel(
         unit: widget.hourUnit,
@@ -248,15 +249,19 @@ class _TimeOfDayInputState extends State<TimeOfDayInput> {
   );
 }
 
-/// The well the wheels turn in, with one band across all of them. Hours are
-/// at the left in both languages.
+/// The well the wheels turn in, with one band across all of them. A clock
+/// has its hours at the left in both languages; a length with Arabic units
+/// reads right to left, as it does in text.
 class _WheelWell extends StatelessWidget {
-  const _WheelWell({required this.children});
+  const _WheelWell({required this.children, this.direction = TextDirection.ltr});
+
+  final TextDirection direction;
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GeometryLtr(
+  Widget build(BuildContext context) => Directionality(
+    textDirection: direction,
     child: Well(
       radius: AppRadii.field,
       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -284,14 +289,7 @@ class _UnitWheel extends StatelessWidget {
       ExcludeSemantics(
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44),
-          child: ReadingDirection(
-            // Beside its figure in both languages.
-            child: Text(
-              unit,
-              textAlign: TextAlign.left,
-              style: AppText.rowTitle.copyWith(color: AppColors.muted),
-            ),
-          ),
+          child: Text(unit, style: AppText.rowTitle.copyWith(color: AppColors.muted)),
         ),
       ),
     ],

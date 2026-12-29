@@ -13,8 +13,15 @@ void drawSoftRect(Canvas canvas, Rect rect, double radius, Paint paint) {
   if (rect.isEmpty) return;
   if (radius >= rect.shortestSide / 2 - 0.5) {
     canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)), paint);
+    return;
+  }
+  final shape = RSuperellipse.fromRectAndRadius(rect, Radius.circular(radius));
+  if (kIsWeb) {
+    // CanvasKit's drawRSuperellipse moves the paint's shader to the centre of
+    // the shape, so gradients land in the wrong place. A path keeps them.
+    canvas.drawPath(Path()..addRSuperellipse(shape), paint);
   } else {
-    canvas.drawRSuperellipse(RSuperellipse.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+    canvas.drawRSuperellipse(shape, paint);
   }
 }
 
