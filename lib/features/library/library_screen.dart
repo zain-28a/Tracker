@@ -1,15 +1,23 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../core/motion/app_springs.dart';
 import '../../core/motion/motion_policy.dart';
-import '../../core/motion/spring_controller.dart';
+import '../../core/theme/app_metrics.dart';
+import '../../ui/glass/glass.dart';
+import '../shell/shell_scope.dart';
+import '../shell/widgets/shell_pager.dart';
 import '../slots/notes_slot.dart';
 import '../tasks/tasks_screen.dart';
 import '../trackers/trackers_screen.dart';
 import 'library_state.dart';
+import 'section_bar.dart';
 
-/// The Library tab: one of its parts at a time, each kept alive once opened.
+/// The Library tab: its parts side by side, each kept alive once opened, under
+/// the slab that names them (owner decision 63).
+///
+/// The bubble on the slab and the parts are moved by one controller, so what is
+/// on the screen is always what the bubble is over. A swipe on the content is
+/// not for the parts: it belongs to the rows and to the tabs of the app.
 class LibraryScreen extends StatefulWidget {
   /// Shows the part that [state] names.
   const LibraryScreen({super.key, required this.state});
@@ -21,25 +29,51 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen> {
+class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProviderStateMixin {
+  late final List<LibrarySection> _sections = LibrarySection.available();
+  late final ShellPagerController _pager = ShellPagerController(
+    vsync: this,
+    count: _sections.length,
+    page: _sections.indexOf(widget.state.section),
+    leaps: false,
+  );
+
+  /// The parts that are scrolled away from their top.
+  final Set<int> _scrolled = <int>{};
+  final ValueNotifier<bool> _underSlab = ValueNotifier<bool>(false);
+
   @override
   void initState() {
     super.initState();
-    widget.state.addListener(_reportScroll);
-  }
-
-  @override
-  void didUpdateWidget(LibraryScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.state == widget.state) return;
-    oldWidget.state.removeListener(_reportScroll);
-    widget.state.addListener(_reportScroll);
+    widget.state.addListener(_followState);
+    _pager
+      ..addListener(_readSlab)
+      ..page.addListener(_followPager);
   }
 
   @override
   void dispose() {
-    widget.state.removeListener(_reportScroll);
+    widget.state.removeListener(_followState);
+    _pager.dispose();
+    _underSlab.dispose();
     super.dispose();
+  }
+
+  void _followPager() => widget.state.section = _sections[_pager.page.value];
+
+  void _followState() {
+    final index = _sections.indexOf(widget.state.section);
+    if (index != _pager.page.value) _pager.goTo(index, policy: MotionPolicy.of(context));
+    _reportScroll();
+  }
+
+  void _readSlab() => _underSlab.value = _scrolled.any(_pager.isVisible);
+
+  bool _readScroll(int index, ScrollMetrics metrics, int depth) {
+    if (depth != 0 || metrics.axis != Axis.vertical) return false;
+    metrics.extentBefore > 0.5 ? _scrolled.add(index) : _scrolled.remove(index);
+    _readSlab();
+    return false;
   }
 
   /// A part that was opened before comes back scrolled as it was, without a
@@ -55,107 +89,50 @@ class _LibraryScreenState extends State<LibraryScreen> {
   });
 
   Widget _part(BuildContext context, int index) {
-    final section = LibrarySection.values[index];
+    final section = _sections[index];
     return PrimaryScrollController(
       controller: widget.state.scrollOf(section),
       automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
-      child: switch (section) {
-        LibrarySection.trackers => const TrackersScreen(),
-        LibrarySection.tasks => const TasksScreen(),
-        LibrarySection.notes => notesSlot.library!(context),
-      },
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (note) => _readScroll(index, note.metrics, note.depth),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (note) => _readScroll(index, note.metrics, note.depth),
+          child: switch (section) {
+            LibrarySection.trackers => const TrackersScreen(),
+            LibrarySection.tasks => const TasksScreen(),
+            LibrarySection.notes => notesSlot.library!(context),
+          },
+        ),
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => LibraryScope(
-    state: widget.state,
-    child: ListenableBuilder(
-      listenable: widget.state,
-      builder: (context, _) => _SideBySide(index: widget.state.section.index, builder: _part),
-    ),
-  );
-}
-
-/// Parts that stand side by side and slide past when another is chosen by a
-/// tap on its name. There is no swipe here: a swipe belongs to the rows and to
-/// the tabs of the app. A part is built on its first visit and then kept.
-class _SideBySide extends StatefulWidget {
-  const _SideBySide({required this.index, required this.builder});
-
-  final int index;
-  final IndexedWidgetBuilder builder;
-
-  @override
-  State<_SideBySide> createState() => _SideBySideState();
-}
-
-class _SideBySideState extends State<_SideBySide> with SingleTickerProviderStateMixin {
-  /// The place in view, in parts.
-  late final SpringController _place = SpringController(
-    vsync: this,
-    value: widget.index.toDouble(),
-    spring: AppSprings.withoutBounce(AppSprings.snappy),
-  );
-  late final Set<int> _visited = <int>{widget.index};
-
-  @override
-  void didUpdateWidget(_SideBySide oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.index == widget.index) return;
-    _visited.add(widget.index);
-    if (MotionPolicy.of(context).allowsSpatial) {
-      _place.animateTo(widget.index.toDouble());
-    } else {
-      _place.jumpTo(widget.index.toDouble());
-    }
-  }
-
-  @override
-  void dispose() {
-    _place.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => ClipRect(
+  Widget build(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context);
+    final bars = !(ShellScope.maybeOf(context)?.hasSidebar ?? false);
+    final top = bars ? GlassTopBar.heightOf(context) + AppSpacing.sm : safe.top + AppSpacing.lg;
+    return LibraryScope(
+      state: widget.state,
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          for (final i in _visited.toList()..sort())
-            AnimatedBuilder(
-              key: ValueKey<int>(i),
-              animation: _place,
-              child: RepaintBoundary(child: widget.builder(context, i)),
-              builder: (context, child) {
-                final chosen = i == widget.index;
-                // A spring stops within a hair of its target; land on it.
-                final at = _place.isAnimating ? _place.value : _place.target;
-                final away = i - at;
-                return Offstage(
-                  offstage: !chosen && away.abs() >= 1,
-                  child: TickerMode(
-                    enabled: chosen,
-                    child: ExcludeFocus(
-                      excluding: !chosen,
-                      child: ExcludeSemantics(
-                        excluding: !chosen,
-                        child: IgnorePointer(
-                          ignoring: !chosen,
-                          child: Transform.translate(
-                            offset: Offset(away * constraints.maxWidth, 0),
-                            child: child,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+          ShellInset(
+            top: SectionBar.height + (bars ? AppSpacing.sm : 0),
+            child: ShellPager(controller: _pager, swipes: false, builder: _part),
+          ),
+          Positioned(
+            top: top,
+            left: safe.left + AppSpacing.screenMargin,
+            right: safe.right + AppSpacing.screenMargin,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _underSlab,
+              builder: (context, under, _) =>
+                  SectionBar(sections: _sections, pager: _pager, contentUnderneath: under),
             ),
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

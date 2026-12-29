@@ -259,10 +259,8 @@ class TrackerService {
     return tracker;
   }
 
-  Future<void> _discardTimerOf(String trackerId) => _context.inLane(ServiceLane.timer, () async {
-    final timer = await _context.repositories.timer.get();
-    if (timer?.trackerId == trackerId) await _context.repositories.timer.clear();
-  });
+  Future<void> _discardTimerOf(String trackerId) =>
+      _context.inLane(ServiceLane.timer, () => _context.repositories.timers.clear(trackerId));
 
   static ScoringConfig? _lastConfig(Tracker tracker) =>
       tracker.history.isEmpty ? null : tracker.history.last.config;

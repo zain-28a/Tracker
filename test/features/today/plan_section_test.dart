@@ -4,6 +4,8 @@ import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:disciline/features/today/today_screen.dart';
 import 'package:disciline/features/today/widgets/plan_section.dart';
 import 'package:disciline/features/today/widgets/timer_tile.dart';
+import 'package:disciline/features/today/widgets/today_hero.dart';
+import 'package:disciline/ui/charts/charts.dart';
 import 'package:disciline/features/today/widgets/today_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,23 +15,26 @@ void main() {
   for (final language in AppSettings.supportedLanguageCodes) {
     final l10n = stringsOf(language);
 
-    testWidgets('[$language] timer, plan, then trackers, each only when it has something', (
-      tester,
-    ) async {
-      final harness = await openHarness(tester, language);
-      await addNamed(tester, harness, 'Water', const FieldDefinition.yesNo(id: 'f', name: 'n'));
-      await pumpScreen(tester, harness, const TodayScreen());
-      expect(find.byType(PlanSection), findsNothing);
-      final task = await addTask(tester, harness, 'Essay', day: 10);
-      await db(tester, () => harness.services.tasks.timers.start(task.id));
-      await settle(tester);
-      final tops = <double>[
-        tester.getTopLeft(find.byType(TimerTile)).dy,
-        tester.getTopLeft(find.byType(PlanSection)).dy,
-        tester.getTopLeft(find.byType(TodayRow)).dy,
-      ];
-      expect(tops, <double>[...tops]..sort());
-    });
+    testWidgets(
+      '[$language] strip, adherence, timer, plan, then trackers, each only when it has something',
+      (tester) async {
+        final harness = await openHarness(tester, language);
+        await addNamed(tester, harness, 'Water', const FieldDefinition.yesNo(id: 'f', name: 'n'));
+        await pumpScreen(tester, harness, const TodayScreen());
+        expect(find.byType(PlanSection), findsNothing);
+        final task = await addTask(tester, harness, 'Essay', day: 10);
+        await db(tester, () => harness.services.tasks.timers.start(task.id));
+        await settle(tester);
+        final tops = <double>[
+          tester.getTopLeft(find.byType(DayStrip)).dy,
+          tester.getTopLeft(find.byType(TodayHero)).dy,
+          tester.getTopLeft(find.byType(TimerTile)).dy,
+          tester.getTopLeft(find.byType(PlanSection)).dy,
+          tester.getTopLeft(find.byType(TodayRow)).dy,
+        ];
+        expect(tops, <double>[...tops]..sort());
+      },
+    );
 
     testWidgets('[$language] tasks of earlier days are asked about, not carried over', (
       tester,

@@ -27,8 +27,8 @@ class ExportBundle {
     this.noteFolders = const <NoteFolder>[],
     this.notes = const <Note>[],
     this.weekReviews = const <WeekReview>[],
-    this.timer,
-    this.taskTimer,
+    this.timers = const <TimerState>[],
+    this.taskTimers = const <TaskTimer>[],
     this.settings,
   });
 
@@ -68,12 +68,11 @@ class ExportBundle {
   /// Every review of a week, deleted ones included.
   final List<WeekReview> weekReviews;
 
-  /// The live timer of a tracker, if one was running or paused.
-  final TimerState? timer;
+  /// The live timers of trackers, running or paused.
+  final List<TimerState> timers;
 
-  /// The live timer of a task, if one was running or paused. At most one of
-  /// [timer] and [taskTimer] is set.
-  final TaskTimer? taskTimer;
+  /// The live timers of tasks, running or paused.
+  final List<TaskTimer> taskTimers;
 
   /// The settings map (`AppSettings.toMap`), if exported.
   final JsonMap? settings;
@@ -93,8 +92,8 @@ class ExportBundle {
       sameItems(other.noteFolders, noteFolders) &&
       sameItems(other.notes, notes) &&
       sameItems(other.weekReviews, weekReviews) &&
-      other.timer == timer &&
-      other.taskTimer == taskTimer &&
+      sameItems(other.timers, timers) &&
+      sameItems(other.taskTimers, taskTimers) &&
       _sameMap(other.settings, settings);
 
   @override

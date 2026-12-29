@@ -100,7 +100,7 @@ class TaskChange { List<Task> changed, created; UndoToken undo; bool get isEmpty
 create({name, color}), update(id, {name, color}), delete(id) -> UndoToken, restore(id), reorder(ids)
 
 // tasks.timers (TaskTimerService)
-start(taskId), pause(), resume(), discard(), finish() -> TaskSession?, deleteSession(id) -> UndoToken
+start(taskId), pause(taskId), resume(taskId), discard(taskId), finish(taskId) -> TaskSession?, deleteSession(id) -> UndoToken
 ```
 
 - Every action on tasks, for one id or many, is one transaction with **one undo**. Show
@@ -112,7 +112,8 @@ start(taskId), pause(), resume(), discard(), finish() -> TaskSession?, deleteSes
 - Reopening or restoring an occurrence takes the next one away only when it directly follows, was
   not edited and has no time on it. Otherwise both stay open. Finishing an occurrence the series
   already went past creates nothing.
-- `start` throws `TimerBusyException` (a tracker is being timed) or `TaskTimerBusyException`.
+- Tasks and trackers are timed side by side, at most one timer for each (owner decision 61). `start` on a
+  task that is being timed resumes its timer.
 - A linked task logs each session to its tracker's timed field. In a "once a day" tracker the
   sessions of a day add up in that day's entry.
 
@@ -120,7 +121,7 @@ start(taskId), pause(), resume(), discard(), finish() -> TaskSession?, deleteSes
 
 `tasks.repositories` holds the streams: `tasks.watchAll()`, `watchOpen()`, `watchPlan(day)`,
 `watchLeftOver(today)`, `watch(id)`, `watchDeleted()`; `lists.watchAll()`;
-`sessions.watchTask(id)`, `watchRange(first, last)`, `watchAll()`; `timer.watch()`.
+`sessions.watchTask(id)`, `watchRange(first, last)`, `watchAll()`; `timers.watchAll()`, `timers.of(taskId)`.
 
 A task keeps the `listId` of a deleted list and the `trackerId` of a deleted tracker: treat an id
 that is not in the live list as none.
@@ -128,5 +129,5 @@ that is not in the live list as none.
 ## Wiring
 
 `AppServices.tasks` is the `TaskServices`; its streams are also at `repositories.tasks`. The purge,
-the export and import, and the one timer of trackers and tasks are in place. The screens are in
+the export and import, and the live timers of trackers and tasks are in place. The screens are in
 `docs/contracts-planning-screens.md`.

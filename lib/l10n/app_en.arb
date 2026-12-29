@@ -802,17 +802,6 @@
       }
     }
   },
-  "entryTimerBusyTitle": "Another timer is live",
-  "entryTimerBusyNote": "Only one timer runs at a time. Finish or discard this one to start {tracker}.",
-  "@entryTimerBusyNote": {
-    "placeholders": {
-      "tracker": {
-        "type": "String"
-      }
-    }
-  },
-  "entryTimerFinishAndStart": "Finish and start",
-  "entryTimerDiscardAndStart": "Discard and start",
   "entryTimerReplaceTitle": "This day has an entry",
   "entryTimerReplaceNote": "{tracker} keeps one entry per day, now {value}. A finished timer replaces it.",
   "@entryTimerReplaceNote": {
@@ -2028,6 +2017,12 @@
   "settingsGlassUnsupported": "This device cannot draw refractive glass.",
   "settingsGlassContrast": "High contrast is on in your device settings, so the glass is solid.",
   "settingsGlassReturn": "Return to refractive",
+  "settingsBarIndicator": "Bottom bar indicator",
+  "settingsBarIndicatorBubble": "Bubble",
+  "settingsBarIndicatorPill": "Pill",
+  "settingsBarIndicatorBubbleHint": "A drop of liquid glass that slides over the tabs. Hold it to drag it.",
+  "settingsBarIndicatorPillHint": "A lit pill behind the open tab",
+  "settingsBarIndicatorUnavailable": "With solid glass or reduced motion, the pill is shown instead of the bubble.",
   "settingsMotion": "Motion",
   "settingsMotionReduced": "Reduced",
   "settingsMotionSystemHint": "Follows the motion setting of your device.",
@@ -2110,8 +2105,22 @@
       }
     }
   },
-  "settingsImportTimer": "Running timer",
-  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportTimer": "{count, plural, one{1 running timer} other{{count} running timers}}",
+  "@settingsImportTimer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportTimerHint": "{count, plural, one{Continues on this device} other{Continue on this device}}",
+  "@settingsImportTimerHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
   "@settingsImportKept": {
     "placeholders": {
@@ -2993,6 +3002,18 @@
       }
     }
   },
+  "todayTimerPlace": "{place} of {count}",
+  "@todayTimerPlace": {
+    "description": "Which of the live timers is in front.",
+    "placeholders": {
+      "place": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "editorTitleNew": "New tracker",
   "@editorTitleNew": {
     "description": "Editor title when creating."
@@ -3123,11 +3144,64 @@
   "@editorIconChange": {
     "description": "Button on the icon badge."
   },
-  "editorIconName": "{icon, select, book{Book} study{School} write{Pencil} work{Work} laptop{Laptop} code{Code} science{Science} language{Language} run{Running} walk{Walking} gym{Weights} bike{Cycling} swim{Swimming} ball{Football} heart{Heart} weight{Scale} food{Food} protein{Egg} water{Water} coffee{Coffee} medicine{Medicine} smoke{Smoking} sleep{Moon} wake{Sun} mind{Meditation} mood{Mood} pray{Mosque} phone{Phone} screen{Television} game{Games} music{Music} art{Art} camera{Camera} money{Money} home{Home} clean{Cleaning} people{People} pet{Pets} plant{Plant} car{Car} travel{Travel} timer{Timer} chart{Chart} star{Star} check{Check mark} other{Icon}}",
-  "@editorIconName": {
-    "description": "Names of the icons, for screen readers.",
+  "editorIconTabIcons": "Icons",
+  "@editorIconTabIcons": {
+    "description": "Tab of the icon sheet: drawn icons."
+  },
+  "editorIconTabEmoji": "Emoji",
+  "@editorIconTabEmoji": {
+    "description": "Tab of the icon sheet: an emoji as the icon."
+  },
+  "editorIconTabLetters": "Letters",
+  "@editorIconTabLetters": {
+    "description": "Tab of the icon sheet: one or two letters as the icon."
+  },
+  "editorIconSearch": "Search for an icon",
+  "@editorIconSearch": {
+    "description": "Hint of the search field."
+  },
+  "editorIconOutline": "Outline",
+  "@editorIconOutline": {
+    "description": "Chip that switches the icons from filled to outlined drawings."
+  },
+  "editorIconNoResults": "No icon matches this search",
+  "@editorIconNoResults": {
+    "description": "Shown when the search finds nothing."
+  },
+  "editorIconNoResultsHint": "Try another word, or use an emoji or letters.",
+  "@editorIconNoResultsHint": {
+    "description": "Second line when the search finds nothing."
+  },
+  "editorIconSuggested": "Suggested",
+  "@editorIconSuggested": {
+    "description": "Heading over the icons that fit the tracker's name."
+  },
+  "editorIconSuggestion": "Suggested icon: {name}",
+  "@editorIconSuggestion": {
+    "description": "What a screen reader says for a suggested icon under the name field.",
     "placeholders": {
-      "icon": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorIconRecent": "Recently used",
+  "@editorIconRecent": {
+    "description": "Heading over the icons chosen lately."
+  },
+  "editorIconEmojiHint": "Type an emoji",
+  "@editorIconEmojiHint": {
+    "description": "Hint of the field that takes an emoji from the keyboard."
+  },
+  "editorIconLettersHint": "One or two letters",
+  "@editorIconLettersHint": {
+    "description": "Hint of the field that takes letters."
+  },
+  "editorIconGroup": "{group, select, study{Study} work{Work} health{Health} sleep{Sleep} fitness{Sport} food{Food} drink{Drinks} faith{Faith} money{Money} home{Home} family{Family} hobbies{Hobbies} travel{Travel} technology{Technology} quit{Quitting} mood{Mood} nature{Nature} animals{Animals} vehicles{Vehicles} other{Signs}}",
+  "@editorIconGroup": {
+    "description": "Headings of the groups of icons.",
+    "placeholders": {
+      "group": {
         "type": "String"
       }
     }

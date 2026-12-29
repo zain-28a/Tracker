@@ -47,7 +47,7 @@ void main() {
       h.base.goTo(day);
       await h.timers.start('a');
       h.wait(1);
-      await h.timers.finish();
+      await h.timers.finish('a');
     }
     final range = await repos.sessions.watchRange(dec(9), dec(10)).first;
     expect(range.map((s) => s.day), <Object>[dec(9), dec(10)]);

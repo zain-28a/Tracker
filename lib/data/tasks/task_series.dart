@@ -38,7 +38,7 @@ class TaskSeries {
   /// never edited, and no time spent on it.
   Future<bool> isUnused(Task task) async {
     if (!TaskRecurrence.isUntouched(task)) return false;
-    if ((await _tasks.timer.get())?.taskId == task.id) return false;
+    if (await _tasks.timers.of(task.id) != null) return false;
     return (await _tasks.sessions.watchTask(task.id).first).isEmpty;
   }
 

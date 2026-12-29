@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 
@@ -23,6 +24,16 @@ class UndoToastData {
     this.duration = const Duration(seconds: 6),
   });
 
+  /// A message with nothing to take back: [closeLabel] only sends it away. It
+  /// stays for less time.
+  const UndoToastData.notice({required this.message, required String closeLabel})
+    : undoLabel = closeLabel,
+      onUndo = _nothing,
+      onExpired = null,
+      duration = const Duration(seconds: 4);
+
+  static void _nothing() {}
+
   /// What just happened, in a few words.
   final String message;
 
@@ -36,7 +47,8 @@ class UndoToastData {
   /// was flicked away, or another toast took its place.
   final VoidCallback? onExpired;
 
-  /// How long the toast stays.
+  /// How long the toast stays. Longer where a device asks for more time; see
+  /// [UndoToastHost.patience].
   final Duration duration;
 }
 
@@ -46,9 +58,9 @@ class UndoToastData {
 /// the screen that caused it. Show one with
 /// `UndoToastHost.of(context).show(...)`.
 ///
-/// A line drains along the bottom as the time runs out. The time stops while
-/// a finger or the mouse is on the toast, and never starts while a screen
-/// reader is in use. A flick down dismisses it.
+/// A toast always leaves by itself (owner decision 60). A line drains along the
+/// bottom as its time runs out; the time stops only while a finger is on it. A
+/// swipe down or to either side sends it away at once.
 class UndoToastHost extends StatefulWidget {
   /// Hosts toasts over [child].
   const UndoToastHost({
@@ -67,6 +79,11 @@ class UndoToastHost extends StatefulWidget {
   /// The space kept between the toast and the bottom of the safe area, for
   /// the floating bottom bar.
   final double bottomInset;
+
+  /// The least time a toast stays while an accessibility service is on. Many
+  /// phones have such a service that reads nothing out, so a toast may not wait
+  /// for one for ever.
+  static const Duration patience = Duration(seconds: 10);
 
   /// The nearest host.
   static UndoToastHostState of(BuildContext context) {
@@ -94,11 +111,15 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
   /// 0 away, 1 in place.
   late final SpringController _presence = SpringController(vsync: this)..addListener(_dropWhenGone);
 
-  /// How far down the finger has pulled the toast, in pixels.
+  /// How far the finger has moved the toast along [_axis], in pixels.
   late final SpringController _pull = SpringController(
     vsync: this,
     tolerance: const Tolerance(distance: 0.3, velocity: 5),
   );
+
+  /// The way the finger set out in; it keeps to it until it lets go.
+  Axis _axis = Axis.vertical;
+  bool _setsOut = false;
 
   /// The time left, from 1 to 0. This is a clock, not a motion: it must keep
   /// real time even when the system shortens animations.
@@ -115,8 +136,6 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
   bool _leaving = false;
   int _id = 0;
   int _touches = 0;
-  bool _hovered = false;
-  bool _screenReader = false;
   Locale? _locale;
 
   /// The toast on screen, if any.
@@ -125,14 +144,18 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
   /// Shows [data], replacing the toast on screen.
   void show(UndoToastData data) {
     final previous = current;
+    final patient = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
     setState(() {
       _data = data;
       _leaving = false;
       _id++;
     });
     _time
-      ..duration = data.duration
+      ..duration = patient && data.duration < UndoToastHost.patience
+          ? UndoToastHost.patience
+          : data.duration
       ..value = 1;
+    _axis = Axis.vertical;
     _pull.jumpTo(0);
     _presence.animateTo(
       1,
@@ -180,7 +203,6 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
     if (!_leaving || _data == null || _presence.value > 0.004) return;
     setState(() => _data = null);
     _touches = 0;
-    _hovered = false;
   }
 
   void _handleTime(AnimationStatus status) {
@@ -188,7 +210,7 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
   }
 
   void _resume() {
-    if (current == null || _touches > 0 || _hovered || _screenReader) return;
+    if (current == null || _touches > 0) return;
     _time.reverse();
   }
 
@@ -199,27 +221,42 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
     _touches > 0 ? _pause() : _resume();
   }
 
-  void _setHover(bool hovered) {
-    _hovered = hovered;
-    hovered ? _pause() : _resume();
-  }
-
   void _drag(DragUpdateDetails details) {
-    final next = _pull.value + details.delta.dy;
+    final delta = details.delta;
+    if (_setsOut && delta != Offset.zero) {
+      _setsOut = false;
+      final axis = delta.dx.abs() > delta.dy.abs() ? Axis.horizontal : Axis.vertical;
+      if (axis != _axis) _pull.jumpTo(0);
+      _axis = axis;
+    }
+    if (_axis == Axis.horizontal) {
+      _pull.jumpTo(_pull.value + delta.dx);
+      return;
+    }
+    final next = _pull.value + delta.dy;
     // Up there is nowhere to go: follow a little and resist.
-    _pull.jumpTo(next < 0 ? _pull.value + details.delta.dy * 0.2 : next);
+    _pull.jumpTo(next < 0 ? _pull.value + delta.dy * 0.2 : next);
   }
 
-  void _dragEnd(double velocity) {
-    if (_pull.value + velocity * 0.2 > 44) {
+  void _dragEnd(Offset velocity) {
+    final sideways = _axis == Axis.horizontal;
+    final speed = sideways ? velocity.dx : velocity.dy;
+    final heading = _pull.value + speed * 0.2;
+    final policy = MotionPolicy.of(context);
+    if (sideways ? heading.abs() > 90 : heading > 44) {
       dismiss();
+      // On with the finger while it fades.
+      if (sideways) {
+        final width = context.size?.width ?? 400;
+        _pull.animateTo(
+          heading < 0 ? -width : width,
+          spring: AppSprings.travel,
+          velocity: speed,
+          policy: policy,
+        );
+      }
     } else {
-      _pull.animateTo(
-        0,
-        spring: AppSprings.gesture,
-        velocity: velocity,
-        policy: MotionPolicy.of(context),
-      );
+      _pull.animateTo(0, spring: AppSprings.gesture, velocity: speed, policy: policy);
     }
   }
 
@@ -230,10 +267,6 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
     final locale = Localizations.maybeLocaleOf(context);
     if (_locale != null && locale != _locale && current != null) _leaveSoon();
     _locale = locale;
-    final reader = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
-    if (reader == _screenReader) return;
-    _screenReader = reader;
-    reader ? _pause() : _resume();
   }
 
   @override
@@ -282,23 +315,23 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
             child: AnimatedBuilder(
               animation: Listenable.merge(<Listenable>[_presence, _pull]),
               builder: (context, child) => Transform.translate(
-                offset: Offset(0, _pull.value + (spatial ? 28 * (1 - _presence.value) : 0)),
+                offset: _axis == Axis.horizontal
+                    ? Offset(_pull.value, 0)
+                    : Offset(0, _pull.value + (spatial ? 28 * (1 - _presence.value) : 0)),
                 child: child,
               ),
-              child: MouseRegion(
-                onEnter: (_) => _setHover(true),
-                onExit: (_) => _setHover(false),
-                child: Listener(
-                  onPointerDown: (_) => _setTouch(1),
-                  onPointerUp: (_) => _setTouch(-1),
-                  onPointerCancel: (_) => _setTouch(-1),
-                  child: GestureDetector(
-                    excludeFromSemantics: true,
-                    onVerticalDragUpdate: _drag,
-                    onVerticalDragEnd: (d) => _dragEnd(d.velocity.pixelsPerSecond.dy),
-                    onVerticalDragCancel: () => _dragEnd(0),
-                    child: _toast(context, data),
-                  ),
+              child: Listener(
+                onPointerDown: (_) => _setTouch(1),
+                onPointerUp: (_) => _setTouch(-1),
+                onPointerCancel: (_) => _setTouch(-1),
+                child: GestureDetector(
+                  excludeFromSemantics: true,
+                  dragStartBehavior: DragStartBehavior.down,
+                  onPanStart: (_) => _setsOut = true,
+                  onPanUpdate: _drag,
+                  onPanEnd: (d) => _dragEnd(d.velocity.pixelsPerSecond),
+                  onPanCancel: () => _dragEnd(Offset.zero),
+                  child: _toast(context, data),
                 ),
               ),
             ),

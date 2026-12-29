@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -61,7 +62,7 @@ class BackupStatus {
 }
 
 /// Runs exports and imports for the settings screen and keeps the outcome of
-/// each, so its row can tell it. One task runs at a time.
+/// each, so its row can tell it for a while. One task runs at a time.
 class BackupController extends ChangeNotifier {
   /// Creates a controller over the app's [services] and the system's [files].
   BackupController({required this.services, required this.files});
@@ -74,6 +75,10 @@ class BackupController extends ChangeNotifier {
 
   final Map<BackupTask, BackupStatus> _statuses = <BackupTask, BackupStatus>{};
   bool _busy = false;
+  Timer? _clear;
+
+  /// How long an outcome is told before the row explains itself again.
+  static const Duration lingers = Duration(seconds: 10);
   bool _disposed = false;
 
   /// The outcome of [task], or `null` when it has not run.
@@ -203,6 +208,7 @@ class BackupController extends ChangeNotifier {
 
   void _start(BackupTask task) {
     _busy = true;
+    _clear?.cancel();
     // One outcome at a time: an old "saved" beside a new error misleads.
     _statuses
       ..clear()
@@ -221,6 +227,12 @@ class BackupController extends ChangeNotifier {
         BackupPhase.empty => FeedbackToken.warning,
         _ => FeedbackToken.error,
       });
+      if (!_disposed) {
+        _clear = Timer(lingers, () {
+          _statuses.remove(task);
+          _notify();
+        });
+      }
     }
     _notify();
   }
@@ -236,6 +248,7 @@ class BackupController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _clear?.cancel();
     super.dispose();
   }
 }

@@ -45,6 +45,12 @@
   "settingsGlassUnsupported": "This device cannot draw refractive glass.",
   "settingsGlassContrast": "High contrast is on in your device settings, so the glass is solid.",
   "settingsGlassReturn": "Return to refractive",
+  "settingsBarIndicator": "Bottom bar indicator",
+  "settingsBarIndicatorBubble": "Bubble",
+  "settingsBarIndicatorPill": "Pill",
+  "settingsBarIndicatorBubbleHint": "A drop of liquid glass that slides over the tabs. Hold it to drag it.",
+  "settingsBarIndicatorPillHint": "A lit pill behind the open tab",
+  "settingsBarIndicatorUnavailable": "With solid glass or reduced motion, the pill is shown instead of the bubble.",
   "settingsMotion": "Motion",
   "settingsMotionReduced": "Reduced",
   "settingsMotionSystemHint": "Follows the motion setting of your device.",
@@ -127,8 +133,14 @@
       }
     }
   },
-  "settingsImportTimer": "Running timer",
-  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportTimer": "{count, plural, one{1 running timer} other{{count} running timers}}",
+  "@settingsImportTimer": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "settingsImportTimerHint": "{count, plural, one{Continues on this device} other{Continue on this device}}",
+  "@settingsImportTimerHint": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
   "@settingsImportKept": {
     "placeholders": {

@@ -22,7 +22,7 @@ class TaskHarness {
         context: ServiceContext(
           repositories: base.repositories,
           clock: base.clock,
-          ids: SequentialIds(),
+          ids: base.services.ids,
           currentLogicalDay: () => const LogicalDay(),
         ),
         repositories: SembastTaskRepositories(base.repositories.database),

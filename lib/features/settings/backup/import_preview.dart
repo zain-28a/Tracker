@@ -4,7 +4,6 @@ import '../../../domain/export/export_bundle.dart';
 import '../../../domain/export/export_codec.dart';
 import '../../../domain/export/import_merge.dart';
 import '../../../domain/models/models.dart';
-import '../../../domain/tasks/tasks.dart';
 
 /// What merging the records of one kind would do.
 class KindPreview {
@@ -109,7 +108,7 @@ class ImportPreview {
     required this.entries,
     required this.planning,
     required this.orphanEntries,
-    required this.bringsTimer,
+    required this.timers,
     required this.settings,
     required this.deviceIsEmpty,
   });
@@ -148,11 +147,7 @@ class ImportPreview {
       entries: KindPreview.of(storedEntries, placeable),
       planning: planning,
       orphanEntries: bundle.entries.length - placeable.length,
-      bringsTimer:
-          await repositories.timer.get() == null &&
-          await repositories.tasks.timer.get() == null &&
-          (_timerFits(bundle.timer, storedTrackers, bundle.trackers) ||
-              await _taskTimerFits(bundle, repositories)),
+      timers: await _timersTaken(bundle, repositories),
       settings: settings == current ? null : settings,
       deviceIsEmpty:
           storedTrackers.isEmpty &&
@@ -199,28 +194,31 @@ class ImportPreview {
     };
   }
 
-  /// Whether the file's task timer can go on here: its task is open after the
-  /// merge.
-  static Future<bool> _taskTimerFits(ExportBundle bundle, Repositories repositories) async {
-    final timer = bundle.taskTimer;
-    if (timer == null) return false;
-    final here = await repositories.tasks.tasks.get(timer.taskId);
-    final merged = mergeById(<Task>[?here], bundle.tasks.where((task) => task.id == timer.taskId));
-    return (merged.toWrite.firstOrNull ?? here)?.isOpen ?? false;
-  }
+  /// How many live timers of [bundle] go on here, by the rules of
+  /// `BackupService.importJson`.
+  static Future<int> _timersTaken(ExportBundle bundle, Repositories repositories) async {
+    T? merged<T extends StoredRecord>(T? here, List<T> incoming, String id) =>
+        mergeById(<T>[?here], incoming.where((record) => record.id == id)).toWrite.firstOrNull ??
+        here;
 
-  /// Whether the file's timer can go on here: its tracker is in use after the
-  /// merge and still has the field the timer fills.
-  static bool _timerFits(TimerState? timer, List<Tracker> stored, List<Tracker> incoming) {
-    if (timer == null) return false;
-    bool isTimers(Tracker tracker) => tracker.id == timer.trackerId;
-    final here = stored.where(isTimers).toList();
-    final merged = mergeById(here, incoming.where(isTimers)).toWrite;
-    final tracker = merged.firstOrNull ?? here.firstOrNull;
-    return tracker != null &&
-        !tracker.isDeleted &&
-        !tracker.isArchived &&
-        (tracker.field(timer.fieldId)?.type.isTimed ?? false);
+    final taken = <String>{};
+    for (final timer in bundle.timers) {
+      final id = timer.trackerId;
+      if (await repositories.timers.of(id) != null) continue;
+      final entry = merged(await repositories.entries.get(timer.id), bundle.entries, timer.id);
+      if (entry != null && !entry.isDeleted) continue;
+      final tracker = merged(await repositories.trackers.get(id), bundle.trackers, id);
+      if (tracker != null && timer.canGoOnIn(tracker)) taken.add(id);
+    }
+    final tasks = repositories.tasks;
+    for (final timer in bundle.taskTimers) {
+      final id = timer.taskId;
+      if (await tasks.timers.of(id) != null) continue;
+      final session = merged(await tasks.sessions.get(timer.id), bundle.taskSessions, timer.id);
+      if (session != null && !session.isDeleted) continue;
+      if (merged(await tasks.tasks.get(id), bundle.tasks, id)?.isOpen ?? false) taken.add(id);
+    }
+    return taken.length;
   }
 
   /// The file's text, to import once the user agrees.
@@ -244,8 +242,8 @@ class ImportPreview {
   /// Entries that cannot be placed because nobody has their tracker.
   final int orphanEntries;
 
-  /// Whether a timer running in the file goes on here.
-  final bool bringsTimer;
+  /// How many live timers of the file go on here.
+  final int timers;
 
   /// The settings in the file, or `null` when there are none or they are the
   /// ones in use.
@@ -264,7 +262,7 @@ class ImportPreview {
   bool get deletesAnything => _sum((kind) => kind.deleted) > 0;
 
   /// Whether the merge would change any data.
-  bool get hasChanges => _kinds.any((kind) => kind.hasVisibleChange) || archived > 0 || bringsTimer;
+  bool get hasChanges => _kinds.any((kind) => kind.hasVisibleChange) || archived > 0 || timers > 0;
 
   Iterable<KindPreview> get _kinds => <KindPreview>[
     trackers,

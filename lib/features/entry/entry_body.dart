@@ -16,6 +16,8 @@ import 'entry_form.dart';
 import 'entry_list.dart';
 import 'entry_total.dart';
 import 'fields/field_section.dart';
+import '../tasks/timer/live_timer.dart';
+import '../tasks/timer/live_timer_actions.dart';
 import 'timer/timer_flow.dart';
 import 'timer/timer_sheet.dart';
 
@@ -47,13 +49,12 @@ class EntryBody extends StatelessWidget {
               _SkippedNote(form: form),
               const SizedBox(height: AppSpacing.lg),
             ],
-            if (timer != null && form.isTiming) ...<Widget>[
+            if (timer != null) ...<Widget>[
               GroupedList(
                 children: <Widget>[
                   LiveTimerRow(
-                    tracker: form.tracker,
-                    state: timer,
-                    onPressed: () => unawaited(showTimerSheet(context)),
+                    timer: LiveTrackerTimer(timer, form.tracker),
+                    onPressed: () => unawaited(showTimerSheet(context, form.tracker.id)),
                   ),
                 ],
               ),

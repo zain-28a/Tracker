@@ -2,6 +2,7 @@ import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
@@ -137,26 +138,51 @@ void main() {
     });
   });
 
-  test('the timer is one record: save replaces, clear removes', () async {
-    TimerState timer(String id) => TimerState.start(
-      id: id,
-      trackerId: 'a',
-      fieldId: 'f',
-      now: t1,
-      logicalDay: const LogicalDay(),
+  TimerState timer(String id, String tracker, {DateTime? start}) => TimerState.start(
+    id: id,
+    trackerId: tracker,
+    fieldId: 'f',
+    now: start ?? t1,
+    logicalDay: const LogicalDay(),
+  );
+
+  test('one timer for each tracker: save replaces its own, clear removes only it', () async {
+    final seen = <String>[];
+    final sub = repos.timers.watchAll().listen(
+      (all) => seen.add(all.map((state) => state.id).join(' ')),
     );
-    final seen = <String?>[];
-    final sub = repos.timer.watch().listen((state) => seen.add(state?.id));
     await pumpEventQueue();
-    await repos.timer.save(timer('1'));
+    await repos.timers.save(timer('late', 'b', start: t2));
     await pumpEventQueue();
-    await repos.timer.save(timer('2'));
+    await repos.timers.save(timer('1', 'a'));
     await pumpEventQueue();
-    expect(await repos.timer.get(), timer('2'));
-    await repos.timer.clear();
+    await repos.timers.save(timer('2', 'a'));
     await pumpEventQueue();
-    expect(seen, <String?>[null, '1', '2', null]);
+    expect(await repos.timers.of('a'), timer('2', 'a'));
+    expect(await repos.timers.of('c'), isNull);
+    await repos.timers.clear('a');
+    await pumpEventQueue();
+    expect(seen, <String>['', 'late', '1 late', '2 late', 'late']);
     await sub.cancel();
+  });
+
+  test('the only timer of an older version goes on and moves to its own place', () async {
+    final trackers = stringMapStoreFactory.store('timer');
+    final tasks = stringMapStoreFactory.store('taskTimer');
+    final task = TaskTimer.start(id: 'k', taskId: 'task', now: t1, logicalDay: const LogicalDay());
+    await trackers.record('live').put(repos.database, timer('1', 'a').toJson());
+    await tasks.record('live').put(repos.database, task.toJson());
+    expect(await repos.timers.all(), <TimerState>[timer('1', 'a')]);
+    expect(await repos.tasks.timers.of('task'), task);
+
+    // Another tracker's timer does not touch it.
+    await repos.timers.save(timer('2', 'b', start: t2));
+    expect((await repos.timers.all()).map((t) => t.id), <String>['1', '2']);
+    await repos.timers.save(timer('1', 'a').pause(t2));
+    expect((await repos.timers.all()).map((t) => t.isPaused), <bool>[true, false]);
+    expect(await trackers.findKeys(repos.database), unorderedEquals(<String>['a', 'b']));
+    await repos.tasks.timers.clear('task');
+    expect(await tasks.count(repos.database), 0);
   });
 
   test('settings survive a restart', () async {
@@ -178,11 +204,11 @@ void main() {
       logicalDay: const LogicalDay(),
     );
     await first.trackers.save(tracker('a'));
-    await first.timer.save(running);
+    await first.timers.save(running);
     await first.close();
     final second = SembastRepositories(await factory.openDatabase('x.db'));
     expect(await second.trackers.get('a'), tracker('a'));
-    expect((await second.timer.get())!.elapsed(t2), const Duration(days: 1));
+    expect((await second.timers.of('a'))!.elapsed(t2), const Duration(days: 1));
     await second.close();
   });
 }

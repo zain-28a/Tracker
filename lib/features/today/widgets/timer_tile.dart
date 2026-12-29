@@ -70,70 +70,90 @@ class _TimerTileState extends State<TimerTile> with SingleTickerProviderStateMix
     final timer = widget.timer;
     final running = timer.isRunning;
     final color = timer.color;
-    final content = Row(
-      children: <Widget>[
-        Expanded(
-          child: Pressable(
-            onPressed: widget.onOpen,
-            borderRadius: AppRadii.tileInnerBorder,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    ColorDot(color: color, size: 8),
-                    const SizedBox(width: 7),
-                    Flexible(
-                      child: Text(
-                        timer.name,
-                        style: AppText.tileTitle.copyWith(color: AppColors.soft),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+    final content = LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: <Widget>[
+          Expanded(
+            child: Pressable(
+              onPressed: widget.onOpen,
+              borderRadius: AppRadii.tileInnerBorder,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      ColorDot(color: color, size: 8),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          timer.name,
+                          style: AppText.tileTitle.copyWith(color: AppColors.soft),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    if (!running) ...<Widget>[
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(l10n.todayTimerPaused, style: AppText.meta, maxLines: 1),
+                      if (!running) ...<Widget>[
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            l10n.todayTimerPaused,
+                            style: AppText.meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: RollingClock(
-                    elapsed: () => timer.elapsed(clock.now()),
-                    running: running,
-                    style: AppText.figureLarge,
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RollingClock(
+                      elapsed: () => timer.elapsed(clock.now()),
+                      running: running,
+                      style: AppText.figureLarge,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        GhostButton(
-          compact: true,
-          label: l10n.todayFinish,
-          feedback: null,
-          onPressed: widget.onFinish,
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        IconCircleButton(
-          tone: CircleTone.white,
-          diameter: AppSizes.minTouch,
-          semanticLabel: running ? l10n.todayPause : l10n.todayResume,
-          feedback: running ? FeedbackToken.selection : FeedbackToken.timerStart,
-          onPressed: () => widget.onPausedChanged(running),
-          icon: GlyphIcon(
-            running ? Glyph.pause : Glyph.play,
-            size: 18,
-            stroke: 3,
-            color: AppColors.onWhite,
+          const SizedBox(width: AppSpacing.sm),
+          // On a narrow screen with large text the buttons give way together.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: <Widget>[
+                  GhostButton(
+                    compact: true,
+                    label: l10n.todayFinish,
+                    feedback: null,
+                    onPressed: widget.onFinish,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconCircleButton(
+                    tone: CircleTone.white,
+                    diameter: AppSizes.minTouch,
+                    semanticLabel: running ? l10n.todayPause : l10n.todayResume,
+                    feedback: running ? FeedbackToken.selection : FeedbackToken.timerStart,
+                    onPressed: () => widget.onPausedChanged(running),
+                    icon: GlyphIcon(
+                      running ? Glyph.pause : Glyph.play,
+                      size: 18,
+                      stroke: 3,
+                      color: AppColors.onWhite,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     return AnimatedBuilder(
       animation: _live,

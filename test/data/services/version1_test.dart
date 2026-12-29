@@ -26,7 +26,7 @@ Future<void> _expectWhole(SembastRepositories repositories) async {
   final entries = await repositories.entries.all();
   expect(entries.where((e) => !e.isSkip), hasLength(18));
   expect(entries.where((e) => e.isSkip), hasLength(1));
-  expect((await repositories.timer.get())!.trackerId, study.id);
+  expect((await repositories.timers.all()).single.trackerId, study.id);
 }
 
 void main() {
@@ -45,7 +45,8 @@ void main() {
       repositories: repositories,
     );
     final study = (await repositories.trackers.all()).firstWhere((t) => t.name == 'Study');
-    await app.timerService.finish();
+    expect(await app.timerService.finish(study.id), isNotNull);
+    expect(await repositories.timers.all(), isEmpty);
     final task = await app.tasks.tasks.save(
       app.tasks.tasks.draft(title: 'Essay').copyWith(trackerId: study.id),
     );
@@ -54,7 +55,7 @@ void main() {
 
     final again = SembastRepositories(await databaseFactoryIo.openDatabase(file.path));
     expect((await again.tasks.tasks.all()).single.trackerId, study.id);
-    expect((await again.tasks.timer.get())!.taskId, task.id);
+    expect((await again.tasks.timers.all()).single.taskId, task.id);
     await again.close();
   });
 
