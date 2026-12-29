@@ -15,6 +15,7 @@ const NotesSlot notesSlot = NotesSlot(
   library: _buildNotes,        // the Notes part of the Library
   today: _buildQuickNote,      // the last section of Today: one tile
   create: _createNote,         // "New note" in the add sheet; gets the shell's context
+  linked: _buildLinkedNotes,   // the notes linked to a task or tracker, on its page
 );
 ```
 
@@ -33,8 +34,13 @@ const NotesSlot notesSlot = NotesSlot(
 pushPage<T>(NavigatorState navigator, WidgetBuilder builder)     // app/push_page.dart: every full page
 openSettings(context)                                            // features/library/library_tabs.dart
 ShellScope.maybeOf(context)?.openLibrary(LibrarySection.tasks)   // from a screen inside the shell
+ShellPlace(name: ShellTab.timeline, onBack: ..., onReselect: ..., child: ...)
 enum ShellTab { today, timeline, analytics, library }            // .icon, .selectedIcon, .label(l10n)
 ```
+
+A place inside the shell never uses a `PopScope` of its own: all places live on one page, so it would
+answer for the others too. `ShellPlace` (`features/shell/shell_scope.dart`) says what Back does while the
+place is open (`null`: nothing to close) and what a tap on its own tab does (`null`: back to the top).
 
 ## Tasks: `features/tasks/`
 
@@ -61,7 +67,8 @@ AppointmentRow(occurrence:, onOpen:, onDelete:)
 ```
 
 The actions ask how far a change goes, spell out the weekdays of a weekly rule, and let only the
-latest change be undone.
+latest change be undone. Undoing removes the records a change had made, so the second half of a split
+series does not turn up among the deleted things.
 
 ## Shared: `features/planning/`
 
