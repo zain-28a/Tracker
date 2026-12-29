@@ -886,6 +886,29 @@
       }
     }
   },
+  "introDayTitle": "Your day on one line",
+  "introDayBody": "What you did and what you planned, side by side, from morning to night.",
+  "introTrackTitle": "Track what you choose",
+  "introTrackBody": "Nothing is set up for you. Create your own trackers with their fields and goals.",
+  "introOwnTitle": "It stays with you",
+  "introOwnBody": "Everything is kept on this device, and you can export a copy at any time.",
+  "introExampleStudy": "Study",
+  "introExampleWater": "Water",
+  "introExampleSport": "Exercise",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introStart": "Get started",
+  "introPage": "Page {page} of {count}",
+  "@introPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "libraryTasks": "Tasks",
   "@libraryTasks": {
     "description": "Name of the tasks part of the Library."

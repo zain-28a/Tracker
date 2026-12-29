@@ -1365,6 +1365,84 @@ abstract class AppLocalizations {
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
 
+  /// No description provided for @introDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day on one line'**
+  String get introDayTitle;
+
+  /// No description provided for @introDayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you did and what you planned, side by side, from morning to night.'**
+  String get introDayBody;
+
+  /// No description provided for @introTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what you choose'**
+  String get introTrackTitle;
+
+  /// No description provided for @introTrackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is set up for you. Create your own trackers with their fields and goals.'**
+  String get introTrackBody;
+
+  /// No description provided for @introOwnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays with you'**
+  String get introOwnTitle;
+
+  /// No description provided for @introOwnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is kept on this device, and you can export a copy at any time.'**
+  String get introOwnBody;
+
+  /// No description provided for @introExampleStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get introExampleStudy;
+
+  /// No description provided for @introExampleWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get introExampleWater;
+
+  /// No description provided for @introExampleSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get introExampleSport;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get introStart;
+
+  /// No description provided for @introPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String introPage(int page, int count);
+
   /// Name of the tasks part of the Library.
   ///
   /// In en, this message translates to:
