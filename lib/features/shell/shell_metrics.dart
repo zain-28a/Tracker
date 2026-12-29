@@ -1,0 +1,38 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../../core/theme/app_metrics.dart';
+import '../../ui/glass/glass.dart';
+
+/// Where content goes between the two floating bars, for the tab screens.
+abstract final class ShellMetrics {
+  /// The widest the content of a tab grows, side margins included. On a
+  /// laptop it stays centred at this width instead of stretching.
+  static const double contentMaxWidth = 1080;
+
+  /// The widest the bottom bar grows.
+  static const double bottomBarMaxWidth = 440;
+
+  /// The space between a bar and the first or last tile.
+  static const double barGap = AppSpacing.lg;
+
+  /// How far the bottom bar floats above the bottom of the screen.
+  static double bottomBarOffset(BuildContext context) =>
+      AppSizes.bottomBarFloat + MediaQuery.viewPaddingOf(context).bottom;
+
+  /// The padding of a tab's scroll view, for a view [width] wide: content
+  /// starts clear of the top bar, ends clear of the bottom bar, and is
+  /// centred when the screen is wide. The scroll view itself stays as wide as
+  /// the screen, so that the mouse wheel works anywhere on it.
+  static EdgeInsets scrollPadding(BuildContext context, double width) {
+    final safe = MediaQuery.viewPaddingOf(context);
+    final centred = (width - contentMaxWidth) / 2;
+    return EdgeInsets.fromLTRB(
+      math.max(safe.left, centred) + AppSpacing.screenMargin,
+      GlassTopBar.heightOf(context) + barGap,
+      math.max(safe.right, centred) + AppSpacing.screenMargin,
+      bottomBarOffset(context) + GlassBottomBarShape.height + barGap,
+    );
+  }
+}
