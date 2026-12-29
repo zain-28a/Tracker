@@ -17,7 +17,6 @@ Import `glass.dart`; the APIs are described in `docs/contracts.md`, section 3.
 | `glass_shader.dart` | Loads and probes `shaders/liquid_glass.frag`, writes its uniforms |
 | `glass_painter.dart` | Paints face, bezel light, lamp and touch light without a shader |
 | `render_glass.dart` | The render object and backdrop layer behind every surface |
-| `debug/` | A gallery for checking by eye |
 
 ## How the tiers stay one object
 
@@ -37,3 +36,5 @@ over black and compares the pixels.
   through a one-pixel stand-in image that the engine replaces with the backdrop.
 - A blur above 1 px (sheets, toasts) runs after the lens. Tint and light are then painted on top,
   because the blur would smear them.
+
+A gallery of every surface over busy content is in `test/ui/glass/glass_gallery.dart`.
