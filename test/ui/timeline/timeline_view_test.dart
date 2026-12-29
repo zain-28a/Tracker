@@ -255,6 +255,28 @@ void main() {
     expect((moved!.millisecondsSinceEpoch - edge).abs(), lessThan(1800000));
   });
 
+  testWidgets('a task picked up near an edge waits for the finger to go there', (tester) async {
+    await pump(tester, onReschedule: (_, _) {});
+    controller.goTo(openAt.subtract(Duration(milliseconds: (span() * 0.45).round())));
+    await tester.pumpAndSettle();
+    final at = Offset(xOf(openAt), threadY);
+    expect(at.dx, greaterThan(360));
+    final before = controller.visibleRange;
+    final finger = await tester.startGesture(at);
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(feedback.played, [FeedbackToken.dragStart]);
+    expect(controller.visibleRange, before);
+    await finger.moveBy(const Offset(12, 0));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(controller.visibleRange!.$1.isAfter(before!.$1), isTrue);
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('wheel pans, Ctrl and wheel zoom about the pointer', (tester) async {
     await pump(tester);
     final mouse = TestPointer(1, PointerDeviceKind.mouse);
