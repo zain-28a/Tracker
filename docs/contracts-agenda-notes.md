@@ -9,7 +9,7 @@ never inside `build`. No strings here are meant for the user; issues are enums t
 `AppServices` carries `appointments`, `notes` and `noteFolders`; their storage is at
 `repositories.agenda`, `.notes` and `.noteFolders` (stores `appointments`, `appointmentExceptions`,
 `notes`, `noteFolders`). The 30-day purge, the export and import and "recently deleted" include them.
-Pictures of notes are not part of the export yet: nothing stores them.
+The pictures the user puts into notes go with the export; see `contracts-notes-screens.md`.
 
 ## Appointments
 
@@ -101,7 +101,7 @@ NoteDocument(blocks): withBlock, inserting, moving, without, block(id), numberOf
 sealed NoteBlock(id):
   TextBlock(id, style: TextBlockStyle.paragraph /* heading, bullet, numbered */, text: styled)
   ChecklistBlock(id, items): toggled(itemId), withItem, inserting, without, moving, doneCount
-  ImageBlock(id, imageId:, width:, height:, caption:)      // the picture is stored elsewhere
+  ImageBlock(id, imageId:, width:, height:, caption:, share: 1)   // stored elsewhere; share of the width
   InkBlock(id, drawing)                                     // InkDocument.toJson(), kept as is
 NoteLink.task(id)  NoteLink.tracker(id)  NoteLink.day(date)
 ```
@@ -155,7 +155,8 @@ pinned first, then by `editedAt`, which only content moves. `saveContent` throws
 
 `NoteFolderService`: `watchAll`, `create`, `rename`, `reorder`, `delete` (notes stay), `restore`.
 
-Whoever stores pictures: at start, remove those whose key is not in `await notes.usedImageIds()`.
+`Note.inkOver` is the ink over the text, plain JSON that belongs to the note screen (`PageInkForm`).
+Pictures lie in `AppServices.noteImages`; `purgeExpired` removes those no note names any more.
 
 ### Search
 

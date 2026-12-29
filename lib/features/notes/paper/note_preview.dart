@@ -10,6 +10,7 @@ import '../pictures/ink_thumbnail.dart';
 import 'line_mark.dart';
 import 'paper_look.dart';
 import 'sheet_paint.dart';
+import 'sheet_preview.dart';
 
 /// The top of a note as it looks when opened, made small: its real text and
 /// its drawings on its paper.
@@ -53,7 +54,12 @@ class NotePreview extends StatelessWidget {
                     child: OverflowBox(
                       alignment: Alignment.topLeft,
                       maxHeight: double.infinity,
-                      child: _sheet(context, height),
+                      child: note.inkOver.isEmpty
+                          ? _sheet(context, height)
+                          : SizedBox(
+                              height: height,
+                              child: SheetPreview(note: note),
+                            ),
                     ),
                   ),
                 ),
