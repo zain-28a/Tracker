@@ -43,6 +43,7 @@
   "agendaChangeRepeating": "الموعد متكرر. ماذا تعدّل؟",
   "agendaDeleteRepeating": "الموعد متكرر. ماذا تحذف؟",
   "agendaAddedToast": "أُضيف: {title}",
+  "agendaAddedOnToast": "أُضيف ({day}): {title}",
   "agendaSavedToast": "حُفظ: {title}",
   "agendaDeletedToast": "حُذف: {title}",
   "analyticsPeriodDay": "يوم",
