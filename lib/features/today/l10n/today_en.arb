@@ -1,0 +1,100 @@
+{
+  "todayAdherence": "Today’s adherence",
+  "@todayAdherence": {"description": "Caption above the overall percentage of the day."},
+  "todayDelta": "{delta} from yesterday",
+  "@todayDelta": {
+    "description": "Difference from yesterday in percentage points; delta carries its sign, such as +6.",
+    "placeholders": {"delta": {"type": "String"}}
+  },
+  "todaySameAsYesterday": "Same as yesterday",
+  "@todaySameAsYesterday": {"description": "Shown when today’s percentage equals yesterday’s."},
+  "todayDayLabel": "{weekday}, {month} {day}",
+  "@todayDayLabel": {
+    "description": "A day named above the percentage while the chart is being read.",
+    "placeholders": {"weekday": {"type": "String"}, "day": {"type": "String"}, "month": {"type": "String"}}
+  },
+  "todayChart": "Adherence over the last 7 days",
+  "@todayChart": {"description": "The small line chart, for screen readers."},
+  "todayNow": "Now {time}",
+  "@todayNow": {
+    "description": "Label under the bead on the day strip.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "todayStrip": "{count, plural, =0{Today’s timeline, with no sessions yet} one{Today’s timeline, with 1 session} other{Today’s timeline, with {count} sessions}}",
+  "@todayStrip": {
+    "description": "The day strip, for screen readers.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "todayEmptyMessage": "Track what matters to you, with the fields you choose.",
+  "@todayEmptyMessage": {"description": "Shown before the first tracker exists."},
+  "todayCreateFirst": "Create your first tracker",
+  "@todayCreateFirst": {"description": "Button under todayEmptyMessage."},
+  "todayNothingScheduled": "Nothing is scheduled for today.",
+  "@todayNothingScheduled": {"description": "Shown when trackers exist but none is expected today."},
+  "todayLogEntry": "Log an entry",
+  "@todayLogEntry": {"description": "Button under todayNothingScheduled; opens the add sheet."},
+  "todayLimit": "Limit {value}",
+  "@todayLimit": {
+    "description": "Second line of a row whose goal is an upper limit.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "todayAtLeast": "At least {value}",
+  "@todayAtLeast": {
+    "description": "Second line of a rating row whose goal is a minimum.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "todayBetween": "Between {from} and {to}",
+  "@todayBetween": {
+    "description": "Second line of a row whose goal is a range.",
+    "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
+  },
+  "todayUntil": "By {time}",
+  "@todayUntil": {
+    "description": "Second line of a time-of-day row whose goal is a latest time.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "todayFrom": "From {time}",
+  "@todayFrom": {
+    "description": "Second line of a time-of-day row whose goal is an earliest time.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "todayWeekProgress": "{done} of {target} this week",
+  "@todayWeekProgress": {
+    "description": "Second line of a row that is due a number of times each week.",
+    "placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}
+  },
+  "todaySkipped": "Skipped today",
+  "@todaySkipped": {"description": "Second line of a row whose day was marked skipped."},
+  "todayLogged": "Logged",
+  "@todayLogged": {"description": "Value of a row that has an entry but no figure to show."},
+  "todayTimerRunning": "Timer running",
+  "@todayTimerRunning": {"description": "Second line of the row whose timer is running."},
+  "todayTimerPaused": "Paused",
+  "@todayTimerPaused": {"description": "State of a paused timer."},
+  "todayPause": "Pause",
+  "@todayPause": {"description": "Button on the timer tile."},
+  "todayResume": "Resume",
+  "@todayResume": {"description": "Button on the timer tile."},
+  "todayFinish": "Finish",
+  "@todayFinish": {"description": "Button on the timer tile: stop and log the session."},
+  "todayStartTimer": "Start the timer for {name}",
+  "@todayStartTimer": {
+    "description": "Quick action on a row, for screen readers.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "todayAddOne": "Add one to {name}",
+  "@todayAddOne": {
+    "description": "Quick action on a row, for screen readers.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "todayMarkDone": "Mark {name} as done",
+  "@todayMarkDone": {
+    "description": "Switch on a yes/no row, for screen readers.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "todayOneAdded": "Added one to {name}",
+  "@todayOneAdded": {
+    "description": "Undo toast after a quick +1.",
+    "placeholders": {"name": {"type": "String"}}
+  }
+}
