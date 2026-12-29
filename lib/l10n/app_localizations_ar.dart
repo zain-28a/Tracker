@@ -1482,6 +1482,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesEraser => 'ممحاة';
 
   @override
+  String get notesLasso => 'تحديد الرسم';
+
+  @override
+  String get notesLassoHint => 'أحِط الرسم بحلقة لتحديده';
+
+  @override
+  String get notesCopy => 'نسخ';
+
+  @override
+  String get notesCut => 'قص';
+
+  @override
+  String get notesPaste => 'لصق';
+
+  @override
+  String get notesSelectAllText => 'تحديد الكل';
+
+  @override
   String get notesThin => 'رفيع';
 
   @override
@@ -1511,7 +1529,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesDrawingUnreadable => 'أُنشئ هذا الرسم بإصدار أحدث من التطبيق، وهو محفوظ كما هو.';
 
   @override
-  String get notesPictureMissing => 'صورة';
+  String get notesPicture => 'صورة';
+
+  @override
+  String get notesPictureMissing => 'هذه الصورة ليست على هذا الجهاز';
+
+  @override
+  String get notesPictureInsert => 'إضافة صور';
+
+  @override
+  String get notesPictureRetry => 'اختيار صور أخرى';
+
+  @override
+  String get notesPictureUp => 'نقل إلى أعلى';
+
+  @override
+  String get notesPictureDown => 'نقل إلى أسفل';
+
+  @override
+  String notesPictureFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّرت إضافة $count صورة',
+      many: 'تعذّرت إضافة $count صورة',
+      few: 'تعذّرت إضافة $count صور',
+      two: 'تعذّرت إضافة صورتين',
+      one: 'تعذّرت إضافة صورة واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get notesWholePage => 'الصفحة كاملة';
@@ -1701,6 +1748,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notesSavePicture => 'حفظ على شكل صورة';
+
+  @override
+  String get notesSavePdf => 'حفظ بصيغة PDF';
+
+  @override
+  String get notesSaveFailed => 'تعذّر حفظ الملف';
+
+  @override
+  String get notesTryAgain => 'إعادة المحاولة';
 
   @override
   String get notesLinkedHere => 'الملاحظات المرتبطة';

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart'
     show
         InputBorder,
@@ -16,13 +18,16 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/motion/pressable.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../../domain/notes/note_block.dart';
+import '../../../domain/notes/note_lines.dart';
 import '../../../domain/notes/styled_text.dart';
 import '../../trackers/editor/widgets/select_mark.dart';
 import '../logic/line_controller.dart';
 import '../logic/note_editor_controller.dart';
 import '../paper/line_mark.dart';
 import '../paper/paper_look.dart';
+import '../paper/sheet_layout.dart';
 import '../paper/sheet_paint.dart';
+import 'text_bar.dart';
 
 /// One line of an open note: its mark and its text, which can be typed in.
 /// Each line runs in the direction of its own words.
@@ -61,10 +66,10 @@ class NoteLineField extends StatelessWidget {
   final bool autofocus;
 
   /// The space at both sides of the text.
-  static const double margin = 20;
+  static const double margin = SheetMeasures.margin;
 
   /// The room of a mark before the text.
-  static const double markWidth = 28;
+  static const double markWidth = SheetMeasures.markWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -84,11 +89,7 @@ class NoteLineField extends StatelessWidget {
     final mark = block == null ? null : LineMark.of(note.document, block, item);
     final reading = readingDirectionOf(context);
     // On blank paper lines get a little air; on printed lines they sit on them.
-    final gap = step != null
-        ? 0.0
-        : block is TextBlock && block.style == TextBlockStyle.heading
-        ? 7.0
-        : 2.5;
+    final gap = step != null ? 0.0 : SheetMeasures.gapOf(block is TextBlock ? block.style : null);
     return WholeLines(
       step: step,
       child: ListenableBuilder(
@@ -133,7 +134,7 @@ class NoteLineField extends StatelessWidget {
       excludeSemantics: true,
       borderRadius: AppRadii.tileInnerBorder,
       child: SizedBox(
-        width: markWidth + 4,
+        width: SheetMeasures.boxWidth,
         height: height,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
@@ -167,7 +168,7 @@ class NoteLineField extends StatelessWidget {
           child: Semantics(
             label: block == null ? l10n.notesTitle : l10n.notesText,
             child: ListenableBuilder(
-              listenable: line.controller,
+              listenable: Listenable.merge(<Listenable>[line.controller, _SpanFlag.of(note)]),
               builder: (context, _) => Stack(
                 children: <Widget>[
                   if (hint != null && line.controller.styled.isEmpty)
@@ -196,6 +197,10 @@ class NoteLineField extends StatelessWidget {
                     textInputAction: TextInputAction.newline,
                     textCapitalization: TextCapitalization.sentences,
                     maxLines: null,
+                    // A stylus draws here; it does not write letters.
+                    stylusHandwritingEnabled: false,
+                    showCursor: note.span.value == null,
+                    contextMenuBuilder: _menu,
                     cursorWidth: 2,
                     cursorRadius: const Radius.circular(1),
                     // Clear of the bars above and below.
@@ -213,6 +218,36 @@ class NoteLineField extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The system's bar, in which "Select all" means all of the note.
+  Widget _menu(BuildContext context, EditableTextState field) {
+    // The bar of the selection over lines is there already.
+    if (note.span.value != null) return const SizedBox.shrink();
+    void all() {
+      field.hideToolbar();
+      note.selectEverything();
+    }
+
+    final items = <ContextMenuButtonItem>[
+      for (final item in field.contextMenuButtonItems)
+        if (item.type != ContextMenuButtonType.selectAll) item,
+    ];
+    if (note.lineIds.length < 3) {
+      return NoteTextBar(anchors: field.contextMenuAnchors, items: field.contextMenuButtonItems);
+    }
+    final at = items.lastIndexWhere(
+      (item) => const <ContextMenuButtonType>{
+        ContextMenuButtonType.cut,
+        ContextMenuButtonType.copy,
+        ContextMenuButtonType.paste,
+      }.contains(item.type),
+    );
+    items.insert(
+      at + 1,
+      ContextMenuButtonItem(type: ContextMenuButtonType.selectAll, onPressed: all),
+    );
+    return NoteTextBar(anchors: field.contextMenuAnchors, items: items);
   }
 
   /// The keys that lead out of a line or act on the whole note. All others are
@@ -233,8 +268,25 @@ class NoteLineField extends StatelessWidget {
         LogicalKeyboardKey.keyB => did(() => note.toggleMark(TextMarkType.bold)),
         LogicalKeyboardKey.keyI => did(() => note.toggleMark(TextMarkType.italic)),
         LogicalKeyboardKey.keyU => did(() => note.toggleMark(TextMarkType.underline)),
-        _ => KeyEventResult.ignored,
+        LogicalKeyboardKey.keyA when line.id != NoteLine.title || note.span.value != null => did(
+          note.selectEverything,
+        ),
+        LogicalKeyboardKey.keyC when note.span.value != null => did(_copySpan),
+        LogicalKeyboardKey.keyX when note.span.value != null => did(() {
+          _copySpan();
+          note.deleteSpan();
+        }),
+        _ => _moveKey(line, key),
       };
+    }
+    final moved = _moveKey(line, key);
+    if (moved == KeyEventResult.handled) return moved;
+    if (note.span.value != null) {
+      if (key == LogicalKeyboardKey.backspace || key == LogicalKeyboardKey.delete) {
+        return did(note.deleteSpan);
+      }
+      if (key == LogicalKeyboardKey.escape) return did(() => note.clearSpan(caretAtEnd: true));
+      return KeyEventResult.ignored;
     }
     if (keys.isShiftPressed || keys.isAltPressed) return KeyEventResult.ignored;
     if (!line.controller.selection.isCollapsed) return KeyEventResult.ignored;
@@ -242,6 +294,102 @@ class NoteLineField extends StatelessWidget {
     if (!above && !below) return KeyEventResult.ignored;
     if (!_isAtEdge(line, above: above)) return KeyEventResult.ignored;
     return note.focusBeside(id, above: above) ? KeyEventResult.handled : KeyEventResult.ignored;
+  }
+
+  void _copySpan() => unawaited(Clipboard.setData(ClipboardData(text: note.copySpan())));
+
+  static final Set<LogicalKeyboardKey> _moves = <LogicalKeyboardKey>{
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.home,
+    LogicalKeyboardKey.end,
+  };
+
+  /// The arrows, Home and End while a selection reaches over lines, and where
+  /// Shift with one of them makes it do so.
+  KeyEventResult _moveKey(NoteLine line, LogicalKeyboardKey key) {
+    if (!_moves.contains(key)) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    final span = note.span.value;
+    if (!keys.isShiftPressed) {
+      if (span == null) return KeyEventResult.ignored;
+      final isLtr = _isLtr(note.line(span.extent.line));
+      note.clearSpan(
+        caretAtEnd:
+            key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.end ||
+            key == (isLtr ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft),
+      );
+      return KeyEventResult.handled;
+    }
+    final base = span?.base ?? (line: line.id, offset: line.controller.anchor);
+    final from = span?.extent ?? (line: line.id, offset: line.controller.caret ?? 0);
+    final to = _moved(from, key, byWord: keys.isControlPressed || keys.isAltPressed);
+    if (span == null && (to == null || to.line == line.id)) return KeyEventResult.ignored;
+    if (to != null) {
+      note
+        ..select(base, to)
+        ..finishSelecting();
+      final field = note.line(to.line).focus.context?.findAncestorStateOfType<EditableTextState>();
+      field?.bringIntoView(TextPosition(offset: to.offset + 1));
+    }
+    return KeyEventResult.handled;
+  }
+
+  static bool _isLtr(NoteLine line) =>
+      directionOfText(line.controller.styled.text) == TextDirection.ltr;
+
+  /// Where [key] leads from [from], or `null` at the ends of the note.
+  LinePlace? _moved(LinePlace from, LogicalKeyboardKey key, {required bool byWord}) {
+    final line = note.line(from.line);
+    final text = line.controller.styled.text;
+    final ids = note.lineIds;
+    final index = ids.indexOf(from.line);
+    LinePlace? at(int index, int Function(String text) offset) => index < 0 || index >= ids.length
+        ? null
+        : (line: ids[index], offset: offset(note.line(ids[index]).controller.styled.text));
+    if (key == LogicalKeyboardKey.home) return (line: from.line, offset: 0);
+    if (key == LogicalKeyboardKey.end) return (line: from.line, offset: text.length);
+    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.arrowDown) {
+      final isUp = key == LogicalKeyboardKey.arrowUp;
+      final render = line.render;
+      if (render != null) {
+        final caret = render.getLocalRectForCaret(TextPosition(offset: from.offset + 1));
+        final y = caret.center.dy + (isUp ? -1 : 1) * render.preferredLineHeight;
+        if (y > 0 && y < render.size.height) {
+          final to = render.getPositionForPoint(render.localToGlobal(Offset(caret.center.dx, y)));
+          return (line: from.line, offset: (to.offset - 1).clamp(0, text.length));
+        }
+        // On in the next line, below or above where it was.
+        final next = isUp ? index - 1 : index + 1;
+        final beside = next < 0 || next >= ids.length ? null : note.line(ids[next]).render;
+        if (beside != null) {
+          final x = beside.globalToLocal(render.localToGlobal(caret.center)).dx;
+          final to = beside.getPositionForPoint(
+            beside.localToGlobal(Offset(x, isUp ? beside.size.height - 2 : 2)),
+          );
+          return at(next, (text) => (to.offset - 1).clamp(0, text.length));
+        }
+      }
+      return isUp ? at(index - 1, (text) => text.length) : at(index + 1, (_) => 0);
+    }
+    final isOn = (key == LogicalKeyboardKey.arrowRight) == _isLtr(line);
+    if (isOn) {
+      if (from.offset >= text.length) return at(index + 1, (_) => 0);
+      final rest = text.substring(from.offset);
+      final step = byWord
+          ? RegExp(r'^\s*\S+').stringMatch(rest)?.length ?? rest.length
+          : rest.characters.first.length;
+      return (line: from.line, offset: from.offset + step);
+    }
+    if (from.offset <= 0) return at(index - 1, (text) => text.length);
+    final rest = text.substring(0, from.offset);
+    final step = byWord
+        ? RegExp(r'\S+\s*$').stringMatch(rest)?.length ?? rest.length
+        : rest.characters.last.length;
+    return (line: from.line, offset: from.offset - step);
   }
 
   /// Whether the caret is in the first or the last row of the text.
@@ -254,4 +402,23 @@ class NoteLineField extends StatelessWidget {
     final edge = topAt(above ? 0 : line.controller.text.length);
     return (caret - edge).abs() < render.preferredLineHeight / 2;
   }
+}
+
+/// Tells the fields when a selection over lines begins or ends, not how it
+/// grows.
+class _SpanFlag extends ChangeNotifier {
+  _SpanFlag(NoteEditorController note) : _had = note.span.value != null {
+    note.span.addListener(() {
+      final has = note.span.value != null;
+      if (has == _had) return;
+      _had = has;
+      notifyListeners();
+    });
+  }
+
+  static final Expando<_SpanFlag> _flags = Expando<_SpanFlag>();
+
+  static _SpanFlag of(NoteEditorController note) => _flags[note] ??= _SpanFlag(note);
+
+  bool _had;
 }

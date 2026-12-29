@@ -24,6 +24,7 @@ sealed class NoteBlock {
         width: json.integer('width'),
         height: json.integer('height'),
         caption: json.optString('caption') ?? '',
+        share: json.optNumber('share') ?? 1,
       ),
       'ink' => InkBlock(id, json.entries('drawing')),
       final type => throw ModelFormatException('${json.path}.type', 'unknown value "$type"'),
@@ -209,7 +210,15 @@ class ImageBlock extends NoteBlock {
     required this.width,
     required this.height,
     this.caption = '',
-  });
+    double share = 1,
+  }) : share = share < leastShare
+           ? leastShare
+           : share > 1
+           ? 1
+           : share;
+
+  /// A picture is never shown narrower than this part of the text.
+  static const double leastShare = 0.2;
 
   /// The key of the stored picture.
   final String imageId;
@@ -221,6 +230,12 @@ class ImageBlock extends NoteBlock {
   /// The picture's height in pixels.
   final int height;
 
+  /// The part of the width of the text it takes, from [leastShare] to 1.
+  final double share;
+
+  /// The width against the height.
+  double get aspectRatio => width > 0 && height > 0 ? width / height : 1;
+
   /// A line under the picture; empty when there is none.
   final String caption;
 
@@ -231,8 +246,24 @@ class ImageBlock extends NoteBlock {
   bool get isBlank => false;
 
   /// A copy with another caption.
-  ImageBlock withCaption(String caption) =>
-      ImageBlock(id, imageId: imageId, width: width, height: height, caption: caption);
+  ImageBlock withCaption(String caption) => ImageBlock(
+    id,
+    imageId: imageId,
+    width: width,
+    height: height,
+    caption: caption,
+    share: share,
+  );
+
+  /// A copy that takes another part of the width.
+  ImageBlock withShare(double share) => ImageBlock(
+    id,
+    imageId: imageId,
+    width: width,
+    height: height,
+    caption: caption,
+    share: share,
+  );
 
   @override
   JsonMap toJson() => <String, Object?>{
@@ -242,6 +273,7 @@ class ImageBlock extends NoteBlock {
     'width': width,
     'height': height,
     'caption': caption,
+    if (share != 1) 'share': share,
   };
 
   @override
@@ -251,10 +283,11 @@ class ImageBlock extends NoteBlock {
       other.imageId == imageId &&
       other.width == width &&
       other.height == height &&
-      other.caption == caption;
+      other.caption == caption &&
+      other.share == share;
 
   @override
-  int get hashCode => Object.hash(id, imageId, width, height, caption);
+  int get hashCode => Object.hash(id, imageId, width, height, caption, share);
 }
 
 /// A drawing. What is in [drawing] belongs to the ink engine: notes store it
@@ -279,24 +312,8 @@ class InkBlock extends NoteBlock {
 
   @override
   bool operator ==(Object other) =>
-      other is InkBlock && other.id == id && _sameJson(other.drawing, drawing);
+      other is InkBlock && other.id == id && sameJson(other.drawing, drawing);
 
   @override
   int get hashCode => Object.hash(id, drawing.length);
-
-  static bool _sameJson(Object? a, Object? b) {
-    if (identical(a, b)) return true;
-    if (a is Map && b is Map) {
-      return a.length == b.length &&
-          a.entries.every((e) => b.containsKey(e.key) && _sameJson(e.value, b[e.key]));
-    }
-    if (a is List && b is List) {
-      if (a.length != b.length) return false;
-      for (var i = 0; i < a.length; i++) {
-        if (!_sameJson(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    return a == b;
-  }
 }

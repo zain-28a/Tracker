@@ -6,6 +6,7 @@
 //
 // Query parameters: lang=en|ar, empty=1, heavy=1 for a page full of writing.
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:disciline/app/app.dart';
@@ -13,6 +14,7 @@ import 'package:disciline/app/app_scope.dart';
 import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
+import 'package:disciline/data/notes/note_image_store.dart';
 import 'package:disciline/data/notes/picture_store.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/notes/note.dart';
@@ -20,11 +22,13 @@ import 'package:disciline/domain/notes/note_block.dart';
 import 'package:disciline/domain/notes/note_document.dart';
 import 'package:disciline/domain/notes/note_page.dart';
 import 'package:disciline/domain/notes/styled_text.dart';
+import 'package:disciline/features/notes/logic/page_ink.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:disciline/ui/ink/ink.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../support/preview_clock.dart';
+import 'preview_picture.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +46,7 @@ Future<void> main() async {
     glassQuality: glassQuality,
     repositories: await SembastRepositories.inMemory(),
     notePictures: PictureStore.platform(),
+    noteImages: NoteImageStore.platform(),
   );
   await glassQuality.start();
   if (query['empty'] == null) {
@@ -232,5 +237,61 @@ Future<void> seedNotes(
       ),
     ),
   ], page: const NotePage(template: NoteTemplate.grid));
+  await app.noteImages.write('cells', base64Decode(previewPicture));
+  final word = next(), photo = next();
+  final marked = text(
+    t(
+      'Chloroplasts turn light into chemical energy. Most of them lie near the surface of the leaf.',
+      'تحوّل البلاستيدات الخضراء الضوء إلى طاقة كيميائية، ويقع معظمها قرب سطح الورقة.',
+    ),
+  );
+  List<InkPoint> oval(double x, double y, double rx, double ry) => <InkPoint>[
+    for (var i = 0; i <= 44; i++)
+      InkPoint(
+        x + (rx + i * 0.07) * math.cos(i * math.pi / 21 - 2),
+        y + (ry + i * 0.05) * math.sin(i * math.pi / 21 - 2),
+        pressure: 0.4 + 0.2 * math.sin(i / 5),
+      ),
+  ];
+  InkStroke pen(List<InkPoint> points, int color) =>
+      InkStroke(brush: InkBrush.pen, color: color, width: 2.6, points: points);
+  clock.base = now.subtract(const Duration(minutes: 20));
+  await app.notes.save(
+    app.notes
+        .draft(folderId: study.id)
+        .copyWith(
+          title: t('Chloroplasts', 'البلاستيدات الخضراء'),
+          document: NoteDocument(<NoteBlock>[
+            TextBlock(word, text: marked.text),
+            ImageBlock(photo, imageId: 'cells', width: 480, height: 300),
+            text(t('Draw one from the side', 'ارسم واحدة من الجانب'), style: TextBlockStyle.bullet),
+            text(t('Compare with a root cell', 'قارنها بخلية الجذر'), style: TextBlockStyle.bullet),
+            text(''),
+          ]),
+          inkOver: PageInkForm(
+            strokes: <String, List<InkStroke>>{
+              word: <InkStroke>[
+                pen(arabic ? oval(298, 14, 74, 14) : oval(66, 14, 54, 14), 0xFFFF6B6B),
+                InkStroke(
+                  brush: InkBrush.highlighter,
+                  color: 0xFFFFD60A,
+                  width: 16,
+                  points: <InkPoint>[
+                    for (var i = 0; i <= 10; i++) InkPoint((arabic ? 200 : 40) + i * 14.0, 41),
+                  ],
+                ),
+              ],
+              photo: <InkStroke>[
+                pen(oval(200, 128, 66, 66), 0xFFFFFFFF),
+                pen(const <InkPoint>[
+                  InkPoint(262, 100),
+                  InkPoint(290, 66),
+                  InkPoint(330, 40),
+                ], 0xFFFFFFFF),
+              ],
+            },
+          ).toJson(),
+        ),
+  );
   clock.base = now;
 }

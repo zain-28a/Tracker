@@ -77,7 +77,7 @@ void main() {
       expect((await other.services.weekReviews.of(dec(2)))!.reflection, 'كلمات');
       expect(await other.repositories.weekReviews.watchDeleted().first, hasLength(1));
       final older = text
-          .replaceFirst('"schemaVersion": 3', '"schemaVersion": 2')
+          .replaceFirst('"schemaVersion": 4', '"schemaVersion": 2')
           .replaceFirst('"weekReviews"', '"unknown"');
       expect(ExportCodec.decode(older).weekReviews, isEmpty);
     });
