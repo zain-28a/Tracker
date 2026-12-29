@@ -376,6 +376,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
         IconCircleButton(icon: icon, semanticLabel: label, onPressed: onPressed);
     Widget sign(IconData icon) => Icon(icon, size: 18, color: AppColors.ink);
     return GlassTopBar(
+      density: _note.page.isLight ? 0.72 : 0,
       contentUnderneath: contentUnderneath,
       leading: Transform.translate(
         offset: const Offset(-AppSpacing.sm, 0),

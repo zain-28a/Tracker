@@ -47,7 +47,7 @@ class NotePreview extends StatelessWidget {
               // Letters on a picture of a page do not follow the text size.
               child: MediaQuery.withNoTextScaling(
                 child: CustomPaint(
-                  painter: SheetPainter(note.page),
+                  painter: SheetPainter(note.page, isLying: true),
                   child: ClipRect(
                     child: OverflowBox(
                       alignment: Alignment.topLeft,
@@ -92,7 +92,12 @@ class NotePreview extends StatelessWidget {
               block: block,
               step: step,
               look: look,
-              child: _text(block.text, _styleOf(block.style, look, step), look),
+              child: _text(
+                block.text,
+                _styleOf(block.style, look, step),
+                look,
+                isMarked: block.isListItem,
+              ),
             ),
           );
           filled += 24 * (1 + block.text.length ~/ 40);
@@ -114,6 +119,7 @@ class NotePreview extends StatelessWidget {
                     step,
                   ).copyWith(color: item.isDone ? look.soft : null),
                   look,
+                  isMarked: true,
                 ),
               ),
             );
@@ -137,10 +143,16 @@ class NotePreview extends StatelessWidget {
   static TextStyle _styleOf(TextBlockStyle style, PaperLook look, double? step) =>
       PaperLook.onLines(look.text(style), step);
 
-  static Widget _text(StyledText text, TextStyle style, PaperLook look, {int maxLines = 12}) {
+  static Widget _text(
+    StyledText text,
+    TextStyle style,
+    PaperLook look, {
+    int maxLines = 12,
+    bool isMarked = false,
+  }) {
     final direction = directionOfText(text.text);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _margin),
+      padding: EdgeInsetsDirectional.only(start: isMarked ? 10 : _margin, end: _margin),
       child: Text.rich(
         TextSpan(children: look.spansOf(text, style)),
         style: style,

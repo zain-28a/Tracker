@@ -22,7 +22,17 @@ const List<Shadow> glassTextShadows = <Shadow>[
 /// padding.
 class GlassTopBar extends StatelessWidget {
   /// Creates the bar.
-  const GlassTopBar({super.key, this.leading, this.trailing, this.contentUnderneath = true});
+  const GlassTopBar({
+    super.key,
+    this.leading,
+    this.trailing,
+    this.contentUnderneath = true,
+    this.density = 0,
+  });
+
+  /// From 0, clear glass, to 1, none of what is behind it. For a bar over a
+  /// white page, where clear glass turns to grey.
+  final double density;
 
   /// The wordmark or a title, at the left.
   final Widget? leading;
@@ -50,7 +60,7 @@ class GlassTopBar extends StatelessWidget {
     return GeometryLtr(
       child: GlassSurface(
         shape: shape,
-        material: GlassMaterial.topBar,
+        material: GlassMaterial.topBar.solidified(density),
         contentUnderneath: contentUnderneath,
         interactive: true,
         child: SizedBox(

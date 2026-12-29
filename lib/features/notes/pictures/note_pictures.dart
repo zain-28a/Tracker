@@ -60,12 +60,10 @@ class NotePictures {
     final key = _keyOf(blockId, tone), stamp = InkRaster.stampOf(drawing, tone);
     if (_heldAs(key, stamp) case final image?) return image;
     final job = '$key $stamp';
-    await (_coming[job] ??= _bring(
-      key,
-      stamp,
-      drawing,
-      tone,
-    ).whenComplete(() => _coming.remove(job)));
+    // A block body: what `remove` returns is the very future this waits for.
+    await (_coming[job] ??= _bring(key, stamp, drawing, tone).whenComplete(() {
+      _coming.remove(job);
+    }));
     return _heldAs(key, stamp);
   }
 
@@ -98,7 +96,8 @@ class NotePictures {
   // One drawing at a time: several at once would only share the same thread.
   Future<void> _line = Future<void>.value();
 
-  Future<void> _queued(Future<void> Function() job) => _line = _line.then((_) => job());
+  Future<void> _queued(Future<void> Function() job) =>
+      _line = _line.then((_) => job(), onError: (Object _) => job());
 
   Future<void> _make(String key, String stamp, JsonMap drawing, InkTone tone) async {
     final InkDocument document;
