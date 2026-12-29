@@ -4,6 +4,7 @@ import 'package:disciline/domain/export/export_bundle.dart';
 import 'package:disciline/domain/export/export_codec.dart';
 import 'package:disciline/domain/export/import_merge.dart';
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/domain_fixtures.dart';
@@ -32,18 +33,38 @@ void main() {
       skipOn(tracker, dec(2)),
       minutesOn(tracker, dec(3), 5).copyWith(deletedAt: fixtureInstant),
     ],
-    timer: TimerState.start(
-      id: 'timer',
-      trackerId: 't',
-      fieldId: 'f',
-      now: DateTime.utc(2026, 12, 28, 15),
-      logicalDay: const LogicalDay(),
-    ),
+    timers: <TimerState>[
+      for (final id in <String>['t', 'u'])
+        TimerState.start(
+          id: 'timer $id',
+          trackerId: id,
+          fieldId: 'f',
+          now: DateTime.utc(2026, 12, 28, 15),
+          logicalDay: const LogicalDay(),
+        ),
+    ],
+    taskTimers: <TaskTimer>[
+      TaskTimer.start(
+        id: 'k',
+        taskId: 'task',
+        now: DateTime.utc(2026, 12, 28, 15),
+        logicalDay: const LogicalDay(),
+      ),
+    ],
     settings: const <String, Object?>{'dayStartHour': 4, 'languageCode': null},
   );
 
   test('export then import gives back an equal bundle', () {
     expect(ExportCodec.decode(ExportCodec.encode(bundle)), bundle);
+  });
+
+  test('the only timers of a version 2 file are read into the lists', () {
+    final json = ExportCodec.toJson(bundle)..['schemaVersion'] = 2;
+    json['timer'] = (json.remove('timers')! as List<Object?>).first;
+    json['taskTimer'] = (json.remove('taskTimers')! as List<Object?>).first;
+    final read = ExportCodec.decode(jsonEncode(json));
+    expect(read.timers, <TimerState>[bundle.timers.first]);
+    expect(read.taskTimers, bundle.taskTimers);
   });
 
   test('an empty bundle round-trips', () {

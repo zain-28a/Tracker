@@ -98,5 +98,10 @@
   "@todayOneAdded": {
     "description": "Undo toast after a quick +1.",
     "placeholders": {"name": {"type": "String"}}
+  },
+  "todayTimerPlace": "{place} of {count}",
+  "@todayTimerPlace": {
+    "description": "Which of the live timers is in front.",
+    "placeholders": {"place": {"type": "int"}, "count": {"type": "int"}}
   }
 }

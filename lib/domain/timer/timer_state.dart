@@ -4,8 +4,9 @@ import '../models/field.dart';
 import '../models/field_value.dart';
 import '../models/json.dart';
 import '../models/stored_record.dart';
+import '../models/tracker.dart';
 
-/// The one live timer: a stored start timestamp, not a counting process.
+/// The live timer of a tracker: a stored start timestamp, not a counting process.
 ///
 /// Nothing ticks while the app is closed. The elapsed time is worked out
 /// from the stored instants and the clock whenever it is asked for, which is
@@ -113,6 +114,11 @@ class TimerState implements StoredRecord {
 
   /// Whether the timer is paused.
   bool get isPaused => !isRunning;
+
+  /// Whether the timer can fill [tracker], its own: it is in use and still has
+  /// the field.
+  bool canGoOnIn(Tracker tracker) =>
+      !tracker.isDeleted && !tracker.isArchived && (tracker.field(fieldId)?.type.isTimed ?? false);
 
   /// The time counted up to [now]. If the device clock was set back past
   /// the start of the current run, that run counts as zero, never negative.

@@ -41,7 +41,7 @@ class SidebarItem {
 }
 
 /// The laptop's navigation, at the left in both languages: the name of the
-/// app, the add button, the places, the live timer and the settings.
+/// app, the add button, the places, the live timers and the settings.
 class ShellSidebar extends StatelessWidget {
   /// Creates the sidebar.
   const ShellSidebar({
@@ -49,7 +49,7 @@ class ShellSidebar extends StatelessWidget {
     required this.items,
     required this.footer,
     required this.onAdd,
-    required this.timer,
+    required this.timers,
   });
 
   /// The places, top to bottom.
@@ -61,8 +61,8 @@ class ShellSidebar extends StatelessWidget {
   /// Opens the add sheet.
   final VoidCallback onAdd;
 
-  /// The live timer, shown above [footer] while there is one.
-  final ValueListenable<LiveTimer?> timer;
+  /// The live timers, shown above [footer] while there are any.
+  final ValueListenable<List<LiveTimer>> timers;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -99,15 +99,8 @@ class ShellSidebar extends StatelessWidget {
                   for (final item in items) _Item(item),
                   const Spacer(),
                   const SizedBox(height: AppSpacing.lg),
-                  ValueListenableBuilder<LiveTimer?>(
-                    valueListenable: timer,
-                    builder: (context, timer, _) => timer == null
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: LiveTimerPill(timer: timer, showName: true),
-                          ),
-                  ),
+                  LiveTimerPill(timers: timers, showName: true),
+                  const SizedBox(height: AppSpacing.sm),
                   _Item(footer),
                 ],
               ),

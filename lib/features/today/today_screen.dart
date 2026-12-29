@@ -14,12 +14,8 @@ import '../../ui/controls/controls.dart';
 import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
-import '../entry/timer/timer_sheet.dart';
 import '../shell/shell_metrics.dart';
 import '../slots/notes_slot.dart';
-import '../tasks/timer/live_timer.dart';
-import '../tasks/timer/task_timer_flow.dart';
-import '../tasks/timer/task_timer_sheet.dart';
 import '../trackers/editor/editor_templates.dart';
 import '../trackers/editor/widgets/template_tiles.dart';
 import '../trackers/tracker_editor_screen.dart';
@@ -31,7 +27,7 @@ import 'widgets/appointments_section.dart';
 import 'widgets/board_entrance.dart';
 import 'widgets/plan_section.dart';
 import 'widgets/spring_reveal.dart';
-import 'widgets/timer_tile.dart';
+import 'widgets/timer_stack.dart';
 import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
 import 'widgets/welcome_tile.dart';
@@ -113,35 +109,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     _toast(host, message, await _actions.addOne(tracker));
   }
 
-  void _openTimer(LiveTimer timer) {
-    UndoToastHost.of(context).dismiss();
-    unawaited(timer is LiveTaskTimer ? showTaskTimerSheet(context) : showTimerSheet(context));
-  }
-
-  void _startTimer(Tracker tracker) {
-    // With another timer live, the start asks in a sheet first.
-    if (_live != null) UndoToastHost.of(context).dismiss();
-    unawaited(startTrackerTimer(context, trackerId: tracker.id));
-  }
-
-  void _setPaused(LiveTimer live, bool paused) {
-    if (live is LiveTaskTimer) {
-      final timer = _app.tasks.timers;
-      unawaited(paused ? timer.pause() : timer.resume());
-    } else {
-      final timer = _app.timerService;
-      unawaited(paused ? timer.pause() : timer.resume());
-    }
-  }
-
-  /// The one live timer, of a tracker or of a task.
-  LiveTimer? get _live => switch (_controller.snapshot) {
-    TodaySnapshot(timer: final timer?, timedTracker: final tracker?) => LiveTrackerTimer(
-      timer,
-      tracker,
-    ),
-    _ => _planning.taskTimer,
-  };
+  void _startTimer(Tracker tracker) => unawaited(startTrackerTimer(context, trackerId: tracker.id));
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -183,20 +151,8 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
               child: _entering(index, child),
             ),
     );
-    final live = _live;
-    final timer = part(
-      1,
-      live == null
-          ? null
-          : TimerTile(
-              timer: live,
-              onOpen: () => _openTimer(live),
-              onPausedChanged: (paused) => _setPaused(live, paused),
-              onFinish: () => unawaited(
-                live is LiveTaskTimer ? finishTaskTimer(context) : finishLiveTimer(context),
-              ),
-            ),
-    );
+    final live = _planning.timers.value;
+    final timer = part(1, live.isEmpty ? null : TimerStack(timers: live));
     final plan = part(2, _planning.hasPlan ? PlanSection(planning: _planning) : null);
     final hero = part(
       3,
@@ -210,7 +166,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     final note = part(5, notesSlot.today?.call(context));
 
     // Two columns only when there is something for both.
-    final hasLeft = _planning.hasPlan || _planning.appointments.isNotEmpty || live != null;
+    final hasLeft = _planning.hasPlan || _planning.appointments.isNotEmpty || live.isNotEmpty;
     if (wide && (hasLeft || snapshot.hasAdherence)) {
       Widget column(List<Widget> children) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),

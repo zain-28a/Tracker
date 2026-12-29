@@ -26,7 +26,7 @@ class UndoToastData {
 
   /// A message with nothing to take back: [closeLabel] only sends it away. It
   /// stays for less time.
-  UndoToastData.notice({required this.message, required String closeLabel})
+  const UndoToastData.notice({required this.message, required String closeLabel})
     : undoLabel = closeLabel,
       onUndo = _nothing,
       onExpired = null,

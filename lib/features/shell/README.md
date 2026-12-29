@@ -13,7 +13,7 @@
 - `widgets/shell_tab_pill.dart`: the lit mark of the open tab, fed by position and speed alone so that
   another one can take its place (owner decision 57).
 - `widgets/shell_sidebar.dart`: the laptop's navigation, from `ShellMetrics.sidebarFrom` up.
-- `widgets/live_timer_pill.dart`: the live timer in the top bar, on every tab but Today.
+- `widgets/live_timer_pill.dart`: the live timers in the top bar, on every tab but Today.
 - `widgets/add_button.dart`, `widgets/wordmark.dart`: what sits on the bars. The settings are not there
   (owner decision 53): the Library leads to them.
 - `l10n/`: strings, prefix `shell`.

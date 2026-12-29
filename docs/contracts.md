@@ -431,16 +431,20 @@ await app.trackerService.restore(id);                   // from "recently delete
 ### Timer
 
 ```dart
-app.repositories.timer.watch();                // Stream<TimerState?>, null = no timer
-state.elapsed(app.clock.now());                // recompute on each frame or second
-await app.timerService.start(tracker.id);      // fills tracker.timerField, or pass fieldId
-await app.timerService.pause();  await app.timerService.resume();
-final entry = await app.timerService.finish(); // logs it; null when there was no timer
-await app.timerService.discard();
+app.repositories.timers.watchAll();                 // Stream<List<TimerState>>, first started first
+app.repositories.timers.of(tracker.id);             // the one of a tracker, or null
+state.elapsed(app.clock.now());                     // recompute on each frame or second
+await app.timerService.start(tracker.id);           // fills tracker.timerField, or pass fieldId
+await app.timerService.pause(tracker.id);  await app.timerService.resume(tracker.id);
+final entry = await app.timerService.finish(tracker.id);   // logs it; null when it was not timed
+await app.timerService.discard(tracker.id);
 ```
 
-- Offer a timer only when `tracker.timerField != null`. `start` throws `TimerBusyException(live)`
-  when one is live, and `NoTimerFieldException`.
+- Any number of trackers and tasks are timed at once, at most one timer for each (owner decision 61).
+  Starting a tracker that is being timed resumes its timer. Shared time counts in full for each.
+- Offer a timer only when `tracker.timerField != null`; `start` throws `NoTimerFieldException`.
+- The only timer of older versions, under the key `live`, is read like the others and moves to the key
+  of its tracker or task when it is next saved.
 - A session belongs, whole, to the logical day it **started** in.
 - In a "once a day" tracker the session replaces the day's value. Tell the user first when the
   day already has one.
@@ -944,7 +948,7 @@ Future<void> showEntrySheet(BuildContext context,
 // add_sheet.dart
 Future<void> showAddSheet(BuildContext context);
 // timer/timer_sheet.dart
-Future<void> showTimerSheet(BuildContext context);       // the full timer view; nothing when none is live
+Future<void> showTimerSheet(BuildContext context, String trackerId);  // nothing when it is not timed
 ```
 
 - Each future completes when the **sheet** has closed, even if its content moved on (add, entry, timer)
@@ -961,34 +965,43 @@ Future<void> showTimerSheet(BuildContext context);       // the full timer view;
 ```dart
 Future<void> startTrackerTimer(BuildContext context, {required String trackerId, bool openView = false});
 // logs, plays timerStop, undo toast; opens the timer view instead when a value would be replaced
-Future<void> finishLiveTimer(BuildContext context, {bool warned = false});
-Future<void> discardLiveTimer(BuildContext context);     // undo toast
-class LiveTimerRow extends StatelessWidget {             // a GroupedRow with a RollingClock
-  const LiveTimerRow({required Tracker tracker, required TimerState state, required VoidCallback onPressed});
-}
+Future<void> finishLiveTimer(BuildContext context, String trackerId, {bool warned = false});
+Future<void> discardLiveTimer(BuildContext context, String trackerId);     // undo toast
 ```
 
-- `startTrackerTimer` is the "Start" quick action. It starts at once when nothing is in the way. When
-  another tracker is being timed, or a "once a day" tracker already has a value today, it asks in the
+- `startTrackerTimer` is the "Start" quick action. It starts at once, whatever else is live, and brings
+  the new timer to the front. When a "once a day" tracker already has a value today, it asks in the
   sheet first. When this tracker is already being timed, it opens the timer view.
 - `finishLiveTimer` never replaces the value of a "once a day" tracker unannounced. If the day already
   has one, it opens the timer view, which says what will be replaced above its "Hold to finish". Leave
   `warned` alone unless your own screen has just shown that warning.
 - They play their own feedback: give the control that calls them `feedback: null`.
 
+### Every live timer: `features/tasks/timer/`
+
+```dart
+LiveTimers(repositories)                 // live_timer.dart: ValueListenable<List<LiveTimer>>, newest first
+app.frontTimer                           // FrontTimer: the one in front, shared by every stack of them
+timer.open(context)  timer.setPaused(app, true)  timer.finish(context)      // live_timer_actions.dart
+LiveTimerRow(timer:, onPressed:)         // a GroupedRow with a RollingClock
+TimerStack(timers:)  LiveTimerPill(timers:)      // on Today; in the bar and the sidebar
+```
+
+Both stacks are a `CardDeck` (`ui/controls/card_deck.dart`): cards one over the other, turned by a swipe
+up or down that starts on them.
+
 ### `TimerController`: `timer/timer_controller.dart`
 
-For a screen that shows the live timer. Make one in `initState`, dispose it with the screen; every
+For a screen that shows the timer of one tracker in full. Make one in `initState`, dispose it with the screen; every
 controller follows the same stored timer.
 
 ```dart
 class TimerController extends ChangeNotifier {
-  TimerController(AppServices services);
+  TimerController(AppServices services, String trackerId);
   bool get isReady;              // false until the stored timer has been read
   bool get isLive, isRunning;    // running or paused; counting
   TimerState? get state;  Tracker? get tracker;   // both null when nothing is live
   Duration elapsed();            // from the stored start and the clock; zero when nothing is live
-  bool isTiming(String trackerId);
   FieldValue? get valueAtRisk;   // what finishing would replace ("once a day" trackers), else null
   Future<void> pause();  Future<void> resume();
   Future<TimerFinish?> finish(); // (entry, tracker, elapsed, undo); no toast, no feedback

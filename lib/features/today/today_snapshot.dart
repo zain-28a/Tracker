@@ -47,7 +47,7 @@ class TodayItem {
   /// The last entry of the day, or `null`.
   final Entry? latest;
 
-  /// The live timer, when it times this tracker.
+  /// The live timer of this tracker, if it is being timed.
   final TimerState? timer;
 
   /// Whether a yes/no tracker is done.
@@ -88,8 +88,6 @@ class TodaySnapshot {
     required this.hasTrackers,
     required this.week,
     required this.strip,
-    required this.timer,
-    required this.timedTracker,
   });
 
   /// Works out the screen for [date].
@@ -101,7 +99,7 @@ class TodaySnapshot {
     required LogicalDay day,
     required List<Tracker> trackers,
     required List<Entry> entries,
-    required TimerState? timer,
+    List<TimerState> timers = const <TimerState>[],
   }) {
     final byTracker = <String, List<Entry>>{};
     for (final entry in entries) {
@@ -115,29 +113,28 @@ class TodaySnapshot {
       for (final scorer in scorers)
         if (!scorer.tracker.isArchived) scorer,
     ];
-    Tracker? timed;
-    for (final scorer in active) {
-      if (scorer.tracker.id == timer?.trackerId) timed = scorer.tracker;
-    }
+    final live = <String, TimerState>{
+      for (final scorer in active)
+        for (final timer in timers)
+          if (timer.trackerId == scorer.tracker.id) timer.trackerId: timer,
+    };
     return TodaySnapshot._(
       date: date,
       hasTrackers: active.isNotEmpty,
       items: <TodayItem>[
         for (final scorer in active)
-          if (_belongs(scorer, date) || scorer.tracker.id == timed?.id)
+          if (_belongs(scorer, date) || live.containsKey(scorer.tracker.id))
             TodayItem(
               tracker: scorer.tracker,
               result: scorer.on(date),
               week: scorer.weekProgress(date),
               isSkipped: scorer.isSkipped(date),
               latest: scorer.entriesOn(date).lastOrNull,
-              timer: scorer.tracker.id == timed?.id ? timer : null,
+              timer: live[scorer.tracker.id],
             ),
       ],
       week: Adherence.series(scorers, date.addDays(1 - chartDays), date),
-      strip: _strip(day, date, trackers, byTracker, timed == null ? null : timer),
-      timer: timed == null ? null : timer,
-      timedTracker: timed,
+      strip: _strip(day, date, trackers, byTracker, live),
     );
   }
 
@@ -167,12 +164,6 @@ class TodaySnapshot {
   /// The bars of the day strip.
   final List<DayStripRange> strip;
 
-  /// The live timer, or `null`.
-  final TimerState? timer;
-
-  /// The tracker being timed, or `null`.
-  final Tracker? timedTracker;
-
   /// Today's overall adherence, 0 to 1, or `null` when nothing is scheduled.
   double? get adherence => week.last.value;
 
@@ -201,7 +192,7 @@ class TodaySnapshot {
     LogicalDate date,
     List<Tracker> trackers,
     Map<String, List<Entry>> entries,
-    TimerState? timer,
+    Map<String, TimerState> live,
   ) {
     final start = day.startOf(date);
     final end = day.endOf(date);
@@ -217,7 +208,7 @@ class TodaySnapshot {
                   color: Color(tracker.color),
                   label: tracker.name,
                 ),
-          if (timer != null && timer.trackerId == tracker.id)
+          if (live[tracker.id] case final timer?)
             DayStripRange(
               start: timer.startedAt,
               end: timer.pausedAt,
