@@ -465,6 +465,12 @@ abstract class AppLocalizations {
   /// **'Adherence, {range}: {percent}% overall.'**
   String analyticsOverallChart(String range, String percent);
 
+  /// Spoken summary of the day's line chart.
+  ///
+  /// In en, this message translates to:
+  /// **'How adherence moved on {date}, from {first}% to {last}%.'**
+  String analyticsDayChart(String date, String first, String last);
+
   /// Hero tile when nothing was scheduled.
   ///
   /// In en, this message translates to:

@@ -264,6 +264,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String analyticsDayChart(String date, String first, String last) {
+    return 'مسار الالتزام يوم $date، من $first% إلى $last%.';
+  }
+
+  @override
   String get analyticsNothingScheduled => 'لا أهداف مجدولة في هذه الفترة.';
 
   @override
