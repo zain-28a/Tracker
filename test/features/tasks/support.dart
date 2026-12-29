@@ -13,6 +13,24 @@ export '../../support/data_harness.dart';
 export '../../support/domain_fixtures.dart' show dec;
 export '../today/today_harness.dart';
 
+/// Runs [work] on the database and waits for it. What the test starts lives in
+/// real time and what the screen starts in the test's own time, and each may
+/// hold the lock the other waits for: both move until the work is done.
+Future<T> db<T>(WidgetTester tester, Future<T> Function() work) async {
+  var done = false;
+  late final Future<T> result;
+  await tester.runAsync(() async {
+    result = work();
+    result.whenComplete(() => done = true).ignore();
+  });
+  for (var i = 0; !done; i++) {
+    if (i == 1000) fail('The database did not answer.');
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1)));
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+  return result;
+}
+
 /// Stores a task planned for [day] December, changed by [edit].
 Future<Task> addTask(
   WidgetTester tester,
@@ -20,21 +38,21 @@ Future<Task> addTask(
   String title, {
   int? day,
   Task Function(Task task)? edit,
-}) async => (await tester.runAsync(() {
+}) => db(tester, () {
   final service = harness.services.tasks.tasks;
   final task = service
       .draft(title: title)
       .copyWith(workDate: day == null ? null : TaskDate(dec(day)));
   return service.save(edit == null ? task : edit(task));
-}))!;
+});
 
 /// The stored task named [title], deleted or not.
-Future<Task> readTask(WidgetTester tester, DataHarness harness, String title) async =>
-    (await tester.runAsync(
-      () async =>
-          (await harness.repositories.tasks.tasks.all(includeDeleted: true))
-              .lastWhere((task) => task.title == title),
-    ))!;
+Future<Task> readTask(WidgetTester tester, DataHarness harness, String title) => db(
+  tester,
+  () async =>
+      (await harness.repositories.tasks.tasks.all(includeDeleted: true))
+          .lastWhere((task) => task.title == title),
+);
 
 /// Taps what assistive technology calls [label] and settles.
 Future<void> tapLabel(WidgetTester tester, Pattern label) async {

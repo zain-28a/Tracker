@@ -13,16 +13,17 @@ void main() {
   final l10n = stringsOf('en');
 
   Future<List<TaskSession>> sessions(WidgetTester tester, DataHarness harness) async =>
-      (await tester.runAsync(harness.repositories.tasks.sessions.all))!;
+      (await db(tester, harness.repositories.tasks.sessions.all));
   Future<List<Entry>> entries(WidgetTester tester, DataHarness harness) async =>
-      (await tester.runAsync(harness.repositories.entries.all))!;
+      (await db(tester, harness.repositories.entries.all));
 
   testWidgets('time on a linked task reaches its tracker, and undo takes both back', (
     tester,
   ) async {
     final harness = await openHarness(tester, 'en');
     final study = await addNamed(tester, harness, 'Study', _time, mode: EntryMode.once);
-    await tester.runAsync(
+    await db(
+      tester,
       () => harness.services.entryService.log(
         trackerId: study.id,
         values: const <String, FieldValue>{'f': DurationValue(Duration(minutes: 10))},
@@ -68,15 +69,15 @@ void main() {
     expect(find.text(l10n.entryTimerBusyTitle), findsOneWidget);
     await tapText(tester, l10n.entryTimerFinishAndStart);
     expect((await sessions(tester, harness)).single.elapsed.inMinutes, 5);
-    expect(await tester.runAsync(harness.repositories.timer.get), isNotNull);
-    expect(await tester.runAsync(harness.repositories.tasks.timer.get), isNull);
+    expect(await db(tester, harness.repositories.timer.get), isNotNull);
+    expect(await db(tester, harness.repositories.tasks.timer.get), isNull);
 
     await tester.binding.handlePopRoute();
     await settle(tester);
     await tapLabel(tester, l10n.tasksStartTimer('Essay'));
     await tapText(tester, l10n.entryTimerDiscardAndStart);
-    expect(await tester.runAsync(harness.repositories.timer.get), isNull);
-    expect(await tester.runAsync(harness.repositories.tasks.timer.get), isNotNull);
+    expect(await db(tester, harness.repositories.timer.get), isNull);
+    expect(await db(tester, harness.repositories.tasks.timer.get), isNotNull);
     expect(await entries(tester, harness), isEmpty);
   });
 

@@ -17,7 +17,8 @@ Future<void> _add(
   String title,
   int hour, {
   Recurrence? rule,
-}) => tester.runAsync(
+}) => db(
+  tester,
   () => harness.services.appointments.create(
     AppointmentDetails(
       title: title,
@@ -30,12 +31,12 @@ Future<void> _add(
 
 /// The titles from the 10th to the 13th, as "10 Title".
 Future<List<String>> _days(WidgetTester tester, DataHarness harness) async =>
-    (await tester.runAsync(() async {
+    (await db(tester, () async {
       final agenda = await harness.services.appointments.watchAgenda().first;
       return <String>[
         for (final o in agenda.onDays(dec(10), dec(13))) '${o.start.day} ${o.details.title}',
       ];
-    }))!;
+    }));
 
 const Recurrence _daily = Recurrence(unit: RecurrenceUnit.day);
 
@@ -101,7 +102,7 @@ void main() {
     expect(find.text(l10n.planningScopeOne), findsNothing);
     await tapText(tester, l10n.planningScopeAll);
     expect(await _days(tester, harness), <String>['10 Walk']);
-    final series = (await tester.runAsync(harness.repositories.agenda.series.all))!.single;
+    final series = (await db(tester, harness.repositories.agenda.series.all)).single;
     expect(series.recurrence!.weekdays, <int>{DateTime.thursday});
   });
 

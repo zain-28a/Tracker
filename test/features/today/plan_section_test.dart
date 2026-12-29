@@ -21,7 +21,7 @@ void main() {
       await pumpScreen(tester, harness, const TodayScreen());
       expect(find.byType(PlanSection), findsNothing);
       final task = await addTask(tester, harness, 'Essay', day: 10);
-      await tester.runAsync(() => harness.services.tasks.timers.start(task.id));
+      await db(tester, () => harness.services.tasks.timers.start(task.id));
       await settle(tester);
       final tops = <double>[
         tester.getTopLeft(find.byType(TimerTile)).dy,
