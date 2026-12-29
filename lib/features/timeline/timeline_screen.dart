@@ -11,7 +11,9 @@ import '../../core/motion/spring_controller.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../ui/controls/controls.dart';
 import '../../ui/timeline/timeline.dart';
+import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
+import '../shell/shell_scope.dart';
 import 'timeline_actions.dart';
 import 'timeline_model.dart';
 import 'timeline_rows.dart';
@@ -177,8 +179,22 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
 
   static const double _controlWidth = 420;
 
+  /// Tapping the tab of the timeline leads back to now.
+  void _returnToNow() {
+    _list.currentState?.yieldLead();
+    _close();
+    _controller.goToNow();
+  }
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => ShellPlace(
+    name: ShellTab.timeline,
+    onBack: _hasChoice ? _close : null,
+    onReselect: _returnToNow,
+    child: _screen(),
+  );
+
+  Widget _screen() => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.biggest;
       final bars = ShellMetrics.scrollPadding(context, size.width);

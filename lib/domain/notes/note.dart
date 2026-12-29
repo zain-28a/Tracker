@@ -3,6 +3,7 @@ import '../models/json.dart';
 import '../models/stored_record.dart';
 import 'note_block.dart';
 import 'note_document.dart';
+import 'note_page.dart';
 import 'text_folding.dart';
 
 /// What a [NoteLink] points at.
@@ -91,6 +92,7 @@ class Note implements StoredRecord {
     required this.updatedAt,
     required this.editedAt,
     this.title = '',
+    this.page = const NotePage(),
     this.folderId,
     Iterable<String> tags = const <String>[],
     Iterable<NoteLink> links = const <NoteLink>[],
@@ -109,6 +111,7 @@ class Note implements StoredRecord {
       id: json.string('id'),
       title: json.optString('title') ?? '',
       document: NoteDocument(json.objects('blocks', NoteBlock.read)),
+      page: NotePage.read(value is Map ? value['page'] : null),
       folderId: json.optString('folderId'),
       tags: json.strings('tags'),
       links: json.objects('links', NoteLink.read),
@@ -130,6 +133,9 @@ class Note implements StoredRecord {
 
   /// The body.
   final NoteDocument document;
+
+  /// The look of its paper.
+  final NotePage page;
 
   /// The folder it is in, or `null`. The folder may have been deleted; the
   /// note then counts as being in none.
@@ -193,6 +199,7 @@ class Note implements StoredRecord {
   Note copyWith({
     String? title,
     NoteDocument? document,
+    NotePage? page,
     Object? folderId = unset,
     Iterable<String>? tags,
     Iterable<NoteLink>? links,
@@ -207,6 +214,7 @@ class Note implements StoredRecord {
     id: id,
     title: title ?? this.title,
     document: document ?? this.document,
+    page: page ?? this.page,
     folderId: identical(folderId, unset) ? this.folderId : folderId as String?,
     tags: tags ?? this.tags,
     links: links ?? this.links,
@@ -224,6 +232,7 @@ class Note implements StoredRecord {
     'id': id,
     'title': title,
     'blocks': document.toJson(),
+    if (page != const NotePage()) 'page': page.toJson(),
     'folderId': folderId,
     'tags': tags,
     'links': <JsonMap>[for (final link in links) link.toJson()],
@@ -242,6 +251,7 @@ class Note implements StoredRecord {
       other.id == id &&
       other.title == title &&
       other.document == document &&
+      other.page == page &&
       other.folderId == folderId &&
       sameItems(other.tags, tags) &&
       sameItems(other.links, links) &&

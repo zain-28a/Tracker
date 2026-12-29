@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/data/services/services.dart';
 import 'package:disciline/data/tasks/tasks_data.dart';
 import 'package:disciline/domain/agenda/agenda.dart';
@@ -12,8 +13,13 @@ import 'package:disciline/domain/agenda/series_editor.dart';
 import 'package:disciline/domain/agenda/wall_date_time.dart';
 import 'package:disciline/domain/export/export_codec.dart';
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/domain/notes/note.dart';
+import 'package:disciline/domain/notes/note_block.dart';
+import 'package:disciline/domain/notes/note_document.dart';
+import 'package:disciline/domain/notes/styled_text.dart';
 import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:disciline/features/settings/backup/import_preview.dart';
+import 'package:disciline/ui/ink/ink.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/data_harness.dart';
@@ -99,6 +105,43 @@ void main() {
 
     final again = await to.services.backupService.importJson(await export(from));
     expect(again.changedAnything, isFalse);
+  });
+
+  test('settings, reminders and drawings go through a file and back', () async {
+    final h = from;
+    final drawing = InkDocument(
+      pageHeight: 384,
+      strokes: <InkStroke>[
+        InkStroke(
+          brush: InkBrush.highlighter,
+          color: 0xFFFFD166,
+          width: 6,
+          points: <InkPoint>[const InkPoint(40.25, 100, pressure: 0.3), const InkPoint(360, 101.5)],
+        ),
+      ],
+    );
+    final task = await _addTask(h, 'Reminded', day: 11);
+    await h.services.tasks.tasks.save(task.copyWith(reminders: const <int>[0, 1440]));
+    final note = await h.services.notes.save(
+      h.services.notes
+          .draft(tags: const <String>['idea'], links: <NoteLink>[NoteLink.task(task.id)])
+          .copyWith(
+            title: 'رسم',
+            document: NoteDocument(<NoteBlock>[
+              TextBlock('a', text: StyledText('Words').toggle(TextMarkType.bold, 0, 3)),
+              InkBlock('b', drawing.toJson()),
+            ]),
+          ),
+    );
+    const settings = AppSettings(languageCode: 'ar', dayStartHour: 3);
+    final text = await h.services.backupService.exportJson(settings: settings.toMap());
+
+    final summary = await to.services.backupService.importJson(text);
+    expect(AppSettings.fromMap(summary.settings!), settings);
+    expect(await to.repositories.notes.get(note.id), note);
+    final ink = (await to.repositories.notes.get(note.id))!.document.blocks.last as InkBlock;
+    expect(InkDocument.fromJson(ink.drawing).strokes.single.points, hasLength(2));
+    expect((await to.repositories.tasks.tasks.get(task.id))!.reminders, <int>[0, 1440]);
   });
 
   test('the summary before an import tells what the import then does', () async {

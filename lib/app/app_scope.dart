@@ -9,6 +9,7 @@ import '../core/time/logical_day.dart';
 import '../data/agenda/appointment_service.dart';
 import '../data/notes/note_folder_service.dart';
 import '../data/notes/note_service.dart';
+import '../data/notes/picture_store.dart';
 import '../data/repositories.dart';
 import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
@@ -31,7 +32,8 @@ class AppServices {
     required this.repositories,
     this.ids = const UuidGenerator(),
     this.reminders = const NoReminders(),
-  });
+    PictureStore? notePictures,
+  }) : notePictures = notePictures ?? MemoryPictureStore();
 
   /// The source of "now". Never call `DateTime.now()` in app code.
   final Clock clock;
@@ -49,6 +51,9 @@ class AppServices {
   /// The persistent data. Screens read through it (streams) and write
   /// through the services below.
   final Repositories repositories;
+
+  /// Pictures of the drawings in notes, which can always be made again.
+  final PictureStore notePictures;
 
   /// Makes the ids of new records.
   final IdGenerator ids;

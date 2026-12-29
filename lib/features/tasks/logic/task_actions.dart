@@ -100,14 +100,13 @@ class TaskActions {
   /// Brings [task] back from the deleted ones.
   Future<void> restore(Task task) async {
     final (toasts, l10n, feedback) = _surroundings();
-    final service = _service;
-    await service.restore(<String>[task.id]);
+    final undo = await _service.restore(<String>[task.id]);
     feedback.play(FeedbackToken.success);
     toasts.show(
       UndoToastData(
         message: l10n.tasksRestoredToast(EntryText.isolate(task.title)),
         undoLabel: l10n.actionUndo,
-        onUndo: () => unawaited(service.delete(<String>[task.id], endSeries: true)),
+        onUndo: () => unawaited(undo.undo()),
       ),
     );
   }

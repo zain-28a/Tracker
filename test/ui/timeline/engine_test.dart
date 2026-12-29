@@ -219,6 +219,15 @@ void main() {
       expect(lanes.laneOf, {'once': 1, 'thrice': 3});
     });
 
+    test('with one lane two overdue tasks are one counted branch, not one hidden', () {
+      final lanes = assignBranchLanes(const [
+        BranchExtent(id: 'a', fromMs: 0, toMs: 10, postponements: 0, isOpen: true),
+        BranchExtent(id: 'b', fromMs: 5, toMs: 10, postponements: 0, isOpen: true),
+      ], maxLanes: 1);
+      expect(lanes.laneOf, isEmpty);
+      expect(lanes.folded, unorderedEquals(<String>['a', 'b']));
+    });
+
     test('a branch leaves and rejoins along the thread', () {
       for (final width in [1.0, 30.0, 200.0, 5000.0]) {
         final curve = BranchCurve(

@@ -101,12 +101,17 @@ class SembastAgendaRepository implements AgendaRepository {
   Future<void> saveTogether({
     Iterable<AppointmentSeries> series = const <AppointmentSeries>[],
     Iterable<AppointmentException> exceptions = const <AppointmentException>[],
+    Iterable<String> removed = const <String>[],
   }) => database.transaction((txn) async {
     for (final record in series) {
       await this.series.store.record(record.id).put(txn, record.toJson());
     }
     for (final record in exceptions) {
       await this.exceptions.store.record(record.id).put(txn, record.toJson());
+    }
+    for (final id in removed) {
+      await this.series.store.record(id).delete(txn);
+      await this.exceptions.store.record(id).delete(txn);
     }
   });
 

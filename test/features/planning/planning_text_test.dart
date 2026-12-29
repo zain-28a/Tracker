@@ -51,7 +51,7 @@ void main() {
     expect(rule(const Recurrence(unit: RecurrenceUnit.month, interval: 2)), 'Every 2 months');
     expect(
       rule(const Recurrence(unit: RecurrenceUnit.week, weekdays: <int>{2, 7}, count: 3)),
-      'Every week on Sunday and Tuesday, 3 times',
+      'Every week on Sunday and Tuesday, 3 times in all',
     );
     expect(
       rule(Recurrence(unit: RecurrenceUnit.day, interval: 3, until: dec(31))),
@@ -71,7 +71,12 @@ void main() {
         text.recurrence(Recurrence(unit: RecurrenceUnit.month, count: count));
     expect(
       <String>[times(1), times(2), times(5), times(12)],
-      <String>['كل شهر، مرة واحدة', 'كل شهر، مرتين', 'كل شهر، 5 مرات', 'كل شهر، 12 مرة'],
+      <String>[
+        'كل شهر، مرة واحدة فقط',
+        'كل شهر، مرتان في المجموع',
+        'كل شهر، 5 مرات في المجموع',
+        'كل شهر، 12 مرة في المجموع',
+      ],
     );
     expect(
       text.recurrence(const Recurrence(unit: RecurrenceUnit.week, weekdays: <int>{1, 3, 7})),
