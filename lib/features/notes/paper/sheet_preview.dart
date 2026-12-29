@@ -46,6 +46,9 @@ class _SheetPreviewState extends State<SheetPreview> {
   }
 
   Future<void> _load() async {
+    // Under an open page and in a tab out of sight it waits: the note being
+    // written is saved every moment. It is called again once in sight.
+    if (!TickerMode.valuesOf(context).enabled) return;
     final note = widget.note;
     final images = AppScope.of(context).noteImages, reading = readingDirectionOf(context);
     final layout = await (SheetPreview._layouts[note] ??= () async {
