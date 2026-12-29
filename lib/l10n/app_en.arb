@@ -967,10 +967,6 @@
   "settingsValueYes": "Yes",
   "settingsValueNo": "No",
   "settingsVersion": "Version",
-  "shellOpenSettings": "Open settings",
-  "@shellOpenSettings": {
-    "description": "What the round avatar button in the top bar does, for screen readers."
-  },
   "todayAdherence": "Today’s adherence",
   "@todayAdherence": {
     "description": "Caption above the overall percentage of the day."

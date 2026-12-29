@@ -6,7 +6,6 @@ import 'package:disciline/features/settings/settings_screen.dart';
 import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/shell/shell_metrics.dart';
 import 'package:disciline/features/shell/widgets/add_button.dart';
-import 'package:disciline/features/shell/widgets/avatar_button.dart';
 import 'package:disciline/features/shell/widgets/wordmark.dart';
 import 'package:disciline/features/today/today_screen.dart';
 import 'package:disciline/features/trackers/trackers_screen.dart';
@@ -38,7 +37,7 @@ void main() {
       expect(find.byType(AnalyticsScreen, skipOffstage: false), findsNothing);
       expect(playedBy(harness), <FeedbackToken>[FeedbackToken.selection]);
 
-      await tester.tap(find.byType(AvatarButton));
+      await tester.tap(_tab(l10n.tabSettings));
       await settle(tester);
       expect(find.byType(SettingsScreen), findsOneWidget);
     });
@@ -55,10 +54,9 @@ void main() {
       ];
       expect(xs, <double>[...xs]..sort());
       expect(xs[2], 195);
-      expect(
-        tester.getCenter(find.byType(Wordmark)).dx,
-        lessThan(tester.getCenter(find.byType(AvatarButton)).dx),
-      );
+      // The wordmark stands alone at the left; the settings are a tab.
+      expect(tester.getTopLeft(find.byType(Wordmark)).dx, lessThan(40));
+      expect(tester.widget<GlassTopBar>(find.byType(GlassTopBar)).trailing, isNull);
     });
   }
 

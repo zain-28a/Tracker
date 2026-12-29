@@ -19,7 +19,6 @@ import '../today/today_screen.dart';
 import '../trackers/trackers_screen.dart';
 import 'shell_metrics.dart';
 import 'widgets/add_button.dart';
-import 'widgets/avatar_button.dart';
 import 'widgets/shell_tab_bar.dart';
 import 'widgets/shell_tab_view.dart';
 import 'widgets/wordmark.dart';
@@ -169,7 +168,6 @@ class _AppShellState extends State<AppShell> {
                   builder: (context, beneath, _) => GlassTopBar(
                     contentUnderneath: beneath.top,
                     leading: const Wordmark(),
-                    trailing: AvatarButton(onPressed: () => _select(ShellTab.settings)),
                   ),
                 ),
               ),

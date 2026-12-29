@@ -1665,12 +1665,6 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get settingsVersion;
 
-  /// What the round avatar button in the top bar does, for screen readers.
-  ///
-  /// In en, this message translates to:
-  /// **'Open settings'**
-  String get shellOpenSettings;
-
   /// Caption above the overall percentage of the day.
   ///
   /// In en, this message translates to:

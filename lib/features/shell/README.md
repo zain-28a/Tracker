@@ -6,5 +6,5 @@
 - `shell_metrics.dart`: `ShellMetrics`, the padding and maximum width of a tab's content.
 - `widgets/shell_tab_view.dart`: tabs built on first visit, kept alive, changed along a shared axis.
 - `widgets/shell_tab_bar.dart`: the four labels and the travelling dot.
-- `widgets/add_button.dart`, `widgets/avatar_button.dart`, `widgets/wordmark.dart`: what sits on the bars.
-- `l10n/`: strings, prefix `shell`.
+- `widgets/add_button.dart`, `widgets/wordmark.dart`: what sits on the bars. The settings are a tab and
+  nothing else (owner decision 53).
