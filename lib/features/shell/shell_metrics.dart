@@ -35,6 +35,9 @@ abstract final class ShellMetrics {
   /// centred when the screen is wide. The scroll view itself stays as wide as
   /// the screen, so that the mouse wheel works anywhere on it.
   ///
+  /// What a screen hangs under the top bar itself is counted in; see
+  /// [ShellInset].
+  ///
   /// Beside the sidebar there are no bars, and the content only keeps clear of
   /// the edges.
   static EdgeInsets scrollPadding(BuildContext context, double width) {
@@ -43,7 +46,8 @@ abstract final class ShellMetrics {
     final bars = !(ShellScope.maybeOf(context)?.hasSidebar ?? false);
     return EdgeInsets.fromLTRB(
       math.max(safe.left, centred) + AppSpacing.screenMargin,
-      bars ? GlassTopBar.heightOf(context) + barGap : safe.top + AppSpacing.xl,
+      (bars ? GlassTopBar.heightOf(context) + barGap : safe.top + AppSpacing.xl) +
+          ShellInset.topOf(context),
       math.max(safe.right, centred) + AppSpacing.screenMargin,
       (bars
               ? bottomBarOffset(context) + GlassBottomBarShape.height + barGap

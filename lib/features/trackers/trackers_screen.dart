@@ -10,7 +10,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../ui/controls/controls.dart';
 import '../library/library_state.dart';
-import '../library/library_tabs.dart';
+import '../library/library_title.dart';
 import '../shell/shell_metrics.dart';
 import 'categories/category_sheets.dart';
 import 'library/library_actions.dart';
@@ -58,8 +58,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
               builder: (context, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const LibraryTabs(only: LibrarySection.trackers),
-                  const SizedBox(height: AppSpacing.sm),
+                  const LibraryTitle(LibrarySection.trackers),
                   _Header(actions: _actions, filter: _buildFilter(context)),
                   const SizedBox(height: AppSpacing.lg),
                   if (_controller.isReady) _buildLists(context, bars),

@@ -17,7 +17,7 @@ import '../../data/services/tracker_service.dart';
 import '../../domain/tasks/tasks.dart';
 import '../../ui/controls/controls.dart';
 import '../library/library_state.dart';
-import '../library/library_tabs.dart';
+import '../library/library_title.dart';
 import '../planning/planning_text.dart';
 import '../shell/shell_metrics.dart';
 import '../shell/shell_scope.dart';
@@ -109,8 +109,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const LibraryTabs(only: LibrarySection.tasks),
-                    const SizedBox(height: AppSpacing.sm),
+                    const LibraryTitle(LibrarySection.tasks),
                     _bar(context),
                     if (_controller.isReady) ...<Widget>[
                       _lists(context),
