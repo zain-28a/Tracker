@@ -1907,6 +1907,166 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timelineView => 'Timeline';
+
+  @override
+  String get timelineDay => 'Day';
+
+  @override
+  String get timelineWeek => 'Week';
+
+  @override
+  String get timelineMonth => 'Month';
+
+  @override
+  String get timelineYear => 'Year';
+
+  @override
+  String get timelineGoTo => 'Go to a date';
+
+  @override
+  String get timelineEmpty => 'Nothing here yet. Tap the line to add something at that moment.';
+
+  @override
+  String get timelineAnyTime => 'Any time';
+
+  @override
+  String get timelineRunning => 'The timer is running';
+
+  @override
+  String get timelinePaused => 'The timer is paused';
+
+  @override
+  String timelineSince(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String timelineOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      one: '1 overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineDue(String title) {
+    return 'Due: $title';
+  }
+
+  @override
+  String get timelineDueRow => 'Deadline';
+
+  @override
+  String timelineDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineDaysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineLeft(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String timelineLate(String duration) {
+    return '$duration late';
+  }
+
+  @override
+  String timelineSummary(String kind, String title, String when) {
+    return '$kind: $title, $when';
+  }
+
+  @override
+  String get timelineKindLogged => 'Logged';
+
+  @override
+  String get timelineKindTimer => 'Timer';
+
+  @override
+  String get timelineKindTask => 'Task';
+
+  @override
+  String get timelineKindDone => 'Finished task';
+
+  @override
+  String get timelineKindOverdue => 'Overdue task';
+
+  @override
+  String get timelineKindAppointment => 'Appointment';
+
+  @override
+  String get timelineAddAt => 'Add here';
+
+  @override
+  String get timelineAddTask => 'Task';
+
+  @override
+  String get timelineAddAppointment => 'Appointment';
+
+  @override
+  String get timelineStartTimer => 'Start timer';
+
+  @override
+  String get timelineOpenTimer => 'Open timer';
+
+  @override
+  String get timelineBringBack => 'Bring back to today';
+
+  @override
+  String get timelinePostpone => 'Postpone';
+
+  @override
+  String get timelineMore => 'More';
+
+  @override
+  String get timelineOpenTask => 'Open task';
+
+  @override
+  String timelineGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items at this moment',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEstimateToast(String title, String duration) {
+    return '$title: estimate $duration';
+  }
+
+  @override
+  String timelineLoggedToast(String title, String hours) {
+    return '$title: $hours';
+  }
+
+  @override
+  String get timelineChangeFailed => 'The change could not be saved.';
+
+  @override
   String get planTitle => 'Plan for today';
 
   @override

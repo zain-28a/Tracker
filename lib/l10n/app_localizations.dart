@@ -2973,6 +2973,234 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 task settled} other{{count} tasks settled}}'**
   String tasksTriagedToast(int count);
 
+  /// No description provided for @timelineView.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineView;
+
+  /// No description provided for @timelineDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get timelineDay;
+
+  /// No description provided for @timelineWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get timelineWeek;
+
+  /// No description provided for @timelineMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get timelineMonth;
+
+  /// No description provided for @timelineYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get timelineYear;
+
+  /// No description provided for @timelineGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a date'**
+  String get timelineGoTo;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Tap the line to add something at that moment.'**
+  String get timelineEmpty;
+
+  /// No description provided for @timelineAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get timelineAnyTime;
+
+  /// No description provided for @timelineRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer is running'**
+  String get timelineRunning;
+
+  /// No description provided for @timelinePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer is paused'**
+  String get timelinePaused;
+
+  /// No description provided for @timelineSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String timelineSince(String time);
+
+  /// Several overdue tasks drawn as one.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 overdue} other{{count} overdue}}'**
+  String timelineOverdue(int count);
+
+  /// No description provided for @timelineDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {title}'**
+  String timelineDue(String title);
+
+  /// No description provided for @timelineDueRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get timelineDueRow;
+
+  /// No description provided for @timelineDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String timelineDaysLeft(int count);
+
+  /// No description provided for @timelineDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day late} other{{count} days late}}'**
+  String timelineDaysLate(int count);
+
+  /// No description provided for @timelineLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} left'**
+  String timelineLeft(String duration);
+
+  /// No description provided for @timelineLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} late'**
+  String timelineLate(String duration);
+
+  /// One item, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {title}, {when}'**
+  String timelineSummary(String kind, String title, String when);
+
+  /// No description provided for @timelineKindLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get timelineKindLogged;
+
+  /// No description provided for @timelineKindTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get timelineKindTimer;
+
+  /// No description provided for @timelineKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get timelineKindTask;
+
+  /// No description provided for @timelineKindDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished task'**
+  String get timelineKindDone;
+
+  /// No description provided for @timelineKindOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue task'**
+  String get timelineKindOverdue;
+
+  /// No description provided for @timelineKindAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get timelineKindAppointment;
+
+  /// No description provided for @timelineAddAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add here'**
+  String get timelineAddAt;
+
+  /// No description provided for @timelineAddTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get timelineAddTask;
+
+  /// No description provided for @timelineAddAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get timelineAddAppointment;
+
+  /// No description provided for @timelineStartTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get timelineStartTimer;
+
+  /// No description provided for @timelineOpenTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open timer'**
+  String get timelineOpenTimer;
+
+  /// No description provided for @timelineBringBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back to today'**
+  String get timelineBringBack;
+
+  /// No description provided for @timelinePostpone.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone'**
+  String get timelinePostpone;
+
+  /// No description provided for @timelineMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get timelineMore;
+
+  /// No description provided for @timelineOpenTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Open task'**
+  String get timelineOpenTask;
+
+  /// No description provided for @timelineGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items at this moment}}'**
+  String timelineGroup(int count);
+
+  /// No description provided for @timelineEstimateToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: estimate {duration}'**
+  String timelineEstimateToast(String title, String duration);
+
+  /// No description provided for @timelineLoggedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {hours}'**
+  String timelineLoggedToast(String title, String hours);
+
+  /// No description provided for @timelineChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved.'**
+  String get timelineChangeFailed;
+
   /// No description provided for @planTitle.
   ///
   /// In en, this message translates to:
