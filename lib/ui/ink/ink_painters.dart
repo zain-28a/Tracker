@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -225,7 +226,7 @@ class InkLivePainter extends CustomPainter {
       lift.paint(canvas, tone);
       canvas.restore();
     }
-    if (live.loop != null || live.frame != null) _paintLasso(canvas, offset, scale);
+    if (live.loop != null || live.frame != null) _paintLasso(canvas, offset, scale, size.width);
     final eraser = live.eraser;
     if (eraser != null) {
       final center = eraser.center * scale + offset;
@@ -244,7 +245,7 @@ class InkLivePainter extends CustomPainter {
     }
   }
 
-  void _paintLasso(Canvas canvas, Offset offset, double scale) {
+  void _paintLasso(Canvas canvas, Offset offset, double scale, double width) {
     final color = tone == InkTone.dark ? AppColors.ink : const Color(0xFF17171A);
     Offset toView(Offset at) => at * scale + offset;
     final line = Paint()
@@ -259,10 +260,17 @@ class InkLivePainter extends CustomPainter {
         ..drawPath(_dashed(path, 5, 5), line);
     }
     if (live.frame case final frame?) {
-      final box = Rect.fromPoints(
+      final around = Rect.fromPoints(
         toView(frame.topLeft),
         toView(frame.bottomRight),
       ).inflate(framePadding);
+      // At the edge of the sheet the grips stay whole.
+      final box = Rect.fromLTRB(
+        math.max(around.left, 7),
+        around.top,
+        math.min(around.right, width - 7),
+        around.bottom,
+      );
       canvas.drawPath(
         _dashed(Path()..addRRect(RRect.fromRectAndRadius(box, const Radius.circular(8))), 5, 4),
         line..color = color.withValues(alpha: 0.6),

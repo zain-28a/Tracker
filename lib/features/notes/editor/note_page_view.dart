@@ -9,9 +9,6 @@ import 'package:flutter/widgets.dart';
 import '../../../app/app_scope.dart';
 import '../../../core/feedback/feedback_service.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/motion/app_curves.dart';
-import '../../../core/motion/app_springs.dart';
-import '../../../core/motion/motion_policy.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../../domain/notes/note.dart';
@@ -275,35 +272,9 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     FocusManager.instance.primaryFocus?.unfocus();
     final sheet = math.min(sheetWidth, _maxFixedSheet);
     final units = MediaQuery.sizeOf(context).height * PaperLook.sheetUnits / sheet;
-    // Room for most of a screen below what is there, and the bars.
+    // The pen writes on whatever is in view, so nothing scrolls; below it all
+    // there is paper for most of a screen.
     _note.startDrawing(room: math.max(InkPad.leastHeight, units * 0.9));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showDrawing());
-  }
-
-  /// Scrolls until there is paper to draw on in the upper half of the screen.
-  void _showDrawing() {
-    if (!mounted || !_scroll.hasClients) return;
-    final block = _note.document.blocks.last;
-    if (block is! InkBlock) return;
-    final position = _scroll.position;
-    final inked = _note.pad(block).ink?.document.value.strokes.isNotEmpty ?? false;
-    // A drawing with something in it is where the user was looking already.
-    if (inked && position.pixels > 0) return;
-    final height = _note.pad(block).size.height * _layoutWidth / PaperLook.sheetUnits;
-    final foot = (MediaQuery.viewPaddingOf(context).bottom + 150) / _scale;
-    final startsAt = position.maxScrollExtent + position.viewportDimension - foot - height;
-    final target = (startsAt - position.viewportDimension * 0.35).clamp(
-      0.0,
-      position.maxScrollExtent,
-    );
-    if (inked || target <= position.pixels) return;
-    if (MotionPolicy.of(context).allowsSpatial) {
-      unawaited(
-        _scroll.animateTo(target, duration: AppDurations.medium, curve: AppCurves.standard),
-      );
-    } else {
-      _scroll.jumpTo(target);
-    }
   }
 
   void _type() {

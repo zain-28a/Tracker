@@ -83,11 +83,13 @@ class SheetLayout {
   double get height => parts.isEmpty ? 0 : parts.last.bottom;
 
   /// Lays out [note]. [reading] is the direction of lines without letters.
-  /// The work is done in steps that let frames through.
+  /// What begins below [most] units is left out. The work is done in steps that
+  /// let frames through.
   static Future<SheetLayout> of(
     Note note, {
     required TextDirection reading,
     required NoteImageStore images,
+    double most = double.infinity,
   }) async {
     final look = PaperLook.of(note.page), step = PaperLook.stepOf(note.page.template);
     var over = const PageInkForm();
@@ -107,6 +109,7 @@ class SheetLayout {
       words('title', StyledText(note.title), look.title, null, null);
     }
     for (final block in _withoutBlankEnd(note.document)) {
+      if (top() > most) break;
       switch (block) {
         case TextBlock():
           words(block.id, block.text, look.text(block.style), block.style, switch (block.style) {
@@ -148,7 +151,10 @@ class SheetLayout {
     }
     final tops = <String, double>{for (final part in parts) part.id: part.top};
     for (final MapEntry(key: id, value: strokes) in over.strokes.entries) {
-      ink.addAll(strokes.map((stroke) => (stroke, tops[id] ?? 0)));
+      // What stands on lines that were left out is left out too.
+      if (tops[id] ?? (most.isFinite ? null : 0.0) case final double top) {
+        ink.addAll(strokes.map((stroke) => (stroke, top)));
+      }
     }
     return SheetLayout._(note, look, parts, await _outlined(ink, look.tone));
   }
@@ -433,12 +439,13 @@ class SheetPicture extends SheetPart {
   @override
   late final double height;
 
-  /// Reads the file for painting; without this the picture stays out.
-  Future<void> decode() async {
+  /// Reads the file for painting, [width] pixels wide if it is given; without
+  /// this the picture stays out.
+  Future<void> decode({int? width}) async {
     final bytes = this.bytes;
     if (bytes == null || _image != null) return;
     try {
-      final codec = await ui.instantiateImageCodec(bytes);
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: width);
       _image = (await codec.getNextFrame()).image;
       codec.dispose();
     } on Object {

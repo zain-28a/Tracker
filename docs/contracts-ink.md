@@ -43,7 +43,7 @@ class InkController extends ChangeNotifier {   // owned and disposed by the scre
   bool get isInteracting;                      // pen or eraser is down
   void load(InkDocument document);             // forgets the history
 
-  InkTool tool;                                // pen (default), highlighter, eraser
+  InkTool tool;                                // pen (default), highlighter, eraser, lasso
   int penColor; double penWidth;               // white by default
   int highlighterColor; double highlighterWidth;
   InkEraserMode eraserMode; double eraserWidth;   // partial (default) or stroke; screen pixels
@@ -81,6 +81,25 @@ abstract final class InkStyle {                // what a toolbar offers; the fir
   it the page's proportions; then one finger in pan mode scrolls the note, not the page.
 - Call `viewport.glideTo(1)` for a "show the whole page" button.
 - The canvas plays no feedback and handles no undo shortcut: the toolbar and the screen do.
+
+## Choosing strokes
+
+```dart
+ink.tool = InkTool.lasso;                      // a loop chooses, a tap takes the stroke under it
+bool hasSelection; Rect? selection; List<InkStroke> selectedStrokes;
+void recolorSelection(int color); void deleteSelection(); void clearSelection(); void selectAll();
+void paste(List<InkStroke> strokes, Offset at);   // chosen afterwards
+```
+
+Drawing the frame moves what is chosen, a corner resizes it, line widths and all, within the page. Each
+is one step to undo. While it is in the hand, `document` still holds the strokes at their old places.
+
+## A sheet over something else
+
+`InkController.over(document:, place:)` with `InkCanvas.over(controller:, moves:, skips:)` lies over content
+that scrolls and changes and lets through what it has no use for. `place` tells where the sheet is; strokes
+have an `anchor`, set through `anchoring`, and follow it through `arranging` and `placing`. See
+`contracts-notes-screens.md`.
 
 ## What the pointers do
 

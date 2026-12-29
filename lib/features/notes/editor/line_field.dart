@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart'
     show
-        AdaptiveTextSelectionToolbar,
         InputBorder,
         InputDecoration,
         Material,
@@ -28,6 +27,7 @@ import '../paper/line_mark.dart';
 import '../paper/paper_look.dart';
 import '../paper/sheet_layout.dart';
 import '../paper/sheet_paint.dart';
+import 'text_bar.dart';
 
 /// One line of an open note: its mark and its text, which can be typed in.
 /// Each line runs in the direction of its own words.
@@ -234,7 +234,7 @@ class NoteLineField extends StatelessWidget {
         if (item.type != ContextMenuButtonType.selectAll) item,
     ];
     if (note.lineIds.length < 3) {
-      return AdaptiveTextSelectionToolbar.editableText(editableTextState: field);
+      return NoteTextBar(anchors: field.contextMenuAnchors, items: field.contextMenuButtonItems);
     }
     final at = items.lastIndexWhere(
       (item) => const <ContextMenuButtonType>{
@@ -247,10 +247,7 @@ class NoteLineField extends StatelessWidget {
       at + 1,
       ContextMenuButtonItem(type: ContextMenuButtonType.selectAll, onPressed: all),
     );
-    return AdaptiveTextSelectionToolbar.buttonItems(
-      anchors: field.contextMenuAnchors,
-      buttonItems: items,
-    );
+    return NoteTextBar(anchors: field.contextMenuAnchors, items: items);
   }
 
   /// The keys that lead out of a line or act on the whole note. All others are
