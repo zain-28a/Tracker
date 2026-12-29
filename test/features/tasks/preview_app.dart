@@ -5,7 +5,8 @@
 //     --output /tmp/disciline-web-tasks
 //
 // Query parameters: lang=en|ar, empty=1, timer=1 for a running task timer,
-// timeline=1 for a stand-in Timeline tab.
+// timeline=1 for a stand-in Timeline tab, reminders=1 (or off, for a device that
+// refuses) for the choice of reminders, which the web itself does not have.
 
 import 'package:disciline/app/app.dart';
 import 'package:disciline/app/app_scope.dart';
@@ -20,10 +21,13 @@ import 'package:disciline/domain/agenda/appointment_time.dart';
 import 'package:disciline/domain/agenda/wall_date_time.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/domain/tasks/tasks.dart';
+import 'package:disciline/features/reminders/reminder_gateway.dart';
 import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/slots/timeline_slot.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:flutter/widgets.dart';
+
+import '../../support/fake_reminders.dart';
 
 /// A clock that starts on a chosen afternoon and really runs.
 class _PreviewClock implements Clock {
@@ -51,6 +55,10 @@ Future<void> main() async {
     settings: settings,
     glassQuality: glassQuality,
     repositories: await SembastRepositories.inMemory(),
+    reminders: switch (query['reminders']) {
+      null => const NoReminders(),
+      final answer => FakeReminders(grants: answer != 'off'),
+    },
   );
   await glassQuality.start();
   if (query['empty'] == null) {

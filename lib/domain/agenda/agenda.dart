@@ -1,6 +1,7 @@
 import '../../core/time/logical_day.dart';
 import '../models/json.dart';
 import '../models/stored_record.dart';
+import '../reminders/reminder_times.dart';
 import 'appointment.dart';
 import 'appointment_time.dart';
 import 'occurrence.dart';
@@ -37,11 +38,11 @@ class AgendaSnapshot {
 class Agenda {
   /// Creates the agenda. [allDayReminderMinute] is the time of day, in
   /// minutes after midnight, that reminders of whole-day appointments count
-  /// back from: 09:00, so that "on the day" does not ring at night.
+  /// back from.
   Agenda(
     AgendaSnapshot snapshot, {
     this.logicalDay = const LogicalDay(),
-    this.allDayReminderMinute = 9 * 60,
+    this.allDayReminderMinute = ReminderTimes.wholeDayMinute,
   }) : _series = <AppointmentSeries>[
          for (final series in snapshot.series)
            if (!series.isDeleted) series,
@@ -144,15 +145,7 @@ class Agenda {
       TimedSpan(:final start) => (start.date, start.minute),
       AllDaySpan(:final firstDate) => (firstDate, allDayReminderMinute),
     };
-    final days = minutesBefore ~/ Duration.minutesPerDay;
-    final rest = Duration(minutes: minutesBefore % Duration.minutesPerDay);
-    return DateTime(
-      date.year,
-      date.month,
-      date.day - days,
-      minute ~/ 60,
-      minute % 60,
-    ).subtract(rest);
+    return ReminderTimes.instant(date, minute, minutesBefore);
   }
 
   Iterable<AppointmentOccurrence> _expand(

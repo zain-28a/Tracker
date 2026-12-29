@@ -7,6 +7,7 @@ import '../core/settings/app_settings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_metrics.dart';
 import '../core/theme/app_theme.dart';
+import '../features/reminders/reminder_opener.dart';
 import '../features/shell/app_shell.dart';
 import '../ui/controls/undo_toast.dart';
 import '../ui/depth/floating_surface.dart';
@@ -78,7 +79,7 @@ class DiscilineApp extends StatelessWidget {
               if (services.glassQuality case final GlassQualityController glass)
                 glass.navigatorObserver,
             ],
-            home: home ?? const AppShell(),
+            home: ReminderOpener(child: home ?? const AppShell()),
           );
         },
       ),

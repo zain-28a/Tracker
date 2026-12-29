@@ -1059,6 +1059,80 @@
     }
   },
   "quickAddDetails": "More details",
+  "remindersTitle": "Reminder",
+  "remindersNone": "None",
+  "remindersAtTheTime": "At the time",
+  "remindersMinutesBefore": "{count, plural, =1{1 minute before} other{{count} minutes before}}",
+  "@remindersMinutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersHoursBefore": "{count, plural, =1{1 hour before} other{{count} hours before}}",
+  "@remindersHoursBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersDaysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@remindersDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersBefore": "{duration} before",
+  "@remindersBefore": {
+    "description": "A length that is not whole hours, such as \"1 h 30 min before\".",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersOnTheDay": "On the day at {time}",
+  "@remindersOnTheDay": {
+    "description": "The reminder of something that takes a whole day.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersDaysBeforeAt": "{count, plural, =1{The day before at {time}} other{{count} days before at {time}}}",
+  "@remindersDaysBeforeAt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersOff": "Notifications are off in the device’s settings.",
+  "@remindersOff": {
+    "description": "Below the chosen reminders, when the device will not show them."
+  },
+  "remindersDeadline": "Deadline: {when}",
+  "@remindersDeadline": {
+    "description": "The second line of a notification about a task.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersChannel": "Reminders",
+  "@remindersChannel": {
+    "description": "The kind of notification, in the settings of the device."
+  },
+  "remindersChannelDescription": "The tasks and appointments you asked to be reminded of.",
   "backupTasks": "Tasks",
   "@backupTasks": {
     "description": "A kind of record in the import summary."

@@ -93,7 +93,7 @@ abstract final class TaskRecurrence {
   /// counts the dates that went by, the task it began with among them.
   ///
   /// The next task keeps the title, note, list, tags, priority, estimate,
-  /// tracker and rule. Its steps are unticked, and it has no postponements.
+  /// tracker, reminders and rule. Its steps are unticked, and it has no postponements.
   /// The time of day is the one of the series, whatever this occurrence was
   /// moved to; a deadline keeps its distance from the work date.
   static Task? next(
@@ -140,6 +140,7 @@ abstract final class TaskRecurrence {
         minutes: current.minutes,
         followsDeadline: current.followsDeadline,
       ),
+      reminders: task.reminders,
       trackerId: task.trackerId,
       createdAt: now,
       updatedAt: now,

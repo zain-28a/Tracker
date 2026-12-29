@@ -1037,6 +1037,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickAddDetails => 'More details';
 
   @override
+  String get remindersTitle => 'Reminder';
+
+  @override
+  String get remindersNone => 'None';
+
+  @override
+  String get remindersAtTheTime => 'At the time';
+
+  @override
+  String remindersMinutesBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes before',
+      one: '1 minute before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersHoursBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours before',
+      one: '1 hour before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersBefore(String duration) {
+    return '$duration before';
+  }
+
+  @override
+  String remindersOnTheDay(String time) {
+    return 'On the day at $time';
+  }
+
+  @override
+  String remindersDaysBeforeAt(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before at $time',
+      one: 'The day before at $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersOff => 'Notifications are off in the device’s settings.';
+
+  @override
+  String remindersDeadline(String when) {
+    return 'Deadline: $when';
+  }
+
+  @override
+  String get remindersChannel => 'Reminders';
+
+  @override
+  String get remindersChannelDescription =>
+      'The tasks and appointments you asked to be reminded of.';
+
+  @override
   String get backupTasks => 'Tasks';
 
   @override
