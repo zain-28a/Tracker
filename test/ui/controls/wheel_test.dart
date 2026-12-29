@@ -96,31 +96,35 @@ void main() {
     expect(feedback.played, isEmpty);
   });
 
-  testWidgets('duration keeps both wheels when they turn together', (tester) async {
-    await pumpControl(
-      tester,
-      Holder<Duration>(
-        initial: const Duration(hours: 1, minutes: 20),
-        builder: (value, set) => DurationInput(
-          value: value,
-          onChanged: set,
-          hourUnit: 'h',
-          minuteUnit: 'min',
-          hoursLabel: 'Hours',
-          minutesLabel: 'Minutes',
-          minuteStep: 5,
+  for (final (hour, minute) in <(String, String)>[('h', 'min'), ('س', 'د')]) {
+    testWidgets('duration in $hour keeps both wheels when they turn together', (tester) async {
+      await pumpControl(
+        tester,
+        Holder<Duration>(
+          initial: const Duration(hours: 1, minutes: 20),
+          builder: (value, set) => DurationInput(
+            value: value,
+            onChanged: set,
+            hourUnit: hour,
+            minuteUnit: minute,
+            hoursLabel: 'Hours',
+            minutesLabel: 'Minutes',
+            minuteStep: 5,
+          ),
         ),
-      ),
-      language: 'ar',
-    );
-    final wheels = find.byType(WheelPicker);
-    const down = Offset(0, WheelPicker.rowHeight);
-    expect(tester.getCenter(wheels.at(0)).dx, lessThan(tester.getCenter(wheels.at(1)).dx));
-    await tester.tapAt(tester.getCenter(wheels.at(0)) + down);
-    await tester.tapAt(tester.getCenter(wheels.at(1)) + down);
-    await tester.pumpAndSettle();
-    expect(held<Duration>(tester), const Duration(hours: 2, minutes: 25));
-  });
+        language: 'ar',
+      );
+      final wheels = find.byType(WheelPicker);
+      const down = Offset(0, WheelPicker.rowHeight);
+      // Hours come first in the direction of the units.
+      final hoursLead = tester.getCenter(wheels.at(0)).dx < tester.getCenter(wheels.at(1)).dx;
+      expect(hoursLead, hour == 'h');
+      await tester.tapAt(tester.getCenter(wheels.at(0)) + down);
+      await tester.tapAt(tester.getCenter(wheels.at(1)) + down);
+      await tester.pumpAndSettle();
+      expect(held<Duration>(tester), const Duration(hours: 2, minutes: 25));
+    });
+  }
 
   testWidgets('time of day: past 11 the half of the day turns too', (tester) async {
     await pumpControl(

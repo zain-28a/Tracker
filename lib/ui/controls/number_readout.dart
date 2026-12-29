@@ -99,32 +99,40 @@ class _NumberReadoutState extends State<NumberReadout> with SingleTickerProvider
         signal: widget.controller.rejected,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: GeometryLtr(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: <Widget>[
-                if (head.isNotEmpty) Text(head, style: style),
-                AnimatedBuilder(
-                  animation: _enter,
-                  builder: (context, _) {
-                    final t = AppCurves.enter.transform(_enter.value);
-                    return Transform.translate(
-                      offset: Offset(0, NumberReadout.rise * (1 - t)),
-                      child: Text(
-                        last,
-                        style: style.copyWith(color: style.color!.withValues(alpha: t)),
-                      ),
-                    );
-                  },
-                ),
-                if (unit != null) ...<Widget>[
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(unit, style: AppText.figureHeroUnit),
+          // The digits keep their order; an Arabic unit goes to their left.
+          child: Row(
+            textDirection: directionOfText(unit ?? ''),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Row(
+                textDirection: TextDirection.ltr,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: <Widget>[
+                  if (head.isNotEmpty) Text(head, style: style),
+                  AnimatedBuilder(
+                    animation: _enter,
+                    builder: (context, _) {
+                      final t = AppCurves.enter.transform(_enter.value);
+                      return Transform.translate(
+                        offset: Offset(0, NumberReadout.rise * (1 - t)),
+                        child: Text(
+                          last,
+                          style: style.copyWith(color: style.color!.withValues(alpha: t)),
+                        ),
+                      );
+                    },
+                  ),
                 ],
+              ),
+              if (unit != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                Text(unit, style: AppText.figureHeroUnit),
               ],
-            ),
+            ],
           ),
         ),
       ),
