@@ -46,6 +46,15 @@ TextDirection readingDirectionOf(BuildContext context) {
 bool isRtlLanguage(String languageCode) =>
     const <String>{'ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ckb', 'dv', 'yi'}.contains(languageCode);
 
+final RegExp _rtlLetters = RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
+
+/// The direction [text] itself is written in: right to left when it holds
+/// Arabic letters, whatever surrounds it. A figure and its unit are laid out
+/// in the direction of the unit: `1 h 20 min` runs left to right and its
+/// Arabic form right to left.
+TextDirection directionOfText(String text) =>
+    _rtlLetters.hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
+
 /// +1 when the ambient direction is left to right, -1 when right to left.
 ///
 /// Multiply every hand-written horizontal offset and velocity by it in
@@ -101,6 +110,9 @@ abstract final class AppFormat {
   ///
   /// Pass the localised units (`unitHourShort`, `unitMinuteShort`,
   /// `unitSecondShort`). Seconds appear only under one minute.
+  ///
+  /// With Arabic units the result is Arabic text: it reads right to left,
+  /// hours first at the right, wherever it is placed, even in a chart.
   static String durationShort(
     Duration duration, {
     required String hourUnit,
@@ -111,9 +123,10 @@ abstract final class AppFormat {
     final h = total ~/ 3600;
     final m = (total % 3600) ~/ 60;
     final s = total % 60;
-    if (h == 0 && m == 0 && s > 0) return '$s $secondUnit';
-    final parts = <String>[if (h > 0) '$h $hourUnit', if (m > 0 || h == 0) '$m $minuteUnit'];
-    return parts.join(' ');
+    final words = h == 0 && m == 0 && s > 0
+        ? '$s $secondUnit'
+        : <String>[if (h > 0) '$h $hourUnit', if (m > 0 || h == 0) '$m $minuteUnit'].join(' ');
+    return directionOfText(words) == TextDirection.rtl ? _rtl(words) : words;
   }
 
   /// A time of day: `19:00` with [use24Hour], else `7:00` followed by the
@@ -148,6 +161,10 @@ abstract final class AppFormat {
   /// Wraps [text] in a left-to-right isolate, so a figure such as `90 / 120`
   /// keeps its order inside an Arabic sentence.
   static String ltr(String text) => '\u2066$text\u2069';
+
+  /// Wraps [text] in a right-to-left isolate. The web renderer does not honour
+  /// the isolate everywhere; a right-to-left mark on each side settles it.
+  static String _rtl(String text) => '\u2067\u200F$text\u200F\u2069';
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 }

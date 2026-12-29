@@ -1,7 +1,6 @@
 # features
 
-One folder per screen. Each file below already exists with its final name and public signature,
-so imports resolve while the screens are being built; the bodies are filled in by the screen work.
+One folder per screen. These are the entry points; each folder's README lists its other files.
 
 - `shell/app_shell.dart`: `AppShell()`.
 - `today/today_screen.dart`: `TodayScreen()`.

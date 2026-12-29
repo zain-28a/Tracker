@@ -1,0 +1,717 @@
+{
+  "editorTitleNew": "New tracker",
+  "@editorTitleNew": {
+    "description": "Editor title when creating."
+  },
+  "editorTitleEdit": "Edit tracker",
+  "@editorTitleEdit": {
+    "description": "Editor title when editing."
+  },
+  "editorMissing": "This tracker no longer exists.",
+  "@editorMissing": {
+    "description": "Shown when the tracker to edit was deleted."
+  },
+  "editorSaveFailed": "The tracker was not saved. Try again.",
+  "@editorSaveFailed": {
+    "description": "Shown when storage failed."
+  },
+  "editorDiscarded": "Changes discarded",
+  "@editorDiscarded": {
+    "description": "Toast after leaving the editor with unsaved changes."
+  },
+  "editorTemplatesTitle": "Start from an example, or fill it in yourself",
+  "@editorTemplatesTitle": {
+    "description": "Heading above the optional examples."
+  },
+  "editorTemplateApplied": "Your entries were replaced by “{name}”",
+  "@editorTemplateApplied": {
+    "description": "Toast after an example overwrote edits.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorTemplateSleep": "Sleep",
+  "@editorTemplateSleep": {
+    "description": "Example tracker."
+  },
+  "editorTemplateStudy": "Study time",
+  "@editorTemplateStudy": {
+    "description": "Example tracker."
+  },
+  "editorTemplateWater": "Water",
+  "@editorTemplateWater": {
+    "description": "Example tracker."
+  },
+  "editorTemplateProtein": "Protein",
+  "@editorTemplateProtein": {
+    "description": "Example tracker."
+  },
+  "editorTemplatePhone": "Phone time",
+  "@editorTemplatePhone": {
+    "description": "Example tracker."
+  },
+  "editorTemplateFieldAsleep": "Asleep",
+  "@editorTemplateFieldAsleep": {
+    "description": "Field of the Sleep example."
+  },
+  "editorTemplateFieldQuality": "Quality",
+  "@editorTemplateFieldQuality": {
+    "description": "Rating field of the Sleep example."
+  },
+  "editorTemplateFieldTime": "Time spent",
+  "@editorTemplateFieldTime": {
+    "description": "Duration field of the examples."
+  },
+  "editorTemplateFieldTopic": "Topic",
+  "@editorTemplateFieldTopic": {
+    "description": "Text field of the Study example."
+  },
+  "editorTemplateFieldAmount": "Amount",
+  "@editorTemplateFieldAmount": {
+    "description": "Number field of the examples."
+  },
+  "editorTemplateUnitCups": "cups",
+  "@editorTemplateUnitCups": {
+    "description": "Unit of the Water example."
+  },
+  "editorTemplateUnitGrams": "g",
+  "@editorTemplateUnitGrams": {
+    "description": "Unit of the Protein example."
+  },
+  "editorNameLabel": "Tracker name",
+  "@editorNameLabel": {
+    "description": "Label and hint of the name field."
+  },
+  "editorNameMissing": "Give the tracker a name.",
+  "@editorNameMissing": {
+    "description": "Validation."
+  },
+  "editorColorLabel": "Colour",
+  "@editorColorLabel": {
+    "description": "Heading of the colour choice."
+  },
+  "editorColorName": "{color, select, blue{Blue} green{Green} pink{Pink} cyan{Cyan} amber{Amber} violet{Violet} orange{Orange} lime{Lime} red{Red} orchid{Orchid} silver{Silver} other{Colour}}",
+  "@editorColorName": {
+    "description": "Names of the palette colours, for screen readers.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "editorColorCustom": "Custom colour",
+  "@editorColorCustom": {
+    "description": "Opens the colour mixer."
+  },
+  "editorColorHue": "Hue",
+  "@editorColorHue": {
+    "description": "Slider."
+  },
+  "editorColorStrength": "Strength",
+  "@editorColorStrength": {
+    "description": "Slider: saturation."
+  },
+  "editorColorBrightness": "Brightness",
+  "@editorColorBrightness": {
+    "description": "Slider."
+  },
+  "editorIconTitle": "Icon",
+  "@editorIconTitle": {
+    "description": "Title of the icon sheet."
+  },
+  "editorIconChange": "Change the icon",
+  "@editorIconChange": {
+    "description": "Button on the icon badge."
+  },
+  "editorIconName": "{icon, select, book{Book} study{School} write{Pencil} work{Work} laptop{Laptop} code{Code} science{Science} language{Language} run{Running} walk{Walking} gym{Weights} bike{Cycling} swim{Swimming} ball{Football} heart{Heart} weight{Scale} food{Food} protein{Egg} water{Water} coffee{Coffee} medicine{Medicine} smoke{Smoking} sleep{Moon} wake{Sun} mind{Meditation} mood{Mood} pray{Mosque} phone{Phone} screen{Television} game{Games} music{Music} art{Art} camera{Camera} money{Money} home{Home} clean{Cleaning} people{People} pet{Pets} plant{Plant} car{Car} travel{Travel} timer{Timer} chart{Chart} star{Star} check{Check mark} other{Icon}}",
+  "@editorIconName": {
+    "description": "Names of the icons, for screen readers.",
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldsTitle": "What you record",
+  "@editorFieldsTitle": {
+    "description": "Heading of the field list."
+  },
+  "editorFieldsEmpty": "Choose the first thing to record.",
+  "@editorFieldsEmpty": {
+    "description": "Above the field types while there are no fields."
+  },
+  "editorFieldsMissing": "Add at least one field.",
+  "@editorFieldsMissing": {
+    "description": "Validation."
+  },
+  "editorFieldAdd": "Add a field",
+  "@editorFieldAdd": {
+    "description": "Button."
+  },
+  "editorFieldPickType": "What kind of field?",
+  "@editorFieldPickType": {
+    "description": "Title of the type sheet."
+  },
+  "editorFieldTitle": "Field",
+  "@editorFieldTitle": {
+    "description": "Title of the field sheet."
+  },
+  "editorFieldType": "{type, select, timeRange{Time range} timeOfDay{Time of day} duration{Duration} number{Number} yesNo{Done or not} rating{Rating} singleSelect{One choice} multiSelect{Several choices} text{Text} other{Field}}",
+  "@editorFieldType": {
+    "description": "Names of the nine field types.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldTypeHint": "{type, select, timeRange{A start and an end. A timer can fill it.} timeOfDay{A moment in the day, such as waking up.} duration{How long it took. A timer can fill it.} number{An amount, with a unit if you like.} yesNo{One tap when it is done.} rating{A score on a scale you set.} singleSelect{One item from your own list.} multiSelect{Any number of items from your own list.} text{A short note.} other{}}",
+  "@editorFieldTypeHint": {
+    "description": "What each field type holds.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldChangeType": "Change type",
+  "@editorFieldChangeType": {
+    "description": "Button."
+  },
+  "editorFieldTypeFixed": "The type stays as it is, because past entries use it.",
+  "@editorFieldTypeFixed": {
+    "description": "Shown for a field that has entries."
+  },
+  "editorFieldName": "Field name",
+  "@editorFieldName": {
+    "description": "Label and hint."
+  },
+  "editorFieldNameMissing": "Give the field a name.",
+  "@editorFieldNameMissing": {
+    "description": "Validation."
+  },
+  "editorFieldNameTaken": "Another field has this name.",
+  "@editorFieldNameTaken": {
+    "description": "Validation."
+  },
+  "editorFieldRemove": "Remove field",
+  "@editorFieldRemove": {
+    "description": "Button."
+  },
+  "editorFieldRemoved": "“{name}” was removed",
+  "@editorFieldRemoved": {
+    "description": "Toast.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldMain": "Main",
+  "@editorFieldMain": {
+    "description": "Tag on the main field."
+  },
+  "editorUnitLabel": "Unit",
+  "@editorUnitLabel": {
+    "description": "Heading of the unit field."
+  },
+  "editorUnitHint": "Optional, such as pages or km",
+  "@editorUnitHint": {
+    "description": "Hint in the unit field."
+  },
+  "editorRatingMax": "Highest rating",
+  "@editorRatingMax": {
+    "description": "Stepper label."
+  },
+  "editorRatingRange": "1 to {max}",
+  "@editorRatingRange": {
+    "description": "Scale of a rating field.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "editorOptionsLabel": "Choices",
+  "@editorOptionsLabel": {
+    "description": "Heading of the options."
+  },
+  "editorOptionHint": "Choice {number}",
+  "@editorOptionHint": {
+    "description": "Hint in an option field.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "editorOptionAdd": "Add a choice",
+  "@editorOptionAdd": {
+    "description": "Button."
+  },
+  "editorOptionRemove": "Remove choice",
+  "@editorOptionRemove": {
+    "description": "Button."
+  },
+  "editorOptionsMissing": "Add at least one choice.",
+  "@editorOptionsMissing": {
+    "description": "Validation."
+  },
+  "editorOptionBlank": "Name each choice, or remove it.",
+  "@editorOptionBlank": {
+    "description": "Validation."
+  },
+  "editorGoalTitle": "Goal",
+  "@editorGoalTitle": {
+    "description": "Heading."
+  },
+  "editorGoalMainField": "Main field, which the goal reads",
+  "@editorGoalMainField": {
+    "description": "Above the choice of the main field."
+  },
+  "editorGoalNone": "None",
+  "@editorGoalNone": {
+    "description": "Goal type."
+  },
+  "editorGoalAtLeast": "At least",
+  "@editorGoalAtLeast": {
+    "description": "Goal type."
+  },
+  "editorGoalAtMost": "At most",
+  "@editorGoalAtMost": {
+    "description": "Goal type."
+  },
+  "editorGoalBetween": "Between",
+  "@editorGoalBetween": {
+    "description": "Goal type."
+  },
+  "editorGoalAfter": "After",
+  "@editorGoalAfter": {
+    "description": "Goal type for a time of day."
+  },
+  "editorGoalBefore": "Before",
+  "@editorGoalBefore": {
+    "description": "Goal type for a time of day."
+  },
+  "editorGoalTarget": "Target",
+  "@editorGoalTarget": {
+    "description": "Value of an at least goal."
+  },
+  "editorGoalLimit": "Limit",
+  "@editorGoalLimit": {
+    "description": "Value of an at most goal."
+  },
+  "editorGoalLowest": "Lowest",
+  "@editorGoalLowest": {
+    "description": "Lower value."
+  },
+  "editorGoalHighest": "Highest",
+  "@editorGoalHighest": {
+    "description": "Upper value."
+  },
+  "editorGoalEarliest": "Earliest",
+  "@editorGoalEarliest": {
+    "description": "Lower time."
+  },
+  "editorGoalLatest": "Latest",
+  "@editorGoalLatest": {
+    "description": "Upper time."
+  },
+  "editorGoalSet": "Enter",
+  "@editorGoalSet": {
+    "description": "In place of a value not entered yet."
+  },
+  "editorGoalValueMissing": "Enter a value for the goal.",
+  "@editorGoalValueMissing": {
+    "description": "Validation."
+  },
+  "editorGoalValueZero": "The value must be above zero.",
+  "@editorGoalValueZero": {
+    "description": "Validation."
+  },
+  "editorGoalOrder": "The lowest value is above the highest.",
+  "@editorGoalOrder": {
+    "description": "Validation."
+  },
+  "editorGoalPreviewNone": "Entries are recorded without a score.",
+  "@editorGoalPreviewNone": {
+    "description": "Meaning of no goal."
+  },
+  "editorGoalPreviewDone": "The day counts once you mark it done.",
+  "@editorGoalPreviewDone": {
+    "description": "Meaning of a yes/no tracker."
+  },
+  "editorGoalPreviewUnmeasured": "This kind of field cannot have a goal. To set one, add a number, a duration, a rating or a time.",
+  "@editorGoalPreviewUnmeasured": {
+    "description": "Main field is text or a selection."
+  },
+  "editorGoalPreviewAtLeast": "Reach {value} or more in a day.",
+  "@editorGoalPreviewAtLeast": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtLeastPart": "Less counts in proportion: {value} gives {percent}.",
+  "@editorGoalPreviewAtLeastPart": {
+    "description": "Preview example.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtMost": "Stay at {value} or less in a day.",
+  "@editorGoalPreviewAtMost": {
+    "description": "Preview of the inverse goal.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtMostPart": "Within the limit the day counts in full. Above it the score falls: {value} gives {percent}.",
+  "@editorGoalPreviewAtMostPart": {
+    "description": "Preview example of the inverse goal.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewZero": "Keep the day at zero. Anything above it gives {percent}.",
+  "@editorGoalPreviewZero": {
+    "description": "Preview of an at most zero goal.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewLogZero": "A day with nothing logged does not count, so log 0 when there was none.",
+  "@editorGoalPreviewLogZero": {
+    "description": "Second line of the inverse goal."
+  },
+  "editorGoalPreviewBetween": "Stay between {lower} and {upper} in a day. The further outside, the lower the score.",
+  "@editorGoalPreviewBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingAtLeast": "The average rating of the day should be {value} out of {max}, or higher.",
+  "@editorGoalPreviewRatingAtLeast": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingAtMost": "The average rating of the day should be {value} out of {max}, or lower.",
+  "@editorGoalPreviewRatingAtMost": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingBetween": "The average rating of the day should be between {lower} and {upper} out of {max}.",
+  "@editorGoalPreviewRatingBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeAfter": "The time should be {time} or later.",
+  "@editorGoalPreviewTimeAfter": {
+    "description": "Preview.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeBefore": "The time should be {time} or earlier.",
+  "@editorGoalPreviewTimeBefore": {
+    "description": "Preview.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeBetween": "The time should fall between {lower} and {upper}.",
+  "@editorGoalPreviewTimeBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalHistory": "Past days keep the goal they were logged with.",
+  "@editorGoalHistory": {
+    "description": "When the tracker already has entries."
+  },
+  "editorHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@editorHours": {
+    "description": "Hours inside a sentence. Arabic: genitive or accusative.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@editorMinutes": {
+    "description": "Minutes inside a sentence. Arabic: genitive or accusative.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorPairJoin": "{first} and {second}",
+  "@editorPairJoin": {
+    "description": "Joins two items, or a list and its last item.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorListSeparator": "{first}, {second}",
+  "@editorListSeparator": {
+    "description": "Joins the earlier items of a list.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorListMiddle": "{first}, {second}",
+  "@editorListMiddle": {
+    "description": "Joins the items of a sentence list before the last one. Arabic repeats the conjunction.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorScheduleTitle": "Schedule",
+  "@editorScheduleTitle": {
+    "description": "Heading."
+  },
+  "editorScheduleDaily": "Every day",
+  "@editorScheduleDaily": {
+    "description": "Schedule type."
+  },
+  "editorScheduleWeekdays": "Chosen days",
+  "@editorScheduleWeekdays": {
+    "description": "Schedule type."
+  },
+  "editorScheduleWeekly": "Times a week",
+  "@editorScheduleWeekly": {
+    "description": "Schedule type."
+  },
+  "editorScheduleInterval": "Every few days",
+  "@editorScheduleInterval": {
+    "description": "Schedule type."
+  },
+  "editorScheduleNeedsGoal": "Set a goal first, then choose the days it is due.",
+  "@editorScheduleNeedsGoal": {
+    "description": "In place of the schedule while there is no goal."
+  },
+  "editorScheduleTimesLabel": "Times",
+  "@editorScheduleTimesLabel": {
+    "description": "Stepper label."
+  },
+  "editorScheduleTimes": "{count, plural, =1{once} =2{twice} other{{count} times}}",
+  "@editorScheduleTimes": {
+    "description": "Value of the times stepper.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorScheduleGap": "Repeat every",
+  "@editorScheduleGap": {
+    "description": "Stepper label."
+  },
+  "editorScheduleDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@editorScheduleDays": {
+    "description": "Value of the interval stepper, after \"every\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorScheduleStart": "First day",
+  "@editorScheduleStart": {
+    "description": "Row that opens the date wheel."
+  },
+  "editorScheduleToday": "Today, {date}",
+  "@editorScheduleToday": {
+    "description": "The present day in the date wheel.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSchedulePreviewDaily": "The goal is due every day.",
+  "@editorSchedulePreviewDaily": {
+    "description": "Preview."
+  },
+  "editorSchedulePreviewWeekdays": "{count, plural, other{The goal is due on {days}.}}",
+  "@editorSchedulePreviewWeekdays": {
+    "description": "Preview. days is a list of weekday names.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSchedulePreviewWeekly": "{count, plural, =1{The goal is due once a week, on any day.} =2{The goal is due twice a week, on any days.} other{The goal is due {count} times a week, on any days.}}",
+  "@editorSchedulePreviewWeekly": {
+    "description": "Preview.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorSchedulePreviewInterval": "The next days are {dates}.",
+  "@editorSchedulePreviewInterval": {
+    "description": "Preview. dates is a list of dates.",
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "editorScheduleNoDays": "Choose at least one day.",
+  "@editorScheduleNoDays": {
+    "description": "Validation."
+  },
+  "editorDetailsTitle": "More",
+  "@editorDetailsTitle": {
+    "description": "Heading of the last group."
+  },
+  "editorCategory": "Category",
+  "@editorCategory": {
+    "description": "Row and sheet title."
+  },
+  "editorCategoryNone": "None",
+  "@editorCategoryNone": {
+    "description": "No category."
+  },
+  "editorCategoryNew": "New category",
+  "@editorCategoryNew": {
+    "description": "Label and hint."
+  },
+  "editorEntryMode": "Entries per day",
+  "@editorEntryMode": {
+    "description": "Heading."
+  },
+  "editorEntryOnce": "One",
+  "@editorEntryOnce": {
+    "description": "Entries per day."
+  },
+  "editorEntryMany": "Several",
+  "@editorEntryMany": {
+    "description": "Entries per day."
+  },
+  "editorEntryOnceHint": "Logging again on the same day replaces what was there.",
+  "@editorEntryOnceHint": {
+    "description": "Explains one entry per day."
+  },
+  "editorEntryManyHint": "Every entry of the day is kept.",
+  "@editorEntryManyHint": {
+    "description": "Explains several entries per day."
+  },
+  "editorTimeline": "Show on timeline",
+  "@editorTimeline": {
+    "description": "Switch."
+  },
+  "editorTimelineHint": "Its time ranges and timer sessions appear on the line of the day.",
+  "@editorTimelineHint": {
+    "description": "Under the switch."
+  },
+  "editorIncrease": "Increase",
+  "@editorIncrease": {
+    "description": "Stepper button."
+  },
+  "editorDecrease": "Decrease",
+  "@editorDecrease": {
+    "description": "Stepper button."
+  },
+  "editorPadDelete": "Delete digit",
+  "@editorPadDelete": {
+    "description": "Number pad key."
+  },
+  "editorPadPoint": "Decimal point",
+  "@editorPadPoint": {
+    "description": "Number pad key."
+  },
+  "editorWheelHours": "Hours",
+  "@editorWheelHours": {
+    "description": "Wheel."
+  },
+  "editorWheelMinutes": "Minutes",
+  "@editorWheelMinutes": {
+    "description": "Wheel."
+  },
+  "editorWheelPeriod": "Morning or evening",
+  "@editorWheelPeriod": {
+    "description": "Wheel."
+  }
+}

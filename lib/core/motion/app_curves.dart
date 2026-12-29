@@ -15,6 +15,10 @@ abstract final class AppCurves {
   /// An iOS-style page push over [AppDurations.page].
   static const Curve page = Curves.fastEaseInToSlowEaseOut;
 
+  /// A figure rolling to its new value: an ease-out that lands without passing
+  /// it, over [AppDurations.roll].
+  static const Curve roll = Curves.easeOutCubic;
+
   /// Content swap: the outgoing content fades over the first 30%.
   static const Interval swapOut = Interval(0, 0.3);
 

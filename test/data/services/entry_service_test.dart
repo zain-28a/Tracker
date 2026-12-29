@@ -90,6 +90,17 @@ void main() {
     expect(edited.updatedAt, h.clock.now().toUtc());
   });
 
+  test('reverting a replaced entry brings back its values, instant and old snapshot', () async {
+    final tracker = await h.addTracker(entryMode: EntryMode.once);
+    final before = await h.logHours(1);
+    h.goTo(10, 20);
+    await h.services.trackerService.save(tracker.copyWith(goal: const Goal.atLeast(60)));
+    final after = await h.logHours(2);
+    expect((after.id, after.snapshot == before.snapshot), (before.id, false));
+    await service.revert(before);
+    expect((await live()).single, before.copyWith(updatedAt: h.clock.now().toUtc()));
+  });
+
   test('an old entry stays editable after its field or option was removed', () async {
     const place = FieldDefinition.singleSelect(
       id: 'place',

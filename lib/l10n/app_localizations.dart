@@ -206,6 +206,2718 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'s'**
   String get unitSecondShort;
+
+  /// Segment: look at one day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get analyticsPeriodDay;
+
+  /// Segment: look at one week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get analyticsPeriodWeek;
+
+  /// Segment: look at one month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get analyticsPeriodMonth;
+
+  /// Segment: look at one year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get analyticsPeriodYear;
+
+  /// Name of the period that holds today.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{Today} week{This week} month{This month} other{This year}}'**
+  String analyticsCurrentPeriod(String period);
+
+  /// Under the name of an earlier period: a tap returns to the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{Back to today} week{Back to this week} month{Back to this month} other{Back to this year}}'**
+  String analyticsBackToCurrent(String period);
+
+  /// Button: go one period back. Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{Previous day} week{Previous week} month{Previous month} other{Previous year}}'**
+  String analyticsPreviousPeriod(String period);
+
+  /// Button: go one period forward. Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{Next day} week{Next week} month{Next month} other{Next year}}'**
+  String analyticsNextPeriod(String period);
+
+  /// A range of dates.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} – {last}'**
+  String analyticsDateRange(String first, String last);
+
+  /// One extra field of an entry, for example Subject: Physics.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: {value}'**
+  String analyticsFieldValue(String field, String value);
+
+  /// Caption of the hero figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall adherence'**
+  String get analyticsOverall;
+
+  /// A percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String analyticsPercentValue(String percent);
+
+  /// Unit after the rolling adherence figure.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get analyticsPercentSign;
+
+  /// Difference from the period before; change is signed, such as +5 or +1 h 20 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{{change} vs the day before} week{{change} vs the week before} month{{change} vs the month before} other{{change} vs the year before}}'**
+  String analyticsChange(String period, String change);
+
+  /// No difference from the period before.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{Same as the day before} week{Same as the week before} month{Same as the month before} other{Same as the year before}}'**
+  String analyticsNoChange(String period);
+
+  /// Screen reader summary of the adherence chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence, {range}: {percent}% overall.'**
+  String analyticsOverallChart(String range, String percent);
+
+  /// Hero tile when nothing was scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals were scheduled in this period.'**
+  String get analyticsNothingScheduled;
+
+  /// Hero tile when no tracker has a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal on a tracker to see your adherence here.'**
+  String get analyticsNoGoals;
+
+  /// Empty state of the analytics screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your analytics start with your first tracker.'**
+  String get analyticsEmpty;
+
+  /// Button of the empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a tracker'**
+  String get analyticsCreateTracker;
+
+  /// Header of the breakdown when there are categories.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get analyticsBreakdown;
+
+  /// Header of the breakdown when the user has no categories.
+  ///
+  /// In en, this message translates to:
+  /// **'By tracker'**
+  String get analyticsBreakdownTrackers;
+
+  /// Row that groups the trackers without a category.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get analyticsNoCategory;
+
+  /// Between names in a list. Keep the space.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get analyticsListSeparator;
+
+  /// Under the name of an archived tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get analyticsArchived;
+
+  /// Under a tracker's name: days on which its goal was met.
+  ///
+  /// In en, this message translates to:
+  /// **'Met on {met} of {total, plural, one{1 day} other{{total} days}}'**
+  String analyticsTrackerDays(int met, int total);
+
+  /// Under the name of a tracker without a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal, {count, plural, =0{no entries} one{1 entry} other{{count} entries}}'**
+  String analyticsNoGoal(int count);
+
+  /// Under a tracker with a goal when no day of the period counts.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled days'**
+  String get analyticsNoScheduledDays;
+
+  /// Screen reader hint on a collapsed category.
+  ///
+  /// In en, this message translates to:
+  /// **'Show trackers'**
+  String get analyticsExpandHint;
+
+  /// Screen reader hint on an open category.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide trackers'**
+  String get analyticsCollapseHint;
+
+  /// Summary: every goal of the day was met; count is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, two{You met both goals.} other{You met all {count} goals.}}'**
+  String analyticsSummaryAllMetInDay(int count);
+
+  /// Summary: nothing was missed in the period.
+  ///
+  /// In en, this message translates to:
+  /// **'You met every goal on every scheduled day.'**
+  String get analyticsSummaryAllMet;
+
+  /// Summary: more time than in the period before.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{You logged {amount} more for {name} than the week before.} month{You logged {amount} more for {name} than the month before.} other{You logged {amount} more for {name} than the year before.}}'**
+  String analyticsSummaryMoreTime(String period, String name, String amount);
+
+  /// Summary: a tracker improved; points is at least 10.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{Adherence to {name} rose by {points} points from the week before.} month{Adherence to {name} rose by {points} points from the month before.} other{Adherence to {name} rose by {points} points from the year before.}}'**
+  String analyticsSummaryImproved(String period, String name, int points);
+
+  /// Summary: an upper limit was respected on most days; total is at least 3.
+  ///
+  /// In en, this message translates to:
+  /// **'You kept {name} within its limit on {met} of {total} days.'**
+  String analyticsSummaryWithinLimit(String name, int met, int total);
+
+  /// Summary: one day stood out. day is like Tuesday 22 December.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best day was {day}, at {percent}%.'**
+  String analyticsSummaryBestDay(String day, int percent);
+
+  /// Summary: the tracker with the highest adherence.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was your most consistent tracker, at {percent}%.'**
+  String analyticsSummaryStrongest(String name, int percent);
+
+  /// Caption of a tracker's figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get analyticsTotalTime;
+
+  /// Caption of a tracker's figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get analyticsTotal;
+
+  /// Caption of a tracker's figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get analyticsAverage;
+
+  /// Caption: the average clock time.
+  ///
+  /// In en, this message translates to:
+  /// **'Average time'**
+  String get analyticsAverageTime;
+
+  /// Caption: how many days were answered yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Days done'**
+  String get analyticsDaysDone;
+
+  /// Caption: how many entries there are; also the header of the list of entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get analyticsEntryCount;
+
+  /// Caption of a small figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per logged day'**
+  String get analyticsDailyAverage;
+
+  /// Caption: when time ranges begin on average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average start'**
+  String get analyticsAverageStart;
+
+  /// Caption: when time ranges end on average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average end'**
+  String get analyticsAverageEnd;
+
+  /// Caption above a figure such as ± 25 min.
+  ///
+  /// In en, this message translates to:
+  /// **'Start varies by'**
+  String get analyticsStartSpread;
+
+  /// Caption above a figure such as ± 25 min.
+  ///
+  /// In en, this message translates to:
+  /// **'End varies by'**
+  String get analyticsEndSpread;
+
+  /// Caption above a figure such as ± 25 min.
+  ///
+  /// In en, this message translates to:
+  /// **'Time varies by'**
+  String get analyticsTimeSpread;
+
+  /// Caption of the 30-day rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get analyticsRateCaption;
+
+  /// After the number of days on which the goal was met.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total, plural, one{1 day} other{{total} days}}'**
+  String analyticsRateOf(int total);
+
+  /// Caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get analyticsCurrentStreak;
+
+  /// Caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get analyticsLongestStreak;
+
+  /// Unit after a rolling number of days; the number itself is shown separately.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day} other{days}}'**
+  String analyticsDayUnit(int count);
+
+  /// After an average rating: 4.2 / 5.
+  ///
+  /// In en, this message translates to:
+  /// **'/ {max}'**
+  String analyticsOutOf(int max);
+
+  /// When a tracker has no entries in the period.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was logged in this period.'**
+  String get analyticsNothingLogged;
+
+  /// A yes/no entry answered yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get analyticsDone;
+
+  /// A yes/no entry answered no.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get analyticsNotDone;
+
+  /// A day the user marked as skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped day'**
+  String get analyticsSkipped;
+
+  /// Header of the list of chosen options.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices'**
+  String get analyticsOptions;
+
+  /// How often an option was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{once} two{twice} other{{count} times}}'**
+  String analyticsTimes(int count);
+
+  /// Header of the calendar heatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Year {year}'**
+  String analyticsHeatmap(String year);
+
+  /// Screen reader summary of the heatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar of {year}: {count, plural, one{1 day logged} other{{count} days logged}}.'**
+  String analyticsHeatmapLabel(String year, int count);
+
+  /// Left end of the heatmap legend.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get analyticsLess;
+
+  /// Right end of the heatmap legend.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get analyticsMore;
+
+  /// Header of the entries behind a chart mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries, {date}'**
+  String analyticsEntriesOf(String date);
+
+  /// When the chosen chart mark has no entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was logged here.'**
+  String get analyticsNoEntriesHere;
+
+  /// Button: stop showing only the entries of one chart mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get analyticsShowAll;
+
+  /// Button: show older entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get analyticsShowMore;
+
+  /// Screen reader summary of a tracker's chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {range}: {value}.'**
+  String analyticsTrackerChart(String name, String range, String value);
+
+  /// Detail screen of a deleted tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'This tracker no longer exists.'**
+  String get analyticsTrackerGone;
+
+  /// No description provided for @entryPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get entryPreviousDay;
+
+  /// No description provided for @entryNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get entryNextDay;
+
+  /// No description provided for @entryPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get entryPickDay;
+
+  /// No description provided for @entryToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get entryToday;
+
+  /// No description provided for @entryYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get entryYesterday;
+
+  /// No description provided for @entryPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get entryPreviousMonth;
+
+  /// No description provided for @entryNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get entryNextMonth;
+
+  /// No description provided for @entryDayLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, has entries'**
+  String entryDayLogged(String day);
+
+  /// No description provided for @entryDaySkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, skipped'**
+  String entryDaySkipped(String day);
+
+  /// No description provided for @entryTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get entryTotal;
+
+  /// No description provided for @entryAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get entryAverage;
+
+  /// No description provided for @entryLatestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get entryLatestTime;
+
+  /// No description provided for @entryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get entryCount;
+
+  /// No description provided for @entryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get entryStatus;
+
+  /// No description provided for @entryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get entryDone;
+
+  /// No description provided for @entryNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get entryNotDone;
+
+  /// No description provided for @entryNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get entryNothingYet;
+
+  /// No description provided for @entryGoalAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {value}'**
+  String entryGoalAtLeast(String value);
+
+  /// No description provided for @entryGoalAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: {value}'**
+  String entryGoalAtMost(String value);
+
+  /// No description provided for @entryGoalBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {lower} to {upper}'**
+  String entryGoalBetween(String lower, String upper);
+
+  /// No description provided for @entryGoalAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {time} or later'**
+  String entryGoalAfter(String time);
+
+  /// No description provided for @entryGoalBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {time} or earlier'**
+  String entryGoalBefore(String time);
+
+  /// No description provided for @entryListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get entryListTitle;
+
+  /// No description provided for @entryEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing an entry'**
+  String get entryEditing;
+
+  /// No description provided for @entryEditRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry: {value}'**
+  String entryEditRow(String value);
+
+  /// No description provided for @entrySaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get entrySaveChanges;
+
+  /// No description provided for @entryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get entryDeleted;
+
+  /// No description provided for @entrySkipDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this day'**
+  String get entrySkipDay;
+
+  /// No description provided for @entrySkippedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is skipped and does not count.'**
+  String get entrySkippedNote;
+
+  /// No description provided for @entryUndoSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo skip'**
+  String get entryUndoSkip;
+
+  /// No description provided for @entryAddValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get entryAddValue;
+
+  /// No description provided for @entryClearValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {field}'**
+  String entryClearValue(String field);
+
+  /// No description provided for @entryYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get entryYes;
+
+  /// No description provided for @entryNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get entryNo;
+
+  /// No description provided for @entryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get entryStart;
+
+  /// No description provided for @entryEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get entryEnd;
+
+  /// No description provided for @entryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get entryHours;
+
+  /// No description provided for @entryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get entryMinutes;
+
+  /// No description provided for @entryPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM'**
+  String get entryPeriod;
+
+  /// No description provided for @entryWheels.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheels'**
+  String get entryWheels;
+
+  /// No description provided for @entryKeypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get entryKeypad;
+
+  /// No description provided for @entryPadDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get entryPadDelete;
+
+  /// No description provided for @entryPadPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal point'**
+  String get entryPadPoint;
+
+  /// No description provided for @entryIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {field}'**
+  String entryIncrease(String field);
+
+  /// No description provided for @entryDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {field}'**
+  String entryDecrease(String field);
+
+  /// No description provided for @entryTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {field}'**
+  String entryTypeNumber(String field);
+
+  /// No description provided for @entryRangeAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'This time has not come yet. Choose an earlier time or day.'**
+  String get entryRangeAhead;
+
+  /// No description provided for @entryRangeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The start and end are the same.'**
+  String get entryRangeEmpty;
+
+  /// No description provided for @entryRatingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} of {max}'**
+  String entryRatingOf(int value, int max);
+
+  /// No description provided for @entryTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write here'**
+  String get entryTextHint;
+
+  /// No description provided for @entryTimerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get entryTimerStart;
+
+  /// No description provided for @entryTimerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get entryTimerRunning;
+
+  /// No description provided for @entryTimerPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer paused'**
+  String get entryTimerPaused;
+
+  /// No description provided for @entryTimerStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time}'**
+  String entryTimerStartedAt(String time);
+
+  /// No description provided for @entryTimerPausedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {time}'**
+  String entryTimerPausedAt(String time);
+
+  /// No description provided for @entryTimerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get entryTimerPause;
+
+  /// No description provided for @entryTimerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get entryTimerResume;
+
+  /// No description provided for @entryTimerFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to finish'**
+  String get entryTimerFinish;
+
+  /// No description provided for @entryTimerKeepHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep holding to finish'**
+  String get entryTimerKeepHolding;
+
+  /// No description provided for @entryTimerFinishAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the timer'**
+  String get entryTimerFinishAction;
+
+  /// No description provided for @entryTimerDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get entryTimerDiscard;
+
+  /// No description provided for @entryTimerDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer discarded'**
+  String get entryTimerDiscarded;
+
+  /// No description provided for @entryTimerLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {duration} to {tracker}'**
+  String entryTimerLogged(String duration, String tracker);
+
+  /// No description provided for @entryTimerBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another timer is live'**
+  String get entryTimerBusyTitle;
+
+  /// No description provided for @entryTimerBusyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one timer runs at a time. Finish or discard this one to start {tracker}.'**
+  String entryTimerBusyNote(String tracker);
+
+  /// No description provided for @entryTimerFinishAndStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and start'**
+  String get entryTimerFinishAndStart;
+
+  /// No description provided for @entryTimerDiscardAndStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard and start'**
+  String get entryTimerDiscardAndStart;
+
+  /// No description provided for @entryTimerReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This day has an entry'**
+  String get entryTimerReplaceTitle;
+
+  /// No description provided for @entryTimerReplaceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{tracker} keeps one entry per day, now {value}. A finished timer replaces it.'**
+  String entryTimerReplaceNote(String tracker, String value);
+
+  /// No description provided for @entryTimerWillReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'This day already has {value}. Finishing replaces it.'**
+  String entryTimerWillReplace(String value);
+
+  /// No description provided for @entryTimerStartAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Start anyway'**
+  String get entryTimerStartAnyway;
+
+  /// No description provided for @entryAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get entryAddTitle;
+
+  /// No description provided for @entryAddCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Log to a tracker'**
+  String get entryAddCaption;
+
+  /// No description provided for @entryAddSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trackers'**
+  String get entryAddSearch;
+
+  /// No description provided for @entryAddNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracker has this name.'**
+  String get entryAddNoMatch;
+
+  /// No description provided for @entryAddEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a tracker to start logging.'**
+  String get entryAddEmpty;
+
+  /// No description provided for @entryAddNewTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'New tracker'**
+  String get entryAddNewTracker;
+
+  /// No description provided for @entryAddLogTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Log to {tracker}'**
+  String entryAddLogTo(String tracker);
+
+  /// No description provided for @entryAddLogToDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Log to {tracker}, done today'**
+  String entryAddLogToDone(String tracker);
+
+  /// No description provided for @entryAddLogToTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Log to {tracker}, timer live'**
+  String entryAddLogToTiming(String tracker);
+
+  /// No description provided for @settingsSectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsSectionGeneral;
+
+  /// No description provided for @settingsSectionFeel.
+  ///
+  /// In en, this message translates to:
+  /// **'Look and feel'**
+  String get settingsSectionFeel;
+
+  /// No description provided for @settingsSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get settingsSectionData;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsFollowDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get settingsFollowDevice;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsLanguageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get settingsLanguageArabic;
+
+  /// No description provided for @settingsDayStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Day starts at'**
+  String get settingsDayStart;
+
+  /// No description provided for @settingsDayStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Late nights count for the day before'**
+  String get settingsDayStartHint;
+
+  /// No description provided for @settingsDayStartExample.
+  ///
+  /// In en, this message translates to:
+  /// **'An entry logged at {time} counts for the day before.'**
+  String settingsDayStartExample(String time);
+
+  /// No description provided for @settingsDayStartKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries you have already logged keep their day.'**
+  String get settingsDayStartKept;
+
+  /// No description provided for @settingsDayStartWheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour at which the day starts'**
+  String get settingsDayStartWheel;
+
+  /// No description provided for @settingsHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsHaptics;
+
+  /// No description provided for @settingsHapticsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsHapticsOff;
+
+  /// No description provided for @settingsHapticsLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsHapticsLight;
+
+  /// No description provided for @settingsHapticsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get settingsHapticsFull;
+
+  /// No description provided for @settingsHapticsLightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Light keeps the moments that matter: saving, timers and errors.'**
+  String get settingsHapticsLightHint;
+
+  /// No description provided for @settingsHapticsRich.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has a precise motor, so each action has its own feel.'**
+  String get settingsHapticsRich;
+
+  /// No description provided for @settingsHapticsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'This device plays the standard Android touch effects.'**
+  String get settingsHapticsClear;
+
+  /// No description provided for @settingsHapticsReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has a simple motor, so only saving, errors and long presses are felt.'**
+  String get settingsHapticsReduced;
+
+  /// No description provided for @settingsHapticsSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'This device plays the standard iOS touch effects.'**
+  String get settingsHapticsSystem;
+
+  /// No description provided for @settingsHapticsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch feedback is off in your device settings, so nothing plays.'**
+  String get settingsHapticsBlocked;
+
+  /// No description provided for @settingsHapticsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device'**
+  String get settingsHapticsNone;
+
+  /// No description provided for @settingsGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get settingsGlass;
+
+  /// No description provided for @settingsGlassRefractive.
+  ///
+  /// In en, this message translates to:
+  /// **'Refractive'**
+  String get settingsGlassRefractive;
+
+  /// No description provided for @settingsGlassFrosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Frosted'**
+  String get settingsGlassFrosted;
+
+  /// No description provided for @settingsGlassSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get settingsGlassSolid;
+
+  /// No description provided for @settingsGlassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.'**
+  String get settingsGlassHint;
+
+  /// No description provided for @settingsGlassShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing now: {tier}'**
+  String settingsGlassShowing(String tier);
+
+  /// No description provided for @settingsMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get settingsMotion;
+
+  /// No description provided for @settingsMotionReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced'**
+  String get settingsMotionReduced;
+
+  /// No description provided for @settingsMotionSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the motion setting of your device.'**
+  String get settingsMotionSystemHint;
+
+  /// No description provided for @settingsMotionSystemReducedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device asks for less motion, and the app follows it.'**
+  String get settingsMotionSystemReducedHint;
+
+  /// No description provided for @settingsMotionReducedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short fades replace movement.'**
+  String get settingsMotionReducedHint;
+
+  /// No description provided for @settingsExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Full backup'**
+  String get settingsExportJson;
+
+  /// No description provided for @settingsExportJsonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A JSON file that can be imported again'**
+  String get settingsExportJsonHint;
+
+  /// No description provided for @settingsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export entries'**
+  String get settingsExportCsv;
+
+  /// No description provided for @settingsExportCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV file for spreadsheets'**
+  String get settingsExportCsvHint;
+
+  /// No description provided for @settingsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a backup'**
+  String get settingsImport;
+
+  /// No description provided for @settingsImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You see what changes before anything is merged'**
+  String get settingsImportHint;
+
+  /// No description provided for @settingsWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get settingsWorking;
+
+  /// No description provided for @settingsExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String settingsExportSaved(String name);
+
+  /// No description provided for @settingsExportDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started: {name}'**
+  String settingsExportDownloaded(String name);
+
+  /// No description provided for @settingsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved. Try again.'**
+  String get settingsExportFailed;
+
+  /// No description provided for @settingsExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no entries to export yet.'**
+  String get settingsExportEmpty;
+
+  /// No description provided for @settingsImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup has been merged.'**
+  String get settingsImportDone;
+
+  /// No description provided for @settingsImportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened. Try again.'**
+  String get settingsImportUnreadable;
+
+  /// No description provided for @settingsImportNotExport.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Disciline backup.'**
+  String get settingsImportNotExport;
+
+  /// No description provided for @settingsImportNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version. Update the app, then try again.'**
+  String get settingsImportNewer;
+
+  /// No description provided for @settingsImportDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged. Nothing has been changed.'**
+  String get settingsImportDamaged;
+
+  /// No description provided for @settingsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The merge did not finish. Import the file again to complete it.'**
+  String get settingsImportFailed;
+
+  /// No description provided for @settingsImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge this backup?'**
+  String get settingsImportTitle;
+
+  /// No description provided for @settingsImportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported on {date}'**
+  String settingsImportDate(String date);
+
+  /// No description provided for @settingsImportTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get settingsImportTrackers;
+
+  /// No description provided for @settingsImportCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get settingsImportCategories;
+
+  /// No description provided for @settingsImportEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get settingsImportEntries;
+
+  /// No description provided for @settingsImportNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {count}'**
+  String settingsImportNew(int count);
+
+  /// No description provided for @settingsImportUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {count}'**
+  String settingsImportUpdated(int count);
+
+  /// No description provided for @settingsImportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted here: {count}'**
+  String settingsImportDeleted(int count);
+
+  /// No description provided for @settingsImportDeletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is deleted here moves to Recently deleted.'**
+  String get settingsImportDeletedHint;
+
+  /// No description provided for @settingsImportArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get settingsImportArchive;
+
+  /// No description provided for @settingsImportArchiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the list: {count}'**
+  String settingsImportArchiveCount(int count);
+
+  /// No description provided for @settingsImportTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Running timer'**
+  String get settingsImportTimer;
+
+  /// No description provided for @settingsImportTimerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Continues on this device'**
+  String get settingsImportTimerHint;
+
+  /// No description provided for @settingsImportKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}'**
+  String settingsImportKept(int count);
+
+  /// No description provided for @settingsImportOrphans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry is left out because its tracker is missing.} other{{count} entries are left out because their tracker is missing.}}'**
+  String settingsImportOrphans(int count);
+
+  /// No description provided for @settingsImportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this backup is already on this device.'**
+  String get settingsImportNothing;
+
+  /// No description provided for @settingsImportSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Use its settings too'**
+  String get settingsImportSettings;
+
+  /// No description provided for @settingsImportSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, day start, vibration, glass and motion'**
+  String get settingsImportSettingsHint;
+
+  /// No description provided for @settingsImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get settingsImportAction;
+
+  /// No description provided for @settingsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get settingsDeleted;
+
+  /// No description provided for @settingsDeletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for 30 days'**
+  String get settingsDeletedHint;
+
+  /// No description provided for @settingsDeletedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been deleted in the last 30 days.'**
+  String get settingsDeletedEmpty;
+
+  /// No description provided for @settingsDeletedTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get settingsDeletedTracker;
+
+  /// No description provided for @settingsDeletedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get settingsDeletedCategory;
+
+  /// No description provided for @settingsDeletedDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removed for good in 1 day} other{Removed for good in {count} days}}'**
+  String settingsDeletedDaysLeft(int count);
+
+  /// No description provided for @settingsDeletedHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 deleted entry will appear here once its tracker is restored.} other{{count} deleted entries will appear here once their tracker is restored.}}'**
+  String settingsDeletedHidden(int count);
+
+  /// No description provided for @settingsDeletedRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get settingsDeletedRestore;
+
+  /// No description provided for @settingsDeletedRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {name}'**
+  String settingsDeletedRestored(String name);
+
+  /// No description provided for @settingsDeletedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get settingsDeletedMore;
+
+  /// No description provided for @settingsValueYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get settingsValueYes;
+
+  /// No description provided for @settingsValueNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get settingsValueNo;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// What the round avatar button in the top bar does, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get shellOpenSettings;
+
+  /// Caption above the overall percentage of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s adherence'**
+  String get todayAdherence;
+
+  /// Difference from yesterday in percentage points; delta carries its sign, such as +6.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} from yesterday'**
+  String todayDelta(String delta);
+
+  /// Shown when today’s percentage equals yesterday’s.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as yesterday'**
+  String get todaySameAsYesterday;
+
+  /// A day named above the percentage while the chart is being read.
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday}, {month} {day}'**
+  String todayDayLabel(String weekday, String day, String month);
+
+  /// The small line chart, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence over the last 7 days'**
+  String get todayChart;
+
+  /// Label under the bead on the day strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {time}'**
+  String todayNow(String time);
+
+  /// The day strip, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today’s timeline, with no sessions yet} one{Today’s timeline, with 1 session} other{Today’s timeline, with {count} sessions}}'**
+  String todayStrip(int count);
+
+  /// Shown before the first tracker exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what matters to you, with the fields you choose.'**
+  String get todayEmptyMessage;
+
+  /// Button under todayEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first tracker'**
+  String get todayCreateFirst;
+
+  /// Shown when trackers exist but none is expected today.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is scheduled for today.'**
+  String get todayNothingScheduled;
+
+  /// Button under todayNothingScheduled; opens the add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Log an entry'**
+  String get todayLogEntry;
+
+  /// Second line of a row whose goal is an upper limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {value}'**
+  String todayLimit(String value);
+
+  /// Second line of a rating row whose goal is a minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {value}'**
+  String todayAtLeast(String value);
+
+  /// Second line of a row whose goal is a range.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {from} and {to}'**
+  String todayBetween(String from, String to);
+
+  /// Second line of a time-of-day row whose goal is a latest time.
+  ///
+  /// In en, this message translates to:
+  /// **'By {time}'**
+  String todayUntil(String time);
+
+  /// Second line of a time-of-day row whose goal is an earliest time.
+  ///
+  /// In en, this message translates to:
+  /// **'From {time}'**
+  String todayFrom(String time);
+
+  /// Second line of a row that is due a number of times each week.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} this week'**
+  String todayWeekProgress(String done, String target);
+
+  /// Second line of a row whose day was marked skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped today'**
+  String get todaySkipped;
+
+  /// Value of a row that has an entry but no figure to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get todayLogged;
+
+  /// Second line of the row whose timer is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get todayTimerRunning;
+
+  /// State of a paused timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get todayTimerPaused;
+
+  /// Button on the timer tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get todayPause;
+
+  /// Button on the timer tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get todayResume;
+
+  /// Button on the timer tile: stop and log the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get todayFinish;
+
+  /// Quick action on a row, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the timer for {name}'**
+  String todayStartTimer(String name);
+
+  /// Quick action on a row, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one to {name}'**
+  String todayAddOne(String name);
+
+  /// Switch on a yes/no row, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as done'**
+  String todayMarkDone(String name);
+
+  /// Undo toast after a quick +1.
+  ///
+  /// In en, this message translates to:
+  /// **'Added one to {name}'**
+  String todayOneAdded(String name);
+
+  /// Editor title when creating.
+  ///
+  /// In en, this message translates to:
+  /// **'New tracker'**
+  String get editorTitleNew;
+
+  /// Editor title when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tracker'**
+  String get editorTitleEdit;
+
+  /// Shown when the tracker to edit was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This tracker no longer exists.'**
+  String get editorMissing;
+
+  /// Shown when storage failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The tracker was not saved. Try again.'**
+  String get editorSaveFailed;
+
+  /// Toast after leaving the editor with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes discarded'**
+  String get editorDiscarded;
+
+  /// Heading above the optional examples.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from an example, or fill it in yourself'**
+  String get editorTemplatesTitle;
+
+  /// Toast after an example overwrote edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries were replaced by “{name}”'**
+  String editorTemplateApplied(String name);
+
+  /// Example tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get editorTemplateSleep;
+
+  /// Example tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time'**
+  String get editorTemplateStudy;
+
+  /// Example tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get editorTemplateWater;
+
+  /// Example tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get editorTemplateProtein;
+
+  /// Example tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone time'**
+  String get editorTemplatePhone;
+
+  /// Field of the Sleep example.
+  ///
+  /// In en, this message translates to:
+  /// **'Asleep'**
+  String get editorTemplateFieldAsleep;
+
+  /// Rating field of the Sleep example.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get editorTemplateFieldQuality;
+
+  /// Duration field of the examples.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent'**
+  String get editorTemplateFieldTime;
+
+  /// Text field of the Study example.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get editorTemplateFieldTopic;
+
+  /// Number field of the examples.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get editorTemplateFieldAmount;
+
+  /// Unit of the Water example.
+  ///
+  /// In en, this message translates to:
+  /// **'cups'**
+  String get editorTemplateUnitCups;
+
+  /// Unit of the Protein example.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get editorTemplateUnitGrams;
+
+  /// Label and hint of the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker name'**
+  String get editorNameLabel;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the tracker a name.'**
+  String get editorNameMissing;
+
+  /// Heading of the colour choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get editorColorLabel;
+
+  /// Names of the palette colours, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, blue{Blue} green{Green} pink{Pink} cyan{Cyan} amber{Amber} violet{Violet} orange{Orange} lime{Lime} red{Red} orchid{Orchid} silver{Silver} other{Colour}}'**
+  String editorColorName(String color);
+
+  /// Opens the colour mixer.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get editorColorCustom;
+
+  /// Slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get editorColorHue;
+
+  /// Slider: saturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get editorColorStrength;
+
+  /// Slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get editorColorBrightness;
+
+  /// Title of the icon sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get editorIconTitle;
+
+  /// Button on the icon badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the icon'**
+  String get editorIconChange;
+
+  /// Names of the icons, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{icon, select, book{Book} study{School} write{Pencil} work{Work} laptop{Laptop} code{Code} science{Science} language{Language} run{Running} walk{Walking} gym{Weights} bike{Cycling} swim{Swimming} ball{Football} heart{Heart} weight{Scale} food{Food} protein{Egg} water{Water} coffee{Coffee} medicine{Medicine} smoke{Smoking} sleep{Moon} wake{Sun} mind{Meditation} mood{Mood} pray{Mosque} phone{Phone} screen{Television} game{Games} music{Music} art{Art} camera{Camera} money{Money} home{Home} clean{Cleaning} people{People} pet{Pets} plant{Plant} car{Car} travel{Travel} timer{Timer} chart{Chart} star{Star} check{Check mark} other{Icon}}'**
+  String editorIconName(String icon);
+
+  /// Heading of the field list.
+  ///
+  /// In en, this message translates to:
+  /// **'What you record'**
+  String get editorFieldsTitle;
+
+  /// Above the field types while there are no fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first thing to record.'**
+  String get editorFieldsEmpty;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one field.'**
+  String get editorFieldsMissing;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a field'**
+  String get editorFieldAdd;
+
+  /// Title of the type sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of field?'**
+  String get editorFieldPickType;
+
+  /// Title of the field sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get editorFieldTitle;
+
+  /// Names of the nine field types.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, timeRange{Time range} timeOfDay{Time of day} duration{Duration} number{Number} yesNo{Done or not} rating{Rating} singleSelect{One choice} multiSelect{Several choices} text{Text} other{Field}}'**
+  String editorFieldType(String type);
+
+  /// What each field type holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, timeRange{A start and an end. A timer can fill it.} timeOfDay{A moment in the day, such as waking up.} duration{How long it took. A timer can fill it.} number{An amount, with a unit if you like.} yesNo{One tap when it is done.} rating{A score on a scale you set.} singleSelect{One item from your own list.} multiSelect{Any number of items from your own list.} text{A short note.} other{}}'**
+  String editorFieldTypeHint(String type);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change type'**
+  String get editorFieldChangeType;
+
+  /// Shown for a field that has entries.
+  ///
+  /// In en, this message translates to:
+  /// **'The type stays as it is, because past entries use it.'**
+  String get editorFieldTypeFixed;
+
+  /// Label and hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get editorFieldName;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the field a name.'**
+  String get editorFieldNameMissing;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Another field has this name.'**
+  String get editorFieldNameTaken;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove field'**
+  String get editorFieldRemove;
+
+  /// Toast.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was removed'**
+  String editorFieldRemoved(String name);
+
+  /// Tag on the main field.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get editorFieldMain;
+
+  /// Heading of the unit field.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get editorUnitLabel;
+
+  /// Hint in the unit field.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, such as pages or km'**
+  String get editorUnitHint;
+
+  /// Stepper label.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest rating'**
+  String get editorRatingMax;
+
+  /// Scale of a rating field.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to {max}'**
+  String editorRatingRange(int max);
+
+  /// Heading of the options.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices'**
+  String get editorOptionsLabel;
+
+  /// Hint in an option field.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice {number}'**
+  String editorOptionHint(int number);
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a choice'**
+  String get editorOptionAdd;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove choice'**
+  String get editorOptionRemove;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one choice.'**
+  String get editorOptionsMissing;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Name each choice, or remove it.'**
+  String get editorOptionBlank;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get editorGoalTitle;
+
+  /// Above the choice of the main field.
+  ///
+  /// In en, this message translates to:
+  /// **'Main field, which the goal reads'**
+  String get editorGoalMainField;
+
+  /// Goal type.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get editorGoalNone;
+
+  /// Goal type.
+  ///
+  /// In en, this message translates to:
+  /// **'At least'**
+  String get editorGoalAtLeast;
+
+  /// Goal type.
+  ///
+  /// In en, this message translates to:
+  /// **'At most'**
+  String get editorGoalAtMost;
+
+  /// Goal type.
+  ///
+  /// In en, this message translates to:
+  /// **'Between'**
+  String get editorGoalBetween;
+
+  /// Goal type for a time of day.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get editorGoalAfter;
+
+  /// Goal type for a time of day.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get editorGoalBefore;
+
+  /// Value of an at least goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get editorGoalTarget;
+
+  /// Value of an at most goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get editorGoalLimit;
+
+  /// Lower value.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get editorGoalLowest;
+
+  /// Upper value.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get editorGoalHighest;
+
+  /// Lower time.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest'**
+  String get editorGoalEarliest;
+
+  /// Upper time.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get editorGoalLatest;
+
+  /// In place of a value not entered yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get editorGoalSet;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value for the goal.'**
+  String get editorGoalValueMissing;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'The value must be above zero.'**
+  String get editorGoalValueZero;
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'The lowest value is above the highest.'**
+  String get editorGoalOrder;
+
+  /// Meaning of no goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries are recorded without a score.'**
+  String get editorGoalPreviewNone;
+
+  /// Meaning of a yes/no tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'The day counts once you mark it done.'**
+  String get editorGoalPreviewDone;
+
+  /// Main field is text or a selection.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of field cannot have a goal. To set one, add a number, a duration, a rating or a time.'**
+  String get editorGoalPreviewUnmeasured;
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach {value} or more in a day.'**
+  String editorGoalPreviewAtLeast(String value);
+
+  /// Preview example.
+  ///
+  /// In en, this message translates to:
+  /// **'Less counts in proportion: {value} gives {percent}.'**
+  String editorGoalPreviewAtLeastPart(String value, String percent);
+
+  /// Preview of the inverse goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay at {value} or less in a day.'**
+  String editorGoalPreviewAtMost(String value);
+
+  /// Preview example of the inverse goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the limit the day counts in full. Above it the score falls: {value} gives {percent}.'**
+  String editorGoalPreviewAtMostPart(String value, String percent);
+
+  /// Preview of an at most zero goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the day at zero. Anything above it gives {percent}.'**
+  String editorGoalPreviewZero(String percent);
+
+  /// Second line of the inverse goal.
+  ///
+  /// In en, this message translates to:
+  /// **'A day with nothing logged does not count, so log 0 when there was none.'**
+  String get editorGoalPreviewLogZero;
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay between {lower} and {upper} in a day. The further outside, the lower the score.'**
+  String editorGoalPreviewBetween(String lower, String upper);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The average rating of the day should be {value} out of {max}, or higher.'**
+  String editorGoalPreviewRatingAtLeast(String value, String max);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The average rating of the day should be {value} out of {max}, or lower.'**
+  String editorGoalPreviewRatingAtMost(String value, String max);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The average rating of the day should be between {lower} and {upper} out of {max}.'**
+  String editorGoalPreviewRatingBetween(String lower, String upper, String max);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The time should be {time} or later.'**
+  String editorGoalPreviewTimeAfter(String time);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The time should be {time} or earlier.'**
+  String editorGoalPreviewTimeBefore(String time);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The time should fall between {lower} and {upper}.'**
+  String editorGoalPreviewTimeBetween(String lower, String upper);
+
+  /// When the tracker already has entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Past days keep the goal they were logged with.'**
+  String get editorGoalHistory;
+
+  /// Hours inside a sentence. Arabic: genitive or accusative.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String editorHours(int count);
+
+  /// Minutes inside a sentence. Arabic: genitive or accusative.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String editorMinutes(int count);
+
+  /// Joins two items, or a list and its last item.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String editorPairJoin(String first, String second);
+
+  /// Joins the earlier items of a list.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String editorListSeparator(String first, String second);
+
+  /// Joins the items of a sentence list before the last one. Arabic repeats the conjunction.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String editorListMiddle(String first, String second);
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get editorScheduleTitle;
+
+  /// Schedule type.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get editorScheduleDaily;
+
+  /// Schedule type.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen days'**
+  String get editorScheduleWeekdays;
+
+  /// Schedule type.
+  ///
+  /// In en, this message translates to:
+  /// **'Times a week'**
+  String get editorScheduleWeekly;
+
+  /// Schedule type.
+  ///
+  /// In en, this message translates to:
+  /// **'Every few days'**
+  String get editorScheduleInterval;
+
+  /// In place of the schedule while there is no goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal first, then choose the days it is due.'**
+  String get editorScheduleNeedsGoal;
+
+  /// Stepper label.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get editorScheduleTimesLabel;
+
+  /// Value of the times stepper.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} =2{twice} other{{count} times}}'**
+  String editorScheduleTimes(int count);
+
+  /// Stepper label.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every'**
+  String get editorScheduleGap;
+
+  /// Value of the interval stepper, after "every".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String editorScheduleDays(int count);
+
+  /// Row that opens the date wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get editorScheduleStart;
+
+  /// The present day in the date wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String editorScheduleToday(String date);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal is due every day.'**
+  String get editorSchedulePreviewDaily;
+
+  /// Preview. days is a list of weekday names.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{The goal is due on {days}.}}'**
+  String editorSchedulePreviewWeekdays(int count, String days);
+
+  /// Preview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The goal is due once a week, on any day.} =2{The goal is due twice a week, on any days.} other{The goal is due {count} times a week, on any days.}}'**
+  String editorSchedulePreviewWeekly(int count);
+
+  /// Preview. dates is a list of dates.
+  ///
+  /// In en, this message translates to:
+  /// **'The next days are {dates}.'**
+  String editorSchedulePreviewInterval(String dates);
+
+  /// Validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day.'**
+  String get editorScheduleNoDays;
+
+  /// Heading of the last group.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get editorDetailsTitle;
+
+  /// Row and sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get editorCategory;
+
+  /// No category.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get editorCategoryNone;
+
+  /// Label and hint.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get editorCategoryNew;
+
+  /// Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries per day'**
+  String get editorEntryMode;
+
+  /// Entries per day.
+  ///
+  /// In en, this message translates to:
+  /// **'One'**
+  String get editorEntryOnce;
+
+  /// Entries per day.
+  ///
+  /// In en, this message translates to:
+  /// **'Several'**
+  String get editorEntryMany;
+
+  /// Explains one entry per day.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging again on the same day replaces what was there.'**
+  String get editorEntryOnceHint;
+
+  /// Explains several entries per day.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry of the day is kept.'**
+  String get editorEntryManyHint;
+
+  /// Switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on timeline'**
+  String get editorTimeline;
+
+  /// Under the switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Its time ranges and timer sessions appear on the line of the day.'**
+  String get editorTimelineHint;
+
+  /// Stepper button.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get editorIncrease;
+
+  /// Stepper button.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get editorDecrease;
+
+  /// Number pad key.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get editorPadDelete;
+
+  /// Number pad key.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal point'**
+  String get editorPadPoint;
+
+  /// Wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get editorWheelHours;
+
+  /// Wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get editorWheelMinutes;
+
+  /// Wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening'**
+  String get editorWheelPeriod;
+
+  /// Button: create a tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'New tracker'**
+  String get trackersNew;
+
+  /// Filter: trackers in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get trackersFilterActive;
+
+  /// Filter: archived trackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get trackersFilterArchived;
+
+  /// Filter: trackers deleted in the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get trackersFilterDeleted;
+
+  /// Empty state of the active list.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no trackers yet. Create one for anything you want to follow.'**
+  String get trackersEmptyActive;
+
+  /// Empty state of the archived list.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived trackers. Archive one to put it aside and keep its history.'**
+  String get trackersEmptyArchived;
+
+  /// Empty state of the recently deleted list.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted in the last 30 days.'**
+  String get trackersEmptyDeleted;
+
+  /// Under the recently deleted list.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted items stay here for 30 days, then they are removed for good.'**
+  String get trackersDeletedFooter;
+
+  /// Second line of a deleted item.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Removed for good today} =1{Removed for good tomorrow} other{Removed for good in {days} days}}'**
+  String trackersDeletedDaysLeft(int days);
+
+  /// Heading of the trackers that have no category, and the choice that clears it.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get trackersNoCategory;
+
+  /// Shown inside a category that holds no trackers.
+  ///
+  /// In en, this message translates to:
+  /// **'No trackers here yet'**
+  String get trackersCategoryEmpty;
+
+  /// Accessibility label of the button that opens a tracker's actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String trackersMore(String name);
+
+  /// Action: open the tracker's statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get trackersStatistics;
+
+  /// Action: make a copy of the tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get trackersDuplicate;
+
+  /// Name of a duplicated tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String trackersCopyName(String name);
+
+  /// Name of a duplicated tracker when the plain copy name is taken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy {number})'**
+  String trackersCopyNameNumbered(String name, int number);
+
+  /// Action: choose the tracker's category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get trackersCategory;
+
+  /// Action: put the tracker aside.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get trackersArchive;
+
+  /// Action: bring an archived tracker back into use.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to active'**
+  String get trackersUnarchive;
+
+  /// Action: bring a deleted item back.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trackersRestore;
+
+  /// Accessibility action: move the item one place up.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get trackersMoveUp;
+
+  /// Accessibility action: move the item one place down.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get trackersMoveDown;
+
+  /// Toast after archiving, with an undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is archived'**
+  String trackersArchivedToast(String name);
+
+  /// Toast after un-archiving, with an undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is active again'**
+  String trackersUnarchivedToast(String name);
+
+  /// Toast after deleting a tracker, with an undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is deleted'**
+  String trackersDeletedToast(String name);
+
+  /// Heading and button: manage the categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get trackersCategories;
+
+  /// Under the list of categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a category and drag it to change the order.'**
+  String get trackersCategoriesHint;
+
+  /// Shown when there are no categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories group your trackers, such as study or health.'**
+  String get trackersCategoriesEmpty;
+
+  /// Button and heading: create a category.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get trackersCategoryNew;
+
+  /// Heading of the sheet that renames or deletes a category.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get trackersCategoryRename;
+
+  /// Label and hint of the category name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get trackersCategoryName;
+
+  /// Shown when the category name is in use.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a category with this name.'**
+  String get trackersCategoryNameTaken;
+
+  /// Shown when saving a category without a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name first.'**
+  String get trackersCategoryNameEmpty;
+
+  /// Button: delete the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get trackersCategoryDelete;
+
+  /// Toast after deleting a category, with an undo button.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is deleted. {count, plural, =0{It had no trackers.} =1{Its tracker has no category now.} other{Its trackers have no category now.}}'**
+  String trackersCategoryDeletedToast(String name, int count);
+
+  /// How many trackers a category holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No trackers} =1{1 tracker} other{{count} trackers}}'**
+  String trackersCount(int count);
+
+  /// What a tracker measures: a start and an end.
+  ///
+  /// In en, this message translates to:
+  /// **'From–to time'**
+  String get trackersMeasureTimeRange;
+
+  /// What a tracker measures: a clock time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get trackersMeasureTimeOfDay;
+
+  /// What a tracker measures: a length of time.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get trackersMeasureDuration;
+
+  /// What a tracker measures: a number without a unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get trackersMeasureNumber;
+
+  /// What a tracker measures: a number with the user's unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Number ({unit})'**
+  String trackersMeasureNumberUnit(String unit);
+
+  /// What a tracker measures: yes or no.
+  ///
+  /// In en, this message translates to:
+  /// **'Done or not'**
+  String get trackersMeasureYesNo;
+
+  /// What a tracker measures: a rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating out of {max}'**
+  String trackersMeasureRating(int max);
+
+  /// What a tracker measures: one of the user's options.
+  ///
+  /// In en, this message translates to:
+  /// **'One choice'**
+  String get trackersMeasureSingle;
+
+  /// What a tracker measures: any of the user's options.
+  ///
+  /// In en, this message translates to:
+  /// **'Several choices'**
+  String get trackersMeasureMulti;
+
+  /// What a tracker records: free text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get trackersMeasureText;
+
+  /// A goal to reach.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {value}'**
+  String trackersGoalAtLeast(String value);
+
+  /// A limit to stay under.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {value}'**
+  String trackersGoalAtMost(String value);
+
+  /// A goal between two values.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String trackersGoalBetween(String from, String to);
+
+  /// A time-of-day goal: not before.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time} or later'**
+  String trackersGoalFromTime(String time);
+
+  /// A time-of-day goal: not after.
+  ///
+  /// In en, this message translates to:
+  /// **'By {time}'**
+  String trackersGoalByTime(String time);
+
+  /// A daily schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get trackersScheduleDaily;
+
+  /// A number of times each week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a week} =2{Twice a week} other{{count} times a week}}'**
+  String trackersScheduleWeekly(int count);
+
+  /// A schedule of every N days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every day} =2{Every other day} other{Every {count} days}}'**
+  String trackersScheduleEvery(int count);
+
+  /// Short weekday name; d1 is Monday, d7 is Sunday.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} other{Sun}}'**
+  String trackersWeekdayShort(String day);
+
+  /// Three or more weekdays in a row, by their short names.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String trackersWeekdayRange(String from, String to);
+
+  /// Between the items of a list, such as weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get trackersListComma;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
