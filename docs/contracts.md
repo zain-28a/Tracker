@@ -1032,3 +1032,5 @@ ListenableBuilder(
 - A duration of zero can be saved only under an "at most" goal, where it claims a clean day.
 - The entry sheet closes by itself 1.5 s after a save unless it is touched, and never while a screen
   reader is in use.
+
+Insights, reports and the weekly review: `docs/contracts-insights.md`.

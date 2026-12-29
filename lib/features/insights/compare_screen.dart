@@ -254,7 +254,7 @@ class _CompareScreenState extends State<CompareScreen> {
       leading: ColorDot(color: Color(history.tracker.color)),
       title: change.goalChanged ? '${history.tracker.name} *' : history.tracker.name,
       subtitle: daily,
-      value: '${side(change.from)} ${_arrow(context)} ${side(change.to)}',
+      value: _change(context, side(change.from), side(change.to)),
       showChevron: true,
       onPressed: () => openRecordsBehind(
         context,
@@ -267,6 +267,13 @@ class _CompareScreenState extends State<CompareScreen> {
       ),
     );
   }
+
+  static final RegExp _arabic = RegExp(r'[\u0600-\u06FF]');
+
+  /// Figures stand like the two periods above, the first on the left; amounts
+  /// with words in them are read in their own direction.
+  static String _change(BuildContext context, String from, String to) =>
+      _arabic.hasMatch('$from$to') ? '$from ${_arrow(context)} $to' : AppFormat.ltr('$from → $to');
 
   /// Points from the first figure to the second, in the order they are read.
   static String _arrow(BuildContext context) =>
