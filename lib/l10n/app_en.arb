@@ -1134,15 +1134,16 @@
   "settingsGlassRefractive": "Refractive",
   "settingsGlassFrosted": "Frosted",
   "settingsGlassSolid": "Solid",
-  "settingsGlassHint": "Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.",
-  "settingsGlassShowing": "Showing now: {tier}",
-  "@settingsGlassShowing": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      }
-    }
-  },
+  "settingsGlassAutomatic": "Automatic",
+  "settingsGlassAutomaticHint": "The best look this device can keep up with",
+  "settingsGlassRefractiveHint": "Bends what is behind it and uses the most battery",
+  "settingsGlassFrostedHint": "Blurs what is behind it",
+  "settingsGlassSolidHint": "A plain dark surface that uses the least battery",
+  "settingsGlassNow": "Showing now",
+  "settingsGlassSlow": "The app went down a level because this device was drawing the glass too slowly.",
+  "settingsGlassUnsupported": "This device cannot draw refractive glass.",
+  "settingsGlassContrast": "High contrast is on in your device settings, so the glass is solid.",
+  "settingsGlassReturn": "Return to refractive",
   "settingsMotion": "Motion",
   "settingsMotionReduced": "Reduced",
   "settingsMotionSystemHint": "Follows the motion setting of your device.",
@@ -1283,7 +1284,7 @@
   "settingsVersion": "Version",
   "shellOpenSettings": "Open settings",
   "@shellOpenSettings": {
-    "description": "What the round avatar button in the top bar does, for screen readers."
+    "description": "What the settings button beside the title of the Library does, for screen readers."
   },
   "shellTabTimeline": "Timeline",
   "@shellTabTimeline": {
@@ -1827,6 +1828,10 @@
   "@todayEmptyMessage": {
     "description": "Shown before the first tracker exists."
   },
+  "todayWelcomeTitle": "Your day, on one line",
+  "@todayWelcomeTitle": {
+    "description": "Heading of Today before the first tracker exists."
+  },
   "todayCreateFirst": "Create your first tracker",
   "@todayCreateFirst": {
     "description": "Button under todayEmptyMessage."
@@ -1986,6 +1991,10 @@
   "editorTemplatesTitle": "Start from an example, or fill it in yourself",
   "@editorTemplatesTitle": {
     "description": "Heading above the optional examples."
+  },
+  "editorExamples": "Or start from an example and make it yours",
+  "@editorExamples": {
+    "description": "Caption above example trackers; choosing one opens the form filled in."
   },
   "editorTemplateApplied": "Your entries were replaced by “{name}”",
   "@editorTemplateApplied": {
@@ -2665,18 +2674,6 @@
   "editorPadPoint": "Decimal point",
   "@editorPadPoint": {
     "description": "Number pad key."
-  },
-  "editorWheelHours": "Hours",
-  "@editorWheelHours": {
-    "description": "Wheel."
-  },
-  "editorWheelMinutes": "Minutes",
-  "@editorWheelMinutes": {
-    "description": "Wheel."
-  },
-  "editorWheelPeriod": "Morning or evening",
-  "@editorWheelPeriod": {
-    "description": "Wheel."
   },
   "trackersNew": "New tracker",
   "@trackersNew": {

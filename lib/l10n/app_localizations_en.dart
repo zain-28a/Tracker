@@ -1161,13 +1161,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassSolid => 'Solid';
 
   @override
-  String get settingsGlassHint =>
-      'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.';
+  String get settingsGlassAutomatic => 'Automatic';
 
   @override
-  String settingsGlassShowing(String tier) {
-    return 'Showing now: $tier';
-  }
+  String get settingsGlassAutomaticHint => 'The best look this device can keep up with';
+
+  @override
+  String get settingsGlassRefractiveHint => 'Bends what is behind it and uses the most battery';
+
+  @override
+  String get settingsGlassFrostedHint => 'Blurs what is behind it';
+
+  @override
+  String get settingsGlassSolidHint => 'A plain dark surface that uses the least battery';
+
+  @override
+  String get settingsGlassNow => 'Showing now';
+
+  @override
+  String get settingsGlassSlow =>
+      'The app went down a level because this device was drawing the glass too slowly.';
+
+  @override
+  String get settingsGlassUnsupported => 'This device cannot draw refractive glass.';
+
+  @override
+  String get settingsGlassContrast =>
+      'High contrast is on in your device settings, so the glass is solid.';
+
+  @override
+  String get settingsGlassReturn => 'Return to refractive';
 
   @override
   String get settingsMotion => 'Motion';
@@ -1973,6 +1996,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayEmptyMessage => 'Track what matters to you, with the fields you choose.';
 
   @override
+  String get todayWelcomeTitle => 'Your day, on one line';
+
+  @override
   String get todayCreateFirst => 'Create your first tracker';
 
   @override
@@ -2069,6 +2095,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorTemplatesTitle => 'Start from an example, or fill it in yourself';
+
+  @override
+  String get editorExamples => 'Or start from an example and make it yours';
 
   @override
   String editorTemplateApplied(String name) {
@@ -2623,15 +2652,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorPadPoint => 'Decimal point';
-
-  @override
-  String get editorWheelHours => 'Hours';
-
-  @override
-  String get editorWheelMinutes => 'Minutes';
-
-  @override
-  String get editorWheelPeriod => 'Morning or evening';
 
   @override
   String get trackersNew => 'New tracker';

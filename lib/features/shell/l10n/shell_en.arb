@@ -1,6 +1,6 @@
 {
   "shellOpenSettings": "Open settings",
-  "@shellOpenSettings": {"description": "What the round avatar button in the top bar does, for screen readers."},
+  "@shellOpenSettings": {"description": "What the settings button beside the title of the Library does, for screen readers."},
   "shellTabTimeline": "Timeline",
   "@shellTabTimeline": {"description": "Tab name."},
   "shellTabLibrary": "Library",

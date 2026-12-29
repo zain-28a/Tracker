@@ -12,7 +12,11 @@ localised. Controls that report a value are controlled: pass the value, rebuild 
 - `text_field_well.dart`: `TextFieldWell`.
 - `number_pad.dart`, `number_readout.dart`: `NumberPad`, `NumberPadController`, `NumberReadout`.
 - `value_stepper.dart`: `ValueStepper`, repeating while held.
-- `wheel_picker.dart`: `WheelPicker`, and `WheelBand` for wheels side by side.
+- `wheel_picker.dart`: `WheelPicker`, one wheel of values.
+- `wheel_group.dart`: `WheelGroup` and `WheelSlot`, the one home of every wheel: the well, the wheels,
+  the lens across them and the units above it.
+- `wheel_lens.dart`: `WheelLens`, real glass where the shader runs, a painted lens (`LensWarp`) where it
+  cannot, a plain band on the solid tier.
 - `time_inputs.dart`: `DurationInput`, `TimeOfDayInput`.
 - `empty_state.dart`: `EmptyState`.
 - `undo_toast.dart`: `UndoToastHost`, `UndoToastData`.

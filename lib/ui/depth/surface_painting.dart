@@ -62,7 +62,7 @@ class RaisedStyle {
     this.shadowSigma = 2.5,
   });
 
-  /// The small grey-black surfaces: avatar, chips, delta pills.
+  /// The small grey-black surfaces: chips, delta pills.
   static const RaisedStyle dark = RaisedStyle(
     face: AppColors.raised,
     rim: AppColors.raisedRim,

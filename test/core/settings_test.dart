@@ -5,6 +5,18 @@ import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/logical_day.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Refuses the first write, as a full disk would.
+class _FlakyStore extends MemorySettingsStore {
+  bool _failed = false;
+
+  @override
+  Future<void> write(Map<String, Object?> settings) {
+    if (_failed) return super.write(settings);
+    _failed = true;
+    return Future<void>.error(StateError('no room'));
+  }
+}
+
 void main() {
   test('defaults are the owner\'s choices', () {
     const settings = AppSettings();
@@ -12,7 +24,7 @@ void main() {
     expect(settings.dayStartHour, 5);
     expect(settings.haptics, HapticsLevel.full);
     expect(settings.soundsEnabled, isFalse);
-    expect(settings.glassQuality, GlassQuality.refractive);
+    expect(settings.glassChoice, GlassChoice.automatic);
     expect(settings.motion, MotionPreference.system);
     expect(settings.logicalDay, const LogicalDay());
   });
@@ -23,7 +35,7 @@ void main() {
       dayStartHour: 3,
       haptics: HapticsLevel.light,
       soundsEnabled: true,
-      glassQuality: GlassQuality.frosted,
+      glassChoice: GlassChoice.frosted,
       motion: MotionPreference.reduced,
     );
     expect(AppSettings.fromMap(settings.toMap()), settings);
@@ -40,6 +52,18 @@ void main() {
       'somethingNew': true,
     });
     expect(settings, const AppSettings());
+  });
+
+  test('the glass choice keeps what was stored and is automatic when unknown', () {
+    GlassChoice read(Object? stored) =>
+        AppSettings.fromMap(<String, Object?>{'glassQuality': stored}).glassChoice;
+    // What earlier versions wrote stays an explicit choice.
+    expect(read('refractive'), GlassChoice.refractive);
+    expect(read('frosted'), GlassChoice.frosted);
+    expect(read('solid'), GlassChoice.solid);
+    expect(read('automatic'), GlassChoice.automatic);
+    expect(read('crystal'), GlassChoice.automatic);
+    expect(read(null), GlassChoice.automatic);
   });
 
   test('copyWith can return to the device language', () {
@@ -63,5 +87,13 @@ void main() {
     expect(notified, 2);
     final reloaded = await SettingsController.load(store);
     expect(reloaded.value, const AppSettings(dayStartHour: 4, languageCode: 'ar'));
+  });
+
+  test('a write that failed does not hold back the next one', () async {
+    final store = _FlakyStore();
+    final controller = SettingsController(store);
+    await expectLater(controller.update((s) => s.copyWith(dayStartHour: 4)), throwsStateError);
+    await controller.update((s) => s.copyWith(dayStartHour: 3));
+    expect((await store.read())!['dayStartHour'], 3);
   });
 }
