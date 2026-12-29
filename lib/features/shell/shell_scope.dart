@@ -51,8 +51,30 @@ class ShellInset extends InheritedWidget {
 
 /// The places of the shell that answer for themselves, by their name: a
 /// `ShellTab` or a [LibrarySection].
-class ShellPlaces {
+class ShellPlaces extends ChangeNotifier {
   final Map<Enum, ShellPlace> _places = <Enum, ShellPlace>{};
+  bool _announcing = false;
+  bool _disposed = false;
+
+  /// Whether [name] has a step to take back.
+  bool canStepBack(Enum name) => _places[name]?.onBack != null;
+
+  /// Places change while the tree is built, so the news waits for the frame.
+  void _changed() {
+    if (_announcing) return;
+    _announcing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _announcing = false;
+      if (!_disposed) notifyListeners();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   /// Takes a step back inside [name]. Returns whether there was one to take.
   bool stepBack(Enum name) {
@@ -110,6 +132,7 @@ class _ShellPlaceState extends State<ShellPlace> {
     super.didChangeDependencies();
     _places = ShellScope.maybeOf(context)?.places;
     _places?._places[widget.name] = widget;
+    if (widget.onBack != null) _places?._changed();
   }
 
   @override
@@ -117,6 +140,7 @@ class _ShellPlaceState extends State<ShellPlace> {
     super.didUpdateWidget(oldWidget);
     _places?._places.remove(oldWidget.name);
     _places?._places[widget.name] = widget;
+    if ((oldWidget.onBack == null) != (widget.onBack == null)) _places?._changed();
   }
 
   @override
