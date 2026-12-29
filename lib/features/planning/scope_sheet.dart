@@ -14,6 +14,7 @@ Future<EditScope?> showScopeSheet(
   String? title,
 }) async {
   if (scopes.length == 1) return scopes.single;
+  UndoToastHost.maybeOf(context)?.dismiss();
   final l10n = context.l10n;
   return showAppSheet<EditScope>(
     context,

@@ -12,7 +12,7 @@
   "quickAddNeedsDay": "أضف يومًا أو وقتًا، مثل «الخميس 10 صباحًا».",
   "quickAddWhichHalf": "صباحًا أم مساءً؟",
   "quickAddWhichHalfDeadline": "الموعد النهائي صباحًا أم مساءً؟",
-  "quickAddUntil": "حتى {day}",
+  "quickAddUntil": "ينتهي {day}",
   "quickAddPriorityLow": "أولوية منخفضة",
   "quickAddPriorityMedium": "أولوية متوسطة",
   "quickAddPriorityHigh": "أولوية عالية",

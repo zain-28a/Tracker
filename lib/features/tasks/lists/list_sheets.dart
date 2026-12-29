@@ -114,6 +114,7 @@ Future<void> showTaskListForm(
   TaskList? list,
   required void Function(TaskList? list) onDone,
 }) async {
+  UndoToastHost.maybeOf(context)?.dismiss();
   final l10n = context.l10n;
   final form = _ListForm(context, list, onDone);
   await showAppSheet<void>(

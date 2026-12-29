@@ -104,7 +104,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String agendaAllDayUntil(String day) {
-    return 'طوال اليوم، حتى $day';
+    return 'طوال اليوم، ينتهي $day';
   }
 
   @override
@@ -1077,7 +1077,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quickAddUntil(String day) {
-    return 'حتى $day';
+    return 'ينتهي $day';
   }
 
   @override
@@ -1746,6 +1746,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get tasksSelect => 'تحديد';
+
+  @override
   String get tasksSelectionClose => 'إنهاء التحديد';
 
   @override
@@ -1885,10 +1888,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'نُقلت $count مهمة إلى $day',
-      many: 'نُقلت $count مهمة إلى $day',
-      few: 'نُقلت $count مهام إلى $day',
-      two: 'نُقلت مهمتان إلى $day',
+      other: 'نُقلت $count مهمة: $day',
+      many: 'نُقلت $count مهمة: $day',
+      few: 'نُقلت $count مهام: $day',
+      two: 'نُقلت مهمتان: $day',
       one: '$title: $day',
     );
     return '$_temp0';

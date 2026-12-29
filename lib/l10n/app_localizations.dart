@@ -2697,6 +2697,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
   String tasksSelected(int count);
 
+  /// Begins choosing several tasks, with this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get tasksSelect;
+
   /// No description provided for @tasksSelectionClose.
   ///
   /// In en, this message translates to:
