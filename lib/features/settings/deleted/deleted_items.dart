@@ -133,7 +133,14 @@ class DeletedItemsController extends ChangeNotifier {
       _follow(0, repositories.tasks.tasks.watchDeleted(), DeletedTask.new),
       _follow(1, repositories.tasks.lists.watchDeleted(), DeletedTaskList.new),
       _follow(2, repositories.agenda.series.watchDeleted(), DeletedAppointment.new),
-      _follow(3, repositories.notes.watchDeleted(), DeletedNote.new),
+      _follow(
+        3,
+        // A note that was emptied removes itself; there is nothing to bring back.
+        repositories.notes.watchDeleted().map(
+          (notes) => notes.where((note) => !note.isBlank).toList(),
+        ),
+        DeletedNote.new,
+      ),
       _follow(4, repositories.noteFolders.watchDeleted(), DeletedNoteFolder.new),
     ];
   }

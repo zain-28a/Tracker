@@ -139,7 +139,7 @@ class _Words extends _Part {
           style: style.copyWith(color: look.soft),
           text: mark,
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: _direction,
       )..layout();
     }
     final gap = step == null ? 5.0 : 0.0;
