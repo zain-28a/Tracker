@@ -225,6 +225,28 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     };
     final first = order.where((section) => contents[section] != null).firstOrNull;
 
+    // Two columns only when there is something for both. The figures stand in
+    // the first and the lists in the second, each in the user's order; the day
+    // line spans both, where the user put it among them.
+    const figures = <TodaySection>{TodaySection.adherence, TodaySection.timers, TodaySection.plan};
+    final columned = wide && figures.any((section) => contents[section] != null);
+
+    // What stands at the top has no gap above it: on a wide screen the first of
+    // both columns, unless the day line comes before them.
+    final top = <TodaySection>{?first};
+    if (columned && first != TodaySection.strip) {
+      final strip = order.indexOf(TodaySection.strip);
+      final hasStrip = contents[TodaySection.strip] != null;
+      final beside = order.where(
+        (section) =>
+            contents[section] != null &&
+            figures.contains(section) != figures.contains(first) &&
+            section != TodaySection.strip &&
+            (!hasStrip || order.indexOf(section) < strip),
+      );
+      top.addAll(beside.take(1));
+    }
+
     // Each part brings the gap above it, so that it closes with the part.
     Widget part(TodaySection section) {
       final child = contents[section];
@@ -233,7 +255,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
         child: child == null
             ? null
             : Padding(
-                padding: EdgeInsets.only(top: section == first ? 0 : AppSpacing.tileGap),
+                padding: EdgeInsets.only(top: top.contains(section) ? 0 : AppSpacing.tileGap),
                 child: _entering(
                   order.indexOf(section),
                   ArrangeTrigger(onArrange: () => _arrange(true), child: child),
@@ -255,11 +277,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
       ],
     ];
 
-    // Two columns only when there is something for both. The figures stand in
-    // the first and the lists in the second, each in the user's order; the day
-    // line spans both, where the user put it among them.
-    const figures = <TodaySection>{TodaySection.adherence, TodaySection.timers, TodaySection.plan};
-    if (wide && figures.any((section) => contents[section] != null)) {
+    if (columned) {
       Widget columns(Iterable<TodaySection> sections) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
