@@ -633,6 +633,39 @@
   "@analyticsTrackerGone": {
     "description": "Detail screen of a deleted tracker."
   },
+  "arrangeTitle": "Arrange",
+  "arrangeHint": "Drag to reorder. Tap the eye to hide or show.",
+  "arrangeDone": "Done",
+  "arrangeButton": "Arrange sections",
+  "arrangeHidden": "Hidden",
+  "arrangeAllHidden": "Every section is hidden.",
+  "arrangeHide": "Hide {name}",
+  "@arrangeHide": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeShow": "Show {name}",
+  "@arrangeShow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeMoveUp": "Move up",
+  "arrangeMoveDown": "Move down",
+  "arrangeDayStrip": "Day line",
+  "arrangeAdherence": "Adherence",
+  "arrangeTimers": "Running timers",
+  "arrangePlan": "Plan for today",
+  "arrangeTrackers": "Trackers",
+  "arrangeAppointments": "Appointments",
+  "arrangeQuickNote": "Quick note",
+  "arrangeSummary": "Summary sentence",
+  "arrangeBreakdown": "Categories and trackers",
   "entryPreviousDay": "Previous day",
   "entryNextDay": "Next day",
   "entryPickDay": "Choose a day",
@@ -865,6 +898,29 @@
     "placeholders": {
       "tracker": {
         "type": "String"
+      }
+    }
+  },
+  "introDayTitle": "Your day on one line",
+  "introDayBody": "What you did and what you planned, side by side, from morning to night.",
+  "introTrackTitle": "Track what you choose",
+  "introTrackBody": "Nothing is set up for you. Create your own trackers with their fields and goals.",
+  "introOwnTitle": "It stays with you",
+  "introOwnBody": "Everything is kept on this device, and you can export a copy at any time.",
+  "introExampleStudy": "Study",
+  "introExampleWater": "Water",
+  "introExampleSport": "Exercise",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introStart": "Get started",
+  "introPage": "Page {page} of {count}",
+  "@introPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -1711,6 +1767,25 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "streakUnit": "{count, plural, one{day in a row} other{days in a row}}",
+  "@streakUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakAnnounce": "{name}: {count} days in a row",
+  "@streakAnnounce": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
       }
     }
   },

@@ -1,0 +1,21 @@
+{
+  "arrangeTitle": "ترتيب الأقسام",
+  "arrangeHint": "اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.",
+  "arrangeDone": "تم",
+  "arrangeButton": "رتّب الأقسام",
+  "arrangeHidden": "المخفية",
+  "arrangeAllHidden": "كل الأقسام مخفية.",
+  "arrangeHide": "أخفِ {name}",
+  "arrangeShow": "أظهر {name}",
+  "arrangeMoveUp": "انقل إلى الأعلى",
+  "arrangeMoveDown": "انقل إلى الأسفل",
+  "arrangeDayStrip": "خط اليوم",
+  "arrangeAdherence": "الالتزام",
+  "arrangeTimers": "المؤقتات الجارية",
+  "arrangePlan": "خطة اليوم",
+  "arrangeTrackers": "المتتبعات",
+  "arrangeAppointments": "المواعيد",
+  "arrangeQuickNote": "ملاحظة سريعة",
+  "arrangeSummary": "جملة الملخص",
+  "arrangeBreakdown": "الأصناف والمتتبعات"
+}

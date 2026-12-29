@@ -12,6 +12,9 @@ class AnalyticsLayout extends StatelessWidget {
     required this.top,
     required this.main,
     this.side = const <Widget>[],
+    this.order,
+    this.sideFirst = false,
+    this.foot,
     this.inShell = true,
     this.controller,
   });
@@ -24,6 +27,16 @@ class AnalyticsLayout extends StatelessWidget {
 
   /// The second column's blocks, below [main] on a phone.
   final List<Widget> side;
+
+  /// The blocks of [main] and [side] as they follow each other on a phone;
+  /// [main] then [side] when `null`.
+  final List<Widget>? order;
+
+  /// Puts [side] in the first column.
+  final bool sideFirst;
+
+  /// Under everything, spanning both columns.
+  final Widget? foot;
 
   /// Whether this is a tab of the app's shell, whose bars float over it. A
   /// page of its own has only a top bar.
@@ -54,45 +67,42 @@ class AnalyticsLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= twoColumns && side.isNotEmpty;
+        final wide = constraints.maxWidth >= twoColumns && side.isNotEmpty && main.isNotEmpty;
+        Widget half(List<Widget> blocks, int flex) => Expanded(
+          flex: flex,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _spaced(blocks)),
+        );
+        final halves = <Widget>[half(main, 6), half(side, 5)];
         final column = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: wide
-              ? <Widget>[
-                  Center(
-                    heightFactor: 1,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: _maxSingle),
-                      child: top,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(
-                        flex: 6,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: _spaced(main),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xl),
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: _spaced(side),
-                        ),
-                      ),
-                    ],
-                  ),
-                ]
-              : <Widget>[
-                  top,
-                  const SizedBox(height: AppSpacing.md),
-                  ..._spaced(<Widget>[...main, ...side]),
+          children: <Widget>[
+            if (wide) ...<Widget>[
+              Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _maxSingle),
+                  child: top,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  sideFirst ? halves.last : halves.first,
+                  const SizedBox(width: AppSpacing.xl),
+                  sideFirst ? halves.first : halves.last,
                 ],
+              ),
+            ] else ...<Widget>[
+              top,
+              const SizedBox(height: AppSpacing.md),
+              ..._spaced(order ?? <Widget>[...main, ...side]),
+            ],
+            if (foot case final foot?) ...<Widget>[
+              const SizedBox(height: AppSpacing.tileGap),
+              foot,
+            ],
+          ],
         );
         return SingleChildScrollView(
           controller: controller,

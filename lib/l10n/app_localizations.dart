@@ -801,6 +801,120 @@ abstract class AppLocalizations {
   /// **'This tracker no longer exists.'**
   String get analyticsTrackerGone;
 
+  /// No description provided for @arrangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange'**
+  String get arrangeTitle;
+
+  /// No description provided for @arrangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder. Tap the eye to hide or show.'**
+  String get arrangeHint;
+
+  /// No description provided for @arrangeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get arrangeDone;
+
+  /// No description provided for @arrangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange sections'**
+  String get arrangeButton;
+
+  /// No description provided for @arrangeHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get arrangeHidden;
+
+  /// No description provided for @arrangeAllHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Every section is hidden.'**
+  String get arrangeAllHidden;
+
+  /// No description provided for @arrangeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {name}'**
+  String arrangeHide(String name);
+
+  /// No description provided for @arrangeShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name}'**
+  String arrangeShow(String name);
+
+  /// No description provided for @arrangeMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get arrangeMoveUp;
+
+  /// No description provided for @arrangeMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get arrangeMoveDown;
+
+  /// No description provided for @arrangeDayStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Day line'**
+  String get arrangeDayStrip;
+
+  /// No description provided for @arrangeAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence'**
+  String get arrangeAdherence;
+
+  /// No description provided for @arrangeTimers.
+  ///
+  /// In en, this message translates to:
+  /// **'Running timers'**
+  String get arrangeTimers;
+
+  /// No description provided for @arrangePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for today'**
+  String get arrangePlan;
+
+  /// No description provided for @arrangeTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get arrangeTrackers;
+
+  /// No description provided for @arrangeAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get arrangeAppointments;
+
+  /// No description provided for @arrangeQuickNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick note'**
+  String get arrangeQuickNote;
+
+  /// No description provided for @arrangeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary sentence'**
+  String get arrangeSummary;
+
+  /// No description provided for @arrangeBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories and trackers'**
+  String get arrangeBreakdown;
+
   /// No description provided for @entryPreviousDay.
   ///
   /// In en, this message translates to:
@@ -1256,6 +1370,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
+
+  /// No description provided for @introDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day on one line'**
+  String get introDayTitle;
+
+  /// No description provided for @introDayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you did and what you planned, side by side, from morning to night.'**
+  String get introDayBody;
+
+  /// No description provided for @introTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track what you choose'**
+  String get introTrackTitle;
+
+  /// No description provided for @introTrackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is set up for you. Create your own trackers with their fields and goals.'**
+  String get introTrackBody;
+
+  /// No description provided for @introOwnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays with you'**
+  String get introOwnTitle;
+
+  /// No description provided for @introOwnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is kept on this device, and you can export a copy at any time.'**
+  String get introOwnBody;
+
+  /// No description provided for @introExampleStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get introExampleStudy;
+
+  /// No description provided for @introExampleWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get introExampleWater;
+
+  /// No description provided for @introExampleSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get introExampleSport;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get introStart;
+
+  /// No description provided for @introPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String introPage(int page, int count);
 
   /// Name of the tasks part of the Library.
   ///
@@ -3068,6 +3260,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the timer: {name}'**
   String shellOpenTimer(String name);
+
+  /// No description provided for @streakUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day in a row} other{days in a row}}'**
+  String streakUnit(int count);
+
+  /// No description provided for @streakAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {count} days in a row'**
+  String streakAnnounce(String name, int count);
 
   /// No description provided for @tasksNew.
   ///
