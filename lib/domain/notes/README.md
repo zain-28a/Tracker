@@ -8,6 +8,7 @@ examples is in `docs/contracts-agenda-notes.md`.
 - `note_block.dart`: `NoteBlock`, sealed: `TextBlock`, `ChecklistBlock`, `ImageBlock`, `InkBlock`.
 - `note_document.dart`: `NoteDocument`, the ordered blocks.
 - `document_editing.dart`: what Enter, Backspace and the style buttons do, with the caret.
+- `note_lines.dart`: `NoteLines`, the same blocks as lines, for edits over several of them.
 - `note.dart`: `Note`, the stored record; `NoteLink`; `NoteTags`.
 - `note_page.dart`: `NotePage`, the paper (dark or light) and what is printed on it.
 - `note_folder.dart`: `NoteFolder`.
