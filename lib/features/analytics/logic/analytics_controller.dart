@@ -49,7 +49,10 @@ class AnalyticsController extends PeriodController {
   }
 
   @override
-  void onPeriodChanged() => _watchEntries();
+  void onPeriodChanged() {
+    _minute?.cancel();
+    _watchEntries();
+  }
 
   void _watchEntries() {
     _entriesSub?.cancel();
@@ -92,8 +95,21 @@ class AnalyticsController extends PeriodController {
       trackers: trackers,
       categories: categories,
       entries: entries,
+      logicalDay: services.logicalDay,
+      now: services.clock.now(),
     );
+    _followTheClock();
     notifyListeners();
+  }
+
+  Timer? _minute;
+
+  /// The line of today ends at now, so it is redrawn as the minutes pass.
+  void _followTheClock() {
+    _minute?.cancel();
+    if (period.kind != PeriodKind.day || !isCurrent) return;
+    final wait = Duration(seconds: 60 - services.clock.now().second);
+    _minute = Timer(wait, _rebuild);
   }
 
   bool _disposed = false;
@@ -101,6 +117,7 @@ class AnalyticsController extends PeriodController {
   @override
   void dispose() {
     _disposed = true;
+    _minute?.cancel();
     _trackersSub.cancel();
     _categoriesSub.cancel();
     _entriesSub?.cancel();

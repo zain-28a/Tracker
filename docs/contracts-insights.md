@@ -53,7 +53,8 @@ new ones at the end.
 
 ## Screens
 
-- `features/insights/`: `InsightsSection` under Analytics (Reports, Trend, Rhythm, Records,
+- `features/insights/`: `InsightsSection` under Analytics, a section the user can move or hide
+  (Reports, Trend, Rhythm, Records,
   Relations, Compare), `TasksAdherenceRow` at the end of the breakdown (decision 24),
   `openRecordsBehind(...)` for the records behind any figure or sentence.
 - `features/reports/`: `ReportsArchiveScreen`, `ReportScreen` (copy text, save a picture),
