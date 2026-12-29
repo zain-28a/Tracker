@@ -1,5 +1,11 @@
 # Disciline: build specification, stage 1
 
+> **Resuming after an interruption (29 December 2026).** Several engineers were cut off in the
+> middle of their jobs. If files already exist on the paths you own (committed or not, sources or
+> tests), they are your predecessor's work on this same job: run `git status`, read them, keep
+> what is good, check it against this spec and finish it. Do not start over and do not delete it
+> unread. Commit rules: end messages with the trailer lines given below in the build spec.
+
 Written 28 December 2026 from `docs/decisions.md` (the owner's decisions, in Arabic, numbered) and
 `reports/بحث تفاعل وحركة واجهة التطبيق.md` (the interaction research, with an implementation
 specification in its last third). Where this file and those disagree, `docs/decisions.md` wins,
