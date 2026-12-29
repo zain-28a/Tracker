@@ -26,6 +26,7 @@ import '../logic/line_controller.dart';
 import '../logic/note_editor_controller.dart';
 import '../paper/line_mark.dart';
 import '../paper/paper_look.dart';
+import '../paper/sheet_layout.dart';
 import '../paper/sheet_paint.dart';
 
 /// One line of an open note: its mark and its text, which can be typed in.
@@ -65,10 +66,10 @@ class NoteLineField extends StatelessWidget {
   final bool autofocus;
 
   /// The space at both sides of the text.
-  static const double margin = 20;
+  static const double margin = SheetMeasures.margin;
 
   /// The room of a mark before the text.
-  static const double markWidth = 28;
+  static const double markWidth = SheetMeasures.markWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +89,7 @@ class NoteLineField extends StatelessWidget {
     final mark = block == null ? null : LineMark.of(note.document, block, item);
     final reading = readingDirectionOf(context);
     // On blank paper lines get a little air; on printed lines they sit on them.
-    final gap = step != null
-        ? 0.0
-        : block is TextBlock && block.style == TextBlockStyle.heading
-        ? 7.0
-        : 2.5;
+    final gap = step != null ? 0.0 : SheetMeasures.gapOf(block is TextBlock ? block.style : null);
     return WholeLines(
       step: step,
       child: ListenableBuilder(
@@ -137,7 +134,7 @@ class NoteLineField extends StatelessWidget {
       excludeSemantics: true,
       borderRadius: AppRadii.tileInnerBorder,
       child: SizedBox(
-        width: markWidth + 4,
+        width: SheetMeasures.boxWidth,
         height: height,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
