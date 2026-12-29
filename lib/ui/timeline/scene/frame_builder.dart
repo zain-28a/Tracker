@@ -50,6 +50,7 @@ class FrameBuilder {
     _pendants.build(c);
     _addDeadlineThread(c);
     _addDrag(c);
+    _addOpening(c);
     _branches.buildLabels(c, requests);
     _thread
       ..buildDeadlineLabels(c)
@@ -143,40 +144,94 @@ class FrameBuilder {
     return boxAt(x, y - height);
   }
 
-  /// The dragged task, on the branch that dropping it would make.
+  /// The dragged item: a task on the branch that dropping it would make,
+  /// anything that takes time as a sleeve of the length it would have.
   void _addDrag(FrameContext c) {
     final drag = c.drag;
-    final point = drag == null ? null : c.index.points[drag.id];
-    if (drag == null || point == null) return;
+    if (drag == null) return;
+    final point = c.index.points[drag.id];
+    final span = c.index.spansById[drag.id];
+    if (point == null && span == null) return;
+    final color = point?.color ?? span?.color ?? TimelineColors.neutral;
+    final isTask = point?.isTask ?? false;
     final threadY = c.metrics.threadY;
-    final origin = c.viewport.xOf(
-      TimelineIndex.anchorOf(point, c.index.logicalDay, at: point.originalStart ?? point.start),
-    );
-    final moved = drag.x - origin > 10;
-    final lane = math.min(c.metrics.maxLanes, point.postponements + 1);
-    final curve = moved
-        ? BranchCurve(
-            startX: origin,
-            endX: drag.x,
-            threadY: threadY,
-            laneY: c.metrics.laneY(lane),
-            rejoins: true,
-          )
-        : null;
-    final y = threadY - 26 * drag.lift;
+    BranchCurve? curve;
+    if (isTask && drag.grip == TimelineGrip.whole) {
+      final origin = c.viewport.xOf(
+        TimelineIndex.anchorOf(point!, c.index.logicalDay, at: point.originalStart ?? point.start),
+      );
+      if (drag.x - origin > 10) {
+        curve = BranchCurve(
+          startX: origin,
+          endX: drag.x,
+          threadY: threadY,
+          laneY: c.metrics.laneY(math.min(c.metrics.maxLanes, point.postponements + 1)),
+          rejoins: true,
+        );
+      }
+    }
+    final isWhole = drag.grip == TimelineGrip.whole;
+    final y = threadY - (isWhole ? 26 * drag.lift : 0);
     final label = TimelineText(
       TimelineTextRole.pill,
-      c.strings.moment(drag.target, dateOnly: drag.dateOnly),
+      isWhole
+          ? c.strings.moment(drag.target, dateOnly: drag.dateOnly)
+          : c.strings.stretch(drag.target, drag.end!),
     );
     final width = c.measurer.widthOf(label) + 22;
     final height = c.measurer.heightOf(TimelineTextRole.pill) + 8;
-    final x = (drag.x - width / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8));
+    final heldX = drag.grip == TimelineGrip.end ? drag.endX! : drag.x;
+    final x = (heldX - width / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8));
     // Well above the finger.
     final top = math.max(y - 36 - height, c.metrics.captionY + height / 2);
     final box = Box.at(x.toDouble(), top, width, height);
     if (curve != null) c.above.addBranch(curve);
-    c.above.addBox(box);
-    c.above.addBox(Box(drag.x - 14, y - 14, drag.x + 14, y + 14));
-    c.frame.drag = DragShape(curve, drag.x, y, point.color ?? TimelineColors.neutral, label, box);
+    c.above
+      ..addBox(box)
+      ..addBox(Box(drag.x - 14, y - 14, math.max(drag.x, drag.endX ?? drag.x) + 14, y + 14));
+    c.frame.drag = DragShape(
+      curve,
+      drag.x,
+      y,
+      color,
+      label,
+      box,
+      endX: drag.endX,
+      isRing: isTask,
+      lift: drag.lift,
+    );
+  }
+
+  /// The empty moment the user pointed at, with its time over it.
+  void _addOpening(FrameContext c) {
+    final opening = c.opening;
+    if (opening == null) return;
+    final ms = opening.dateOnly
+        ? (msOf(c.index.logicalDay.startOf(c.index.logicalDay.dateOf(opening.at))) +
+                  msOf(c.index.logicalDay.endOf(c.index.logicalDay.dateOf(opening.at)))) /
+              2
+        : msOf(opening.at);
+    final x = c.viewport.xOf(ms);
+    if (x < -20 || x > c.viewport.width + 20) return;
+    final y = c.metrics.threadY;
+    final label = TimelineText(
+      TimelineTextRole.pill,
+      c.strings.moment(opening.at, dateOnly: opening.dateOnly),
+    );
+    final width = c.measurer.widthOf(label) + 22;
+    final height = c.measurer.heightOf(TimelineTextRole.pill) + 8;
+    final left = (x - width / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8));
+    final box = Box.at(
+      left.toDouble(),
+      math.max(y - 30 - height, c.metrics.captionY + height / 2),
+      width,
+      height,
+    );
+    final mark = Box(x - 13, y - 13, x + 13, y + 13);
+    c.above
+      ..addBox(box)
+      ..addBox(mark);
+    c.below.addBox(mark);
+    c.frame.opening = OpeningShape(x, label, box);
   }
 }

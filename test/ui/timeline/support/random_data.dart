@@ -40,7 +40,14 @@ TimelineData randomData(math.Random random, DateTime now, {int points = 40, int 
           return TimelinePoint(
             id: 'p$i',
             title: title(),
-            kind: isTask ? TimelinePointKind.task : TimelinePointKind.appointment,
+            kind: isTask
+                ? TimelinePointKind.task
+                : const [
+                    TimelinePointKind.appointment,
+                    TimelinePointKind.appointment,
+                    TimelinePointKind.log,
+                    TimelinePointKind.deadline,
+                  ][i % 4],
             color: random.nextBool() ? colors[random.nextInt(3)] : null,
             start: start,
             end: random.nextBool() ? start.add(Duration(minutes: random.nextInt(600))) : null,

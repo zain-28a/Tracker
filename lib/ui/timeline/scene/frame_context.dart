@@ -10,7 +10,19 @@ import 'timeline_frame.dart';
 import 'timeline_metrics.dart';
 import 'timeline_text.dart';
 
-/// A drag in progress: the task and the instant it would move to.
+/// By which part an item is held.
+enum TimelineGrip {
+  /// All of it: it moves.
+  whole,
+
+  /// Its start: it grows or shrinks to the left.
+  start,
+
+  /// Its end: it grows or shrinks to the right.
+  end,
+}
+
+/// A drag in progress: the item and the time it would take.
 class TimelineDrag {
   /// Creates a drag of [id] to [target], held at [x] on screen.
   const TimelineDrag({
@@ -18,10 +30,13 @@ class TimelineDrag {
     required this.target,
     required this.x,
     required this.dateOnly,
+    this.end,
+    this.endX,
+    this.grip = TimelineGrip.whole,
     this.lift = 1,
   });
 
-  /// The task.
+  /// The item.
   final String id;
 
   /// Where it would land.
@@ -30,11 +45,39 @@ class TimelineDrag {
   /// Where it is drawn: on its way from one step to the next.
   final double x;
 
+  /// Where its end would be, or null when it takes no time.
+  final DateTime? end;
+
+  /// Where the end is drawn, or null when it takes no time.
+  final double? endX;
+
+  /// By which part it is held.
+  final TimelineGrip grip;
+
   /// Whether it moves by whole days.
   final bool dateOnly;
 
   /// How far it is lifted off the thread, 0 to 1.
   final double lift;
+}
+
+/// An empty moment on the thread that something could be added at.
+class TimelineOpening {
+  /// Creates an opening at [at].
+  const TimelineOpening(this.at, {required this.dateOnly});
+
+  /// The moment; with [dateOnly] any instant inside the logical day.
+  final DateTime at;
+
+  /// Whether only the day was meant: the view was too far away for hours.
+  final bool dateOnly;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TimelineOpening && other.at == at && other.dateOnly == dateOnly;
+
+  @override
+  int get hashCode => Object.hash(at, dateOnly);
 }
 
 /// What the parts of the frame builder share while one frame is made.
@@ -53,6 +96,8 @@ class FrameContext {
     this.focus = 0,
     this.drag,
     this.pill,
+    this.opening,
+    this.canStretch = false,
   }) : nowX = viewport.xOf(nowMs);
 
   /// What is on screen.
@@ -93,6 +138,12 @@ class FrameContext {
 
   /// Where the pill that returns to now covers the axis, if it does.
   final Box? pill;
+
+  /// Whether the ends of the selected item can be dragged.
+  final bool canStretch;
+
+  /// The empty moment the user pointed at, if any.
+  final TimelineOpening? opening;
 
   /// What is above the thread.
   final LabelField above = LabelField();

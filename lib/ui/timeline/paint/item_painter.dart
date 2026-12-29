@@ -252,41 +252,96 @@ class ItemPainter {
     for (final block in frame.blocks) {
       final alpha = block.opacity * opacity;
       if (alpha <= 0.01) continue;
-      const half = 10.0;
-      final rect = Rect.fromLTRB(block.left, m.threadY - half, block.right, m.threadY + half);
-      final shape = RRect.fromRectAndRadius(rect, const Radius.circular(half));
-      final quiet = block.isPast ? 0.55 : 1.0;
-      canvas
-        ..drawRRect(shape, Paint()..color = TimelineColors.ground.withValues(alpha: alpha))
-        ..drawRRect(
-          shape,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                block.color.withValues(alpha: 0.34 * alpha * quiet),
-                block.color.withValues(alpha: 0.12 * alpha * quiet),
-                block.color.withValues(alpha: 0.2 * alpha * quiet),
-              ],
-              stops: const [0, 0.6, 1],
-            ).createShader(rect),
-        )
-        ..drawRRect(
-          shape,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = block.isSelected ? 2 : 1.5
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                TimelineColors.hot(block.color, 0.3).withValues(alpha: alpha * quiet),
-                block.color.withValues(alpha: 0.55 * alpha * quiet),
-              ],
-            ).createShader(rect),
-        );
+      _sleeve(
+        canvas,
+        Rect.fromLTRB(block.left, m.threadY - _sleeveHalf, block.right, m.threadY + _sleeveHalf),
+        block.color,
+        alpha,
+        quiet: block.isPast ? 0.55 : 1,
+        width: block.isSelected ? 2 : 1.5,
+      );
     }
+  }
+
+  static const double _sleeveHalf = 10;
+
+  static void _sleeve(
+    Canvas canvas,
+    Rect rect,
+    Color color,
+    double alpha, {
+    double quiet = 1,
+    double width = 1.5,
+  }) {
+    final shape = RRect.fromRectAndRadius(rect, const Radius.circular(_sleeveHalf));
+    Shader light(List<Color> colors, [List<double>? stops]) => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: colors,
+      stops: stops,
+    ).createShader(rect);
+    canvas
+      ..drawRRect(shape, Paint()..color = TimelineColors.ground.withValues(alpha: alpha))
+      ..drawRRect(
+        shape,
+        Paint()
+          ..shader = light(
+            [
+              color.withValues(alpha: 0.34 * alpha * quiet),
+              color.withValues(alpha: 0.12 * alpha * quiet),
+              color.withValues(alpha: 0.2 * alpha * quiet),
+            ],
+            const [0, 0.6, 1],
+          ),
+      )
+      ..drawRRect(
+        shape,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..shader = light([
+            TimelineColors.hot(color, 0.3).withValues(alpha: alpha * quiet),
+            color.withValues(alpha: 0.55 * alpha * quiet),
+          ]),
+      );
+  }
+
+  /// The two grips of the selected item: short white bars astride its ends.
+  void paintHandles(Canvas canvas, HandleShape handles, TimelineMetrics m, double opacity) {
+    final alpha = handles.opacity * opacity;
+    if (alpha <= 0.01) return;
+    for (final x in [handles.left, handles.right]) {
+      RRect bar(double grow) => RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(x, m.threadY), width: 5 + grow * 2, height: 26 + grow * 2),
+        Radius.circular(2.5 + grow),
+      );
+      canvas
+        ..drawRRect(bar(2), Paint()..color = TimelineColors.ground.withValues(alpha: alpha))
+        ..drawRRect(bar(0), Paint()..color = TimelineColors.neutral.withValues(alpha: alpha));
+    }
+  }
+
+  /// The empty moment pointed at: a ring with a plus, waiting to be filled.
+  void paintOpening(Canvas canvas, OpeningShape opening, TimelineMetrics m, double opacity) {
+    final center = Offset(opening.x, m.threadY);
+    final white = TimelineColors.neutral.withValues(alpha: opacity);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round
+      ..color = white;
+    Light.halo(canvas, center, 30, TimelineColors.neutral, 0.3 * opacity);
+    canvas
+      ..drawCircle(center, 13, Paint()..color = TimelineColors.ground.withValues(alpha: opacity))
+      ..drawCircle(
+        center,
+        10.5,
+        Paint()..color = TimelineColors.groupFace.withValues(alpha: opacity),
+      )
+      ..drawCircle(center, 10.5, line)
+      ..drawLine(center - const Offset(4, 0), center + const Offset(4, 0), line)
+      ..drawLine(center - const Offset(0, 4), center + const Offset(0, 4), line);
+    _paintPill(canvas, opening.label, opening.labelBox, TimelineColors.neutral, opacity);
   }
 
   /// A deadline mark: a ring of light cut to a diamond, afloat over its moment
@@ -353,24 +408,46 @@ class ItemPainter {
     _paintPill(canvas, thread.label, thread.labelBox, thread.color, alpha);
   }
 
-  /// The task under the finger with the branch it would make.
+  /// The item under the finger: a task with the branch it would make, anything
+  /// that takes time as a sleeve.
   void paintDrag(Canvas canvas, DragShape drag, double opacity) {
     final curve = drag.curve;
     if (curve != null) {
       Light.stroke(canvas, _path(curve), color: drag.color, width: 2.25, opacity: 0.8 * opacity);
     }
-    final center = Offset(drag.x, drag.y);
-    Light.halo(canvas, center, 42, drag.color, 0.6 * opacity);
-    canvas
-      ..drawCircle(center, 12, Paint()..color = TimelineColors.ground.withValues(alpha: opacity))
-      ..drawCircle(
-        center,
-        8.5,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = drag.color.withValues(alpha: opacity),
-      );
+    final endX = drag.endX;
+    final isLong = endX != null && endX - drag.x > 22;
+    final center = Offset(drag.x + (isLong && drag.isRing ? _sleeveHalf : 0), drag.y);
+    if (isLong) {
+      final rect = Rect.fromLTRB(drag.x, drag.y - _sleeveHalf, endX, drag.y + _sleeveHalf);
+      final shape = RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(11));
+      final glow = drag.lift.clamp(0.0, 1.0) * opacity;
+      for (final (extra, alpha) in const [(14.0, 0.05), (9.0, 0.08), (4.0, 0.14)]) {
+        canvas.drawRRect(
+          shape.inflate(extra / 2),
+          Paint()..color = drag.color.withValues(alpha: alpha * glow),
+        );
+      }
+      _sleeve(canvas, rect, drag.color, opacity, width: 2);
+    } else {
+      Light.halo(canvas, center, 42, drag.color, 0.6 * opacity);
+    }
+    if (drag.isRing || !isLong) {
+      canvas
+        ..drawCircle(
+          center,
+          isLong ? 8.5 : 12,
+          Paint()..color = TimelineColors.ground.withValues(alpha: isLong ? 0 : opacity),
+        )
+        ..drawCircle(
+          center,
+          isLong ? 5.5 : 8.5,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = isLong ? 2.5 : 3
+            ..color = drag.color.withValues(alpha: opacity),
+        );
+    }
     _paintPill(canvas, drag.label, drag.labelBox, drag.color, opacity);
   }
 

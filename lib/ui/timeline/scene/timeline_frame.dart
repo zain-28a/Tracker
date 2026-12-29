@@ -308,18 +308,52 @@ class DeadlineThread {
   final Box labelBox;
 }
 
-/// A task that is being dragged along the thread.
+/// An empty moment the user pointed at.
+class OpeningShape {
+  /// Creates the mark at [x].
+  const OpeningShape(this.x, this.label, this.labelBox);
+
+  /// Its place on the thread.
+  final double x;
+
+  /// The moment in words.
+  final TimelineText label;
+
+  /// Where the words go, padding included.
+  final Box labelBox;
+}
+
+/// An item that is being moved or stretched.
 class DragShape {
   /// Creates the picture of a drag.
-  const DragShape(this.curve, this.x, this.y, this.color, this.label, this.labelBox);
+  const DragShape(
+    this.curve,
+    this.x,
+    this.y,
+    this.color,
+    this.label,
+    this.labelBox, {
+    this.endX,
+    this.isRing = true,
+    this.lift = 1,
+  });
 
   /// The branch it is about to make, or null while it has not moved.
   final BranchCurve? curve;
 
-  /// Where the task is held.
+  /// Where the item starts, and its height.
   final double x, y;
 
-  /// The task's colour.
+  /// Where it ends, or null when it takes no time.
+  final double? endX;
+
+  /// Whether it is a task, whose mark is a ring.
+  final bool isRing;
+
+  /// How far it is lifted, 0 to 1.
+  final double lift;
+
+  /// The item's colour.
   final Color color;
 
   /// The new time.
@@ -395,7 +429,10 @@ class TimelineFrame {
   /// The thread to the selected task's deadline.
   DeadlineThread? deadlineThread;
 
-  /// The task being dragged.
+  /// The empty moment pointed at.
+  OpeningShape? opening;
+
+  /// The item being dragged.
   DragShape? drag;
 
   /// What can be tapped.

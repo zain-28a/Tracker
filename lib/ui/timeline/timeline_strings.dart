@@ -16,6 +16,7 @@ class TimelineStrings {
     required this.duration,
     required this.pointTime,
     required this.moment,
+    required this.stretch,
     required this.postponed,
     required this.overdueCount,
     required this.deadlineOf,
@@ -56,6 +57,10 @@ class TimelineStrings {
   /// The instant a dragged task would move to. [dateOnly] when it moves by
   /// whole days.
   final String Function(DateTime instant, {required bool dateOnly}) moment;
+
+  /// The time an item would take while one of its ends is dragged
+  /// ("2:00 PM – 3:30 PM, 1 h 30 min").
+  final String Function(DateTime start, DateTime end) stretch;
 
   /// How often a task was postponed ("Postponed twice"). Never asked for 0.
   final String Function(int count) postponed;
