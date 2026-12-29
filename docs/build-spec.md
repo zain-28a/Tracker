@@ -68,7 +68,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   literals in widgets. Arabic copy follows simple, direct فصحى: short verbs on buttons, no
   exclamation marks, no hype words.
 - **Geometry always runs left to right in both languages** (owner decision 41): the app bar
-  (wordmark left, avatar right), the bottom bar order, charts, the day strip, progress bars,
+  (wordmark left), the bottom bar order, charts, the day strip, progress bars,
   timelines. Only running Arabic text and the rows that are essentially text (list rows, form
   rows) follow the reading direction. Implement this as: the app's `Directionality` follows the
   locale, and the geometric widgets wrap themselves in `Directionality(textDirection: ltr)`.
@@ -89,7 +89,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   27 logical px, stretched vertically about 12% (`Transform.scale(scaleY: 1.12)`).
 - **Top bar**: liquid glass hanging from above the screen like Waffr's header. It has no top
   edge (it bleeds past the top); only its bottom edge and bottom corners (radius about 30) are
-  optical. Content: wordmark at the left, avatar button at the right. Height 60 plus status bar.
+  optical. Content: wordmark at the left; no settings button (owner decision 53). Height 60 plus status bar.
 - **Bottom bar**: one whole liquid glass capsule with all its edges, floating about 16 px above
   the bottom, flat along its bottom edge. Its top edge wraps round the centre add button: a
   round cradle concentric with the button and an even gap (about 6 px) away from it, exactly as

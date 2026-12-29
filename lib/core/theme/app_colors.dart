@@ -83,7 +83,7 @@ abstract final class AppColors {
 
   // Raised controls.
 
-  /// Small raised surfaces (avatar, chips, delta pills), top to bottom.
+  /// Small raised surfaces (chips, delta pills), top to bottom.
   static const List<Color> raised = <Color>[Color(0xFF232326), Color(0xFF111113)];
 
   /// The top rim of a [raised] surface (white at 16%).

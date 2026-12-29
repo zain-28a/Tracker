@@ -1095,9 +1095,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsVersion => 'الإصدار';
 
   @override
-  String get shellOpenSettings => 'فتح الإعدادات';
-
-  @override
   String get todayAdherence => 'التزام اليوم';
 
   @override
