@@ -36,7 +36,7 @@ class ItemPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 8
-          ..color = TimelineColors.ground.withValues(alpha: alpha),
+          ..shader = _edge(m, alpha),
       );
       final width = branch.isSelected
           ? 3.0
@@ -54,6 +54,21 @@ class ItemPainter {
       );
       if (branch.isOpen) _paintOpenEnd(canvas, curve, branch.color, alpha, width);
     }
+  }
+
+  /// The dark edge of a branch. It is gone where the branch meets the thread:
+  /// there it would cut into the light and the bars.
+  static Shader _edge(TimelineMetrics m, double alpha) {
+    final top = m.threadY - m.barReach - 22;
+    final bottom = m.threadY - m.barReach + 2;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        TimelineColors.ground.withValues(alpha: alpha),
+        TimelineColors.ground.withValues(alpha: 0),
+      ],
+    ).createShader(Rect.fromLTRB(0, top, 1, bottom));
   }
 
   static Path _path(BranchCurve curve) {
@@ -126,18 +141,17 @@ class ItemPainter {
           final lit = bead.isPast;
           canvas
             ..drawCircle(center, 12.5, fill(TimelineColors.ground))
+            // Never a white disc: that is what now looks like.
+            ..drawCircle(center, 10, fill(TimelineColors.groupFace))
             ..drawCircle(
               center,
-              10,
-              fill(lit ? TimelineColors.neutral : TimelineColors.groupAhead),
+              9.5,
+              lit
+                  ? ring(TimelineColors.neutral, 1.75)
+                  : ring(TimelineColors.neutral.withValues(alpha: 0.5), 1.25),
             );
-          if (!lit) canvas.drawCircle(center, 9.5, ring(const Color(0x8CFFFFFF), 1.25));
           final label = texts.painter(
-            TimelineText(
-              TimelineTextRole.count,
-              '${bead.count}',
-              color: lit ? TimelineColors.ground : TimelineColors.neutral,
-            ),
+            TimelineText(TimelineTextRole.count, '${bead.count}', color: TimelineColors.neutral),
             alpha,
           );
           label?.paint(canvas, center - Offset(label.width / 2, label.height / 2));
@@ -271,7 +285,7 @@ class ItemPainter {
         shape.inflate(3),
         Paint()..color = TimelineColors.ground.withValues(alpha: opacity),
       )
-      ..drawRRect(shape, Paint()..color = TimelineColors.groupAhead.withValues(alpha: opacity))
+      ..drawRRect(shape, Paint()..color = TimelineColors.groupFace.withValues(alpha: opacity))
       ..drawRRect(
         shape.deflate(0.5),
         Paint()

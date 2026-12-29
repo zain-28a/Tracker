@@ -36,8 +36,11 @@ class FrameBuilder {
     final y = c.metrics.threadY;
     c.above
       ..addSegment(-50, y, c.viewport.width + 50, y, width: 14)
-      ..addBox(Box(c.nowX - 16, y - 16, c.nowX + 16, y));
-    c.below.addBox(Box(c.nowX - 11, y, c.nowX + 11, y + 11));
+      ..addBox(Box(c.nowX - 16, y - 16, c.nowX + 16, y))
+      ..addSegment(c.nowX, y, c.nowX, y - c.metrics.beamReach);
+    c.below
+      ..addBox(Box(c.nowX - 11, y, c.nowX + 11, y + 11))
+      ..addSegment(c.nowX, y, c.nowX, y + c.metrics.beamReach);
 
     _axis.build(c);
     _thread.buildActivity(c);
@@ -92,21 +95,7 @@ class FrameBuilder {
     );
     final labelWidth = c.measurer.widthOf(label) + 20;
     final labelHeight = c.measurer.heightOf(TimelineTextRole.pill) + 6;
-    // On the middle of the part that is on screen.
-    var (middleX, middleY) = curve.at(0.5);
-    var distance = double.infinity;
-    final wantedX = (math.max(0, math.min(x, endX)) + math.min(width, math.max(x, endX))) / 2;
-    for (var i = 1; i < 24; i++) {
-      final (px, py) = curve.at(i / 24);
-      if ((px - wantedX).abs() < distance) {
-        distance = (px - wantedX).abs();
-        (middleX, middleY) = (px, py);
-      }
-    }
-    // Clear of the node and of the mark when the two are close together.
-    if ((endX - x).abs() < labelWidth + 24) middleY = math.min(middleY, curve.at(0.5).$2) - 12;
-    final boxX = (middleX - labelWidth / 2).clamp(8.0, math.max(8.0, width - labelWidth - 8));
-    final box = Box.at(boxX.toDouble(), middleY - labelHeight / 2, labelWidth, labelHeight);
+    final box = _pillPlace(c, curve, labelWidth, labelHeight, point.id);
     c.above
       ..addCubic(curve, owner: 'thread')
       ..addBox(box, owner: 'thread');
@@ -119,6 +108,39 @@ class FrameBuilder {
     );
   }
 
+  /// Where the time left goes: on the thread, as near as possible to the
+  /// middle of the part on screen, clear of the node, the mark and whatever
+  /// else is there.
+  static Box _pillPlace(
+    FrameContext c,
+    CurveSegment curve,
+    double width,
+    double height,
+    String owner,
+  ) {
+    final screen = c.viewport.width;
+    final (from, to) = (math.min(curve.x0, curve.x3), math.max(curve.x0, curve.x3));
+    final wantedX = (math.max(0.0, from) + math.min(screen, to)) / 2;
+    final highest = c.metrics.captionY + height;
+    Box boxAt(double x, double y) => Box.at(
+      (x - width / 2).clamp(8.0, math.max(8.0, screen - width - 8)),
+      math.max(highest, y) - height / 2,
+      width,
+      height,
+    );
+    final points = [for (var i = 1; i < 32; i++) curve.at(i / 32)]
+      ..sort((a, b) => (a.$1 - wantedX).abs().compareTo((b.$1 - wantedX).abs()));
+    // On the curve, else resting on top of it, else hanging from it.
+    for (final lift in [0.0, -height / 2 - 2, height / 2 + 2, -height - 6]) {
+      for (final (x, y) in points) {
+        final box = boxAt(x, y + lift);
+        if (c.above.clearance(box) > 2) return box;
+      }
+    }
+    final (x, y) = points.first;
+    return boxAt(x, y - height);
+  }
+
   /// The dragged task, on the branch that dropping it would make.
   void _addDrag(FrameContext c) {
     final drag = c.drag;
@@ -128,12 +150,12 @@ class FrameBuilder {
     final origin = c.viewport.xOf(
       TimelineIndex.anchorOf(point, c.index.logicalDay, at: point.originalStart ?? point.start),
     );
-    final moved = (drag.x - origin).abs() > 10;
+    final moved = drag.x - origin > 10;
     final lane = math.min(c.metrics.maxLanes, point.postponements + 1);
     final curve = moved
         ? BranchCurve(
-            startX: math.min(origin, drag.x),
-            endX: math.max(origin, drag.x),
+            startX: origin,
+            endX: drag.x,
             threadY: threadY,
             laneY: c.metrics.laneY(lane),
             rejoins: true,
@@ -148,7 +170,8 @@ class FrameBuilder {
     final height = c.measurer.heightOf(TimelineTextRole.pill) + 8;
     final x = (drag.x - width / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8));
     // Well above the finger.
-    final box = Box.at(x.toDouble(), y - 36 - height, width, height);
+    final top = math.max(y - 36 - height, c.metrics.captionY + height / 2);
+    final box = Box.at(x.toDouble(), top, width, height);
     if (curve != null) c.above.addBranch(curve);
     c.above.addBox(box);
     c.above.addBox(Box(drag.x - 14, y - 14, drag.x + 14, y + 14));

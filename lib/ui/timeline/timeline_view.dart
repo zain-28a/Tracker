@@ -220,7 +220,16 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
 
   TimelineCamera _cameraFor(double width) {
     final camera = _camera;
-    if (camera != null) return camera..resize(width);
+    if (camera != null) {
+      if (camera.viewport.width != width) {
+        camera.resize(width);
+        // Now may have come into view or left it; this runs during layout.
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _updateNowSide();
+        });
+      }
+      return camera;
+    }
     final start = TimelineViewport(
       centerMs: _nowMs,
       logScale: widget.initialLevel.logScaleFor(width),

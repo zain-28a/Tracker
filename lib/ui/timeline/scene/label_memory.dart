@@ -28,6 +28,13 @@ class LabelMemory {
     _settling = false;
   }
 
+  /// The key of the label on the branch of [id]. The same task may have a flag
+  /// at the same time, while one gives way to the other.
+  static String branchKey(String id) => 'branch:$id';
+
+  /// The key of the label on the branch that overdue tasks are folded into.
+  static const String foldKey = 'fold';
+
   /// The slot [id] had in the last frame.
   int? slotOf(String id) => _before[id]?.$1;
 

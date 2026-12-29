@@ -2,8 +2,19 @@ import 'package:flutter/painting.dart';
 
 /// Light, the one material of the timeline: how a line glows on black.
 abstract final class Light {
-  /// Strokes [path] as a lit line: two wide faint passes for the air around
-  /// it and one solid core. No blur, so it costs the same on every device.
+  /// Extra width and opacity of each pass around a line, outside in.
+  static const List<(double, double)> _air = [
+    (20, 0.018),
+    (16, 0.022),
+    (12.5, 0.03),
+    (9, 0.042),
+    (6, 0.06),
+    (3.5, 0.09),
+  ];
+
+  /// Strokes [path] as a lit line: faint passes for the air around it,
+  /// close enough that no step shows, and one solid core. No blur, so it costs
+  /// the same on every device.
   static void stroke(
     Canvas canvas,
     Path path, {
@@ -27,9 +38,9 @@ abstract final class Light {
     }
 
     if (glow > 0) {
-      pass(16, 0.045 * glow);
-      pass(10, 0.06 * glow);
-      pass(5, 0.12 * glow);
+      for (final (extra, alpha) in _air) {
+        pass(extra, alpha * glow);
+      }
     }
     pass(0, 1);
   }
