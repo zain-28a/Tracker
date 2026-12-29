@@ -30,7 +30,7 @@ class NoteLibraryController extends ChangeNotifier {
     app.settings.addListener(_onSettings);
     _look = app.settings.value.notes;
     _subscriptions = <StreamSubscription<void>>[
-      app.repositories.notes.watchAll().listen((all) => _store(() => _all = all)),
+      app.repositories.notes.watchAll().listen((all) => _store(() => _all = _keeping(_all, all))),
       app.notes.watchDeleted().listen((all) => _store(() => _deleted = all)),
       app.noteFolders.watchAll().listen((all) => _store(() => _folders = all)),
     ];
@@ -191,6 +191,18 @@ class NoteLibraryController extends ChangeNotifier {
     _selection.clear();
     _isSelecting = false;
     notifyListeners();
+  }
+
+  /// [next] with the notes that did not change as they were in [before]. Every
+  /// save reads all notes anew, and what was worked out for a note, such as the
+  /// layout of its small sheet, hangs on the note itself.
+  static List<Note> _keeping(List<Note>? before, List<Note> next) {
+    if (before == null) return next;
+    final known = <String, Note>{for (final note in before) note.id: note};
+    return <Note>[
+      for (final note in next)
+        if (known[note.id] case final old? when old == note) old else note,
+    ];
   }
 
   void _store(VoidCallback put) {
