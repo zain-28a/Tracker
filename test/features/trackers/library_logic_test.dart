@@ -187,7 +187,7 @@ void main() {
           schedule: const Schedule.weekdays(<int>{1, 7, 3}),
         ),
         'Done or not · Sun, Mon, Wed',
-        'تم أو لم يتم · الأحد، الإثنين، الأربعاء',
+        'تم أو لم يتم · الأحد، الاثنين، الأربعاء',
       );
     });
 
@@ -201,7 +201,7 @@ void main() {
       check(
         withField(field, schedule: const Schedule.weekdays(<int>{7, 1, 3, 4, 5, 6})),
         'Done or not · Sun, Mon, Wed to Sat',
-        'تم أو لم يتم · الأحد، الإثنين، الأربعاء إلى السبت',
+        'تم أو لم يتم · الأحد، الاثنين، الأربعاء إلى السبت',
       );
     });
 

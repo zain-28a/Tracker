@@ -61,6 +61,16 @@ class _AdherenceHeroState extends State<AdherenceHero> {
     final shown = point?.value ?? overall;
     final range = text.range(report.series.first.first, report.series.last.last);
     final percent = shown == null ? null : AppFormat.percent(shown);
+    // Nothing scheduled is not the same as zero.
+    final chartLabel = overall == null
+        ? l10n.analyticsNothingScheduled
+        : l10n.analyticsOverallChart(range, AppFormat.percent(overall));
+    // One mark is not a line, and two in a week are only a slope: until there
+    // are three, a week shows its days as rings, as Today does. A month or a
+    // year is told by the figure alone until it has two.
+    final known = report.series.where((p) => p.value != null).length;
+    final isWeek = report.series.length == DateTime.daysPerWeek;
+    final hasLine = known > (isWeek ? 2 : 1);
     return DepthTile(
       hero: true,
       child: Column(
@@ -109,30 +119,44 @@ class _AdherenceHeroState extends State<AdherenceHero> {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AreaLineChart(
-            height: 84,
-            showAxis: false,
-            showBubble: false,
-            maxY: 100,
-            // Days without a schedule are not gaps in the user's effort.
-            bridgeGaps: true,
-            points: <ChartPoint>[
-              for (final p in report.series)
-                ChartPoint(
-                  value: p.value == null ? null : p.value! * 100,
-                  label: text.dayWithYear(p.first),
-                  valueLabel: p.value == null
-                      ? ''
-                      : l10n.analyticsPercentValue(AppFormat.percent(p.value!)),
-                ),
-            ],
-            // Nothing scheduled is not the same as zero.
-            semanticLabel: overall == null
-                ? l10n.analyticsNothingScheduled
-                : l10n.analyticsOverallChart(range, AppFormat.percent(overall)),
-            onSelected: (index) => setState(() => _selected = index),
-          ),
-          if (report.series.length > 1) _Ends(report: report, text: text),
+          if (hasLine)
+            AreaLineChart(
+              height: 84,
+              showAxis: false,
+              showBubble: false,
+              maxY: 100,
+              // Days without a schedule are not gaps in the user's effort.
+              bridgeGaps: true,
+              points: <ChartPoint>[
+                for (final p in report.series)
+                  ChartPoint(
+                    value: p.value == null ? null : p.value! * 100,
+                    label: text.dayWithYear(p.first),
+                    valueLabel: p.value == null
+                        ? ''
+                        : l10n.analyticsPercentValue(AppFormat.percent(p.value!)),
+                  ),
+              ],
+              semanticLabel: chartLabel,
+              onSelected: (index) => setState(() => _selected = index),
+            ),
+          if (hasLine)
+            _Ends(report: report, text: text)
+          else if (isWeek)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: WeekRings(
+                semanticLabel: chartLabel,
+                days: <RingDay>[
+                  for (final p in report.series)
+                    RingDay(
+                      label: text.weekdayLetter(p.first),
+                      value: p.value,
+                      isCurrent: p.first == report.today,
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

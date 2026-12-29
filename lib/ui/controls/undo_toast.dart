@@ -79,6 +79,12 @@ class UndoToastHost extends StatefulWidget {
   static UndoToastHostState? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_ToastScope>()?.host;
 
+  /// The room a toast on screen takes from the bottom of the content, 0
+  /// without one. Scroll views add it to their padding, so that what lies
+  /// under a toast can always be scrolled clear of it.
+  static double clearanceOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ToastClearance>()?.height ?? 0;
+
   @override
   State<UndoToastHost> createState() => UndoToastHostState();
 }
@@ -102,12 +108,16 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
     animationBehavior: AnimationBehavior.preserve,
   )..addStatusListener(_handleTime);
 
+  /// The height of a toast's content at normal text size.
+  static const double _lineRoom = 58;
+
   UndoToastData? _data;
   bool _leaving = false;
   int _id = 0;
   int _touches = 0;
   bool _hovered = false;
   bool _screenReader = false;
+  Locale? _locale;
 
   /// The toast on screen, if any.
   UndoToastData? get current => _leaving ? null : _data;
@@ -156,6 +166,14 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
       spring: MotionPolicy.of(context).isFull ? AppSprings.snappy : AppSprings.effects,
       policy: MotionPolicy.of(context),
     );
+  }
+
+  /// Dismisses once the present build is over.
+  void _leaveSoon() {
+    final id = _id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && id == _id) dismiss();
+    });
   }
 
   void _dropWhenGone() {
@@ -208,6 +226,10 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // A message in the old language would stay on the screen.
+    final locale = Localizations.maybeLocaleOf(context);
+    if (_locale != null && locale != _locale && current != null) _leaveSoon();
+    _locale = locale;
     final reader = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
     if (reader == _screenReader) return;
     _screenReader = reader;
@@ -229,7 +251,14 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
       host: this,
       child: Stack(
         children: <Widget>[
-          Positioned.fill(child: widget.child),
+          Positioned.fill(
+            child: _ToastClearance(
+              height: current == null
+                  ? 0
+                  : MediaQuery.textScalerOf(context).scale(_lineRoom) + AppSpacing.xl,
+              child: widget.child,
+            ),
+          ),
           if (data != null) _positioned(context, data),
         ],
       ),
@@ -298,6 +327,7 @@ class UndoToastHostState extends State<UndoToastHost> with TickerProviderStateMi
           child: Semantics(
             container: true,
             liveRegion: true,
+            onDismiss: dismiss,
             child: CustomPaint(
               foregroundPainter: MotionPolicy.of(context).animates ? _DrainPainter(_time) : null,
               child: Padding(
@@ -333,6 +363,16 @@ class _ToastScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_ToastScope oldWidget) => host != oldWidget.host;
+}
+
+/// Tells the content how much of it a toast covers.
+class _ToastClearance extends InheritedWidget {
+  const _ToastClearance({required this.height, required super.child});
+
+  final double height;
+
+  @override
+  bool updateShouldNotify(_ToastClearance oldWidget) => height != oldWidget.height;
 }
 
 /// The time left, as a thin line that shortens toward the left.

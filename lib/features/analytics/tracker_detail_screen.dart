@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/push_page.dart';
 import '../../core/direction.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
@@ -147,10 +148,9 @@ class _TrackerDetailScreenState extends State<TrackerDetailScreen> {
                 child: GhostButton(
                   compact: true,
                   label: l10n.actionEdit,
-                  onPressed: () => Navigator.of(context).push(
-                    AnalyticsPageRoute<void>(
-                      builder: (_) => TrackerEditorScreen(trackerId: tracker.id),
-                    ),
+                  onPressed: () => pushPage<void>(
+                    Navigator.of(context),
+                    (_) => TrackerEditorScreen(trackerId: tracker.id),
                   ),
                 ),
               ),

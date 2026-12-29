@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/back_gesture.dart';
 import '../../support/test_app.dart';
 import '../controls/harness.dart';
 
@@ -234,6 +235,42 @@ void main() {
     open(context);
     await tester.pumpAndSettle();
     await tester.tapAt(_sheet(tester).topCenter + const Offset(0, 12));
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetView), findsOneWidget);
+  });
+
+  testWidgets('the back gesture draws the sheet down and closes it from there', (tester) async {
+    final (context, _) = await host(tester);
+    open(context);
+    await tester.pumpAndSettle();
+    final rest = _shown(tester);
+    await startBack(tester);
+    await moveBack(tester, 0.5);
+    final pulled = _shown(tester);
+    expect(pulled, inExclusiveRange(rest * 0.6, rest - 10));
+    await cancelBack(tester);
+    await tester.pumpAndSettle();
+    expect(_shown(tester), closeTo(rest, 0.5));
+
+    await startBack(tester);
+    await moveBack(tester, 0.5);
+    await commitBack(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_shown(tester), lessThanOrEqualTo(pulled + 0.5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetView), findsNothing);
+  });
+
+  testWidgets('the back gesture leaves a sheet alone that refuses to close', (tester) async {
+    final (context, _) = await host(tester);
+    open(context, builder: (c) => PopScope(canPop: false, child: _content(c)));
+    await tester.pumpAndSettle();
+    final rest = _shown(tester);
+    await startBack(tester);
+    await moveBack(tester, 0.6);
+    expect(_shown(tester), closeTo(rest, 0.5));
+    await commitBack(tester);
     await tester.pumpAndSettle();
     expect(find.byType(SheetView), findsOneWidget);
   });

@@ -1,15 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_scope.dart';
+import '../../../app/push_page.dart';
 import '../../../core/feedback/feedback_service.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/tracker.dart';
 import '../../../ui/controls/controls.dart';
 import '../../analytics/tracker_detail_screen.dart';
+import '../editor/editor_templates.dart';
 import '../tracker_editor_screen.dart';
 import 'library_controller.dart';
 
@@ -28,8 +29,8 @@ class LibraryActions {
   /// The state the actions work on.
   final LibraryController controller;
 
-  /// Opens the editor for a new tracker.
-  void create() => _open(const TrackerEditorScreen());
+  /// Opens the editor for a new tracker, filled in with [template] if given.
+  void create([EditorTemplate? template]) => _open(TrackerEditorScreen(template: template));
 
   /// Opens the editor for [tracker].
   void edit(Tracker tracker) => _open(TrackerEditorScreen(trackerId: tracker.id));
@@ -95,7 +96,5 @@ class LibraryActions {
     );
   }
 
-  void _open(Widget screen) => unawaited(
-    Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (context) => screen)),
-  );
+  void _open(Widget screen) => unawaited(pushPage<void>(Navigator.of(context), (_) => screen));
 }

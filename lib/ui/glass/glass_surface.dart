@@ -38,7 +38,8 @@ class GlassSurface extends StatefulWidget {
     this.clipChild = false,
     this.quality,
     this.presence,
-  });
+    this.light,
+  }) : assert(light == null || !interactive, 'One light at a time.');
 
   /// The outline.
   final GlassShape shape;
@@ -80,6 +81,10 @@ class GlassSurface extends StatefulWidget {
   /// filtered backdrop together. Use this where any other widget would use an
   /// [Opacity]; the [child] is left alone and fades itself.
   final ValueListenable<double>? presence;
+
+  /// A touch light driven from outside, for glass that lets touches through to
+  /// what is below it. Instead of [interactive].
+  final ValueListenable<GlassTouch>? light;
 
   @override
   State<GlassSurface> createState() => _GlassSurfaceState();
@@ -219,7 +224,13 @@ class _GlassSurfaceState extends State<GlassSurface> with TickerProviderStateMix
                       ),
                     ),
                   )
-                : body(GlassTouch.none),
+                : switch (widget.light) {
+                    null => body(GlassTouch.none),
+                    final light => ValueListenableBuilder<GlassTouch>(
+                      valueListenable: light,
+                      builder: (context, touch, _) => body(touch),
+                    ),
+                  },
           ),
         ),
         RepaintBoundary(child: content),

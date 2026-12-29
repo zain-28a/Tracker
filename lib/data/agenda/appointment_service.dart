@@ -43,7 +43,7 @@ class AppointmentService {
   final Clock _clock;
   final IdGenerator _ids;
   final LogicalDay Function() _currentLogicalDay;
-  final SerialQueue _queue = SerialQueue();
+  late final SerialQueue _queue = SerialQueue.of(_repository);
 
   DateTime get _now => _clock.now().toUtc();
 

@@ -1227,13 +1227,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGlassSolid => 'صلب';
 
   @override
-  String get settingsGlassHint =>
-      'الزجاج الكاسر للضوء يستهلك البطارية أكثر، وقد يخفّض التطبيق المستوى تلقائيًا إن لم يواكبه الجهاز.';
+  String get settingsGlassAutomatic => 'تلقائي';
 
   @override
-  String settingsGlassShowing(String tier) {
-    return 'المعروض الآن: $tier';
-  }
+  String get settingsGlassAutomaticHint => 'أفضل مظهر يستطيع هذا الجهاز مواكبته';
+
+  @override
+  String get settingsGlassRefractiveHint => 'يحني صورة ما خلفه، وهو الأكثر استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassFrostedHint => 'يموّه ما خلفه';
+
+  @override
+  String get settingsGlassSolidHint => 'سطح داكن معتم، وهو الأقل استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassNow => 'المعروض الآن';
+
+  @override
+  String get settingsGlassSlow => 'خفّض التطبيق المستوى لأن هذا الجهاز كان يرسم الزجاج ببطء شديد.';
+
+  @override
+  String get settingsGlassUnsupported => 'لا يستطيع هذا الجهاز رسم الزجاج الكاسر للضوء.';
+
+  @override
+  String get settingsGlassContrast =>
+      'التباين العالي مفعّل في إعدادات جهازك، لذلك يظهر الزجاج صلبًا.';
+
+  @override
+  String get settingsGlassReturn => 'العودة إلى الكاسر للضوء';
 
   @override
   String get settingsMotion => 'الحركة';
@@ -2089,6 +2111,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayEmptyMessage => 'تتبّع ما يهمك، بالحقول التي تختارها.';
 
   @override
+  String get todayWelcomeTitle => 'يومك على خط واحد';
+
+  @override
   String get todayCreateFirst => 'أنشئ متتبعك الأول';
 
   @override
@@ -2185,6 +2210,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorTemplatesTitle => 'ابدأ من مثال، أو املأ الحقول بنفسك';
+
+  @override
+  String get editorExamples => 'أو ابدأ من مثال وعدّله كما تريد';
 
   @override
   String editorTemplateApplied(String name) {
@@ -2760,15 +2788,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorPadPoint => 'الفاصلة العشرية';
 
   @override
-  String get editorWheelHours => 'الساعات';
-
-  @override
-  String get editorWheelMinutes => 'الدقائق';
-
-  @override
-  String get editorWheelPeriod => 'صباحًا أو مساءً';
-
-  @override
   String get trackersNew => 'متتبع جديد';
 
   @override
@@ -3016,7 +3035,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String trackersWeekdayShort(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
-      'd1': 'الإثنين',
+      'd1': 'الاثنين',
       'd2': 'الثلاثاء',
       'd3': 'الأربعاء',
       'd4': 'الخميس',

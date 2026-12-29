@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/direction.dart';
 import '../../core/feedback/feedback_rate_limiter.dart';
 import '../../core/feedback/feedback_service.dart';
 import '../../core/motion/app_curves.dart';
@@ -12,11 +13,14 @@ import '../../core/motion/motion_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../depth/surface_painting.dart';
+import 'wheel_group.dart';
+import 'wheel_lens.dart';
 
 /// A wheel of values that snaps to one and ticks for each row that passes.
 ///
 /// Spin it, tap a row to bring it to the middle, or use the arrow keys on a
-/// laptop. Assistive technology gets one adjustable value.
+/// laptop. Assistive technology gets one adjustable value. It belongs in a
+/// `WheelGroup`, which gives it its well and the lens over the chosen row.
 class WheelPicker extends StatefulWidget {
   /// Creates a wheel over [itemCount] rows.
   const WheelPicker({
@@ -27,7 +31,6 @@ class WheelPicker extends StatefulWidget {
     required this.onChanged,
     required this.semanticLabel,
     this.looping = false,
-    this.showBand = true,
     this.visibleRows = 5,
   }) : assert(itemCount > 0 && index >= 0 && index < itemCount),
        assert(visibleRows >= 3);
@@ -49,10 +52,6 @@ class WheelPicker extends StatefulWidget {
 
   /// Continues from the last value to the first, as minutes do.
   final bool looping;
-
-  /// Draws the band behind the chosen row. Turn it off when several wheels
-  /// share one [WheelBand].
-  final bool showBand;
 
   /// How many rows show at once.
   final int visibleRows;
@@ -89,6 +88,30 @@ class _WheelPickerState extends State<WheelPicker> {
   int? _tickedRow;
 
   int _indexOf(int row) => row % widget.itemCount;
+
+  /// This wheel as the lens of the group sees it.
+  late final WheelColumn _column = WheelColumn(
+    controller: _controller,
+    positionOf: () => _controller.hasClients && _controller.position.hasPixels
+        ? _controller.offset / _rowHeight
+        : widget.index.toDouble(),
+    labelAt: (row) => widget.looping || (row >= 0 && row < widget.itemCount)
+        ? widget.labelOf(_indexOf(row))
+        : null,
+    boxOf: () => mounted ? context.findRenderObject() as RenderBox? : null,
+  );
+  WheelGroupState? _group;
+  double _rowHeight = WheelPicker.rowHeight;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _rowHeight = WheelPicker.rowHeightOf(context);
+    final group = WheelColumn.groupOf(context);
+    if (group == _group) return;
+    _group?.detach(_column);
+    _group = group?..attach(_column);
+  }
 
   void _tick() {
     _tickedRow = _row;
@@ -191,6 +214,7 @@ class _WheelPickerState extends State<WheelPicker> {
 
   @override
   void dispose() {
+    _group?.detach(_column);
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -248,9 +272,7 @@ class _WheelPickerState extends State<WheelPicker> {
         child: SizedBox(
           height: rowHeight * widget.visibleRows,
           child: CustomPaint(
-            painter: widget.showBand || _focusRing
-                ? _BandPainter(rowHeight: rowHeight, band: widget.showBand, ring: _focusRing)
-                : null,
+            foregroundPainter: _focusRing ? _RingPainter(rowHeight) : null,
             child: wheel,
           ),
         ),
@@ -288,61 +310,45 @@ class _WheelRow extends StatelessWidget {
       final distance = (position - row).abs();
       final color = Color.lerp(AppColors.ink, AppColors.muted, distance.clamp(0.0, 1.0))!;
       final alpha = math.max(0.0, 1 - math.max(0.0, distance - 0.5) / (reach + 0.2));
+      // The lens enlarges what is under it; it bends only at its edges.
+      final near = (1 - distance).clamp(0.0, 1.0);
       return Center(
-        child: Text(
-          label,
-          maxLines: 1,
-          style: AppText.figureHeroUnit.copyWith(color: color.withValues(alpha: alpha)),
+        child: Transform.scale(
+          scale: 1 + (LensWarp.magnification - 1) * near,
+          child: Text(
+            label,
+            maxLines: 1,
+            // By its own words, as the lens draws it.
+            textDirection: directionOfText(label),
+            style: AppText.figureHeroUnit.copyWith(color: color.withValues(alpha: alpha)),
+          ),
         ),
       );
     },
   );
 }
 
-/// The raised band behind the chosen row, for several wheels side by side.
-class WheelBand extends StatelessWidget {
-  /// Draws the band across the middle of [child].
-  const WheelBand({super.key, required this.child});
-
-  /// The wheels, each with `showBand: false`.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _BandPainter(rowHeight: WheelPicker.rowHeightOf(context), band: true, ring: false),
-    child: child,
-  );
-}
-
-class _BandPainter extends CustomPainter {
-  const _BandPainter({required this.rowHeight, required this.band, required this.ring});
+/// The keyboard focus ring round the chosen row.
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.rowHeight);
 
   final double rowHeight;
-  final bool band;
-  final bool ring;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromCenter(
+  void paint(Canvas canvas, Size size) => drawSoftRect(
+    canvas,
+    Rect.fromCenter(
       center: size.center(Offset.zero),
       width: size.width,
       height: rowHeight,
-    );
-    if (band) drawRaised(canvas, rect, 11, RaisedStyle.thumb);
-    if (ring) {
-      drawSoftRect(
-        canvas,
-        rect.deflate(1),
-        10,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = AppColors.focusRing,
-      );
-    }
-  }
+    ).deflate(1),
+    10,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = AppColors.focusRing,
+  );
 
   @override
-  bool shouldRepaint(_BandPainter oldDelegate) =>
-      oldDelegate.rowHeight != rowHeight || oldDelegate.band != band || oldDelegate.ring != ring;
+  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.rowHeight != rowHeight;
 }
