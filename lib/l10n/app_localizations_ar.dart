@@ -1352,6 +1352,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGlassReturn => 'العودة إلى الكاسر للضوء';
 
   @override
+  String get settingsBarIndicator => 'مؤشر الشريط السفلي';
+
+  @override
+  String get settingsBarIndicatorBubble => 'فقاعة';
+
+  @override
+  String get settingsBarIndicatorPill => 'كبسولة';
+
+  @override
+  String get settingsBarIndicatorBubbleHint =>
+      'قطرة زجاج سائل تنزلق فوق التبويبات. اضغط عليها مطولًا لسحبها.';
+
+  @override
+  String get settingsBarIndicatorPillHint => 'كبسولة مضيئة خلف التبويب المفتوح';
+
+  @override
+  String get settingsBarIndicatorUnavailable =>
+      'مع الزجاج الصلب أو تقليل الحركة تظهر الكبسولة بدل الفقاعة.';
+
+  @override
   String get settingsMotion => 'الحركة';
 
   @override

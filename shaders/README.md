@@ -5,8 +5,10 @@ Fragment shaders compiled by the Flutter tool (declared under `flutter: shaders:
 - `liquid_glass.frag`: the refractive tier of the glass surfaces in `lib/ui/glass/`. It bends the
   backdrop along the bezel of a rounded rectangle, or of the bottom bar with its cradle, splits the
   colours slightly, and adds tint, rim and touch light.
+- `liquid_drop.frag`: the liquid bubble over the tabs (`lib/ui/glass/liquid/`). A paint shader over an
+  image of the labels, in logical pixels; its uniforms are written by `drop_shader.dart`.
 
-Rules for editing it:
+Rules for editing `liquid_glass.frag`:
 
 - `uSize` stays the first `vec2` and `uBackdrop` the first sampler: `ImageFilter.shader` fills
   both itself. The other uniforms are written by index in `lib/ui/glass/glass_shader.dart`, in

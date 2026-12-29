@@ -1276,6 +1276,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassReturn => 'Return to refractive';
 
   @override
+  String get settingsBarIndicator => 'Bottom bar indicator';
+
+  @override
+  String get settingsBarIndicatorBubble => 'Bubble';
+
+  @override
+  String get settingsBarIndicatorPill => 'Pill';
+
+  @override
+  String get settingsBarIndicatorBubbleHint =>
+      'A drop of liquid glass that slides over the tabs. Hold it to drag it.';
+
+  @override
+  String get settingsBarIndicatorPillHint => 'A lit pill behind the open tab';
+
+  @override
+  String get settingsBarIndicatorUnavailable =>
+      'With solid glass or reduced motion, the pill is shown instead of the bubble.';
+
+  @override
   String get settingsMotion => 'Motion';
 
   @override
