@@ -37,6 +37,9 @@ class InkOutlineCache {
     return path;
   }
 
+  /// Whether the outline of [stroke] is held.
+  bool has(InkStroke stroke) => _paths.containsKey(stroke);
+
   /// Drops the outline of [stroke].
   void forget(InkStroke stroke) {
     if (_paths.remove(stroke) != null) _points -= stroke.length;
@@ -75,8 +78,14 @@ class _Mend {
 /// The page is cut into square tiles, each drawn once into a picture at the
 /// sharpness the zoom calls for and then only copied, so a full page costs a
 /// frame no more than an empty one. Pictures are made a few per frame; until
-/// a tile has its own, its strokes are drawn directly, so nothing is ever
-/// missing. An edit mends the pictures it touches: a new stroke is drawn on
+/// a tile has its own, its strokes are drawn directly.
+///
+/// The first sight of a very full page would cost far more than a frame: every
+/// stroke's outline has to be worked out once. That work is shared out over
+/// the frames that follow. Meanwhile a tile shows its part of the stand-in
+/// picture, if there is one, or else comes in a moment later.
+///
+/// An edit mends the pictures it touches: a new stroke is drawn on
 /// top, and after an erasure only the area around it is drawn again. Tiles used longest ago are dropped to stay under [maxBytes].
 class InkTileCache {
   /// Creates an empty cache.
@@ -92,6 +101,10 @@ class InkTileCache {
 
   /// The side of a tile, in picture pixels.
   static const int tileSide = 512;
+
+  /// How many stroke points one frame may work out outlines for, beyond which
+  /// tiles wait for the next. Some six milliseconds on a phone.
+  static const int pointsPerPaint = 16000;
 
   /// A border shared with the neighbours, so that scaling a picture never
   /// reads past its edge and leaves a seam.
@@ -110,6 +123,16 @@ class InkTileCache {
   double _baseScale = 0;
   int _level = 0;
   int _pictures = 0;
+  int _spent = 0;
+  InkTone _tone = InkTone.dark;
+
+  /// The paper the pictures are made for.
+  InkTone get tone => _tone;
+  set tone(InkTone value) {
+    if (value == _tone) return;
+    _tone = value;
+    clearPictures();
+  }
 
   /// The memory held by pictures now.
   int get bytes => _pictures * bytesPerTile;
@@ -124,7 +147,11 @@ class InkTileCache {
   int strokesDrawn = 0;
 
   /// Makes [strokes] the content, and notes what has to be mended.
-  void update(List<InkStroke> strokes) {
+  ///
+  /// [within] is the part of the page, in page units, that holds every visible
+  /// change, when the caller knows it to be smaller than the changed strokes:
+  /// rubbing at one end of a long line leaves the rest of it as it was.
+  void update(List<InkStroke> strokes, {Rect? within}) {
     if (identical(strokes, _strokes)) return;
     final edit = InkEdit.between(_strokes, strokes);
     final touched = edit.touched.toList();
@@ -135,6 +162,13 @@ class InkTileCache {
     }
     _strokes = strokes;
     if (touched.isEmpty) return;
+    if (!onTop && within != null) {
+      for (final key in _tiles.keys) {
+        if (_tiles[key] == null || !_tileArea(key).overlaps(within)) continue;
+        (_mends[key] ??= _Mend()).redraw(<Rect>[within]);
+      }
+      return;
+    }
     for (final key in _tiles.keys.toList()) {
       final tile = _tileArea(key);
       final here = touched.where((stroke) => tile.overlaps(stroke.paintBounds));
@@ -154,13 +188,16 @@ class InkTileCache {
 
   /// Paints the visible strokes on [canvas], whose origin is the page's top
   /// left corner shifted by [offset]. Returns false when some tiles still
-  /// await their picture and another frame should follow.
+  /// await their picture and another frame should follow. [standIn] is a
+  /// picture of the whole page, shown where a tile's own is still to come.
   bool paint(
     Canvas canvas, {
     required InkViewport viewport,
     required Offset offset,
     required double devicePixelRatio,
+    ui.Image? standIn,
   }) {
+    _spent = 0;
     if (_strokes.isEmpty || viewport.view.isEmpty) return true;
     final baseScale = viewport.fitScale * devicePixelRatio;
     if (baseScale != _baseScale) {
@@ -191,9 +228,14 @@ class InkTileCache {
           snap((row + 1) * side * scale + offset.dy),
         );
         if (!_tiles.containsKey(key)) {
-          if (builds >= buildsPerPaint) {
+          final ready = _prepare(key);
+          if (!ready || builds >= buildsPerPaint) {
             complete = false;
-            _paintDirectly(canvas, key, target, offset, scale);
+            if (standIn != null) {
+              _paintStandIn(canvas, key, target, standIn, viewport.page);
+            } else if (ready) {
+              _paintDirectly(canvas, key, target, offset, scale);
+            }
             continue;
           }
           final picture = _build(key);
@@ -341,6 +383,33 @@ class InkTileCache {
       ..scale(_scaleOf(key.$1));
   }
 
+  /// Works out outlines for the tile at [key] as far as this frame's share of
+  /// the work goes. Returns whether it has them all.
+  bool _prepare(_TileKey key) {
+    final strokes = _strokesIn(_tileArea(key));
+    // More than can be held at once would never be ready.
+    final points = strokes.fold(0, (sum, stroke) => sum + stroke.length);
+    if (points > _outlines.maxPoints ~/ 2) return true;
+    for (final stroke in strokes) {
+      if (_outlines.has(stroke)) continue;
+      if (_spent >= pointsPerPaint) return false;
+      _outlines.of(stroke);
+      _spent += stroke.length;
+    }
+    return true;
+  }
+
+  void _paintStandIn(Canvas canvas, _TileKey key, Rect target, ui.Image picture, Size page) {
+    final tile = _tileRect(key);
+    final x = picture.width / page.width, y = picture.height / page.height;
+    canvas.drawImageRect(
+      picture,
+      Rect.fromLTRB(tile.left * x, tile.top * y, tile.right * x, tile.bottom * y),
+      target,
+      _copy,
+    );
+  }
+
   static ui.Image _record(void Function(Canvas canvas) paint) {
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder));
@@ -364,7 +433,7 @@ class InkTileCache {
   void _paintStrokes(Canvas canvas, Iterable<InkStroke> strokes) {
     for (final stroke in strokes) {
       strokesDrawn++;
-      canvas.drawPath(_outlines.of(stroke), InkStyle.paintOf(stroke.brush, stroke.color));
+      canvas.drawPath(_outlines.of(stroke), InkStyle.paintOf(stroke.brush, stroke.color, _tone));
     }
   }
 

@@ -12,6 +12,7 @@ class _Contact {
   _Contact(this.role, this.kind, PointerDownEvent event)
     : start = event.localPosition,
       position = event.localPosition,
+      onScreen = event.position,
       since = event.timeStamp;
 
   _Role role;
@@ -19,6 +20,9 @@ class _Contact {
   final Offset start;
   final Duration since;
   Offset position;
+
+  /// Where it is on the screen. The canvas itself may move under the hand.
+  Offset onScreen;
 }
 
 /// Decides what each pointer on the canvas does.
@@ -38,7 +42,13 @@ class _Contact {
 /// - A mouse draws with its main button and moves the page with the others.
 class InkInput {
   /// Creates the input of [controller].
-  InkInput(this.controller, {required this.onHold, required this.onRelease});
+  InkInput(
+    this.controller, {
+    required this.onHold,
+    required this.onRelease,
+    this.onScrollAround,
+    this.scrollsAround,
+  });
 
   /// What the pointers act on.
   final InkController controller;
@@ -48,6 +58,13 @@ class InkInput {
 
   /// Called when it lets go, with the page's speed in pixels per second.
   final void Function(Offset velocity) onRelease;
+
+  /// Called with how far two fingers moved up or down while the whole page is
+  /// in view, when [scrollsAround] says that something else can move.
+  final void Function(double delta)? onScrollAround;
+
+  /// Whether [onScrollAround] has a use for the movement.
+  final bool Function()? scrollsAround;
 
   /// How long after a stylus was last sensed a new touch counts as a palm.
   static const Duration palmWindow = Duration(milliseconds: 400);
@@ -63,6 +80,7 @@ class InkInput {
   // The hold on the page.
   bool _holding = false;
   double _span = 0;
+  double _scrolledTo = 0;
   VelocityTracker _velocity = VelocityTracker.withKind(PointerDeviceKind.touch);
 
   /// Whether the canvas has use for [pointer], so that a scroll view around
@@ -105,7 +123,9 @@ class InkInput {
   void move(PointerMoveEvent event) {
     final contact = _contacts[event.pointer];
     if (contact == null) return;
-    contact.position = event.localPosition;
+    contact
+      ..position = event.localPosition
+      ..onScreen = event.position;
     if (_isStylus(event.kind)) _stylusAt = event.timeStamp;
     switch (contact.role) {
       case _Role.draw:
@@ -278,6 +298,7 @@ class InkInput {
     _holding = true;
     final focal = _focalOf(fingers);
     _span = _spanOf(fingers, focal);
+    _scrolledTo = _heightOf(fingers);
     controller.viewport.beginGesture(focal);
   }
 
@@ -289,6 +310,15 @@ class InkInput {
       if ((contact.position - contact.start).distance < slop) return;
       _hold(fingers);
     }
+    if (fingers.length > 1 &&
+        (scrollsAround?.call() ?? false) &&
+        !controller.viewport.canPan &&
+        (_spanOf(fingers, _focalOf(fingers)) / _span - 1).abs() < _pinchShare) {
+      final height = _heightOf(fingers);
+      onScrollAround!(height - _scrolledTo);
+      _scrolledTo = height;
+      return;
+    }
     final focal = _focalOf(fingers);
     _velocity.addPosition(event.timeStamp, focal);
     final span = _spanOf(fingers, focal);
@@ -297,6 +327,12 @@ class InkInput {
       magnification: fingers.length > 1 && _span > 0 ? span / _span : 1,
     );
   }
+
+  /// Two fingers this much further apart or closer together are a pinch.
+  static const double _pinchShare = 0.12;
+
+  static double _heightOf(List<_Contact> fingers) =>
+      fingers.fold(0.0, (sum, finger) => sum + finger.onScreen.dy) / fingers.length;
 
   static Offset _focalOf(List<_Contact> fingers) =>
       fingers.fold(Offset.zero, (sum, finger) => sum + finger.position) / fingers.length.toDouble();

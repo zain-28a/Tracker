@@ -73,7 +73,16 @@ class InkController extends ChangeNotifier {
   Offset? _erasedTo;
   List<InkStroke>? _beforeErasing;
 
+  // What an eraser changed since a canvas last drew, in page units, as long as
+  // nothing else changed.
+  Rect? _erased;
+  bool _onlyErased = true;
+
   bool _disposed = false;
+
+  /// Called after each edit that [undo] can take back: a stroke, an erasure, a
+  /// [clear]. For a screen whose undo spans more than this drawing.
+  VoidCallback? onEdit;
 
   /// The content. Listen to this to save; while erasing it changes with
   /// every movement, so save after a pause or when [isInteracting] is false.
@@ -141,6 +150,7 @@ class InkController extends ChangeNotifier {
     cancelStroke();
     _history.clear();
     _document.value = document;
+    _onlyErased = false;
     viewport.page = _pageOf(document);
     viewport.reset();
     notifyListeners();
@@ -257,8 +267,29 @@ class InkController extends ChangeNotifier {
     final sweep = InkEraserSweep(from: _erasedTo ?? at, to: at, radius: radius);
     _erasedTo = at;
     final remaining = sweep.apply(_document.value.strokes, _eraserMode);
-    if (remaining != null) _show(remaining);
+    if (remaining != null) {
+      final area = sweep.bounds.inflate(_eraserReach);
+      final erased = _erased?.expandToInclude(area) ?? area;
+      final onlyErased = _onlyErased && _eraserMode == InkEraserMode.partial;
+      _show(remaining);
+      _onlyErased = onlyErased;
+      _erased = erased;
+    }
     live.showEraser(InkEraserTip(at, radius));
+  }
+
+  /// How far from the eraser's tip a cut can still show: the widest line
+  /// reaching under it, with its round end.
+  static const double _eraserReach = 30;
+
+  /// The part of the page that changed since this was last asked, when only
+  /// the partial eraser was at work; `null` when it may be anywhere. For the
+  /// canvas.
+  Rect? takeErasedArea() {
+    final area = _onlyErased ? _erased : null;
+    _erased = null;
+    _onlyErased = true;
+    return area;
   }
 
   void _travel(List<InkStroke>? Function(List<InkStroke>) step) {
@@ -273,10 +304,13 @@ class InkController extends ChangeNotifier {
     _history.push(InkEdit.between(before, after));
     if (!identical(after, _document.value.strokes)) _show(after);
     notifyListeners();
+    onEdit?.call();
   }
 
-  void _show(List<InkStroke> strokes) =>
-      _document.value = _document.value.copyWith(strokes: strokes);
+  void _show(List<InkStroke> strokes) {
+    _onlyErased = false;
+    _document.value = _document.value.copyWith(strokes: strokes);
+  }
 
   void _set(bool changed, VoidCallback apply) {
     if (!changed) return;
