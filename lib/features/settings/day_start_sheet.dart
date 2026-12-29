@@ -55,13 +55,20 @@ class _DayStartPicker extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          WheelPicker(
-            itemCount: 24,
-            index: value,
-            looping: true,
-            labelOf: (i) => dayStartLabel(context, i),
-            semanticLabel: l10n.settingsDayStartWheel,
-            onChanged: (i) => hour.value = i,
+          WheelGroup(
+            direction: Directionality.of(context),
+            slots: <WheelSlot>[
+              WheelSlot(
+                wheel: WheelPicker(
+                  itemCount: 24,
+                  index: value,
+                  looping: true,
+                  labelOf: (i) => dayStartLabel(context, i),
+                  semanticLabel: l10n.settingsDayStartWheel,
+                  onChanged: (i) => hour.value = i,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
           // The hour before the start is the one people are unsure about.

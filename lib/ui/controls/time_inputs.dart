@@ -2,10 +2,7 @@ import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 
 import '../../core/direction.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_metrics.dart';
-import '../../core/theme/app_typography.dart';
-import '../depth/well.dart';
+import 'wheel_group.dart';
 import 'wheel_picker.dart';
 
 String _twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -83,32 +80,32 @@ class _DurationInputState extends State<DurationInput> {
   }
 
   @override
-  Widget build(BuildContext context) => _WheelWell(
+  Widget build(BuildContext context) => WheelGroup(
     direction: directionOfText(widget.hourUnit),
-    children: <Widget>[
-      _UnitWheel(
+    slots: <WheelSlot>[
+      WheelSlot(
+        width: 56,
         unit: widget.hourUnit,
-        child: WheelPicker(
+        wheel: WheelPicker(
           itemCount: widget.maxHours + 1,
           index: _hours,
           labelOf: (i) => '$i',
           semanticLabel: widget.hoursLabel,
-          showBand: false,
           onChanged: (hours) {
             _hours = hours;
             _report();
           },
         ),
       ),
-      _UnitWheel(
+      WheelSlot(
+        width: 56,
         unit: widget.minuteUnit,
-        child: WheelPicker(
+        wheel: WheelPicker(
           itemCount: 60 ~/ widget.minuteStep,
           index: _minuteIndex,
           labelOf: (i) => '${i * widget.minuteStep}',
           semanticLabel: widget.minutesLabel,
           looping: true,
-          showBand: false,
           onChanged: (index) {
             _minuteIndex = index;
             _report();
@@ -195,35 +192,31 @@ class _TimeOfDayInputState extends State<TimeOfDayInput> {
   }
 
   @override
-  Widget build(BuildContext context) => _WheelWell(
-    children: <Widget>[
-      SizedBox(
+  Widget build(BuildContext context) => WheelGroup(
+    slots: <WheelSlot>[
+      WheelSlot(
         width: 60,
-        child: WheelPicker(
+        wheel: WheelPicker(
           itemCount: 24,
           index: _hour,
           labelOf: (h) => widget.use24Hour ? _twoDigits(h) : '${h % 12 == 0 ? 12 : h % 12}',
           semanticLabel: widget.hourLabel,
           looping: true,
-          showBand: false,
           onChanged: (hour) {
             _hour = hour;
             _report();
           },
         ),
       ),
-      ExcludeSemantics(
-        child: Text(':', style: AppText.figureHeroUnit.copyWith(color: AppColors.ink)),
-      ),
-      SizedBox(
+      const WheelSlot.mark(':'),
+      WheelSlot(
         width: 60,
-        child: WheelPicker(
+        wheel: WheelPicker(
           itemCount: 60 ~/ widget.minuteStep,
           index: _minuteIndex,
           labelOf: (i) => _twoDigits(i * widget.minuteStep),
           semanticLabel: widget.minuteLabel,
           looping: true,
-          showBand: false,
           onChanged: (index) {
             _minuteIndex = index;
             _report();
@@ -231,67 +224,19 @@ class _TimeOfDayInputState extends State<TimeOfDayInput> {
         ),
       ),
       if (!widget.use24Hour)
-        SizedBox(
+        WheelSlot(
           width: 60,
-          child: WheelPicker(
+          wheel: WheelPicker(
             itemCount: 2,
             index: _hour ~/ 12,
             labelOf: (i) => i == 0 ? widget.am : widget.pm,
             semanticLabel: widget.periodLabel,
-            showBand: false,
             onChanged: (half) {
               _hour = _hour % 12 + half * 12;
               _report();
             },
           ),
         ),
-    ],
-  );
-}
-
-/// The well the wheels turn in, with one band across all of them. A clock
-/// has its hours at the left in both languages; a length with Arabic units
-/// reads right to left, as it does in text.
-class _WheelWell extends StatelessWidget {
-  const _WheelWell({required this.children, this.direction = TextDirection.ltr});
-
-  final TextDirection direction;
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: direction,
-    child: Well(
-      radius: AppRadii.field,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: WheelBand(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(mainAxisSize: MainAxisSize.min, children: children),
-        ),
-      ),
-    ),
-  );
-}
-
-class _UnitWheel extends StatelessWidget {
-  const _UnitWheel({required this.unit, required this.child});
-
-  final String unit;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      SizedBox(width: 56, child: child),
-      ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44),
-          child: Text(unit, style: AppText.rowTitle.copyWith(color: AppColors.muted)),
-        ),
-      ),
     ],
   );
 }

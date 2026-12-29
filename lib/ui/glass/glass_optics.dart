@@ -26,6 +26,7 @@ class GlassMaterial {
     this.frostedBlur = 14,
     this.frostedTint = const Color(0x99121214),
     this.solidFace = AppColors.glassSolid,
+    this.clearWhenIdle = false,
     this.lightAngle = -2 * math.pi / 3,
   });
 
@@ -74,6 +75,24 @@ class GlassMaterial {
     haze: 0.06,
   );
 
+  /// The lens over the chosen row of a wheel, stirred up by [energy], 0 to 1.
+  ///
+  /// Clear and sharp in the middle, where the value is read; the bend and a
+  /// trace of colour are at the edges. It lies in a dark well with nothing but
+  /// digits below, so where no backdrop can be read it stays clear.
+  factory GlassMaterial.wheelLens(double energy) => GlassMaterial(
+    refraction: 12 + 6 * energy,
+    bezel: 15,
+    blur: 0,
+    tint: const Color(0x0DFFFFFF),
+    saturation: 1,
+    chroma: 0.12,
+    rim: 0.4 + 0.14 * energy,
+    rimSide: 0.06,
+    haze: 0.07,
+    clearWhenIdle: true,
+  );
+
   /// The largest distance the backdrop is displaced, at the outline.
   final double refraction;
 
@@ -119,6 +138,11 @@ class GlassMaterial {
   /// Face of the solid tier, top to bottom.
   final List<Color> solidFace;
 
+  /// Whether the glass stays clear where its backdrop cannot be read, inside a
+  /// fade for example, instead of showing the plain dark face. For a lens over
+  /// something that must stay readable.
+  final bool clearWhenIdle;
+
   /// Where the light comes from, on screen: from above and a little
   /// to the left by default. It is a
   /// physical direction, so it does not mirror in right-to-left languages.
@@ -148,6 +172,7 @@ class GlassMaterial {
       frostedBlur: frostedBlur,
       frostedTint: Color.lerp(frostedTint, solidFace.last.withValues(alpha: 1), t)!,
       solidFace: solidFace,
+      clearWhenIdle: clearWhenIdle,
       lightAngle: lightAngle,
     );
   }
@@ -168,6 +193,7 @@ class GlassMaterial {
       other.frostedBlur == frostedBlur &&
       other.frostedTint == frostedTint &&
       other.solidFace == solidFace &&
+      other.clearWhenIdle == clearWhenIdle &&
       other.lightAngle == lightAngle;
 
   @override
@@ -185,6 +211,7 @@ class GlassMaterial {
     frostedBlur,
     frostedTint,
     solidFace,
+    clearWhenIdle,
     lightAngle,
   );
 }
