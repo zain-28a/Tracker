@@ -2,6 +2,14 @@
     <!-- Composed and predefined haptic effects (see kotlin/.../feedback). A normal permission:
          granted at install, never asked for. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Reminders of tasks and appointments. The permission to show them comes with
+         flutter_local_notifications and is asked for when the first reminder is chosen. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- To the minute, granted at install and never asked for. Without these two the app
+         still reminds, but Android may be late by up to an hour. A public release has to
+         name reminders of appointments as a core function in the Play Console. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
     <application
         android:label="Disciline"
@@ -31,6 +39,28 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Reminders: shows them, and puts them back after a restart or an update. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+        <!-- Keeps them at their time on the wall in another time zone. -->
+        <receiver
+            android:name=".reminders.TimeZoneReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

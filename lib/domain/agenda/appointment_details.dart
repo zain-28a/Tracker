@@ -1,4 +1,5 @@
 import '../models/json.dart';
+import '../reminders/reminder_times.dart';
 import 'appointment_time.dart';
 
 /// Why an appointment cannot be saved.
@@ -27,7 +28,7 @@ class AppointmentDetails {
     this.place = '',
     this.note = '',
     Iterable<int> reminders = const <int>[],
-  }) : reminders = normalizeReminders(reminders);
+  }) : reminders = ReminderTimes.normalise(reminders);
 
   /// Reads the details out of the object that [toJson] wrote.
   factory AppointmentDetails.read(JsonReader json) => AppointmentDetails(
@@ -36,7 +37,7 @@ class AppointmentDetails {
     color: json.integer('color'),
     place: json.optString('place') ?? '',
     note: json.optString('note') ?? '',
-    reminders: readReminders(json),
+    reminders: ReminderTimes.read(json),
   );
 
   /// The title, as the user wrote it.
@@ -103,16 +104,6 @@ class AppointmentDetails {
 
   @override
   int get hashCode => Object.hash(title, time, place, note, color, Object.hashAll(reminders));
-
-  /// Sorts [reminders] and drops repeats.
-  static List<int> normalizeReminders(Iterable<int> reminders) =>
-      List<int>.unmodifiable(reminders.toSet().toList()..sort());
-
-  /// Reads the `reminders` list of [json].
-  static List<int> readReminders(JsonReader json) => json.list('reminders', (value, path) {
-    if (value is int) return value;
-    throw ModelFormatException(path, 'expected a whole number');
-  });
 }
 
 /// The values of one occurrence that differ from its series. A value that is
@@ -127,7 +118,7 @@ class AppointmentChange {
     this.note,
     this.color,
     Iterable<int>? reminders,
-  }) : reminders = reminders == null ? null : AppointmentDetails.normalizeReminders(reminders);
+  }) : reminders = reminders == null ? null : ReminderTimes.normalise(reminders);
 
   /// The change that turns [before] into [after].
   factory AppointmentChange.between(AppointmentDetails before, AppointmentDetails after) =>
@@ -149,7 +140,7 @@ class AppointmentChange {
       place: json.optString('place'),
       note: json.optString('note'),
       color: json.optInteger('color'),
-      reminders: json.has('reminders') ? AppointmentDetails.readReminders(json) : null,
+      reminders: json.has('reminders') ? ReminderTimes.read(json) : null,
     );
   }
 

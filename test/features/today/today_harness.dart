@@ -5,6 +5,7 @@ import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/l10n/app_localizations.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/features/reminders/reminder_gateway.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,8 +13,16 @@ import '../../support/data_harness.dart';
 import '../../support/test_app.dart';
 
 /// Opens storage for [languageCode]. The clock reads noon, 10 December 2026.
-Future<DataHarness> openHarness(WidgetTester tester, String languageCode) async => (await tester
-    .runAsync(() => DataHarness.open(settings: AppSettings(languageCode: languageCode))))!;
+Future<DataHarness> openHarness(
+  WidgetTester tester,
+  String languageCode, {
+  ReminderGateway reminders = const NoReminders(),
+}) async => (await tester.runAsync(
+  () => DataHarness.open(
+    settings: AppSettings(languageCode: languageCode),
+    reminders: reminders,
+  ),
+))!;
 
 /// Pumps [screen] over [harness] on a phone, or on a screen of [size].
 Future<void> pumpScreen(

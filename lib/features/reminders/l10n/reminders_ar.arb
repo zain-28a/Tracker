@@ -1,0 +1,15 @@
+{
+  "remindersTitle": "التذكير",
+  "remindersNone": "بلا تذكير",
+  "remindersAtTheTime": "في الوقت نفسه",
+  "remindersMinutesBefore": "{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+  "remindersHoursBefore": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
+  "remindersDaysBefore": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
+  "remindersBefore": "قبل {duration}",
+  "remindersOnTheDay": "في اليوم نفسه، {time}",
+  "remindersDaysBeforeAt": "{count, plural, =1{في اليوم السابق، {time}} =2{قبل يومين، {time}} few{قبل {count} أيام، {time}} many{قبل {count} يومًا، {time}} other{قبل {count} يوم، {time}}}",
+  "remindersOff": "الإشعارات متوقفة في إعدادات الجهاز.",
+  "remindersDeadline": "الموعد النهائي: {when}",
+  "remindersChannel": "التذكيرات",
+  "remindersChannelDescription": "المهام والمواعيد التي طلبت التذكير بها."
+}

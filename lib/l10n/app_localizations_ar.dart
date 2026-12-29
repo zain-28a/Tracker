@@ -1106,6 +1106,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickAddDetails => 'تفاصيل أكثر';
 
   @override
+  String get remindersTitle => 'التذكير';
+
+  @override
+  String get remindersNone => 'بلا تذكير';
+
+  @override
+  String get remindersAtTheTime => 'في الوقت نفسه';
+
+  @override
+  String remindersMinutesBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      many: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersHoursBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      many: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersBefore(String duration) {
+    return 'قبل $duration';
+  }
+
+  @override
+  String remindersOnTheDay(String time) {
+    return 'في اليوم نفسه، $time';
+  }
+
+  @override
+  String remindersDaysBeforeAt(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم، $time',
+      many: 'قبل $count يومًا، $time',
+      few: 'قبل $count أيام، $time',
+      two: 'قبل يومين، $time',
+      one: 'في اليوم السابق، $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersOff => 'الإشعارات متوقفة في إعدادات الجهاز.';
+
+  @override
+  String remindersDeadline(String when) {
+    return 'الموعد النهائي: $when';
+  }
+
+  @override
+  String get remindersChannel => 'التذكيرات';
+
+  @override
+  String get remindersChannelDescription => 'المهام والمواعيد التي طلبت التذكير بها.';
+
+  @override
   String get backupTasks => 'المهام';
 
   @override
