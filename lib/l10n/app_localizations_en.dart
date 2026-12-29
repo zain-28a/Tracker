@@ -1055,6 +1055,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayEmptyMessage => 'Track what matters to you, with the fields you choose.';
 
   @override
+  String get todayWelcomeTitle => 'Your day, on one line';
+
+  @override
   String get todayCreateFirst => 'Create your first tracker';
 
   @override
@@ -1151,6 +1154,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorTemplatesTitle => 'Start from an example, or fill it in yourself';
+
+  @override
+  String get editorExamples => 'Or start from an example and make it yours';
 
   @override
   String editorTemplateApplied(String name) {
@@ -1705,15 +1711,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorPadPoint => 'Decimal point';
-
-  @override
-  String get editorWheelHours => 'Hours';
-
-  @override
-  String get editorWheelMinutes => 'Minutes';
-
-  @override
-  String get editorWheelPeriod => 'Morning or evening';
 
   @override
   String get trackersNew => 'New tracker';

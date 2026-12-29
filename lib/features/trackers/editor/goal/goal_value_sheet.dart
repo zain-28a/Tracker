@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -6,6 +5,7 @@ import '../../../../core/theme/app_metrics.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../ui/controls/controls.dart';
 import '../../../../ui/sheets/app_sheet.dart';
+import '../../../entry/fields/time_wheels.dart';
 
 /// Opens the control that fits [field] for one value of its goal: wheels for
 /// a duration or a time, the number pad for a number. The value applies as it
@@ -25,7 +25,7 @@ Future<bool> showGoalValueSheet(
           context,
           title: title,
           barrierLabel: context.l10n.actionClose,
-          builder: (context) => _TimeWheels(field: field, value: value ?? 0, onChanged: onChanged),
+          builder: (context) => _GoalWheels(field: field, value: value ?? 0, onChanged: onChanged),
           footer: (context) => PrimaryButton(
             label: context.l10n.actionDone,
             onPressed: () => AppSheetController.of(context).close(true),
@@ -77,18 +77,18 @@ Future<bool?> _showNumber(
   return done;
 }
 
-class _TimeWheels extends StatefulWidget {
-  const _TimeWheels({required this.field, required this.value, required this.onChanged});
+class _GoalWheels extends StatefulWidget {
+  const _GoalWheels({required this.field, required this.value, required this.onChanged});
 
   final FieldDefinition field;
   final double value;
   final ValueChanged<double?> onChanged;
 
   @override
-  State<_TimeWheels> createState() => _TimeWheelsState();
+  State<_GoalWheels> createState() => _GoalWheelsState();
 }
 
-class _TimeWheelsState extends State<_TimeWheels> {
+class _GoalWheelsState extends State<_GoalWheels> {
   late double _value = widget.value;
 
   void _set(double value) {
@@ -98,27 +98,12 @@ class _TimeWheelsState extends State<_TimeWheels> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     if (widget.field.type == FieldType.timeOfDay) {
-      final minutes = _value.toInt();
-      return TimeOfDayInput(
-        value: TimeOfDay(hour: minutes ~/ 60 % 24, minute: minutes % 60),
-        onChanged: (t) => _set(t.hour * 60.0 + t.minute),
-        use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
-        am: l10n.timeAm,
-        pm: l10n.timePm,
-        hourLabel: l10n.editorWheelHours,
-        minuteLabel: l10n.editorWheelMinutes,
-        periodLabel: l10n.editorWheelPeriod,
-      );
+      return TimeWheels(minutes: _value.toInt(), onChanged: (m) => _set(m.toDouble()));
     }
-    return DurationInput(
-      value: Duration(seconds: _value.round()),
+    return DurationWheels(
+      duration: Duration(seconds: _value.round()),
       onChanged: (d) => _set(d.inSeconds.toDouble()),
-      hourUnit: l10n.unitHourShort,
-      minuteUnit: l10n.unitMinuteShort,
-      hoursLabel: l10n.editorWheelHours,
-      minutesLabel: l10n.editorWheelMinutes,
     );
   }
 }
