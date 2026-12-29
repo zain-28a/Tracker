@@ -279,7 +279,9 @@ class RenderGlass extends RenderBox {
     if (_quality == GlassQuality.solid) {
       painter.paintSolidFace(canvas);
     } else {
-      painter.paintIdleFace(canvas, _tint);
+      _material.clearWhenIdle
+          ? painter.paintTint(canvas, _tint)
+          : painter.paintIdleFace(canvas, _tint);
     }
     _paintLight(canvas);
   }

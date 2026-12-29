@@ -10,4 +10,4 @@ The shared widgets every screen is built from. Usage: `docs/contracts.md`, secti
 - `charts/`: charts, the day strip and rolling figures.
 
 `depth/` stands alone; the others build on it. Sheets and toasts do not import `glass/`: the app root
-hands it to them through `FloatingSurfaceScope`. Nothing here holds strings or imports a feature.
+hands it to them through `FloatingSurfaceScope`. The wheels' lens is the one control made of glass. Nothing here holds strings or imports a feature.
