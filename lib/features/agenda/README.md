@@ -9,4 +9,4 @@ Appointments. Other days than today are for the timeline.
 - `appointment_text.dart`: when an appointment is, in words.
 - `l10n/`: the strings, keys prefixed `agenda`.
 
-Reminders are kept on the appointments but have no input yet: nothing in the app can give one.
+Reminders are chosen in the form and given by `features/reminders`.
