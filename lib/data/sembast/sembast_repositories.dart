@@ -9,6 +9,8 @@ import '../agenda/agenda_repository.dart';
 import '../agenda/sembast_agenda_repository.dart';
 import '../notes/note_repository.dart';
 import '../notes/sembast_note_repositories.dart';
+import '../reports/report_repositories.dart';
+import '../reports/sembast_report_repositories.dart';
 import '../repositories.dart';
 import '../tasks/sembast_task_repositories.dart';
 import '../tasks/task_repositories.dart';
@@ -29,6 +31,8 @@ class SembastRepositories implements Repositories {
       agenda = SembastAgendaRepository(database),
       notes = SembastNoteRepository(database),
       noteFolders = SembastNoteFolderRepository(database),
+      weekReviews = SembastWeekReviews(database),
+      writtenReports = SembastWrittenReports(database),
       settings = _Settings(database);
 
   /// Opens the app's database: a file in the app's support directory on
@@ -66,6 +70,12 @@ class SembastRepositories implements Repositories {
 
   @override
   final NoteFolderRepository noteFolders;
+
+  @override
+  final WeekReviewRepository weekReviews;
+
+  @override
+  final WrittenReportStore writtenReports;
 
   @override
   final SettingsRepository settings;

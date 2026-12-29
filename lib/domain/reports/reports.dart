@@ -6,3 +6,5 @@ export 'language.dart';
 export 'report_facts.dart';
 export 'report_plan.dart';
 export 'stable_hash.dart';
+export 'week_review.dart';
+export 'written_report.dart';

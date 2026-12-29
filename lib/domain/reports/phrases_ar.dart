@@ -148,7 +148,7 @@ const Map<FactKind, List<String>> phrasesAr = <FactKind, List<String>>{
   FactKind.severalFull: <String>[
     'حققت {count.goals:a} بلا يوم ناقص، بما في ذلك {name}.',
     'لم يفتك يوم في {count.goals:g} من أهدافك، بما في ذلك {name}.',
-    'تحقق هدف {name} في كل أيامه، ولم يكن وحده، فقد اكتمل {count.goals}.',
+    'تحقق هدف {name} في كل أيامه، ولم يكن وحده، فالمكتمل {count.goals}.',
     'd|اكتمل بلا نقص: {count.goals}، بما في ذلك {name}.',
     'c|مرّ {period} دون نقص في {count.goals:g}، بما في ذلك {name}.',
     'انتهى {period} ولا فجوة في {count.goals:g}، بما في ذلك {name}.',

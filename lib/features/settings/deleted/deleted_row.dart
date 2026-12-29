@@ -98,6 +98,7 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
       ),
       DeletedNote() => (l10n.settingsDeletedNote, AppColors.muted),
       DeletedNoteFolder() => (l10n.settingsDeletedNoteFolder, AppColors.muted),
+      DeletedWeekReview() => (l10n.settingsDeletedWeekReview, AppColors.muted),
     };
     final name = _nameOf(l10n);
     return AnimatedBuilder(
