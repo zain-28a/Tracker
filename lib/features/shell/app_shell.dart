@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart' show Scaffold;
+import 'package:flutter/material.dart' show Icons, Scaffold;
 import 'package:flutter/widgets.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -19,8 +19,8 @@ import '../today/today_screen.dart';
 import '../trackers/trackers_screen.dart';
 import 'shell_metrics.dart';
 import 'widgets/add_button.dart';
+import 'widgets/shell_pager.dart';
 import 'widgets/shell_tab_bar.dart';
-import 'widgets/shell_tab_view.dart';
 import 'widgets/wordmark.dart';
 
 /// The tabs of the bottom bar, left to right.
@@ -35,7 +35,31 @@ enum ShellTab {
   analytics,
 
   /// The settings.
-  settings,
+  settings;
+
+  /// How the bottom bar shows the tab.
+  ShellDestination destination(AppLocalizations l10n) => switch (this) {
+    today => ShellDestination(
+      label: l10n.tabToday,
+      icon: Icons.today_outlined,
+      openIcon: Icons.today_rounded,
+    ),
+    trackers => ShellDestination(
+      label: l10n.tabTrackers,
+      icon: Icons.grid_view_outlined,
+      openIcon: Icons.grid_view_rounded,
+    ),
+    analytics => ShellDestination(
+      label: l10n.tabAnalytics,
+      icon: Icons.insert_chart_outlined_rounded,
+      openIcon: Icons.insert_chart_rounded,
+    ),
+    settings => ShellDestination(
+      label: l10n.tabSettings,
+      icon: Icons.settings_outlined,
+      openIcon: Icons.settings_rounded,
+    ),
+  };
 }
 
 /// The frame of the app: the glass top bar, the current tab's screen and the
@@ -44,7 +68,8 @@ enum ShellTab {
 /// Screens fill the whole frame and scroll under both bars;
 /// [ShellMetrics.scrollPadding] keeps their content clear at rest. The shell
 /// listens to their scrolling and switches a bar's backdrop filter off while
-/// nothing lies beneath it.
+/// nothing lies beneath it. The bars stand still; the screens change beneath
+/// them, side by side (owner decision 56).
 class AppShell extends StatefulWidget {
   /// Creates the shell, open on Today.
   const AppShell({super.key});
@@ -53,13 +78,20 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
-  ShellTab _tab = ShellTab.today;
+class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin {
+  late final ShellPagerController _pager = ShellPagerController(
+    vsync: this,
+    count: ShellTab.values.length,
+  );
 
-  /// What lies under the bars, for each tab.
-  final Map<ShellTab, ValueNotifier<_Beneath>> _beneath = <ShellTab, ValueNotifier<_Beneath>>{
-    for (final tab in ShellTab.values) tab: ValueNotifier<_Beneath>((top: false, bottom: false)),
-  };
+  ShellTab get _tab => ShellTab.values[_pager.page.value];
+
+  /// What lies under the bars in each tab that has been laid out.
+  final Map<ShellTab, _Beneath> _beneath = <ShellTab, _Beneath>{};
+
+  /// What lies under the bars now: of the open tab, and while the pages move
+  /// also of the one beside it.
+  final ValueNotifier<_Beneath> _underBars = ValueNotifier<_Beneath>((top: false, bottom: false));
 
   final Map<ShellTab, ScrollController> _scroll = <ShellTab, ScrollController>{
     for (final tab in ShellTab.values) tab: ScrollController(debugLabel: tab.name),
@@ -67,9 +99,8 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
-    for (final notifier in _beneath.values) {
-      notifier.dispose();
-    }
+    _pager.dispose();
+    _underBars.dispose();
     for (final controller in _scroll.values) {
       controller.dispose();
     }
@@ -80,7 +111,7 @@ class _AppShellState extends State<AppShell> {
     if (tab == _tab) {
       _scrollToTop(tab);
     } else {
-      setState(() => _tab = tab);
+      _pager.goTo(tab.index, policy: MotionPolicy.of(context));
     }
   }
 
@@ -105,7 +136,24 @@ class _AppShellState extends State<AppShell> {
   void _readMetrics(ShellTab tab, ScrollMetrics metrics) {
     if (metrics.axis != Axis.vertical) return;
     // Half a pixel, so that a spring's last fraction does not count.
-    _beneath[tab]!.value = (top: metrics.extentBefore > 0.5, bottom: metrics.extentAfter > 0.5);
+    _beneath[tab] = (top: metrics.extentBefore > 0.5, bottom: metrics.extentAfter > 0.5);
+    _readBars();
+  }
+
+  void _readBars() {
+    var top = false, bottom = false;
+    for (final MapEntry(key: tab, value: beneath) in _beneath.entries) {
+      if (!_pager.isVisible(tab.index)) continue;
+      top |= beneath.top;
+      bottom |= beneath.bottom;
+    }
+    _underBars.value = (top: top, bottom: bottom);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _pager.addListener(_readBars);
   }
 
   Widget _screen(BuildContext context, int index) {
@@ -139,66 +187,60 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final safe = MediaQuery.viewPaddingOf(context);
-    return PopScope(
-      // Back returns to Today first, and leaves the app from there.
-      canPop: _tab == ShellTab.today,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _tab = ShellTab.today);
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.black,
-        resizeToAvoidBottomInset: false,
-        body: Stack(
-          children: <Widget>[
-            Positioned.fill(
-              child: ShellTabView(
-                index: _tab.index,
-                count: ShellTab.values.length,
-                builder: _screen,
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: _Centred(
-                maxWidth: ShellMetrics.contentMaxWidth,
-                child: ValueListenableBuilder<_Beneath>(
-                  valueListenable: _beneath[_tab]!,
-                  builder: (context, beneath, _) => GlassTopBar(
-                    contentUnderneath: beneath.top,
-                    leading: const Wordmark(),
+    // The page decides what the back button does and what the bars look at.
+    return ValueListenableBuilder<int>(
+      valueListenable: _pager.page,
+      child: ShellPager(controller: _pager, builder: _screen),
+      builder: (context, _, pages) => PopScope(
+        // Back returns to Today first, and leaves the app from there.
+        canPop: _tab == ShellTab.today,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _select(ShellTab.today);
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.black,
+          resizeToAvoidBottomInset: false,
+          body: Stack(
+            children: <Widget>[
+              Positioned.fill(child: pages!),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: _Centred(
+                  maxWidth: ShellMetrics.contentMaxWidth,
+                  child: ValueListenableBuilder<_Beneath>(
+                    valueListenable: _underBars,
+                    builder: (context, beneath, _) =>
+                        GlassTopBar(contentUnderneath: beneath.top, leading: const Wordmark()),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              left: math.max(AppSizes.bottomBarInset, safe.left),
-              right: math.max(AppSizes.bottomBarInset, safe.right),
-              bottom: ShellMetrics.bottomBarOffset(context),
-              child: _Centred(
-                maxWidth: ShellMetrics.bottomBarMaxWidth,
-                child: ValueListenableBuilder<_Beneath>(
-                  valueListenable: _beneath[_tab]!,
-                  builder: (context, beneath, child) => GlassBottomBar(
-                    contentUnderneath: beneath.bottom,
-                    button: AddButton(onPressed: _add),
-                    child: child!,
-                  ),
-                  child: ShellTabBar(
-                    labels: <String>[
-                      l10n.tabToday,
-                      l10n.tabTrackers,
-                      l10n.tabAnalytics,
-                      l10n.tabSettings,
-                    ],
-                    selected: _tab.index,
-                    onSelected: (index) => _select(ShellTab.values[index]),
+              Positioned(
+                left: math.max(AppSizes.bottomBarInset, safe.left),
+                right: math.max(AppSizes.bottomBarInset, safe.right),
+                bottom: ShellMetrics.bottomBarOffset(context),
+                child: _Centred(
+                  maxWidth: ShellMetrics.bottomBarMaxWidth,
+                  child: ValueListenableBuilder<_Beneath>(
+                    valueListenable: _underBars,
+                    builder: (context, beneath, child) => GlassBottomBar(
+                      contentUnderneath: beneath.bottom,
+                      button: AddButton(onPressed: _add),
+                      child: child!,
+                    ),
+                    child: ShellTabBar(
+                      destinations: <ShellDestination>[
+                        for (final tab in ShellTab.values) tab.destination(l10n),
+                      ],
+                      pager: _pager,
+                      onSelected: (index) => _select(ShellTab.values[index]),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
