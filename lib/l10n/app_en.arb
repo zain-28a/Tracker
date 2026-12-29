@@ -75,5 +75,2148 @@
   "unitSecondShort": "s",
   "@unitSecondShort": {
     "description": "Short unit for seconds, shown after a number: 45 s."
+  },
+  "analyticsPeriodDay": "Day",
+  "@analyticsPeriodDay": {
+    "description": "Segment: look at one day."
+  },
+  "analyticsPeriodWeek": "Week",
+  "@analyticsPeriodWeek": {
+    "description": "Segment: look at one week."
+  },
+  "analyticsPeriodMonth": "Month",
+  "@analyticsPeriodMonth": {
+    "description": "Segment: look at one month."
+  },
+  "analyticsPeriodYear": "Year",
+  "@analyticsPeriodYear": {
+    "description": "Segment: look at one year."
+  },
+  "analyticsCurrentPeriod": "{period, select, day{Today} week{This week} month{This month} other{This year}}",
+  "@analyticsCurrentPeriod": {
+    "description": "Name of the period that holds today.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsBackToCurrent": "{period, select, day{Back to today} week{Back to this week} month{Back to this month} other{Back to this year}}",
+  "@analyticsBackToCurrent": {
+    "description": "Under the name of an earlier period: a tap returns to the current one.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPreviousPeriod": "{period, select, day{Previous day} week{Previous week} month{Previous month} other{Previous year}}",
+  "@analyticsPreviousPeriod": {
+    "description": "Button: go one period back. Read by screen readers.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNextPeriod": "{period, select, day{Next day} week{Next week} month{Next month} other{Next year}}",
+  "@analyticsNextPeriod": {
+    "description": "Button: go one period forward. Read by screen readers.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsDateRange": "{first} – {last}",
+  "@analyticsDateRange": {
+    "description": "A range of dates.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFieldValue": "{field}: {value}",
+  "@analyticsFieldValue": {
+    "description": "One extra field of an entry, for example Subject: Physics.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsOverall": "Overall adherence",
+  "@analyticsOverall": {
+    "description": "Caption of the hero figure."
+  },
+  "analyticsPercentValue": "{percent}%",
+  "@analyticsPercentValue": {
+    "description": "A percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPercentSign": "%",
+  "@analyticsPercentSign": {
+    "description": "Unit after the rolling adherence figure."
+  },
+  "analyticsChange": "{period, select, day{{change} vs the day before} week{{change} vs the week before} month{{change} vs the month before} other{{change} vs the year before}}",
+  "@analyticsChange": {
+    "description": "Difference from the period before; change is signed, such as +5 or +1 h 20 min.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNoChange": "{period, select, day{Same as the day before} week{Same as the week before} month{Same as the month before} other{Same as the year before}}",
+  "@analyticsNoChange": {
+    "description": "No difference from the period before.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsOverallChart": "Adherence, {range}: {percent}% overall.",
+  "@analyticsOverallChart": {
+    "description": "Screen reader summary of the adherence chart.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNothingScheduled": "No goals were scheduled in this period.",
+  "@analyticsNothingScheduled": {
+    "description": "Hero tile when nothing was scheduled."
+  },
+  "analyticsNoGoals": "Set a goal on a tracker to see your adherence here.",
+  "@analyticsNoGoals": {
+    "description": "Hero tile when no tracker has a goal."
+  },
+  "analyticsEmpty": "Your analytics start with your first tracker.",
+  "@analyticsEmpty": {
+    "description": "Empty state of the analytics screen."
+  },
+  "analyticsCreateTracker": "Create a tracker",
+  "@analyticsCreateTracker": {
+    "description": "Button of the empty state."
+  },
+  "analyticsBreakdown": "By category",
+  "@analyticsBreakdown": {
+    "description": "Header of the breakdown when there are categories."
+  },
+  "analyticsBreakdownTrackers": "By tracker",
+  "@analyticsBreakdownTrackers": {
+    "description": "Header of the breakdown when the user has no categories."
+  },
+  "analyticsNoCategory": "No category",
+  "@analyticsNoCategory": {
+    "description": "Row that groups the trackers without a category."
+  },
+  "analyticsListSeparator": ", ",
+  "@analyticsListSeparator": {
+    "description": "Between names in a list. Keep the space."
+  },
+  "analyticsArchived": "Archived",
+  "@analyticsArchived": {
+    "description": "Under the name of an archived tracker."
+  },
+  "analyticsTrackerDays": "Met on {met} of {total, plural, one{1 day} other{{total} days}}",
+  "@analyticsTrackerDays": {
+    "description": "Under a tracker's name: days on which its goal was met.",
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNoGoal": "No goal, {count, plural, =0{no entries} one{1 entry} other{{count} entries}}",
+  "@analyticsNoGoal": {
+    "description": "Under the name of a tracker without a goal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNoScheduledDays": "No scheduled days",
+  "@analyticsNoScheduledDays": {
+    "description": "Under a tracker with a goal when no day of the period counts."
+  },
+  "analyticsExpandHint": "Show trackers",
+  "@analyticsExpandHint": {
+    "description": "Screen reader hint on a collapsed category."
+  },
+  "analyticsCollapseHint": "Hide trackers",
+  "@analyticsCollapseHint": {
+    "description": "Screen reader hint on an open category."
+  },
+  "analyticsSummaryAllMetInDay": "{count, plural, two{You met both goals.} other{You met all {count} goals.}}",
+  "@analyticsSummaryAllMetInDay": {
+    "description": "Summary: every goal of the day was met; count is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryAllMet": "You met every goal on every scheduled day.",
+  "@analyticsSummaryAllMet": {
+    "description": "Summary: nothing was missed in the period."
+  },
+  "analyticsSummaryMoreTime": "{period, select, week{You logged {amount} more for {name} than the week before.} month{You logged {amount} more for {name} than the month before.} other{You logged {amount} more for {name} than the year before.}}",
+  "@analyticsSummaryMoreTime": {
+    "description": "Summary: more time than in the period before.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsSummaryImproved": "{period, select, week{Adherence to {name} rose by {points} points from the week before.} month{Adherence to {name} rose by {points} points from the month before.} other{Adherence to {name} rose by {points} points from the year before.}}",
+  "@analyticsSummaryImproved": {
+    "description": "Summary: a tracker improved; points is at least 10.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryWithinLimit": "You kept {name} within its limit on {met} of {total} days.",
+  "@analyticsSummaryWithinLimit": {
+    "description": "Summary: an upper limit was respected on most days; total is at least 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryBestDay": "Your best day was {day}, at {percent}%.",
+  "@analyticsSummaryBestDay": {
+    "description": "Summary: one day stood out. day is like Tuesday 22 December.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryStrongest": "{name} was your most consistent tracker, at {percent}%.",
+  "@analyticsSummaryStrongest": {
+    "description": "Summary: the tracker with the highest adherence.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTotalTime": "Total time",
+  "@analyticsTotalTime": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsTotal": "Total",
+  "@analyticsTotal": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsAverage": "Average",
+  "@analyticsAverage": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsAverageTime": "Average time",
+  "@analyticsAverageTime": {
+    "description": "Caption: the average clock time."
+  },
+  "analyticsDaysDone": "Days done",
+  "@analyticsDaysDone": {
+    "description": "Caption: how many days were answered yes."
+  },
+  "analyticsEntryCount": "Entries",
+  "@analyticsEntryCount": {
+    "description": "Caption: how many entries there are; also the header of the list of entries."
+  },
+  "analyticsDailyAverage": "Average per logged day",
+  "@analyticsDailyAverage": {
+    "description": "Caption of a small figure."
+  },
+  "analyticsAverageStart": "Average start",
+  "@analyticsAverageStart": {
+    "description": "Caption: when time ranges begin on average."
+  },
+  "analyticsAverageEnd": "Average end",
+  "@analyticsAverageEnd": {
+    "description": "Caption: when time ranges end on average."
+  },
+  "analyticsStartSpread": "Start varies by",
+  "@analyticsStartSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsEndSpread": "End varies by",
+  "@analyticsEndSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsTimeSpread": "Time varies by",
+  "@analyticsTimeSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsRateCaption": "Last 30 days",
+  "@analyticsRateCaption": {
+    "description": "Caption of the 30-day rate."
+  },
+  "analyticsRateOf": "of {total, plural, one{1 day} other{{total} days}}",
+  "@analyticsRateOf": {
+    "description": "After the number of days on which the goal was met.",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCurrentStreak": "Current streak",
+  "@analyticsCurrentStreak": {
+    "description": "Caption."
+  },
+  "analyticsLongestStreak": "Longest streak",
+  "@analyticsLongestStreak": {
+    "description": "Caption."
+  },
+  "analyticsDayUnit": "{count, plural, one{day} other{days}}",
+  "@analyticsDayUnit": {
+    "description": "Unit after a rolling number of days; the number itself is shown separately.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOutOf": "/ {max}",
+  "@analyticsOutOf": {
+    "description": "After an average rating: 4.2 / 5.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNothingLogged": "Nothing was logged in this period.",
+  "@analyticsNothingLogged": {
+    "description": "When a tracker has no entries in the period."
+  },
+  "analyticsDone": "Done",
+  "@analyticsDone": {
+    "description": "A yes/no entry answered yes."
+  },
+  "analyticsNotDone": "Not done",
+  "@analyticsNotDone": {
+    "description": "A yes/no entry answered no."
+  },
+  "analyticsSkipped": "Skipped day",
+  "@analyticsSkipped": {
+    "description": "A day the user marked as skipped."
+  },
+  "analyticsOptions": "Choices",
+  "@analyticsOptions": {
+    "description": "Header of the list of chosen options."
+  },
+  "analyticsTimes": "{count, plural, one{once} two{twice} other{{count} times}}",
+  "@analyticsTimes": {
+    "description": "How often an option was chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHeatmap": "Year {year}",
+  "@analyticsHeatmap": {
+    "description": "Header of the calendar heatmap.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsHeatmapLabel": "Calendar of {year}: {count, plural, one{1 day logged} other{{count} days logged}}.",
+  "@analyticsHeatmapLabel": {
+    "description": "Screen reader summary of the heatmap.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsLess": "Less",
+  "@analyticsLess": {
+    "description": "Left end of the heatmap legend."
+  },
+  "analyticsMore": "More",
+  "@analyticsMore": {
+    "description": "Right end of the heatmap legend."
+  },
+  "analyticsEntriesOf": "Entries, {date}",
+  "@analyticsEntriesOf": {
+    "description": "Header of the entries behind a chart mark.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNoEntriesHere": "Nothing was logged here.",
+  "@analyticsNoEntriesHere": {
+    "description": "When the chosen chart mark has no entries."
+  },
+  "analyticsShowAll": "Show all",
+  "@analyticsShowAll": {
+    "description": "Button: stop showing only the entries of one chart mark."
+  },
+  "analyticsShowMore": "Show more",
+  "@analyticsShowMore": {
+    "description": "Button: show older entries."
+  },
+  "analyticsTrackerChart": "{name}, {range}: {value}.",
+  "@analyticsTrackerChart": {
+    "description": "Screen reader summary of a tracker's chart.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTrackerGone": "This tracker no longer exists.",
+  "@analyticsTrackerGone": {
+    "description": "Detail screen of a deleted tracker."
+  },
+  "entryPreviousDay": "Previous day",
+  "entryNextDay": "Next day",
+  "entryPickDay": "Choose a day",
+  "entryToday": "Today",
+  "entryYesterday": "Yesterday",
+  "entryPreviousMonth": "Previous month",
+  "entryNextMonth": "Next month",
+  "entryDayLogged": "{day}, has entries",
+  "@entryDayLogged": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDaySkipped": "{day}, skipped",
+  "@entryDaySkipped": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTotal": "Total",
+  "entryAverage": "Average",
+  "entryLatestTime": "Time",
+  "entryCount": "Entries",
+  "entryStatus": "Status",
+  "entryDone": "Done",
+  "entryNotDone": "Not done",
+  "entryNothingYet": "Nothing yet",
+  "entryGoalAtLeast": "Goal: {value}",
+  "@entryGoalAtLeast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "entryGoalAtMost": "Limit: {value}",
+  "@entryGoalAtMost": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "entryGoalBetween": "Goal: {lower} to {upper}",
+  "@entryGoalBetween": {
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "entryGoalAfter": "Goal: {time} or later",
+  "@entryGoalAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryGoalBefore": "Goal: {time} or earlier",
+  "@entryGoalBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryListTitle": "Entries",
+  "entryEditing": "Editing an entry",
+  "entryEditRow": "Edit entry: {value}",
+  "@entryEditRow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySaveChanges": "Save changes",
+  "entryDeleted": "Entry deleted",
+  "entrySkipDay": "Skip this day",
+  "entrySkippedNote": "This day is skipped and does not count.",
+  "entryUndoSkip": "Undo skip",
+  "entryAddValue": "Add",
+  "entryClearValue": "Clear {field}",
+  "@entryClearValue": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "entryYes": "Yes",
+  "entryNo": "No",
+  "entryStart": "Start",
+  "entryEnd": "End",
+  "entryHours": "Hours",
+  "entryMinutes": "Minutes",
+  "entryPeriod": "AM or PM",
+  "entryWheels": "Wheels",
+  "entryKeypad": "Keypad",
+  "entryPadDelete": "Delete digit",
+  "entryPadPoint": "Decimal point",
+  "entryIncrease": "Increase {field}",
+  "@entryIncrease": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDecrease": "Decrease {field}",
+  "@entryDecrease": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTypeNumber": "Type {field}",
+  "@entryTypeNumber": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "entryRangeAhead": "This time has not come yet. Choose an earlier time or day.",
+  "entryRangeEmpty": "The start and end are the same.",
+  "entryRatingOf": "{value} of {max}",
+  "@entryRatingOf": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "entryTextHint": "Write here",
+  "entryTimerStart": "Start timer",
+  "entryTimerRunning": "Timer running",
+  "entryTimerPaused": "Timer paused",
+  "entryTimerStartedAt": "Started at {time}",
+  "@entryTimerStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerPausedAt": "Paused at {time}",
+  "@entryTimerPausedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerPause": "Pause",
+  "entryTimerResume": "Resume",
+  "entryTimerFinish": "Hold to finish",
+  "entryTimerKeepHolding": "Keep holding to finish",
+  "entryTimerFinishAction": "Finish the timer",
+  "entryTimerDiscard": "Discard",
+  "entryTimerDiscarded": "Timer discarded",
+  "entryTimerLogged": "Logged {duration} to {tracker}",
+  "@entryTimerLogged": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerBusyTitle": "Another timer is live",
+  "entryTimerBusyNote": "Only one timer runs at a time. Finish or discard this one to start {tracker}.",
+  "@entryTimerBusyNote": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerFinishAndStart": "Finish and start",
+  "entryTimerDiscardAndStart": "Discard and start",
+  "entryTimerReplaceTitle": "This day has an entry",
+  "entryTimerReplaceNote": "{tracker} keeps one entry per day, now {value}. A finished timer replaces it.",
+  "@entryTimerReplaceNote": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerWillReplace": "This day already has {value}. Finishing replaces it.",
+  "@entryTimerWillReplace": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTimerStartAnyway": "Start anyway",
+  "entryAddTitle": "Quick add",
+  "entryAddCaption": "Log to a tracker",
+  "entryAddSearch": "Search trackers",
+  "entryAddNoMatch": "No tracker has this name.",
+  "entryAddEmpty": "Create a tracker to start logging.",
+  "entryAddNewTracker": "New tracker",
+  "entryAddLogTo": "Log to {tracker}",
+  "@entryAddLogTo": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "entryAddLogToDone": "Log to {tracker}, done today",
+  "@entryAddLogToDone": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "entryAddLogToTiming": "Log to {tracker}, timer live",
+  "@entryAddLogToTiming": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSectionGeneral": "General",
+  "settingsSectionFeel": "Look and feel",
+  "settingsSectionData": "Your data",
+  "settingsSectionAbout": "About",
+  "settingsLanguage": "Language",
+  "settingsFollowDevice": "Device",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageArabic": "العربية",
+  "settingsDayStart": "Day starts at",
+  "settingsDayStartHint": "Late nights count for the day before",
+  "settingsDayStartExample": "An entry logged at {time} counts for the day before.",
+  "@settingsDayStartExample": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDayStartKept": "Entries you have already logged keep their day.",
+  "settingsDayStartWheel": "Hour at which the day starts",
+  "settingsHaptics": "Vibration",
+  "settingsHapticsOff": "Off",
+  "settingsHapticsLight": "Light",
+  "settingsHapticsFull": "Full",
+  "settingsHapticsLightHint": "Light keeps the moments that matter: saving, timers and errors.",
+  "settingsHapticsRich": "This device has a precise motor, so each action has its own feel.",
+  "settingsHapticsClear": "This device plays the standard Android touch effects.",
+  "settingsHapticsReduced": "This device has a simple motor, so only saving, errors and long presses are felt.",
+  "settingsHapticsSystem": "This device plays the standard iOS touch effects.",
+  "settingsHapticsBlocked": "Touch feedback is off in your device settings, so nothing plays.",
+  "settingsHapticsNone": "Not available on this device",
+  "settingsGlass": "Glass",
+  "settingsGlassRefractive": "Refractive",
+  "settingsGlassFrosted": "Frosted",
+  "settingsGlassSolid": "Solid",
+  "settingsGlassHint": "Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.",
+  "settingsGlassShowing": "Showing now: {tier}",
+  "@settingsGlassShowing": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMotion": "Motion",
+  "settingsMotionReduced": "Reduced",
+  "settingsMotionSystemHint": "Follows the motion setting of your device.",
+  "settingsMotionSystemReducedHint": "Your device asks for less motion, and the app follows it.",
+  "settingsMotionReducedHint": "Short fades replace movement.",
+  "settingsExportJson": "Full backup",
+  "settingsExportJsonHint": "A JSON file that can be imported again",
+  "settingsExportCsv": "Export entries",
+  "settingsExportCsvHint": "A CSV file for spreadsheets",
+  "settingsImport": "Import a backup",
+  "settingsImportHint": "You see what changes before anything is merged",
+  "settingsWorking": "Working",
+  "settingsExportSaved": "Saved: {name}",
+  "@settingsExportSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportDownloaded": "Download started: {name}",
+  "@settingsExportDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportFailed": "The file could not be saved. Try again.",
+  "settingsExportEmpty": "There are no entries to export yet.",
+  "settingsImportDone": "The backup has been merged.",
+  "settingsImportUnreadable": "The file could not be opened. Try again.",
+  "settingsImportNotExport": "This file is not a Disciline backup.",
+  "settingsImportNewer": "This backup comes from a newer version. Update the app, then try again.",
+  "settingsImportDamaged": "This backup is damaged. Nothing has been changed.",
+  "settingsImportFailed": "The merge did not finish. Import the file again to complete it.",
+  "settingsImportTitle": "Merge this backup?",
+  "settingsImportDate": "Exported on {date}",
+  "@settingsImportDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsImportTrackers": "Trackers",
+  "settingsImportCategories": "Categories",
+  "settingsImportEntries": "Entries",
+  "settingsImportNew": "New: {count}",
+  "@settingsImportNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportUpdated": "Updated: {count}",
+  "@settingsImportUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportDeleted": "Deleted here: {count}",
+  "@settingsImportDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportDeletedHint": "What is deleted here moves to Recently deleted.",
+  "settingsImportArchive": "Recently deleted",
+  "settingsImportArchiveCount": "Added to the list: {count}",
+  "@settingsImportArchiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportTimer": "Running timer",
+  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
+  "@settingsImportKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportOrphans": "{count, plural, one{1 entry is left out because its tracker is missing.} other{{count} entries are left out because their tracker is missing.}}",
+  "@settingsImportOrphans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportNothing": "Everything in this backup is already on this device.",
+  "settingsImportSettings": "Use its settings too",
+  "settingsImportSettingsHint": "Language, day start, vibration, glass and motion",
+  "settingsImportAction": "Merge",
+  "settingsDeleted": "Recently deleted",
+  "settingsDeletedHint": "Kept for 30 days",
+  "settingsDeletedEmpty": "Nothing has been deleted in the last 30 days.",
+  "settingsDeletedTracker": "Tracker",
+  "settingsDeletedCategory": "Category",
+  "settingsDeletedDaysLeft": "{count, plural, one{Removed for good in 1 day} other{Removed for good in {count} days}}",
+  "@settingsDeletedDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletedHidden": "{count, plural, one{1 deleted entry will appear here once its tracker is restored.} other{{count} deleted entries will appear here once their tracker is restored.}}",
+  "@settingsDeletedHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletedRestore": "Restore",
+  "settingsDeletedRestored": "Restored: {name}",
+  "@settingsDeletedRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeletedMore": "Show more",
+  "settingsValueYes": "Yes",
+  "settingsValueNo": "No",
+  "settingsVersion": "Version",
+  "shellOpenSettings": "Open settings",
+  "@shellOpenSettings": {
+    "description": "What the round avatar button in the top bar does, for screen readers."
+  },
+  "todayAdherence": "Today’s adherence",
+  "@todayAdherence": {
+    "description": "Caption above the overall percentage of the day."
+  },
+  "todayDelta": "{delta} from yesterday",
+  "@todayDelta": {
+    "description": "Difference from yesterday in percentage points; delta carries its sign, such as +6.",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySameAsYesterday": "Same as yesterday",
+  "@todaySameAsYesterday": {
+    "description": "Shown when today’s percentage equals yesterday’s."
+  },
+  "todayDayLabel": "{weekday}, {month} {day}",
+  "@todayDayLabel": {
+    "description": "A day named above the percentage while the chart is being read.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "todayChart": "Adherence over the last 7 days",
+  "@todayChart": {
+    "description": "The small line chart, for screen readers."
+  },
+  "todayNow": "Now {time}",
+  "@todayNow": {
+    "description": "Label under the bead on the day strip.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayStrip": "{count, plural, =0{Today’s timeline, with no sessions yet} one{Today’s timeline, with 1 session} other{Today’s timeline, with {count} sessions}}",
+  "@todayStrip": {
+    "description": "The day strip, for screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayEmptyMessage": "Track what matters to you, with the fields you choose.",
+  "@todayEmptyMessage": {
+    "description": "Shown before the first tracker exists."
+  },
+  "todayCreateFirst": "Create your first tracker",
+  "@todayCreateFirst": {
+    "description": "Button under todayEmptyMessage."
+  },
+  "todayNothingScheduled": "Nothing is scheduled for today.",
+  "@todayNothingScheduled": {
+    "description": "Shown when trackers exist but none is expected today."
+  },
+  "todayLogEntry": "Log an entry",
+  "@todayLogEntry": {
+    "description": "Button under todayNothingScheduled; opens the add sheet."
+  },
+  "todayLimit": "Limit {value}",
+  "@todayLimit": {
+    "description": "Second line of a row whose goal is an upper limit.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAtLeast": "At least {value}",
+  "@todayAtLeast": {
+    "description": "Second line of a rating row whose goal is a minimum.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "todayBetween": "Between {from} and {to}",
+  "@todayBetween": {
+    "description": "Second line of a row whose goal is a range.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUntil": "By {time}",
+  "@todayUntil": {
+    "description": "Second line of a time-of-day row whose goal is a latest time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFrom": "From {time}",
+  "@todayFrom": {
+    "description": "Second line of a time-of-day row whose goal is an earliest time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayWeekProgress": "{done} of {target} this week",
+  "@todayWeekProgress": {
+    "description": "Second line of a row that is due a number of times each week.",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySkipped": "Skipped today",
+  "@todaySkipped": {
+    "description": "Second line of a row whose day was marked skipped."
+  },
+  "todayLogged": "Logged",
+  "@todayLogged": {
+    "description": "Value of a row that has an entry but no figure to show."
+  },
+  "todayTimerRunning": "Timer running",
+  "@todayTimerRunning": {
+    "description": "Second line of the row whose timer is running."
+  },
+  "todayTimerPaused": "Paused",
+  "@todayTimerPaused": {
+    "description": "State of a paused timer."
+  },
+  "todayPause": "Pause",
+  "@todayPause": {
+    "description": "Button on the timer tile."
+  },
+  "todayResume": "Resume",
+  "@todayResume": {
+    "description": "Button on the timer tile."
+  },
+  "todayFinish": "Finish",
+  "@todayFinish": {
+    "description": "Button on the timer tile: stop and log the session."
+  },
+  "todayStartTimer": "Start the timer for {name}",
+  "@todayStartTimer": {
+    "description": "Quick action on a row, for screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAddOne": "Add one to {name}",
+  "@todayAddOne": {
+    "description": "Quick action on a row, for screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayMarkDone": "Mark {name} as done",
+  "@todayMarkDone": {
+    "description": "Switch on a yes/no row, for screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOneAdded": "Added one to {name}",
+  "@todayOneAdded": {
+    "description": "Undo toast after a quick +1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorTitleNew": "New tracker",
+  "@editorTitleNew": {
+    "description": "Editor title when creating."
+  },
+  "editorTitleEdit": "Edit tracker",
+  "@editorTitleEdit": {
+    "description": "Editor title when editing."
+  },
+  "editorMissing": "This tracker no longer exists.",
+  "@editorMissing": {
+    "description": "Shown when the tracker to edit was deleted."
+  },
+  "editorSaveFailed": "The tracker was not saved. Try again.",
+  "@editorSaveFailed": {
+    "description": "Shown when storage failed."
+  },
+  "editorDiscarded": "Changes discarded",
+  "@editorDiscarded": {
+    "description": "Toast after leaving the editor with unsaved changes."
+  },
+  "editorTemplatesTitle": "Start from an example, or fill it in yourself",
+  "@editorTemplatesTitle": {
+    "description": "Heading above the optional examples."
+  },
+  "editorTemplateApplied": "Your entries were replaced by “{name}”",
+  "@editorTemplateApplied": {
+    "description": "Toast after an example overwrote edits.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorTemplateSleep": "Sleep",
+  "@editorTemplateSleep": {
+    "description": "Example tracker."
+  },
+  "editorTemplateStudy": "Study time",
+  "@editorTemplateStudy": {
+    "description": "Example tracker."
+  },
+  "editorTemplateWater": "Water",
+  "@editorTemplateWater": {
+    "description": "Example tracker."
+  },
+  "editorTemplateProtein": "Protein",
+  "@editorTemplateProtein": {
+    "description": "Example tracker."
+  },
+  "editorTemplatePhone": "Phone time",
+  "@editorTemplatePhone": {
+    "description": "Example tracker."
+  },
+  "editorTemplateFieldAsleep": "Asleep",
+  "@editorTemplateFieldAsleep": {
+    "description": "Field of the Sleep example."
+  },
+  "editorTemplateFieldQuality": "Quality",
+  "@editorTemplateFieldQuality": {
+    "description": "Rating field of the Sleep example."
+  },
+  "editorTemplateFieldTime": "Time spent",
+  "@editorTemplateFieldTime": {
+    "description": "Duration field of the examples."
+  },
+  "editorTemplateFieldTopic": "Topic",
+  "@editorTemplateFieldTopic": {
+    "description": "Text field of the Study example."
+  },
+  "editorTemplateFieldAmount": "Amount",
+  "@editorTemplateFieldAmount": {
+    "description": "Number field of the examples."
+  },
+  "editorTemplateUnitCups": "cups",
+  "@editorTemplateUnitCups": {
+    "description": "Unit of the Water example."
+  },
+  "editorTemplateUnitGrams": "g",
+  "@editorTemplateUnitGrams": {
+    "description": "Unit of the Protein example."
+  },
+  "editorNameLabel": "Tracker name",
+  "@editorNameLabel": {
+    "description": "Label and hint of the name field."
+  },
+  "editorNameMissing": "Give the tracker a name.",
+  "@editorNameMissing": {
+    "description": "Validation."
+  },
+  "editorColorLabel": "Colour",
+  "@editorColorLabel": {
+    "description": "Heading of the colour choice."
+  },
+  "editorColorName": "{color, select, blue{Blue} green{Green} pink{Pink} cyan{Cyan} amber{Amber} violet{Violet} orange{Orange} lime{Lime} red{Red} orchid{Orchid} silver{Silver} other{Colour}}",
+  "@editorColorName": {
+    "description": "Names of the palette colours, for screen readers.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "editorColorCustom": "Custom colour",
+  "@editorColorCustom": {
+    "description": "Opens the colour mixer."
+  },
+  "editorColorHue": "Hue",
+  "@editorColorHue": {
+    "description": "Slider."
+  },
+  "editorColorStrength": "Strength",
+  "@editorColorStrength": {
+    "description": "Slider: saturation."
+  },
+  "editorColorBrightness": "Brightness",
+  "@editorColorBrightness": {
+    "description": "Slider."
+  },
+  "editorIconTitle": "Icon",
+  "@editorIconTitle": {
+    "description": "Title of the icon sheet."
+  },
+  "editorIconChange": "Change the icon",
+  "@editorIconChange": {
+    "description": "Button on the icon badge."
+  },
+  "editorIconName": "{icon, select, book{Book} study{School} write{Pencil} work{Work} laptop{Laptop} code{Code} science{Science} language{Language} run{Running} walk{Walking} gym{Weights} bike{Cycling} swim{Swimming} ball{Football} heart{Heart} weight{Scale} food{Food} protein{Egg} water{Water} coffee{Coffee} medicine{Medicine} smoke{Smoking} sleep{Moon} wake{Sun} mind{Meditation} mood{Mood} pray{Mosque} phone{Phone} screen{Television} game{Games} music{Music} art{Art} camera{Camera} money{Money} home{Home} clean{Cleaning} people{People} pet{Pets} plant{Plant} car{Car} travel{Travel} timer{Timer} chart{Chart} star{Star} check{Check mark} other{Icon}}",
+  "@editorIconName": {
+    "description": "Names of the icons, for screen readers.",
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldsTitle": "What you record",
+  "@editorFieldsTitle": {
+    "description": "Heading of the field list."
+  },
+  "editorFieldsEmpty": "Choose the first thing to record.",
+  "@editorFieldsEmpty": {
+    "description": "Above the field types while there are no fields."
+  },
+  "editorFieldsMissing": "Add at least one field.",
+  "@editorFieldsMissing": {
+    "description": "Validation."
+  },
+  "editorFieldAdd": "Add a field",
+  "@editorFieldAdd": {
+    "description": "Button."
+  },
+  "editorFieldPickType": "What kind of field?",
+  "@editorFieldPickType": {
+    "description": "Title of the type sheet."
+  },
+  "editorFieldTitle": "Field",
+  "@editorFieldTitle": {
+    "description": "Title of the field sheet."
+  },
+  "editorFieldType": "{type, select, timeRange{Time range} timeOfDay{Time of day} duration{Duration} number{Number} yesNo{Done or not} rating{Rating} singleSelect{One choice} multiSelect{Several choices} text{Text} other{Field}}",
+  "@editorFieldType": {
+    "description": "Names of the nine field types.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldTypeHint": "{type, select, timeRange{A start and an end. A timer can fill it.} timeOfDay{A moment in the day, such as waking up.} duration{How long it took. A timer can fill it.} number{An amount, with a unit if you like.} yesNo{One tap when it is done.} rating{A score on a scale you set.} singleSelect{One item from your own list.} multiSelect{Any number of items from your own list.} text{A short note.} other{}}",
+  "@editorFieldTypeHint": {
+    "description": "What each field type holds.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldChangeType": "Change type",
+  "@editorFieldChangeType": {
+    "description": "Button."
+  },
+  "editorFieldTypeFixed": "The type stays as it is, because past entries use it.",
+  "@editorFieldTypeFixed": {
+    "description": "Shown for a field that has entries."
+  },
+  "editorFieldName": "Field name",
+  "@editorFieldName": {
+    "description": "Label and hint."
+  },
+  "editorFieldNameMissing": "Give the field a name.",
+  "@editorFieldNameMissing": {
+    "description": "Validation."
+  },
+  "editorFieldNameTaken": "Another field has this name.",
+  "@editorFieldNameTaken": {
+    "description": "Validation."
+  },
+  "editorFieldRemove": "Remove field",
+  "@editorFieldRemove": {
+    "description": "Button."
+  },
+  "editorFieldRemoved": "“{name}” was removed",
+  "@editorFieldRemoved": {
+    "description": "Toast.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorFieldMain": "Main",
+  "@editorFieldMain": {
+    "description": "Tag on the main field."
+  },
+  "editorUnitLabel": "Unit",
+  "@editorUnitLabel": {
+    "description": "Heading of the unit field."
+  },
+  "editorUnitHint": "Optional, such as pages or km",
+  "@editorUnitHint": {
+    "description": "Hint in the unit field."
+  },
+  "editorRatingMax": "Highest rating",
+  "@editorRatingMax": {
+    "description": "Stepper label."
+  },
+  "editorRatingRange": "1 to {max}",
+  "@editorRatingRange": {
+    "description": "Scale of a rating field.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "editorOptionsLabel": "Choices",
+  "@editorOptionsLabel": {
+    "description": "Heading of the options."
+  },
+  "editorOptionHint": "Choice {number}",
+  "@editorOptionHint": {
+    "description": "Hint in an option field.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "editorOptionAdd": "Add a choice",
+  "@editorOptionAdd": {
+    "description": "Button."
+  },
+  "editorOptionRemove": "Remove choice",
+  "@editorOptionRemove": {
+    "description": "Button."
+  },
+  "editorOptionsMissing": "Add at least one choice.",
+  "@editorOptionsMissing": {
+    "description": "Validation."
+  },
+  "editorOptionBlank": "Name each choice, or remove it.",
+  "@editorOptionBlank": {
+    "description": "Validation."
+  },
+  "editorGoalTitle": "Goal",
+  "@editorGoalTitle": {
+    "description": "Heading."
+  },
+  "editorGoalMainField": "Main field, which the goal reads",
+  "@editorGoalMainField": {
+    "description": "Above the choice of the main field."
+  },
+  "editorGoalNone": "None",
+  "@editorGoalNone": {
+    "description": "Goal type."
+  },
+  "editorGoalAtLeast": "At least",
+  "@editorGoalAtLeast": {
+    "description": "Goal type."
+  },
+  "editorGoalAtMost": "At most",
+  "@editorGoalAtMost": {
+    "description": "Goal type."
+  },
+  "editorGoalBetween": "Between",
+  "@editorGoalBetween": {
+    "description": "Goal type."
+  },
+  "editorGoalAfter": "After",
+  "@editorGoalAfter": {
+    "description": "Goal type for a time of day."
+  },
+  "editorGoalBefore": "Before",
+  "@editorGoalBefore": {
+    "description": "Goal type for a time of day."
+  },
+  "editorGoalTarget": "Target",
+  "@editorGoalTarget": {
+    "description": "Value of an at least goal."
+  },
+  "editorGoalLimit": "Limit",
+  "@editorGoalLimit": {
+    "description": "Value of an at most goal."
+  },
+  "editorGoalLowest": "Lowest",
+  "@editorGoalLowest": {
+    "description": "Lower value."
+  },
+  "editorGoalHighest": "Highest",
+  "@editorGoalHighest": {
+    "description": "Upper value."
+  },
+  "editorGoalEarliest": "Earliest",
+  "@editorGoalEarliest": {
+    "description": "Lower time."
+  },
+  "editorGoalLatest": "Latest",
+  "@editorGoalLatest": {
+    "description": "Upper time."
+  },
+  "editorGoalSet": "Enter",
+  "@editorGoalSet": {
+    "description": "In place of a value not entered yet."
+  },
+  "editorGoalValueMissing": "Enter a value for the goal.",
+  "@editorGoalValueMissing": {
+    "description": "Validation."
+  },
+  "editorGoalValueZero": "The value must be above zero.",
+  "@editorGoalValueZero": {
+    "description": "Validation."
+  },
+  "editorGoalOrder": "The lowest value is above the highest.",
+  "@editorGoalOrder": {
+    "description": "Validation."
+  },
+  "editorGoalPreviewNone": "Entries are recorded without a score.",
+  "@editorGoalPreviewNone": {
+    "description": "Meaning of no goal."
+  },
+  "editorGoalPreviewDone": "The day counts once you mark it done.",
+  "@editorGoalPreviewDone": {
+    "description": "Meaning of a yes/no tracker."
+  },
+  "editorGoalPreviewUnmeasured": "This kind of field cannot have a goal. To set one, add a number, a duration, a rating or a time.",
+  "@editorGoalPreviewUnmeasured": {
+    "description": "Main field is text or a selection."
+  },
+  "editorGoalPreviewAtLeast": "Reach {value} or more in a day.",
+  "@editorGoalPreviewAtLeast": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtLeastPart": "Less counts in proportion: {value} gives {percent}.",
+  "@editorGoalPreviewAtLeastPart": {
+    "description": "Preview example.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtMost": "Stay at {value} or less in a day.",
+  "@editorGoalPreviewAtMost": {
+    "description": "Preview of the inverse goal.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewAtMostPart": "Within the limit the day counts in full. Above it the score falls: {value} gives {percent}.",
+  "@editorGoalPreviewAtMostPart": {
+    "description": "Preview example of the inverse goal.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewZero": "Keep the day at zero. Anything above it gives {percent}.",
+  "@editorGoalPreviewZero": {
+    "description": "Preview of an at most zero goal.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewLogZero": "A day with nothing logged does not count, so log 0 when there was none.",
+  "@editorGoalPreviewLogZero": {
+    "description": "Second line of the inverse goal."
+  },
+  "editorGoalPreviewBetween": "Stay between {lower} and {upper} in a day. The further outside, the lower the score.",
+  "@editorGoalPreviewBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingAtLeast": "The average rating of the day should be {value} out of {max}, or higher.",
+  "@editorGoalPreviewRatingAtLeast": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingAtMost": "The average rating of the day should be {value} out of {max}, or lower.",
+  "@editorGoalPreviewRatingAtMost": {
+    "description": "Preview.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewRatingBetween": "The average rating of the day should be between {lower} and {upper} out of {max}.",
+  "@editorGoalPreviewRatingBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeAfter": "The time should be {time} or later.",
+  "@editorGoalPreviewTimeAfter": {
+    "description": "Preview.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeBefore": "The time should be {time} or earlier.",
+  "@editorGoalPreviewTimeBefore": {
+    "description": "Preview.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalPreviewTimeBetween": "The time should fall between {lower} and {upper}.",
+  "@editorGoalPreviewTimeBetween": {
+    "description": "Preview.",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "editorGoalHistory": "Past days keep the goal they were logged with.",
+  "@editorGoalHistory": {
+    "description": "When the tracker already has entries."
+  },
+  "editorHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@editorHours": {
+    "description": "Hours inside a sentence. Arabic: genitive or accusative.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@editorMinutes": {
+    "description": "Minutes inside a sentence. Arabic: genitive or accusative.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorPairJoin": "{first} and {second}",
+  "@editorPairJoin": {
+    "description": "Joins two items, or a list and its last item.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorListSeparator": "{first}, {second}",
+  "@editorListSeparator": {
+    "description": "Joins the earlier items of a list.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorListMiddle": "{first}, {second}",
+  "@editorListMiddle": {
+    "description": "Joins the items of a sentence list before the last one. Arabic repeats the conjunction.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "editorScheduleTitle": "Schedule",
+  "@editorScheduleTitle": {
+    "description": "Heading."
+  },
+  "editorScheduleDaily": "Every day",
+  "@editorScheduleDaily": {
+    "description": "Schedule type."
+  },
+  "editorScheduleWeekdays": "Chosen days",
+  "@editorScheduleWeekdays": {
+    "description": "Schedule type."
+  },
+  "editorScheduleWeekly": "Times a week",
+  "@editorScheduleWeekly": {
+    "description": "Schedule type."
+  },
+  "editorScheduleInterval": "Every few days",
+  "@editorScheduleInterval": {
+    "description": "Schedule type."
+  },
+  "editorScheduleNeedsGoal": "Set a goal first, then choose the days it is due.",
+  "@editorScheduleNeedsGoal": {
+    "description": "In place of the schedule while there is no goal."
+  },
+  "editorScheduleTimesLabel": "Times",
+  "@editorScheduleTimesLabel": {
+    "description": "Stepper label."
+  },
+  "editorScheduleTimes": "{count, plural, =1{once} =2{twice} other{{count} times}}",
+  "@editorScheduleTimes": {
+    "description": "Value of the times stepper.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorScheduleGap": "Repeat every",
+  "@editorScheduleGap": {
+    "description": "Stepper label."
+  },
+  "editorScheduleDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@editorScheduleDays": {
+    "description": "Value of the interval stepper, after \"every\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorScheduleStart": "First day",
+  "@editorScheduleStart": {
+    "description": "Row that opens the date wheel."
+  },
+  "editorScheduleToday": "Today, {date}",
+  "@editorScheduleToday": {
+    "description": "The present day in the date wheel.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSchedulePreviewDaily": "The goal is due every day.",
+  "@editorSchedulePreviewDaily": {
+    "description": "Preview."
+  },
+  "editorSchedulePreviewWeekdays": "{count, plural, other{The goal is due on {days}.}}",
+  "@editorSchedulePreviewWeekdays": {
+    "description": "Preview. days is a list of weekday names.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSchedulePreviewWeekly": "{count, plural, =1{The goal is due once a week, on any day.} =2{The goal is due twice a week, on any days.} other{The goal is due {count} times a week, on any days.}}",
+  "@editorSchedulePreviewWeekly": {
+    "description": "Preview.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorSchedulePreviewInterval": "The next days are {dates}.",
+  "@editorSchedulePreviewInterval": {
+    "description": "Preview. dates is a list of dates.",
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "editorScheduleNoDays": "Choose at least one day.",
+  "@editorScheduleNoDays": {
+    "description": "Validation."
+  },
+  "editorDetailsTitle": "More",
+  "@editorDetailsTitle": {
+    "description": "Heading of the last group."
+  },
+  "editorCategory": "Category",
+  "@editorCategory": {
+    "description": "Row and sheet title."
+  },
+  "editorCategoryNone": "None",
+  "@editorCategoryNone": {
+    "description": "No category."
+  },
+  "editorCategoryNew": "New category",
+  "@editorCategoryNew": {
+    "description": "Label and hint."
+  },
+  "editorEntryMode": "Entries per day",
+  "@editorEntryMode": {
+    "description": "Heading."
+  },
+  "editorEntryOnce": "One",
+  "@editorEntryOnce": {
+    "description": "Entries per day."
+  },
+  "editorEntryMany": "Several",
+  "@editorEntryMany": {
+    "description": "Entries per day."
+  },
+  "editorEntryOnceHint": "Logging again on the same day replaces what was there.",
+  "@editorEntryOnceHint": {
+    "description": "Explains one entry per day."
+  },
+  "editorEntryManyHint": "Every entry of the day is kept.",
+  "@editorEntryManyHint": {
+    "description": "Explains several entries per day."
+  },
+  "editorTimeline": "Show on timeline",
+  "@editorTimeline": {
+    "description": "Switch."
+  },
+  "editorTimelineHint": "Its time ranges and timer sessions appear on the line of the day.",
+  "@editorTimelineHint": {
+    "description": "Under the switch."
+  },
+  "editorIncrease": "Increase",
+  "@editorIncrease": {
+    "description": "Stepper button."
+  },
+  "editorDecrease": "Decrease",
+  "@editorDecrease": {
+    "description": "Stepper button."
+  },
+  "editorPadDelete": "Delete digit",
+  "@editorPadDelete": {
+    "description": "Number pad key."
+  },
+  "editorPadPoint": "Decimal point",
+  "@editorPadPoint": {
+    "description": "Number pad key."
+  },
+  "editorWheelHours": "Hours",
+  "@editorWheelHours": {
+    "description": "Wheel."
+  },
+  "editorWheelMinutes": "Minutes",
+  "@editorWheelMinutes": {
+    "description": "Wheel."
+  },
+  "editorWheelPeriod": "Morning or evening",
+  "@editorWheelPeriod": {
+    "description": "Wheel."
+  },
+  "trackersNew": "New tracker",
+  "@trackersNew": {
+    "description": "Button: create a tracker."
+  },
+  "trackersFilterActive": "Active",
+  "@trackersFilterActive": {
+    "description": "Filter: trackers in use."
+  },
+  "trackersFilterArchived": "Archived",
+  "@trackersFilterArchived": {
+    "description": "Filter: archived trackers."
+  },
+  "trackersFilterDeleted": "Deleted",
+  "@trackersFilterDeleted": {
+    "description": "Filter: trackers deleted in the last 30 days."
+  },
+  "trackersEmptyActive": "There are no trackers yet. Create one for anything you want to follow.",
+  "@trackersEmptyActive": {
+    "description": "Empty state of the active list."
+  },
+  "trackersEmptyArchived": "No archived trackers. Archive one to put it aside and keep its history.",
+  "@trackersEmptyArchived": {
+    "description": "Empty state of the archived list."
+  },
+  "trackersEmptyDeleted": "Nothing was deleted in the last 30 days.",
+  "@trackersEmptyDeleted": {
+    "description": "Empty state of the recently deleted list."
+  },
+  "trackersDeletedFooter": "Deleted items stay here for 30 days, then they are removed for good.",
+  "@trackersDeletedFooter": {
+    "description": "Under the recently deleted list."
+  },
+  "trackersDeletedDaysLeft": "{days, plural, =0{Removed for good today} =1{Removed for good tomorrow} other{Removed for good in {days} days}}",
+  "@trackersDeletedDaysLeft": {
+    "description": "Second line of a deleted item.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersNoCategory": "No category",
+  "@trackersNoCategory": {
+    "description": "Heading of the trackers that have no category, and the choice that clears it."
+  },
+  "trackersCategoryEmpty": "No trackers here yet",
+  "@trackersCategoryEmpty": {
+    "description": "Shown inside a category that holds no trackers."
+  },
+  "trackersMore": "Options for {name}",
+  "@trackersMore": {
+    "description": "Accessibility label of the button that opens a tracker's actions.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersStatistics": "Statistics",
+  "@trackersStatistics": {
+    "description": "Action: open the tracker's statistics."
+  },
+  "trackersDuplicate": "Duplicate",
+  "@trackersDuplicate": {
+    "description": "Action: make a copy of the tracker."
+  },
+  "trackersCopyName": "{name} (copy)",
+  "@trackersCopyName": {
+    "description": "Name of a duplicated tracker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersCopyNameNumbered": "{name} (copy {number})",
+  "@trackersCopyNameNumbered": {
+    "description": "Name of a duplicated tracker when the plain copy name is taken.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersCategory": "Category",
+  "@trackersCategory": {
+    "description": "Action: choose the tracker's category."
+  },
+  "trackersArchive": "Archive",
+  "@trackersArchive": {
+    "description": "Action: put the tracker aside."
+  },
+  "trackersUnarchive": "Return to active",
+  "@trackersUnarchive": {
+    "description": "Action: bring an archived tracker back into use."
+  },
+  "trackersRestore": "Restore",
+  "@trackersRestore": {
+    "description": "Action: bring a deleted item back."
+  },
+  "trackersMoveUp": "Move up",
+  "@trackersMoveUp": {
+    "description": "Accessibility action: move the item one place up."
+  },
+  "trackersMoveDown": "Move down",
+  "@trackersMoveDown": {
+    "description": "Accessibility action: move the item one place down."
+  },
+  "trackersArchivedToast": "“{name}” is archived",
+  "@trackersArchivedToast": {
+    "description": "Toast after archiving, with an undo button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersUnarchivedToast": "“{name}” is active again",
+  "@trackersUnarchivedToast": {
+    "description": "Toast after un-archiving, with an undo button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersDeletedToast": "“{name}” is deleted",
+  "@trackersDeletedToast": {
+    "description": "Toast after deleting a tracker, with an undo button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersCategories": "Categories",
+  "@trackersCategories": {
+    "description": "Heading and button: manage the categories."
+  },
+  "trackersCategoriesHint": "Hold a category and drag it to change the order.",
+  "@trackersCategoriesHint": {
+    "description": "Under the list of categories."
+  },
+  "trackersCategoriesEmpty": "Categories group your trackers, such as study or health.",
+  "@trackersCategoriesEmpty": {
+    "description": "Shown when there are no categories."
+  },
+  "trackersCategoryNew": "New category",
+  "@trackersCategoryNew": {
+    "description": "Button and heading: create a category."
+  },
+  "trackersCategoryRename": "Edit category",
+  "@trackersCategoryRename": {
+    "description": "Heading of the sheet that renames or deletes a category."
+  },
+  "trackersCategoryName": "Name",
+  "@trackersCategoryName": {
+    "description": "Label and hint of the category name field."
+  },
+  "trackersCategoryNameTaken": "There is already a category with this name.",
+  "@trackersCategoryNameTaken": {
+    "description": "Shown when the category name is in use."
+  },
+  "trackersCategoryNameEmpty": "Write a name first.",
+  "@trackersCategoryNameEmpty": {
+    "description": "Shown when saving a category without a name."
+  },
+  "trackersCategoryDelete": "Delete category",
+  "@trackersCategoryDelete": {
+    "description": "Button: delete the category."
+  },
+  "trackersCategoryDeletedToast": "“{name}” is deleted. {count, plural, =0{It had no trackers.} =1{Its tracker has no category now.} other{Its trackers have no category now.}}",
+  "@trackersCategoryDeletedToast": {
+    "description": "Toast after deleting a category, with an undo button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersCount": "{count, plural, =0{No trackers} =1{1 tracker} other{{count} trackers}}",
+  "@trackersCount": {
+    "description": "How many trackers a category holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersMeasureTimeRange": "From–to time",
+  "@trackersMeasureTimeRange": {
+    "description": "What a tracker measures: a start and an end."
+  },
+  "trackersMeasureTimeOfDay": "Time of day",
+  "@trackersMeasureTimeOfDay": {
+    "description": "What a tracker measures: a clock time."
+  },
+  "trackersMeasureDuration": "Duration",
+  "@trackersMeasureDuration": {
+    "description": "What a tracker measures: a length of time."
+  },
+  "trackersMeasureNumber": "Number",
+  "@trackersMeasureNumber": {
+    "description": "What a tracker measures: a number without a unit."
+  },
+  "trackersMeasureNumberUnit": "Number ({unit})",
+  "@trackersMeasureNumberUnit": {
+    "description": "What a tracker measures: a number with the user's unit.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersMeasureYesNo": "Done or not",
+  "@trackersMeasureYesNo": {
+    "description": "What a tracker measures: yes or no."
+  },
+  "trackersMeasureRating": "Rating out of {max}",
+  "@trackersMeasureRating": {
+    "description": "What a tracker measures: a rating.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersMeasureSingle": "One choice",
+  "@trackersMeasureSingle": {
+    "description": "What a tracker measures: one of the user's options."
+  },
+  "trackersMeasureMulti": "Several choices",
+  "@trackersMeasureMulti": {
+    "description": "What a tracker measures: any of the user's options."
+  },
+  "trackersMeasureText": "Text",
+  "@trackersMeasureText": {
+    "description": "What a tracker records: free text."
+  },
+  "trackersGoalAtLeast": "At least {value}",
+  "@trackersGoalAtLeast": {
+    "description": "A goal to reach.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersGoalAtMost": "At most {value}",
+  "@trackersGoalAtMost": {
+    "description": "A limit to stay under.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersGoalBetween": "{from} to {to}",
+  "@trackersGoalBetween": {
+    "description": "A goal between two values.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersGoalFromTime": "At {time} or later",
+  "@trackersGoalFromTime": {
+    "description": "A time-of-day goal: not before.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersGoalByTime": "By {time}",
+  "@trackersGoalByTime": {
+    "description": "A time-of-day goal: not after.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersScheduleDaily": "Every day",
+  "@trackersScheduleDaily": {
+    "description": "A daily schedule."
+  },
+  "trackersScheduleWeekly": "{count, plural, =1{Once a week} =2{Twice a week} other{{count} times a week}}",
+  "@trackersScheduleWeekly": {
+    "description": "A number of times each week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersScheduleEvery": "{count, plural, =1{Every day} =2{Every other day} other{Every {count} days}}",
+  "@trackersScheduleEvery": {
+    "description": "A schedule of every N days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackersWeekdayShort": "{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} other{Sun}}",
+  "@trackersWeekdayShort": {
+    "description": "Short weekday name; d1 is Monday, d7 is Sunday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersWeekdayRange": "{from} to {to}",
+  "@trackersWeekdayRange": {
+    "description": "Three or more weekdays in a row, by their short names.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersListComma": ", ",
+  "@trackersListComma": {
+    "description": "Between the items of a list, such as weekdays."
   }
 }
