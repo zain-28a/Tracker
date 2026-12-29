@@ -14,6 +14,9 @@ class EntryText {
       use24Hour = MediaQuery.alwaysUse24HourFormatOf(context),
       _locale = Localizations.localeOf(context).languageCode;
 
+  /// The writer in the language of [l10n], for text outside the screen.
+  EntryText(this.l10n, {required this.use24Hour}) : _locale = l10n.localeName;
+
   /// The strings.
   final AppLocalizations l10n;
 

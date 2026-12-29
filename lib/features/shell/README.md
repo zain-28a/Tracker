@@ -6,9 +6,14 @@
 - `shell_destinations.dart`: `ShellTab`, the tabs with their names and their outlined and filled icons.
 - `shell_scope.dart`: `ShellScope`, through which a screen opens a part of the Library.
 - `shell_metrics.dart`: `ShellMetrics`, the padding and maximum width of a tab's content.
-- `widgets/shell_tab_view.dart`: tabs built on first visit, kept alive, changed along a shared axis.
-- `widgets/shell_tab_bar.dart`: the four labels and the travelling dot.
+- `widgets/shell_pager.dart`: `ShellPagerController`, where the row of screens stands (the one source of
+  truth for finger, taps and bar), and `ShellPager`, the screens side by side.
+- `widgets/shell_tab_bar.dart`: the tabs and the dark behind them. Data-driven: give it `ShellDestination`s.
+- `widgets/shell_tab_layout.dart`: how much room each tab takes at a live position, plain arithmetic.
+- `widgets/shell_tab_pill.dart`: the lit mark of the open tab, fed by position and speed alone so that
+  another one can take its place (owner decision 57).
 - `widgets/shell_sidebar.dart`: the laptop's navigation, from `ShellMetrics.sidebarFrom` up.
-- `widgets/live_timer_pill.dart`: the live timer on every tab but Today.
-- `widgets/add_button.dart`, `widgets/wordmark.dart`: what sits on the bars.
+- `widgets/live_timer_pill.dart`: the live timer in the top bar, on every tab but Today.
+- `widgets/add_button.dart`, `widgets/wordmark.dart`: what sits on the bars. The settings are not there
+  (owner decision 53): the Library leads to them.
 - `l10n/`: strings, prefix `shell`.

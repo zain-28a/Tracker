@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/feedback/feedback_service.dart';
@@ -73,7 +72,7 @@ class TodayRow extends StatelessWidget {
         borderRadius: AppRadii.tileInnerBorder,
         onPressedChanged: onPressedChanged,
         child: CustomPaint(
-          painter: _RowLightPainter(press),
+          painter: RowLightPainter(press),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tilePadding),
             child: Column(
@@ -229,21 +228,4 @@ class _Value extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The row lights up a little while pressed, as every grouped row does.
-class _RowLightPainter extends CustomPainter {
-  const _RowLightPainter(this.press) : super(repaint: press);
-
-  final ValueListenable<double> press;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = press.value.clamp(0.0, 1.0);
-    if (p == 0) return;
-    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.ink.withValues(alpha: 0.05 * p));
-  }
-
-  @override
-  bool shouldRepaint(_RowLightPainter oldDelegate) => oldDelegate.press != press;
 }

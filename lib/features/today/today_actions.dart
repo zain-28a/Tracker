@@ -32,7 +32,7 @@ class TodayActions {
   Future<void> _unlog(Entry entry, List<Entry> before) async {
     for (final old in before) {
       if (old.id != entry.id) continue;
-      await _app.entryService.update(old.id, values: old.values, at: old.loggedAt);
+      await _app.entryService.revert(old);
       return;
     }
     await _app.entryService.delete(entry.id);

@@ -67,4 +67,15 @@ latest change be undone.
 
 `PlanningText.of(context)` (days by name, times, rules), `showDateSheet`, `showRecurrenceSheet`,
 `showScopeSheet`, `MonthCalendar`, `PaletteRow`, `FormPage`, `DayWatcher`. All wheels are in
-`wheels.dart`.
+`wheels.dart`, also those of entries and goals (`DurationWheels(minuteStep: 1)`).
+
+## Reminders: `features/reminders/`
+
+A task and an appointment carry `reminders`, minutes before (`Task.reminders` counts back from the work
+date, or from the deadline without one; 09:00 where there is no time). Save them and the notifications
+follow: `ReminderScheduler` listens to the data, and nothing else schedules.
+
+```dart
+ReminderRow(reminders:, when:, wholeDay:, onChanged:)       // a row of a form; asks for permission by itself
+AppScope.of(context).reminders.isSupported                  // false on the web: leave the row out
+```

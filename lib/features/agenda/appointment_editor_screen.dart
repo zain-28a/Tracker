@@ -17,6 +17,7 @@ import '../../domain/agenda/appointment_time.dart';
 import '../../domain/agenda/occurrence.dart';
 import '../../domain/agenda/wall_date_time.dart';
 import '../../domain/recurrence/recurrence.dart';
+import '../../domain/reminders/reminder_times.dart';
 import '../../domain/tasks/task_date.dart';
 import '../../ui/controls/controls.dart';
 import '../planning/date_sheet.dart';
@@ -24,6 +25,7 @@ import '../planning/form_page.dart';
 import '../planning/palette_row.dart';
 import '../planning/planning_text.dart';
 import '../planning/recurrence_sheet.dart';
+import '../reminders/reminder_row.dart';
 import '../trackers/editor/widgets/editor_section.dart';
 import 'appointment_actions.dart';
 import 'appointment_text.dart';
@@ -119,7 +121,13 @@ class _AppointmentEditorScreenState extends State<AppointmentEditorScreen> {
     if (_isNew && from != to && days != null && days.length == 1 && days.single == from) {
       _rule = _rule!.copyWith(weekdays: <int>{to});
     }
-    _edit(_details.copyWith(time: time));
+    final losesHours = time.isAllDay && !_details.time.isAllDay;
+    _edit(
+      _details.copyWith(
+        time: time,
+        reminders: losesHours ? ReminderTimes.forWholeDay(_details.reminders) : null,
+      ),
+    );
   }
 
   void _setAllDay(bool allDay) {
@@ -377,6 +385,13 @@ class _AppointmentEditorScreenState extends State<AppointmentEditorScreen> {
             showChevron: true,
             onPressed: () => unawaited(_askRecurrence()),
           ),
+          if (_app.reminders.isSupported)
+            ReminderRow(
+              reminders: _details.reminders,
+              when: moment(time.firstDate, time is TimedSpan ? time.start.minute : null),
+              wholeDay: time.isAllDay,
+              onChanged: (reminders) => _edit(_details.copyWith(reminders: reminders)),
+            ),
         ],
       ),
     );
