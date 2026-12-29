@@ -11,6 +11,12 @@ import '../../core/theme/app_typography.dart';
 import '../../domain/timer/timer_state.dart';
 import '../../ui/controls/controls.dart';
 import '../../ui/sheets/app_sheet.dart';
+import '../quick_add/quick_add_form.dart';
+import '../quick_add/quick_add_panel.dart';
+import '../tasks/timer/live_timer.dart';
+import '../tasks/timer/task_timer_flow.dart';
+import '../tasks/timer/task_timer_sheet.dart';
+import '../trackers/editor/widgets/reveal.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'add_choices.dart';
 import 'add_targets.dart';
@@ -19,8 +25,8 @@ import 'sheet_flow.dart';
 import 'timer/timer_flow.dart';
 import 'timer/timer_sheet.dart';
 
-/// Opens the quick-add sheet behind the round add button: pick a tracker to
-/// log, or create a new one. The future completes when the sheet has closed.
+/// Opens the quick-add sheet behind the round add button: write a task or an
+/// appointment, pick a tracker to log, or create a new one. The future completes when the sheet has closed.
 Future<void> showAddSheet(BuildContext context) async {
   final services = AppScope.of(context);
   final repositories = services.repositories;
@@ -28,13 +34,31 @@ Future<void> showAddSheet(BuildContext context) async {
   final trackers = await repositories.trackers.watchActive().first;
   final entries = await repositories.entries.inRange(today.addDays(-13), today);
   final timer = await repositories.timer.get();
+  final taskTimer = await readLiveTaskTimer(repositories);
   if (!context.mounted) return;
+  final form = QuickAddForm(services);
   final choices = AddChoices(trackers: trackers, entries: entries, today: today);
   await openFlowPage(
     context,
     title: context.l10n.entryAddTitle,
-    builder: (_) => _AddBody(choices: choices, timer: timer),
-    footer: trackers.isEmpty ? null : (_) => const _NewTracker(),
+    builder: (_) => PageOwner(
+      onDispose: form.dispose,
+      child: _AddBody(
+        form: form,
+        screen: context,
+        choices: choices,
+        timer: timer,
+        taskTimer: taskTimer,
+      ),
+    ),
+    footer: (_) => ListenableBuilder(
+      listenable: form,
+      builder: (_, _) => form.isActive
+          ? QuickAddFooter(form: form, screen: context)
+          : trackers.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : const _NewTracker(),
+    ),
   );
 }
 
@@ -56,10 +80,21 @@ class _NewTracker extends StatelessWidget {
 }
 
 class _AddBody extends StatefulWidget {
-  const _AddBody({required this.choices, required this.timer});
+  const _AddBody({
+    required this.form,
+    required this.screen,
+    required this.choices,
+    required this.timer,
+    required this.taskTimer,
+  });
 
+  final QuickAddForm form;
+
+  /// The context under the sheet.
+  final BuildContext screen;
   final AddChoices choices;
   final TimerState? timer;
+  final LiveTaskTimer? taskTimer;
 
   @override
   State<_AddBody> createState() => _AddBodyState();
@@ -83,7 +118,27 @@ class _AddBodyState extends State<_AddBody> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      QuickAddPanel(form: widget.form, screen: widget.screen),
+      // Writing a line needs the room; the trackers return with an empty one.
+      ListenableBuilder(
+        listenable: widget.form,
+        builder: (context, _) => Reveal(
+          child: widget.form.isActive
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: _trackers(context),
+                ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _trackers(BuildContext context) {
     final l10n = context.l10n;
     final choices = widget.choices;
     if (choices.isEmpty) {
@@ -107,6 +162,14 @@ class _AddBodyState extends State<_AddBody> {
                 state: timer,
                 onPressed: () => _go(() => showTimerSheet(context)),
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (widget.taskTimer case final live?) ...<Widget>[
+          GroupedList(
+            children: <Widget>[
+              LiveTaskTimerRow(live: live, onPressed: () => _go(() => showTaskTimerSheet(context))),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
