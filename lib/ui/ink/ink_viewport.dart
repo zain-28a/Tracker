@@ -12,6 +12,16 @@ class InkViewport extends ChangeNotifier {
   /// Creates a viewport for a page of size [page].
   InkViewport({required this._page, this.maxZoom = 6}) : assert(maxZoom >= 1);
 
+  /// Creates the viewport of a sheet that something else scrolls: it always
+  /// shows the page's whole width, and [place] tells where the page's top left
+  /// corner is on the canvas at the moment.
+  InkViewport.driven({required this._page, required Offset Function() this._place}) : maxZoom = 1;
+
+  Offset Function()? _place;
+
+  /// Whether the page is moved from outside.
+  bool get isDriven => _place != null;
+
   /// The least zoom: the whole width of the page.
   static const double minZoom = 1;
 
@@ -50,7 +60,7 @@ class InkViewport extends ChangeNotifier {
   double get zoom => _zoom;
 
   /// Where the page's top left corner is on the canvas.
-  Offset get offset => _offset;
+  Offset get offset => _place?.call() ?? _offset;
 
   /// Pixels per page unit.
   double get scale => fitScale * _zoom;
@@ -69,21 +79,26 @@ class InkViewport extends ChangeNotifier {
 
   /// Whether some of the page is out of view, so that moving it makes sense.
   bool get canPan {
+    if (isDriven) return false;
     final size = _page * scale;
     return size.width > _view.width + 0.5 || size.height > _view.height + 0.5;
   }
 
   /// Turns a canvas position into a page position.
-  Offset toPage(Offset position) => (position - _offset) / scale;
+  Offset toPage(Offset position) => (position - offset) / scale;
 
   /// Turns a page position into a canvas position.
-  Offset toView(Offset position) => position * scale + _offset;
+  Offset toView(Offset position) => position * scale + offset;
 
   /// Tells the viewport the canvas's size. Called during layout, so it does
   /// not notify; the canvas repaints itself then. The page point in the top
   /// left corner stays there.
   void layout(Size view) {
     if (view == _view) return;
+    if (isDriven) {
+      _view = view;
+      return;
+    }
     final corner = _view.isEmpty ? Offset.zero : toPage(Offset.zero);
     _view = view;
     _offset = -corner * scale;
@@ -92,6 +107,7 @@ class InkViewport extends ChangeNotifier {
 
   /// Takes hold of the page at [focal], a canvas position.
   void beginGesture(Offset focal) {
+    if (isDriven) return;
     final (:minimum, :maximum) = offsetRange(scale);
     // Undo the resistance first, so that catching a page that is past its
     // edge does not make it jump.
@@ -108,6 +124,7 @@ class InkViewport extends ChangeNotifier {
   /// Moves the held page point to [focal], magnified by [magnification]
   /// since the gesture began.
   void updateGesture(Offset focal, {double magnification = 1}) {
+    if (isDriven) return;
     final wanted = _startZoom * magnification;
     if (magnification != 1) {
       final within = wanted.clamp(minZoom, maxZoom);
@@ -124,7 +141,7 @@ class InkViewport extends ChangeNotifier {
 
   /// Sets zoom and offset outright, for an animation in flight.
   void moveTo(double zoom, Offset offset) {
-    if (zoom == _zoom && offset == _offset) return;
+    if (isDriven || zoom == _zoom && offset == _offset) return;
     _zoom = zoom;
     _offset = offset;
     notifyListeners();
@@ -160,10 +177,12 @@ class InkViewport extends ChangeNotifier {
   }
 
   /// Where the page belongs from where it is, within all limits.
-  ({double zoom, Offset offset}) get settled => (
-    zoom: _zoom.clamp(minZoom, maxZoom),
-    offset: _clampOffset(_offset, fitScale * _zoom.clamp(minZoom, maxZoom)),
-  );
+  ({double zoom, Offset offset}) get settled => isDriven
+      ? (zoom: _zoom, offset: offset)
+      : (
+          zoom: _zoom.clamp(minZoom, maxZoom),
+          offset: _clampOffset(_offset, fitScale * _zoom.clamp(minZoom, maxZoom)),
+        );
 
   /// The offsets allowed at [scale]. A page smaller than the canvas is
   /// centred across and rests at the top.

@@ -15,7 +15,9 @@ import '../../../domain/notes/styled_text.dart';
 import '../../../ui/ink/ink.dart';
 import 'ink_pad.dart';
 import 'line_controller.dart';
+import 'page_ink.dart';
 import 'pen_tools.dart';
+import 'sheet_lines.dart';
 
 /// Where the text of a line stands in the note.
 typedef _Place = ({String blockId, String? itemId, StyledText text});
@@ -25,13 +27,15 @@ sealed class _Step {
   const _Step();
 }
 
-/// Everything but the drawings, as it was.
+/// Everything but the drawings, as it was. The ink over the page is with it
+/// because the text takes it along.
 class _TextStep extends _Step {
-  const _TextStep(this.title, this.document, this.page, this.line, this.caret);
+  const _TextStep(this.title, this.document, this.page, this.ink, this.line, this.caret);
 
   final StyledText title;
   final NoteDocument document;
   final NotePage page;
+  final List<InkStroke> ink;
   final String? line;
   final int caret;
 }
@@ -61,6 +65,8 @@ class NoteEditorController extends ChangeNotifier {
     if (_document.blocks.isEmpty) {
       _document = NoteDocument(<NoteBlock>[TextBlock(_app.ids.newId())]);
     }
+    _list();
+    _openInkOver();
     tools.addListener(_applyTools);
     _subscription = _app.repositories.notes.watch(note.id).listen(_follow);
   }
@@ -72,6 +78,12 @@ class NoteEditorController extends ChangeNotifier {
 
   /// The pen's tools.
   final PenTools tools;
+
+  /// Where everything on the sheet stands.
+  final SheetLines lines = SheetLines();
+
+  /// The ink over the text and the pictures.
+  late final PageInk over = PageInk(_note.inkOver, lines);
 
   Note _note;
   bool _stored;
@@ -122,6 +134,70 @@ class NoteEditorController extends ChangeNotifier {
 
   /// Whether nothing has been written or drawn.
   bool get isBlank => _composed().isBlank;
+
+  // The sheet.
+
+  NoteDocument? _listed;
+
+  /// Tells [lines] what stands on the sheet now, and gives the ink on lines that
+  /// are gone a new hold.
+  void _list() {
+    if (identical(_listed, _document)) return;
+    final before = lines.items;
+    _listed = _document;
+    lines.items = <SheetItem>[
+      const SheetItem(NoteLine.title, estimate: 40),
+      const SheetItem(factsId, estimate: 0, holdsInk: false),
+      for (final block in _document.blocks)
+        ...switch (block) {
+          TextBlock(:final id, :final text) => <SheetItem>[_estimated(id, text)],
+          ChecklistBlock(:final items) => <SheetItem>[
+            for (final item in items) _estimated(item.id, item.text),
+          ],
+          InkBlock(:final id) => <SheetItem>[
+            SheetItem(id, estimate: _heightOf(block), holdsInk: false),
+          ],
+          ImageBlock(:final id) => <SheetItem>[SheetItem(id, estimate: 200)],
+        },
+    ];
+    if (before.isNotEmpty) over.reattach(before);
+  }
+
+  /// The id of the links below the title among what stands on the sheet.
+  static const String factsId = 'facts';
+
+  double _heightOf(InkBlock block) {
+    if (_pads[block.id] case final pad?) return pad.size.height;
+    final height = block.drawing['h'];
+    return height is num ? height.toDouble() : InkPad.leastHeight;
+  }
+
+  static SheetItem _estimated(String id, StyledText text) =>
+      SheetItem(id, estimate: 5 + 25.6 * (1 + text.length ~/ 44));
+
+  void _openInkOver() {
+    final ink = over.ink;
+    tools.applyTo(ink);
+    ink
+      ..onEdit = _drewOver
+      ..addListener(() => tools.learnFrom(ink))
+      ..document.addListener(() {
+        if (!over.isCarrying) _scheduleSave(_afterDrawing);
+      });
+    over.reattach(lines.items);
+  }
+
+  void _drewOver() {
+    _push(const _InkStep(PageInk.id));
+    if (!tools.isDrawing) startDrawing();
+    notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    _list();
+    super.notifyListeners();
+  }
 
   // Lines.
 
@@ -323,6 +399,13 @@ class NoteEditorController extends ChangeNotifier {
       if (edit == null) break;
       _document = edit.document;
       final next = _placeOf(edit.caret.itemId ?? edit.caret.blockId)!;
+      final from = at.itemId ?? at.blockId, to = next.itemId ?? next.blockId;
+      // Ink goes with the words it was drawn on.
+      if (_placeOf(from) == null || index == 0 && whole.length > 0) {
+        over.handOver(from, to);
+      } else if (from != to) {
+        over.part(from, to);
+      }
       // An empty list item turned into a paragraph: nothing was parted.
       left = left > index ? left - index - 1 : 0;
       at = next;
@@ -352,9 +435,14 @@ class NoteEditorController extends ChangeNotifier {
       return;
     }
     _record();
+    final target = edit.caret.itemId ?? edit.caret.blockId;
+    // Where nothing stood, the words come to stand, and their ink with them.
+    if (_placeOf(target)?.text.isEmpty ?? true) {
+      over.handOver(place.itemId ?? place.blockId, target);
+    }
     _document = edit.document;
     _changed();
-    focus(edit.caret.itemId ?? edit.caret.blockId, edit.caret.offset);
+    focus(target, edit.caret.offset);
   }
 
   /// What a hurried hand types at the start of a line to begin a list.
@@ -463,6 +551,7 @@ class NoteEditorController extends ChangeNotifier {
         line,
         if (below.isNotEmpty) ChecklistBlock(above.isEmpty ? block.id : _app.ids.newId(), below),
       ]);
+      over.handOver(id, line.id);
       _changed();
       return focus(line.id, offset);
     }
@@ -477,6 +566,7 @@ class NoteEditorController extends ChangeNotifier {
     final listId = joins ? _document.blocks[index - 1].id : null;
     _document = _document.withChecklist(id, _app.ids.newId);
     final list = _document.blocks[listId == null ? index : index - 1] as ChecklistBlock;
+    over.handOver(id, list.items.last.id);
     _changed();
     focus(list.items.last.id, offset);
   }
@@ -526,6 +616,7 @@ class NoteEditorController extends ChangeNotifier {
   }
 
   void _applyTools() {
+    tools.applyTo(over.ink);
     for (final pad in _pads.values) {
       if (pad.ink case final ink?) tools.applyTo(ink);
     }
@@ -590,12 +681,15 @@ class NoteEditorController extends ChangeNotifier {
     for (final block in _document.blocks.whereType<InkBlock>()) {
       _pads[block.id]?.ink?.clear();
     }
+    over.ink.clear();
   }
 
   /// Whether anything is drawn.
-  bool get hasInk => _document.blocks.whereType<InkBlock>().any(
-    (block) => (_pads[block.id]?.drawing ?? block.drawing).isNotEmpty,
-  );
+  bool get hasInk =>
+      !over.isEmpty ||
+      _document.blocks.whereType<InkBlock>().any(
+        (block) => (_pads[block.id]?.drawing ?? block.drawing).isNotEmpty,
+      );
 
   // Undo.
 
@@ -612,6 +706,7 @@ class NoteEditorController extends ChangeNotifier {
     _title,
     _document,
     _page,
+    over.strokes,
     currentLine,
     currentLine == null ? 0 : _caretIn(currentLine!),
   );
@@ -654,11 +749,12 @@ class NoteEditorController extends ChangeNotifier {
     _chosen = null;
     switch (from.removeLast()) {
       case final _InkStep step:
-        final ink = _pads[step.blockId]?.ink;
+        final isOver = step.blockId == PageInk.id;
+        final ink = isOver ? over.ink : _pads[step.blockId]?.ink;
         final act = ink == null ? null : inkStep(ink);
         if (act == null) return _travel(from, to, inkStep);
         // A drawing that was taken out with the text is back with its ink.
-        if (_document.block(step.blockId) == null) {
+        if (!isOver && _document.block(step.blockId) == null) {
           _document = _document.inserting(_document.blocks.length, InkBlock(step.blockId));
         }
         act();
@@ -669,6 +765,7 @@ class NoteEditorController extends ChangeNotifier {
         _title = step.title;
         _document = step.document;
         _page = step.page;
+        over.restore(step.ink);
         _changed();
         final line = step.line;
         if (tools.isDrawing) {
@@ -726,7 +823,7 @@ class NoteEditorController extends ChangeNotifier {
     _saveTimer?.cancel();
     _saveTimer = Timer(left < wait ? (left.isNegative ? Duration.zero : left) : wait, () {
       // Not under a moving pen: the page would hesitate.
-      if (_pads.values.any((pad) => pad.ink?.isInteracting ?? false)) {
+      if (over.ink.isInteracting || _pads.values.any((pad) => pad.ink?.isInteracting ?? false)) {
         return _scheduleSave(_afterTyping);
       }
       _saveQuietly();
@@ -749,6 +846,7 @@ class NoteEditorController extends ChangeNotifier {
   Note _composed() => _note.copyWith(
     title: _title.text.trim(),
     page: _page,
+    inkOver: over.toJson(),
     document: NoteDocument(<NoteBlock>[
       for (final block in _document.blocks)
         if (block is! InkBlock)
@@ -820,6 +918,8 @@ class NoteEditorController extends ChangeNotifier {
     _saveTimer?.cancel();
     unawaited(_subscription.cancel());
     tools.dispose();
+    lines.dispose();
+    over.dispose();
     _caret.dispose();
     for (final line in _lines.values) {
       line.dispose();

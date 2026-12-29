@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../ui/ink/ink.dart';
 
-/// A pen, a highlighter or an eraser, drawn standing on its tip. The tip
+/// A pen, a highlighter, an eraser or a lasso, the first three drawn standing on their tips. The tip
 /// carries the colour it writes in.
 class ToolIcon extends StatelessWidget {
   /// Creates the icon.
@@ -105,6 +105,23 @@ class _ToolPainter extends CustomPainter {
               bottomRight: const Radius.circular(2.8),
             ),
             Paint()..color = body,
+          );
+      case InkTool.lasso:
+        canvas.rotate(-math.pi / 5);
+        final loop = Path()..addOval(const Rect.fromLTRB(-9.5, -9, 9.5, 5));
+        for (final metric in loop.computeMetrics()) {
+          final dash = metric.length / 9;
+          for (var i = 0; i < 9; i++) {
+            canvas.drawPath(metric.extractPath(i * dash, (i + 0.52) * dash), line);
+          }
+        }
+        canvas
+          ..drawCircle(const Offset(-4, 5.6), 1.9, line)
+          ..drawPath(
+            Path()
+              ..moveTo(-4.4, 7.6)
+              ..quadraticBezierTo(-4.4, 10, -7, 10.6),
+            line,
           );
     }
   }
