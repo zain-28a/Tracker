@@ -1,0 +1,127 @@
+{
+  "reportsTitle": "Reports",
+  "reportsWeekly": "Weekly",
+  "reportsMonthly": "Monthly",
+  "reportsWeekTitle": "The week",
+  "reportsMonthTitle": "The month",
+  "reportsFirstComes": "The first report is written when a week with entries has ended.",
+  "reportsNoWeeks": "A report is written for each week that has ended and has entries in it.",
+  "reportsNoMonths": "A report is written for each month that has ended and has entries in it.",
+  "reportsNothing": "There is nothing to report for these days.",
+  "reportsNoneFor": "No report for {dates}.",
+  "@reportsNoneFor": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsFind": "Go to a date",
+  "reportsFindTitle": "Find the report of a day",
+  "reportsHasReflection": "with your reflection",
+  "reportsTapHint": "Tap a sentence to see the records behind it.",
+  "reportsBehind": "Behind this sentence",
+  "reportsActiveDays": "Days with entries",
+  "reportsCopy": "Copy text",
+  "reportsCopied": "Copied",
+  "reportsSaveImage": "Save image",
+  "reportsImageSaved": "Saved",
+  "reportsReflection": "Your reflection",
+  "reportsNoReflection": "Nothing written about this week yet.",
+  "reportsWrite": "Write",
+  "reportsReflectionDeleted": "Reflection deleted",
+  "reviewTitle": "Weekly review",
+  "reviewStepOf": "Step {part} of {whole}",
+  "@reviewStepOf": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNext": "Next",
+  "reviewFinish": "Finish",
+  "reviewReport": "How it went",
+  "reviewWins": "What went well",
+  "reviewWinsNote": "Read from your records of the week.",
+  "reviewNoWins": "Nothing stands out in the records this time. What went well outside them can go into your reflection.",
+  "reviewTasks": "What is left over",
+  "reviewTasksNote": "Planned tasks whose day has passed. Each one needs a decision.",
+  "reviewNoTasks": "No task is waiting for a decision.",
+  "reviewDecide": "{count, plural, one{Decide on this task} other{Decide on these {count} tasks}}",
+  "@reviewDecide": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewGoals": "Goals",
+  "reviewGoalsNote": "A change applies from tomorrow. Past days keep the goal they had.",
+  "reviewNoGoals": "No tracker has a goal that can be adjusted here.",
+  "reviewFromTomorrow": "{goal}, from tomorrow",
+  "@reviewFromTomorrow": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewGoalChanged": "New goal for {name}, from tomorrow",
+  "@reviewGoalChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFrom": "{name}: from",
+  "@reviewFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTo": "{name}: to",
+  "@reviewTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewReflection": "In your words",
+  "reviewReflectionNote": "Kept with the report of this week.",
+  "reviewReflectionHint": "Write as much or as little as you like",
+  "reviewPromptA": "What do you want to remember from this week?",
+  "reviewPromptB": "What got in the way, and what helped?",
+  "reviewPromptC": "What would you do differently if the week started again?",
+  "reviewSaved": "Saved as you write.",
+  "reviewPlan": "The week ahead",
+  "reviewPlanNote": "Add a task to a day, or leave the days as they are.",
+  "reviewNoDayYet": "Without a day yet",
+  "reviewPickDay": "Pick a day",
+  "reviewAddTask": "Add a task on {day}",
+  "@reviewAddTask": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOffer": "Weekly review, {dates}",
+  "@reviewOffer": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewStart": "Start",
+  "reviewDismiss": "Dismiss the review",
+  "reviewDismissed": "Review dismissed"
+}

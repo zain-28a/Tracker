@@ -1,0 +1,366 @@
+{
+  "insightsTitle": "Beyond this period",
+  "insightsTrend": "Trend",
+  "insightsRhythm": "Rhythm",
+  "insightsRecords": "Records",
+  "insightsRelations": "Relations",
+  "insightsRelation": "Relation",
+  "insightsCompare": "Compare",
+  "insightsCompareLine": "Any two periods beside each other",
+  "insightsTasks": "Tasks",
+  "insightsLater": "Needs a few more weeks",
+  "insightsRising": "Rising",
+  "insightsFalling": "Falling",
+  "insightsSteady": "Steady",
+  "insightsEven": "Much the same every day",
+  "insightsHardest": "{day} is the hardest",
+  "@insightsHardest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsStrongest": "{day} is the strongest",
+  "@insightsStrongest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDays": "{count, plural, one{1 day} other{{count} days}}",
+  "@insightsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsShareOfDays": "{percent} of days",
+  "@insightsShareOfDays": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsLastWeeks": "{count, plural, one{The last week} other{The last {count} weeks}}",
+  "@insightsLastWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsSlight": "slight",
+  "insightsClear": "clear",
+  "insightsStrong": "strong",
+  "insightsNoRecords": "Records appear once there is something to compare with: about a week of entries.",
+  "insightsRecordsNote": "Of equal days, the first one holds the record. Amounts in an older unit are not counted.",
+  "insightsBestDay": "Best day",
+  "insightsLowestDay": "Lowest day",
+  "insightsBestWeek": "Best week",
+  "insightsLongestRun": "Longest run",
+  "insightsLongestSession": "Longest session",
+  "insightsTimesInARow": "{count, plural, one{Once} other{{count} in a row}}",
+  "@insightsTimesInARow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsEverything": "Everything",
+  "insightsWeekdays": "Days of the week",
+  "insightsWeekdaysLater": "After three weeks, the days of the week can be compared here.",
+  "insightsNoWeekday": "No day of the week truly stands out.",
+  "insightsWeekdayWeak": "{day} stands out as the lowest: {value}, where other days average {rest}.",
+  "@insightsWeekdayWeak": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWeekdayStrong": "{day} stands out as the highest: {value}, where other days average {rest}.",
+  "@insightsWeekdayStrong": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsHoursOf": "Hours of the day",
+  "insightsHoursLogged": "When you log",
+  "insightsHoursLater": "Ten entries over a week are enough to see the hours here.",
+  "insightsNoHour": "It is spread over the day, with no hours that stand out.",
+  "insightsPeak": "{percent} falls in {hours}.",
+  "@insightsPeak": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsLoggedNote": "This is when entries were logged, which is not always when it was done.",
+  "insightsNoRelations": "{count, plural, other{Nothing certain yet. Two trackers are compared once they share {count} days, and only what is unlikely to be chance is shown.}}",
+  "@insightsNoRelations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsNotACause": "Two things that move together are not proof that one causes the other. Something else may move both.",
+  "insightsPair": "{first} and {second}",
+  "@insightsPair": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsPairNext": "{first}, and {second} the day after",
+  "@insightsPairNext": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsLink": "{count, plural, one{A {strength} link over 1 day} other{A {strength} link over {count} days}}",
+  "@insightsLink": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOtherDays": "On the other days",
+  "insightsWithMore": "On days with more {name}",
+  "@insightsWithMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWithDone": "On days with {name} done",
+  "@insightsWithDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsWithLater": "On days with a later {name}",
+  "@insightsWithLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAfterMore": "After days with more {name}",
+  "@insightsAfterMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAfterDone": "After days with {name} done",
+  "@insightsAfterDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAfterLater": "After days with a later {name}",
+  "@insightsAfterLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDaysBehind": "The days behind it",
+  "insightsRelationGone": "The latest entries no longer support this relation.",
+  "insightsRelationHow": "{count, plural, other{Read from the last {count} days. Days with nothing logged at all are left out, and so is what both owe to rising or falling over the months.}}",
+  "@insightsRelationHow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsWeekByWeek": "Adherence, week by week",
+  "insightsTrendLater": "{count, plural, other{A direction is named after {count} weeks.}}",
+  "@insightsTrendLater": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTrendUp": "{count, plural, one{Rising, by about 1 point over these weeks.} other{Rising, by about {count} points over these weeks.}}",
+  "@insightsTrendUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTrendDown": "{count, plural, one{Falling, by about 1 point over these weeks.} other{Falling, by about {count} points over these weeks.}}",
+  "@insightsTrendDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsTrendSteady": "Weeks go up and down, with no clear direction.",
+  "insightsRunning": "Running now",
+  "insightsSince": "Since {day}",
+  "@insightsSince": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsReturning": "Back after a miss",
+  "insightsReturningNote": "How often the goal was met again at the very next chance.",
+  "insightsReturned": "{part} of {whole} times at the next chance",
+  "@insightsReturned": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsReturnDays": "The days you came back",
+  "insightsFirstPeriod": "First period",
+  "insightsSecondPeriod": "Second period",
+  "insightsAnyDays": "Any days",
+  "insightsPickStart": "Choose the first day",
+  "insightsPickEnd": "Choose the last day",
+  "insightsOtherLength": "The two periods are not equally long, so compare averages rather than totals.",
+  "insightsGoalChanged": "* The goal or its days changed between the two periods.",
+  "insightsPoints": "{count, plural, one{{change} point} other{{change} points}}",
+  "@insightsPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsNoChange": "No change",
+  "insightsGoalsMet": "Goals met",
+  "insightsTasksOnDay": "Tasks on their day",
+  "insightsPerDay": "On a logged day",
+  "insightsTasksApart": "Tasks are counted on their own and do not enter overall adherence.",
+  "insightsOnTheDay": "Finished on the day it was planned for",
+  "insightsOfPlanned": "{part} of {whole}",
+  "@insightsOfPlanned": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsOfCount": "of {whole}",
+  "@insightsOfCount": {
+    "placeholders": {
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsNoPlan": "No tasks were planned in this period.",
+  "insightsDeadlinesKept": "Deadlines kept",
+  "insightsDeadlinesMissed": "Deadlines missed",
+  "insightsTimesEstimate": "Actual over estimate",
+  "insightsEstimatesFit": "The typical task takes about as long as you expect.",
+  "insightsEstimatesShort": "The typical task takes {percent}% longer than you expect.",
+  "@insightsEstimatesShort": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsEstimatesLong": "The typical task takes {percent}% less time than you expect.",
+  "@insightsEstimatesLong": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsEstimated": "Actual time and estimate",
+  "insightsActualOf": "{actual} / {estimate}",
+  "@insightsActualOf": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "estimate": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSlipped": "Not finished on the day",
+  "insightsFinished": "All finished tasks",
+  "insightsTaskDone": "Done {day}",
+  "@insightsTaskDone": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTaskDue": "Due {day}",
+  "@insightsTaskDue": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
+}

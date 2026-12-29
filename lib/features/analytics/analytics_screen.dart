@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
+import '../insights/widgets/insights_section.dart';
 import '../shell/shell_metrics.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'logic/analytics_controller.dart';
@@ -85,6 +86,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         side: <Widget>[
           if (report != null && report.categories.isNotEmpty)
             Breakdown(categories: report.categories, onTracker: _openTracker),
+          if (report != null) TasksAdherenceRow(period: report.period),
+          if (report != null) const InsightsSection(),
         ],
       );
     },

@@ -15,6 +15,7 @@ import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
 import '../entry/timer/timer_sheet.dart';
+import '../reports/widgets/week_review_tile.dart';
 import '../shell/shell_metrics.dart';
 import '../slots/notes_slot.dart';
 import '../tasks/timer/live_timer.dart';
@@ -171,7 +172,10 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
 
   Widget _board(BuildContext context, TodaySnapshot snapshot, {required bool wide}) {
     const gap = SizedBox(width: AppSpacing.tileGap, height: AppSpacing.tileGap);
-    final strip = _entering(0, _strip(context, snapshot));
+    final strip = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[_entering(0, _strip(context, snapshot)), const WeekReviewTile()],
+    );
     final hasPlanning = _planning.hasPlan || _planning.appointments.isNotEmpty;
 
     // Each part brings the gap above it, so that it closes with the part.
