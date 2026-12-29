@@ -14,7 +14,8 @@ into a `TimelineFrame` (plain shapes, no canvas), `TimelinePainter` paints it.
 - `timeline_list.dart`: `TimelineList`, the same items as a list for screen readers.
 - `timeline_camera.dart`: `TimelineCamera`, fingers, momentum, limits and flights.
 - `timeline_gestures.dart`: `TimelineGestures`, touch, wheel and keys.
-- `timeline_drag.dart`: `TimelineDragController`, a task picked up with a long press.
+- `timeline_drag.dart`: `TimelineDragController`, an item picked up with a long press, or stretched by
+  one of its ends.
 - `back_to_now_pill.dart`: `BackToNowPill`.
 - `timeline_colors.dart`: `TimelineColors`, levels of white light.
 - `engine/`: the maths, in pure Dart.
