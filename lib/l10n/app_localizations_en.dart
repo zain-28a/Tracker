@@ -145,6 +145,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String agendaAddedOnToast(String day, String title) {
+    return 'Added for $day: $title';
+  }
+
+  @override
   String agendaSavedToast(String title) {
     return 'Saved: $title';
   }
