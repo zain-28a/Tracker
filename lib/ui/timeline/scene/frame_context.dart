@@ -97,7 +97,7 @@ class FrameContext {
   /// What is above the thread.
   final LabelField above = LabelField();
 
-  /// What is between the thread and the first row of flags.
+  /// What is between the thread and the first row of pendants.
   final LabelField below = LabelField();
 
   /// The result.

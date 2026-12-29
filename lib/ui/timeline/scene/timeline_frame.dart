@@ -90,6 +90,12 @@ enum BeadKind {
   /// An appointment.
   appointment,
 
+  /// A deadline without a work date.
+  deadline,
+
+  /// Something logged that took no time.
+  log,
+
   /// Several items.
   group,
 }
@@ -190,31 +196,25 @@ class DeadlineShape {
   final bool isSelected;
 }
 
-/// A flag under the thread: a pole, and a bar for the item's length.
-class FlagShape {
-  /// Creates a flag.
-  const FlagShape({
-    required this.id,
-    required this.poleX,
-    required this.top,
-    required this.bottom,
-    required this.barEnd,
-    required this.color,
-    required this.opacity,
-    required this.showsPole,
+/// The time an item takes, as a sleeve around the thread. What was logged runs
+/// through it.
+class BlockShape {
+  /// Creates a sleeve from [left] to [right].
+  const BlockShape(
+    this.id,
+    this.left,
+    this.right,
+    this.color,
+    this.opacity, {
+    required this.isPast,
+    this.isSelected = false,
   });
 
   /// The item.
   final String id;
 
-  /// The pole, and where the bar starts.
-  final double poleX;
-
-  /// The top and bottom of the row.
-  final double top, bottom;
-
-  /// Where the bar ends; [poleX] when the item has no length.
-  final double barEnd;
+  /// Its ends.
+  final double left, right;
 
   /// The item's colour.
   final Color color;
@@ -222,8 +222,69 @@ class FlagShape {
   /// Its opacity.
   final double opacity;
 
-  /// Whether the pole is on screen.
-  final bool showsPole;
+  /// Whether it is over.
+  final bool isPast;
+
+  /// Whether it is the selected item.
+  final bool isSelected;
+}
+
+/// Where the ends of the selected item can be taken hold of.
+class HandleShape {
+  /// Creates the two handles of [id].
+  const HandleShape(this.id, this.left, this.right, this.color, this.opacity);
+
+  /// The item.
+  final String id;
+
+  /// The two ends.
+  final double left, right;
+
+  /// The item's colour.
+  final Color color;
+
+  /// Their opacity.
+  final double opacity;
+}
+
+/// A label under the thread with the stem it hangs from.
+class PendantShape {
+  /// Creates a pendant.
+  const PendantShape({
+    required this.id,
+    required this.stemX,
+    required this.top,
+    required this.bottom,
+    required this.jointY,
+    required this.side,
+    required this.color,
+    required this.opacity,
+    required this.showsStem,
+  });
+
+  /// The item.
+  final String id;
+
+  /// Where the stem leaves the thread.
+  final double stemX;
+
+  /// The top and bottom of the row.
+  final double top, bottom;
+
+  /// The middle of the title, where the stem ends.
+  final double jointY;
+
+  /// Which way the stem bends to its text: 1 right, -1 left.
+  final double side;
+
+  /// The item's colour.
+  final Color color;
+
+  /// Its opacity.
+  final double opacity;
+
+  /// Whether the stem is on screen.
+  final bool showsStem;
 }
 
 /// The thread from the selected task to its deadline.
@@ -319,8 +380,14 @@ class TimelineFrame {
   /// Beads on the thread and tips of branches.
   final List<BeadShape> beads = [];
 
-  /// Flags under the thread.
-  final List<FlagShape> flags = [];
+  /// The time items take.
+  final List<BlockShape> blocks = [];
+
+  /// The ends of the selected item, when they can be dragged.
+  HandleShape? handles;
+
+  /// Pendants under the thread.
+  final List<PendantShape> pendants = [];
 
   /// All labels off the axis.
   final List<PlacedLabel> labels = [];

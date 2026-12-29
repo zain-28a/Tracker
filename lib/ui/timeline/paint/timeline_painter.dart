@@ -80,7 +80,9 @@ class TimelinePainter extends CustomPainter {
       ..paintBars(canvas, frame, m, until);
     items
       ..paintBranches(canvas, frame, m, rest)
-      ..paintFlags(canvas, frame, m, rest);
+      ..paintPendants(canvas, frame, m, rest);
+    thread.paintAhead(canvas, frame, m, dim);
+    items.paintBlocks(canvas, frame, m, rest);
     thread
       ..paintThread(canvas, frame, m, until, dim)
       ..paintDeadlines(canvas, frame, m, rest)

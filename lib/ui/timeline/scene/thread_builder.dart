@@ -57,6 +57,9 @@ class ThreadBuilder {
       );
       if (c.isSelected(span.id)) {
         c.frame.selectedAt = ((left + right) / 2, c.metrics.threadY);
+        if (span.bounds != null && right - left >= 30 && c.drag == null) {
+          c.frame.handles = HandleShape(span.id, left, right, span.color, c.focus * weight);
+        }
       }
       c.frame.targets.add(
         TimelineTarget([span.id], Box(left, c.metrics.threadY - 9, right, c.metrics.threadY + 9)),
@@ -164,9 +167,9 @@ class ThreadBuilder {
           isSelected: c.isSelected(point.id),
         ),
       );
-      final box = Box(x - 5, y - 21, x + 5, y + 7);
+      final box = Box(x - 7, y - 25, x + 7, y + 4);
       c.above.addBox(box, owner: 'deadline:${point.id}');
-      c.below.addBox(Box(x - 2, y, x + 2, y + 7));
+      c.below.addBox(Box(x - 2, y, x + 2, y + 4));
       c.frame.targets.add(TimelineTarget([point.id], box, priority: 2));
     }
   }
@@ -183,7 +186,7 @@ class ThreadBuilder {
       final text = TimelineText(TimelineTextRole.meta, c.strings.deadlineOf(point), maxWidth: 150);
       final width = c.measurer.widthOf(text);
       final id = 'deadline:${point.id}';
-      final box = Box.at(mark.x + 4, c.metrics.threadY - 25 - height, width, height);
+      final box = Box.at(mark.x + 11, c.metrics.threadY - 17 - height / 2, width, height);
       if (box.right > c.viewport.width - 4 || box.left < 4) continue;
       final clearance = c.above.clearance(box, owner: id);
       if (clearance <= (c.memory.slotOf(id) == null ? 2 : 0)) continue;
