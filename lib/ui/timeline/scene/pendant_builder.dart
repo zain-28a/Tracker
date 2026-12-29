@@ -136,7 +136,11 @@ class PendantBuilder {
     c.frame.targets.add(
       TimelineTarget([point.id], Box(x, c.metrics.threadY - 10, right, c.metrics.threadY + 10)),
     );
-    if (c.isSelected(point.id) && point.isResizable && length >= _graspable && c.drag == null) {
+    if (c.canStretch &&
+        c.isSelected(point.id) &&
+        point.isResizable &&
+        length >= _graspable &&
+        c.drag == null) {
       c.frame.handles = HandleShape(point.id, x, right, color, c.focus * opacity);
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/time/logical_day.dart';
 import '../engine/geometry.dart';
 import '../engine/timeline_index.dart';
@@ -70,6 +72,8 @@ class TimelineScene {
     double focus = 0,
     TimelineDrag? drag,
     Box? pill,
+    TimelineOpening? opening,
+    bool canStretch = false,
   }) {
     final context = FrameContext(
       viewport: viewport,
@@ -84,8 +88,26 @@ class TimelineScene {
       focus: focus,
       drag: drag,
       pill: pill,
+      opening: opening,
+      canStretch: canStretch,
     );
     return frame = _builder.build(context, seconds: seconds);
+  }
+
+  /// The end of the selected item that a finger at ([x], [y]) takes hold of, or
+  /// null. The nearer one wins; the middle of the item stays free.
+  (String, TimelineGrip, double)? gripAt(double x, double y, double threadY) {
+    final handles = frame?.handles;
+    if (handles == null || handles.opacity < 0.5 || (y - threadY).abs() > 28) return null;
+    const outside = 26.0;
+    final inside = math.min(18.0, (handles.right - handles.left) / 3);
+    if (x >= handles.left - outside && x <= handles.left + inside) {
+      return (handles.id, TimelineGrip.start, handles.left);
+    }
+    if (x >= handles.right - inside && x <= handles.right + outside) {
+      return (handles.id, TimelineGrip.end, handles.right);
+    }
+    return null;
   }
 
   /// What a tap at ([x], [y]) means, or null for the ground. Targets reach

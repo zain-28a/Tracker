@@ -49,6 +49,9 @@ void main() {
     ValueChanged<String?>? onSelect,
     ValueChanged<List<String>>? onGroup,
     void Function(String, DateTime)? onReschedule,
+    void Function(String, DateTime, DateTime)? onStretch,
+    bool opens = false,
+    VoidCallback? onPage,
     TimelineLevel level = TimelineLevel.hours,
     MotionLevel motion = MotionLevel.full,
     bool? asList,
@@ -71,17 +74,22 @@ void main() {
               policy: MotionPolicy(motion),
               child: Material(
                 color: Colors.black,
-                child: TimelineView(
-                  data: data ?? _pair(),
-                  strings: arabic ? arabicStrings : englishStrings,
-                  clock: FixedClock(sampleNow),
-                  controller: controller,
-                  initialLevel: level,
-                  onSelect: onSelect,
-                  onGroup: onGroup,
-                  onReschedule: onReschedule,
-                  asList: asList,
-                  insets: insets,
+                child: GestureDetector(
+                  onHorizontalDragStart: onPage == null ? null : (_) => onPage(),
+                  child: TimelineView(
+                    data: data ?? _pair(),
+                    strings: arabic ? arabicStrings : englishStrings,
+                    clock: FixedClock(sampleNow),
+                    controller: controller,
+                    initialLevel: level,
+                    onSelect: onSelect,
+                    onGroup: onGroup,
+                    onReschedule: onReschedule,
+                    onStretch: onStretch,
+                    opens: opens,
+                    asList: asList,
+                    insets: insets,
+                  ),
                 ),
               ),
             ),
@@ -224,6 +232,153 @@ void main() {
     expect(moved!.$2.minute % 5, 0);
     expect(feedback.played.where((t) => t == FeedbackToken.dragSnap), isNotEmpty);
     expect(feedback.played.last, FeedbackToken.dragDrop);
+  });
+
+  final meetingAt = sampleNow.subtract(const Duration(hours: 1, minutes: 20));
+  TimelineData meeting() => TimelineData(
+    points: [
+      TimelinePoint(
+        id: 'meeting',
+        title: 'Meeting',
+        kind: TimelinePointKind.appointment,
+        start: meetingAt,
+        end: meetingAt.add(const Duration(hours: 1)),
+      ),
+    ],
+  );
+
+  testWidgets('the ends of a selected appointment can be dragged', (tester) async {
+    for (final (grip, minutes) in [(1, 60), (0, -30)]) {
+      (String, DateTime, DateTime)? stretched;
+      await pump(
+        tester,
+        data: meeting(),
+        onReschedule: (_, _) => fail('moved instead'),
+        onStretch: (id, start, end) => stretched = (id, start, end),
+      );
+      controller.select('meeting');
+      await tester.pumpAndSettle();
+      final hour = 400 / (span() / 3600000);
+      final from = Offset(xOf(meetingAt.add(Duration(hours: grip))), threadY);
+      final before = controller.visibleRange;
+      await tester.timedDragFrom(
+        from,
+        Offset(hour * minutes / 60, 0),
+        const Duration(milliseconds: 400),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.visibleRange, before);
+      expect(stretched!.$1, 'meeting');
+      final (_, start, end) = stretched!;
+      final moved = grip == 1 ? end : start;
+      final still = grip == 1 ? start : end;
+      expect(still, meetingAt.add(Duration(hours: 1 - grip)));
+      expect(
+        moved.difference(meetingAt.add(Duration(hours: grip))).inMinutes,
+        closeTo(minutes, 10),
+      );
+    }
+  });
+
+  testWidgets('an end never passes the other', (tester) async {
+    (DateTime, DateTime)? stretched;
+    await pump(tester, data: meeting(), onStretch: (_, start, end) => stretched = (start, end));
+    controller.select('meeting');
+    await tester.pumpAndSettle();
+    final from = Offset(xOf(meetingAt.add(const Duration(hours: 1))), threadY);
+    await tester.timedDragFrom(from, const Offset(-200, 0), const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(stretched!.$2.difference(stretched!.$1), const Duration(minutes: 5));
+  });
+
+  testWidgets('a logged range stays inside its bounds', (tester) async {
+    final start = sampleNow.subtract(const Duration(hours: 2));
+    final end = sampleNow.subtract(const Duration(hours: 1));
+    DateTime? moved;
+    TimelineData logged((DateTime, DateTime)? bounds) => TimelineData(
+      spans: [
+        TimelineSpan(
+          id: 'log',
+          title: 'Log',
+          color: const Color(0xFF7FA2FF),
+          start: start,
+          end: end,
+          bounds: bounds,
+        ),
+      ],
+    );
+    Future<void> carry() async {
+      final finger = await tester.startGesture(Offset(xOf(start) + 20, threadY));
+      await tester.pump(const Duration(milliseconds: 600));
+      await finger.moveBy(const Offset(150, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    await pump(
+      tester,
+      data: logged((start.subtract(const Duration(hours: 5)), sampleNow)),
+      onReschedule: (_, at) => moved = at,
+    );
+    await carry();
+    expect(moved, sampleNow.subtract(const Duration(hours: 1)));
+    moved = null;
+    await pump(tester, data: logged(null), onReschedule: (_, at) => moved = at);
+    await carry();
+    expect(moved, isNull);
+  });
+
+  testWidgets('empty time is pointed at by a tap or a long press', (tester) async {
+    await pump(tester, opens: true);
+    final at = sampleNow.add(const Duration(hours: 1));
+    await tester.tapAt(Offset(xOf(at), threadY));
+    await tester.pumpAndSettle();
+    expect(controller.opening!.dateOnly, isFalse);
+    expect(controller.opening!.at.difference(at).inMinutes.abs(), lessThan(10));
+    // The next tap lets go.
+    await tester.tapAt(const Offset(60, 700));
+    await tester.pumpAndSettle();
+    expect(controller.opening, isNull);
+    final finger = await tester.startGesture(Offset(xOf(at), threadY));
+    await tester.pump(const Duration(milliseconds: 600));
+    final first = controller.opening!.at;
+    await finger.moveBy(const Offset(60, 0));
+    await tester.pump();
+    expect(controller.opening!.at.isAfter(first), isTrue);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(controller.opening, isNotNull);
+    controller.select('open');
+    expect(controller.opening, isNull);
+  });
+
+  testWidgets('a sideways finger on the thread never turns the page beneath', (tester) async {
+    var turned = 0;
+    await pump(tester, onPage: () => turned++);
+    for (final pace in [2.0, 5.0, 12.0, 60.0]) {
+      final before = msAt(200);
+      final finger = await tester.startGesture(const Offset(300, 600));
+      for (var i = 0; i < 120 / pace; i++) {
+        await finger.moveBy(Offset(-pace, 0));
+        await tester.pump(const Duration(milliseconds: 8));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(turned, 0, reason: 'at $pace a frame');
+      expect(msAt(200), greaterThan(before));
+    }
+  });
+
+  testWidgets('a list can lead the view', (tester) async {
+    await pump(tester);
+    var moves = 0;
+    controller.moves.addListener(() => moves++);
+    final at = sampleNow.add(const Duration(days: 2));
+    controller.lead(at);
+    expect(controller.leading!.difference(at).inSeconds.abs(), lessThan(2));
+    expect(moves, greaterThan(0));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a finished task stays where it is', (tester) async {

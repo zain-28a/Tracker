@@ -64,6 +64,7 @@ final TimelineStrings englishStrings = TimelineStrings(
   moment: (t, {required dateOnly}) => dateOnly
       ? '${_enDays[t.weekday - 1]} ${t.day} ${_enMonths[t.month - 1].substring(0, 3)}'
       : '${_enDays[t.weekday - 1]} ${_time(t)}',
+  stretch: (a, b) => '${_time(a)} – ${_time(b)}',
   postponed: (n) => n == 1
       ? 'postponed once'
       : n == 2
@@ -113,6 +114,7 @@ final TimelineStrings arabicStrings = TimelineStrings(
   moment: (t, {required dateOnly}) => dateOnly
       ? '${_arDays[t.weekday - 1]} ${t.day}/${t.month}'
       : '${_arDays[t.weekday - 1]} ${_time(t)}',
+  stretch: (a, b) => '${_time(a)} – ${_time(b)}',
   postponed: (n) => n == 1
       ? 'أُجّلت مرة'
       : n == 2

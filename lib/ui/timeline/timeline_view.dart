@@ -53,6 +53,8 @@ class TimelineView extends StatefulWidget {
     this.onSelect,
     this.onGroup,
     this.onReschedule,
+    this.onStretch,
+    this.opens = false,
     this.asList,
     this.autofocus = false,
   });
@@ -87,9 +89,17 @@ class TimelineView extends StatefulWidget {
   /// first of them is selected.
   final ValueChanged<List<String>>? onGroup;
 
-  /// An open task was dropped at a new start. Without this, tasks cannot be
-  /// dragged.
+  /// An open task, an appointment or a logged range with bounds was dropped at
+  /// a new start; its length stays. Without this nothing can be dragged.
   final void Function(String id, DateTime start)? onReschedule;
+
+  /// An end of the selected item was dragged: it now lasts from `start` to
+  /// `end`. Without this the ends stay where they are.
+  final void Function(String id, DateTime start, DateTime end)? onStretch;
+
+  /// Whether a tap or a long press on empty time points at it; see
+  /// `TimelineController.opening`.
+  final bool opens;
 
   /// Shows the list instead of the picture, or never. By default the list
   /// shows while a screen reader is on.
@@ -325,6 +335,8 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
       selectedId: _focusedId,
       focus: focus,
       drag: _drag!.value,
+      opening: _controller.opening,
+      canStretch: widget.onStretch != null,
       pill: _pillBox(viewport, metrics, texts),
     );
     if (_scene.memory.isSettling) {
@@ -381,6 +393,8 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
             onSelect: widget.onSelect,
             onGroup: widget.onGroup,
             onReschedule: widget.onReschedule,
+            onStretch: widget.onStretch,
+            opens: widget.opens,
             autofocus: widget.autofocus,
             semanticLabel: widget.strings.viewLabel,
             child: Stack(
