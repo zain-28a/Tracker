@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
 import '../arrange/arrange_list.dart';
 import '../arrange/arrange_trigger.dart';
+import '../insights/logic/insights_controller.dart';
 import '../insights/widgets/insights_section.dart';
 import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
@@ -40,8 +41,15 @@ class AnalyticsScreen extends StatefulWidget {
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   late final AnalyticsController _controller = AnalyticsController(AppScope.of(context));
 
+  /// Kept here, not in the sections that show it: they come and go when the
+  /// screen is arranged or resized, while a page opened from them stays.
+  /// Nothing is read before one of them asks.
+  InsightsController get _insights => _records ??= InsightsController(AppScope.of(context));
+  InsightsController? _records;
+
   @override
   void dispose() {
+    _records?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -127,10 +135,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         children: <Widget>[
           if (report!.categories.isNotEmpty)
             Breakdown(categories: report.categories, onTracker: _openTracker),
-          TasksAdherenceRow(period: report.period),
+          TasksAdherenceRow(controller: _insights, period: report.period),
         ],
       ),
-      AnalyticsSection.insights => const InsightsSection(),
+      AnalyticsSection.insights => InsightsSection(controller: _insights),
     };
     // On a wide screen the breakdown stands beside the rest.
     final main = <Widget>[], side = <Widget>[];
