@@ -7,8 +7,10 @@ import '../core/settings/app_settings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_metrics.dart';
 import '../core/theme/app_theme.dart';
+import '../features/intro/intro_gate.dart';
 import '../features/reminders/reminder_opener.dart';
 import '../features/shell/app_shell.dart';
+import '../features/streaks/streak_celebration.dart';
 import '../ui/controls/undo_toast.dart';
 import '../ui/depth/floating_surface.dart';
 import '../ui/glass/glass.dart';
@@ -25,7 +27,10 @@ import 'app_scroll_behavior.dart';
 class DiscilineApp extends StatelessWidget {
   /// Creates the app over [services]. [home] replaces the shell, for tests
   /// that mount a single screen.
-  const DiscilineApp({super.key, required this.services, this.home});
+  const DiscilineApp({super.key, required this.services, this.home, this.showIntro = false});
+
+  /// Whether to begin with the introduction of the first launch.
+  final bool showIntro;
 
   /// The services every screen reads through [AppScope].
   final AppServices services;
@@ -70,7 +75,10 @@ class DiscilineApp extends StatelessWidget {
                   // outlives the screen that caused it.
                   child: FloatingSurfaceScope(
                     builder: glassFloatingSurface,
-                    child: UndoToastHost(bottomInset: _toastInset, child: child!),
+                    child: UndoToastHost(
+                      bottomInset: _toastInset,
+                      child: StreakCelebrationHost(child: child!),
+                    ),
                   ),
                 ),
               ),
@@ -79,7 +87,10 @@ class DiscilineApp extends StatelessWidget {
               if (services.glassQuality case final GlassQualityController glass)
                 glass.navigatorObserver,
             ],
-            home: ReminderOpener(child: home ?? const AppShell()),
+            home: IntroGate(
+              show: showIntro,
+              child: ReminderOpener(child: home ?? const AppShell()),
+            ),
           );
         },
       ),

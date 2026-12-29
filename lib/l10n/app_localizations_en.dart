@@ -515,6 +515,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsTrackerGone => 'This tracker no longer exists.';
 
   @override
+  String get arrangeTitle => 'Arrange';
+
+  @override
+  String get arrangeHint => 'Drag to reorder. Tap the eye to hide or show.';
+
+  @override
+  String get arrangeDone => 'Done';
+
+  @override
+  String get arrangeButton => 'Arrange sections';
+
+  @override
+  String get arrangeHidden => 'Hidden';
+
+  @override
+  String get arrangeAllHidden => 'Every section is hidden.';
+
+  @override
+  String arrangeHide(String name) {
+    return 'Hide $name';
+  }
+
+  @override
+  String arrangeShow(String name) {
+    return 'Show $name';
+  }
+
+  @override
+  String get arrangeMoveUp => 'Move up';
+
+  @override
+  String get arrangeMoveDown => 'Move down';
+
+  @override
+  String get arrangeDayStrip => 'Day line';
+
+  @override
+  String get arrangeAdherence => 'Adherence';
+
+  @override
+  String get arrangeTimers => 'Running timers';
+
+  @override
+  String get arrangePlan => 'Plan for today';
+
+  @override
+  String get arrangeTrackers => 'Trackers';
+
+  @override
+  String get arrangeAppointments => 'Appointments';
+
+  @override
+  String get arrangeQuickNote => 'Quick note';
+
+  @override
+  String get arrangeSummary => 'Summary sentence';
+
+  @override
+  String get arrangeBreakdown => 'Categories and trackers';
+
+  @override
   String get entryPreviousDay => 'Previous day';
 
   @override
@@ -782,6 +843,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String entryAddLogToTiming(String tracker) {
     return 'Log to $tracker, timer live';
+  }
+
+  @override
+  String get introDayTitle => 'Your day on one line';
+
+  @override
+  String get introDayBody =>
+      'What you did and what you planned, side by side, from morning to night.';
+
+  @override
+  String get introTrackTitle => 'Track what you choose';
+
+  @override
+  String get introTrackBody =>
+      'Nothing is set up for you. Create your own trackers with their fields and goals.';
+
+  @override
+  String get introOwnTitle => 'It stays with you';
+
+  @override
+  String get introOwnBody =>
+      'Everything is kept on this device, and you can export a copy at any time.';
+
+  @override
+  String get introExampleStudy => 'Study';
+
+  @override
+  String get introExampleWater => 'Water';
+
+  @override
+  String get introExampleSport => 'Exercise';
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get introStart => 'Get started';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Page $page of $count';
   }
 
   @override
@@ -1972,6 +2077,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shellOpenTimer(String name) {
     return 'Open the timer: $name';
+  }
+
+  @override
+  String streakUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days in a row',
+      one: 'day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakAnnounce(String name, int count) {
+    return '$name: $count days in a row';
   }
 
   @override
