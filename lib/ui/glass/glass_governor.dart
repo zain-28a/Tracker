@@ -1,19 +1,31 @@
 /// Watches how long frames take while glass is on screen and says when the
-/// device cannot keep up.
+/// device truly cannot cope.
 ///
-/// It only ever asks for a cheaper tier. A frame counts as missed when its
-/// raster time is over the display's budget: that is the thread glass costs.
-/// It trips after [windowsToTrip] windows in a row in which more than
-/// [missedShare] of the frames were missed, so a single hitch (a shader
-/// compiling, a photo decoding) changes nothing.
+/// It only ever asks for a cheaper tier, and it is slow to do so (owner
+/// decision 50). A frame counts as missed when its raster time, the thread
+/// glass costs, is really slow: over one and a half times the display's budget
+/// **and** over [slowRaster]. The display's budget alone would be too strict: a
+/// 120 Hz phone that draws glass at 60 to 90 frames a second looks fine and
+/// keeps it. The governor trips after [windowsToTrip] windows in a row in which
+/// more than [missedShare] of the frames were missed: with the defaults, 900
+/// frames after a warm-up of 240, most of them slow.
 class GlassGovernor {
   /// Creates a governor.
   GlassGovernor({
-    this.warmUpFrames = 60,
-    this.windowFrames = 120,
-    this.windowsToTrip = 2,
-    this.missedShare = 0.25,
+    this.warmUpFrames = 240,
+    this.windowFrames = 180,
+    this.windowsToTrip = 5,
+    this.missedShare = 0.5,
   });
+
+  /// No frame faster than this is ever a miss, whatever the display's rate:
+  /// it still makes 50 frames a second.
+  static const Duration slowRaster = Duration(milliseconds: 20);
+
+  /// Whether a frame that took [raster] on a display with [budget] per frame is
+  /// a miss.
+  static bool isMiss({required Duration raster, required Duration budget}) =>
+      raster > slowRaster && raster > budget * 1.5;
 
   /// Frames ignored at first and after each step, while caches fill.
   final int warmUpFrames;
@@ -40,7 +52,7 @@ class GlassGovernor {
       return false;
     }
     _frames++;
-    if (raster > budget) _missed++;
+    if (isMiss(raster: raster, budget: budget)) _missed++;
     if (_frames < windowFrames) return false;
     final bad = _missed > windowFrames * missedShare;
     _frames = 0;
