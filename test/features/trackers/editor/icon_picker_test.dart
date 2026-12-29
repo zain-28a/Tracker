@@ -1,6 +1,9 @@
 import 'package:disciline/domain/models/models.dart';
+import 'package:disciline/features/trackers/editor/identity/icon_picker/icon_browser.dart';
 import 'package:disciline/features/trackers/editor/identity/icon_picker/mark_cell.dart';
+import 'package:disciline/features/trackers/icons/icon_entry.dart';
 import 'package:disciline/features/trackers/icons/tracker_glyph.dart';
+import 'package:disciline/ui/controls/controls.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +45,46 @@ void main() {
     await editor.tap(find.bySemanticsLabel(l10n.editorIconChange));
     expect(_cell('icon-heart'), findsNothing);
     await editor.tapText(l10n.editorIconGroup('health'));
+    expect(_cell('icon-heart').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  inBothLanguages('the tapped chip stays lit, however far its group is', (tester, language) async {
+    final editor = await EditorHarness.open(tester, language: language, size: phone);
+    final l10n = editor.l10n;
+    await editor.tap(find.bySemanticsLabel(l10n.editorIconChange));
+    Finder chip(IconGroup group) => find.descendant(
+      of: find.byType(IconBrowser),
+      matching: find.widgetWithText(AppChip, l10n.editorIconGroup(group.name)),
+    );
+    // The first and the last groups, and jumps longer than the animation.
+    for (final group in <IconGroup>[
+      IconGroup.signs,
+      IconGroup.study,
+      IconGroup.vehicles,
+      IconGroup.sleep,
+    ]) {
+      await tester.ensureVisible(chip(group));
+      await tester.pump();
+      await editor.tap(chip(group));
+      expect(tester.widget<AppChip>(chip(group)).selected, isTrue, reason: group.name);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  inBothLanguages('a search starts at the top and gives the place back', (tester, language) async {
+    final editor = await EditorHarness.open(tester, language: language, size: phone);
+    final l10n = editor.l10n;
+    await editor.tap(find.bySemanticsLabel(l10n.editorIconChange));
+    ScrollPosition position() =>
+        Scrollable.of(tester.element(find.byType(MarkCell).first)).position;
+    await editor.tapText(l10n.editorIconGroup('health'));
+    final left = position().pixels;
+
+    await editor.type(l10n.editorIconSearch, language == 'ar' ? 'ماء' : 'water');
+    expect(position().pixels, 0);
+    await editor.type(l10n.editorIconSearch, '');
+    expect(position().pixels, left);
     expect(_cell('icon-heart').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
