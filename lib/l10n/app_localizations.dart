@@ -3288,7 +3288,7 @@ abstract class AppLocalizations {
   /// No description provided for @timelineBringBack.
   ///
   /// In en, this message translates to:
-  /// **'Bring back to today'**
+  /// **'Bring back'**
   String get timelineBringBack;
 
   /// No description provided for @timelinePostpone.
