@@ -46,6 +46,15 @@ class AnalyticsText {
   /// "Tue".
   String weekday(LogicalDate date) => _date('EEE', date);
 
+  /// The full name of [weekday], 1 for Monday.
+  String weekdayName(int weekday) =>
+      // The 1st of January 2024 was a Monday.
+      _date('EEEE', LogicalDate(2024, 1, weekday));
+
+  /// A whole [hour] of the day, 0 to 23.
+  String hour(int hour) =>
+      AppFormat.hourLabel(hour, use24Hour: _use24Hour, am: l10n.timeAm, pm: l10n.timePm);
+
   /// The day of the week in one letter.
   String weekdayLetter(LogicalDate date) => _date('EEEEE', date);
 

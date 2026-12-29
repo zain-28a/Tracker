@@ -1275,6 +1275,588 @@ abstract class AppLocalizations {
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
 
+  /// No description provided for @insightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond this period'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get insightsTrend;
+
+  /// No description provided for @insightsRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm'**
+  String get insightsRhythm;
+
+  /// No description provided for @insightsRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get insightsRecords;
+
+  /// No description provided for @insightsRelations.
+  ///
+  /// In en, this message translates to:
+  /// **'Relations'**
+  String get insightsRelations;
+
+  /// No description provided for @insightsRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get insightsRelation;
+
+  /// No description provided for @insightsCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get insightsCompare;
+
+  /// No description provided for @insightsCompareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Any two periods beside each other'**
+  String get insightsCompareLine;
+
+  /// No description provided for @insightsTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get insightsTasks;
+
+  /// No description provided for @insightsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a few more weeks'**
+  String get insightsLater;
+
+  /// No description provided for @insightsRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get insightsRising;
+
+  /// No description provided for @insightsFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling'**
+  String get insightsFalling;
+
+  /// No description provided for @insightsSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get insightsSteady;
+
+  /// No description provided for @insightsEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Much the same every day'**
+  String get insightsEven;
+
+  /// No description provided for @insightsHardest.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is the hardest'**
+  String insightsHardest(String day);
+
+  /// No description provided for @insightsStrongest.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is the strongest'**
+  String insightsStrongest(String day);
+
+  /// No description provided for @insightsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
+  String insightsDays(int count);
+
+  /// No description provided for @insightsShareOfDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of days'**
+  String insightsShareOfDays(String percent);
+
+  /// No description provided for @insightsLastWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The last week} other{The last {count} weeks}}'**
+  String insightsLastWeeks(int count);
+
+  /// No description provided for @insightsSlight.
+  ///
+  /// In en, this message translates to:
+  /// **'slight'**
+  String get insightsSlight;
+
+  /// No description provided for @insightsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'clear'**
+  String get insightsClear;
+
+  /// No description provided for @insightsStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'strong'**
+  String get insightsStrong;
+
+  /// No description provided for @insightsNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records appear once there is something to compare with: about a week of entries.'**
+  String get insightsNoRecords;
+
+  /// No description provided for @insightsRecordsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Of equal days, the first one holds the record. Amounts in an older unit are not counted.'**
+  String get insightsRecordsNote;
+
+  /// No description provided for @insightsBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get insightsBestDay;
+
+  /// No description provided for @insightsLowestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest day'**
+  String get insightsLowestDay;
+
+  /// No description provided for @insightsBestWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Best week'**
+  String get insightsBestWeek;
+
+  /// No description provided for @insightsLongestRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest run'**
+  String get insightsLongestRun;
+
+  /// No description provided for @insightsLongestSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest session'**
+  String get insightsLongestSession;
+
+  /// No description provided for @insightsTimesInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Once} other{{count} in a row}}'**
+  String insightsTimesInARow(int count);
+
+  /// No description provided for @insightsEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get insightsEverything;
+
+  /// No description provided for @insightsWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the week'**
+  String get insightsWeekdays;
+
+  /// No description provided for @insightsWeekdaysLater.
+  ///
+  /// In en, this message translates to:
+  /// **'After three weeks, the days of the week can be compared here.'**
+  String get insightsWeekdaysLater;
+
+  /// No description provided for @insightsNoWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'No day of the week truly stands out.'**
+  String get insightsNoWeekday;
+
+  /// No description provided for @insightsWeekdayWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} stands out as the lowest: {value}, where other days average {rest}.'**
+  String insightsWeekdayWeak(String day, String value, String rest);
+
+  /// No description provided for @insightsWeekdayStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} stands out as the highest: {value}, where other days average {rest}.'**
+  String insightsWeekdayStrong(String day, String value, String rest);
+
+  /// No description provided for @insightsHoursOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours of the day'**
+  String get insightsHoursOf;
+
+  /// No description provided for @insightsHoursLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'When you log'**
+  String get insightsHoursLogged;
+
+  /// No description provided for @insightsHoursLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten entries over a week are enough to see the hours here.'**
+  String get insightsHoursLater;
+
+  /// No description provided for @insightsNoHour.
+  ///
+  /// In en, this message translates to:
+  /// **'It is spread over the day, with no hours that stand out.'**
+  String get insightsNoHour;
+
+  /// No description provided for @insightsPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} falls in {hours}.'**
+  String insightsPeak(String percent, String hours);
+
+  /// No description provided for @insightsLoggedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is when entries were logged, which is not always when it was done.'**
+  String get insightsLoggedNote;
+
+  /// No description provided for @insightsNoRelations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Nothing certain yet. Two trackers are compared once they share {count} days, and only what is unlikely to be chance is shown.}}'**
+  String insightsNoRelations(int count);
+
+  /// No description provided for @insightsNotACause.
+  ///
+  /// In en, this message translates to:
+  /// **'Two things that move together are not proof that one causes the other. Something else may move both.'**
+  String get insightsNotACause;
+
+  /// No description provided for @insightsPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String insightsPair(String first, String second);
+
+  /// No description provided for @insightsPairNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, and {second} the day after'**
+  String insightsPairNext(String first, String second);
+
+  /// No description provided for @insightsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A {strength} link over 1 day} other{A {strength} link over {count} days}}'**
+  String insightsLink(int count, String strength);
+
+  /// No description provided for @insightsOtherDays.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other days'**
+  String get insightsOtherDays;
+
+  /// No description provided for @insightsWithMore.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with more {name}'**
+  String insightsWithMore(String name);
+
+  /// No description provided for @insightsWithDone.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with {name} done'**
+  String insightsWithDone(String name);
+
+  /// No description provided for @insightsWithLater.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with a later {name}'**
+  String insightsWithLater(String name);
+
+  /// No description provided for @insightsAfterMore.
+  ///
+  /// In en, this message translates to:
+  /// **'After days with more {name}'**
+  String insightsAfterMore(String name);
+
+  /// No description provided for @insightsAfterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'After days with {name} done'**
+  String insightsAfterDone(String name);
+
+  /// No description provided for @insightsAfterLater.
+  ///
+  /// In en, this message translates to:
+  /// **'After days with a later {name}'**
+  String insightsAfterLater(String name);
+
+  /// No description provided for @insightsDaysBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'The days behind it'**
+  String get insightsDaysBehind;
+
+  /// No description provided for @insightsRelationGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest entries no longer support this relation.'**
+  String get insightsRelationGone;
+
+  /// No description provided for @insightsRelationHow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Read from the last {count} days. Days with nothing logged at all are left out, and so is what both owe to rising or falling over the months.}}'**
+  String insightsRelationHow(int count);
+
+  /// No description provided for @insightsWeekByWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence, week by week'**
+  String get insightsWeekByWeek;
+
+  /// No description provided for @insightsTrendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{A direction is named after {count} weeks.}}'**
+  String insightsTrendLater(int count);
+
+  /// No description provided for @insightsTrendUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Rising, by about 1 point over these weeks.} other{Rising, by about {count} points over these weeks.}}'**
+  String insightsTrendUp(int count);
+
+  /// No description provided for @insightsTrendDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Falling, by about 1 point over these weeks.} other{Falling, by about {count} points over these weeks.}}'**
+  String insightsTrendDown(int count);
+
+  /// No description provided for @insightsTrendSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks go up and down, with no clear direction.'**
+  String get insightsTrendSteady;
+
+  /// No description provided for @insightsRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running now'**
+  String get insightsRunning;
+
+  /// No description provided for @insightsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {day}'**
+  String insightsSince(String day);
+
+  /// No description provided for @insightsReturning.
+  ///
+  /// In en, this message translates to:
+  /// **'Back after a miss'**
+  String get insightsReturning;
+
+  /// No description provided for @insightsReturningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'How often the goal was met again at the very next chance.'**
+  String get insightsReturningNote;
+
+  /// No description provided for @insightsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} of {whole} times at the next chance'**
+  String insightsReturned(int part, int whole);
+
+  /// No description provided for @insightsReturnDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The days you came back'**
+  String get insightsReturnDays;
+
+  /// No description provided for @insightsFirstPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'First period'**
+  String get insightsFirstPeriod;
+
+  /// No description provided for @insightsSecondPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Second period'**
+  String get insightsSecondPeriod;
+
+  /// No description provided for @insightsAnyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Any days'**
+  String get insightsAnyDays;
+
+  /// No description provided for @insightsPickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first day'**
+  String get insightsPickStart;
+
+  /// No description provided for @insightsPickEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the last day'**
+  String get insightsPickEnd;
+
+  /// No description provided for @insightsOtherLength.
+  ///
+  /// In en, this message translates to:
+  /// **'The two periods are not equally long, so compare averages rather than totals.'**
+  String get insightsOtherLength;
+
+  /// No description provided for @insightsGoalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'* The goal or its days changed between the two periods.'**
+  String get insightsGoalChanged;
+
+  /// No description provided for @insightsPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{change} point} other{{change} points}}'**
+  String insightsPoints(int count, String change);
+
+  /// No description provided for @insightsNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get insightsNoChange;
+
+  /// No description provided for @insightsGoalsMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals met'**
+  String get insightsGoalsMet;
+
+  /// No description provided for @insightsTasksOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks on their day'**
+  String get insightsTasksOnDay;
+
+  /// No description provided for @insightsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On a logged day'**
+  String get insightsPerDay;
+
+  /// No description provided for @insightsTasksApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are counted on their own and do not enter overall adherence.'**
+  String get insightsTasksApart;
+
+  /// No description provided for @insightsOnTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished on the day it was planned for'**
+  String get insightsOnTheDay;
+
+  /// No description provided for @insightsOfPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} of {whole}'**
+  String insightsOfPlanned(int part, int whole);
+
+  /// No description provided for @insightsOfCount.
+  ///
+  /// In en, this message translates to:
+  /// **'of {whole}'**
+  String insightsOfCount(int whole);
+
+  /// No description provided for @insightsNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks were planned in this period.'**
+  String get insightsNoPlan;
+
+  /// No description provided for @insightsDeadlinesKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines kept'**
+  String get insightsDeadlinesKept;
+
+  /// No description provided for @insightsDeadlinesMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines missed'**
+  String get insightsDeadlinesMissed;
+
+  /// No description provided for @insightsTimesEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual over estimate'**
+  String get insightsTimesEstimate;
+
+  /// No description provided for @insightsEstimatesFit.
+  ///
+  /// In en, this message translates to:
+  /// **'The typical task takes about as long as you expect.'**
+  String get insightsEstimatesFit;
+
+  /// No description provided for @insightsEstimatesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The typical task takes {percent}% longer than you expect.'**
+  String insightsEstimatesShort(String percent);
+
+  /// No description provided for @insightsEstimatesLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The typical task takes {percent}% less time than you expect.'**
+  String insightsEstimatesLong(String percent);
+
+  /// No description provided for @insightsEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual time and estimate'**
+  String get insightsEstimated;
+
+  /// No description provided for @insightsActualOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{actual} / {estimate}'**
+  String insightsActualOf(String actual, String estimate);
+
+  /// No description provided for @insightsSlipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished on the day'**
+  String get insightsSlipped;
+
+  /// No description provided for @insightsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'All finished tasks'**
+  String get insightsFinished;
+
+  /// No description provided for @insightsTaskDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done {day}'**
+  String insightsTaskDone(String day);
+
+  /// No description provided for @insightsTaskDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {day}'**
+  String insightsTaskDue(String day);
+
   /// Name of the tasks part of the Library.
   ///
   /// In en, this message translates to:
@@ -2396,6 +2978,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The tasks and appointments you asked to be reminded of.'**
   String get remindersChannelDescription;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get reportsWeekly;
+
+  /// No description provided for @reportsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get reportsMonthly;
+
+  /// No description provided for @reportsWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The week'**
+  String get reportsWeekTitle;
+
+  /// No description provided for @reportsMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The month'**
+  String get reportsMonthTitle;
+
+  /// No description provided for @reportsFirstComes.
+  ///
+  /// In en, this message translates to:
+  /// **'The first report is written when a week with entries has ended.'**
+  String get reportsFirstComes;
+
+  /// No description provided for @reportsNoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'A report is written for each week that has ended and has entries in it.'**
+  String get reportsNoWeeks;
+
+  /// No description provided for @reportsNoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'A report is written for each month that has ended and has entries in it.'**
+  String get reportsNoMonths;
+
+  /// No description provided for @reportsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to report for these days.'**
+  String get reportsNothing;
+
+  /// No description provided for @reportsNoneFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No report for {dates}.'**
+  String reportsNoneFor(String dates);
+
+  /// No description provided for @reportsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a date'**
+  String get reportsFind;
+
+  /// No description provided for @reportsFindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the report of a day'**
+  String get reportsFindTitle;
+
+  /// No description provided for @reportsHasReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'with your reflection'**
+  String get reportsHasReflection;
+
+  /// No description provided for @reportsTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sentence to see the records behind it.'**
+  String get reportsTapHint;
+
+  /// No description provided for @reportsBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind this sentence'**
+  String get reportsBehind;
+
+  /// No description provided for @reportsActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with entries'**
+  String get reportsActiveDays;
+
+  /// No description provided for @reportsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get reportsCopy;
+
+  /// No description provided for @reportsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get reportsCopied;
+
+  /// No description provided for @reportsSaveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save image'**
+  String get reportsSaveImage;
+
+  /// No description provided for @reportsImageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get reportsImageSaved;
+
+  /// No description provided for @reportsReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reflection'**
+  String get reportsReflection;
+
+  /// No description provided for @reportsNoReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing written about this week yet.'**
+  String get reportsNoReflection;
+
+  /// No description provided for @reportsWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get reportsWrite;
+
+  /// No description provided for @reportsReflectionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection deleted'**
+  String get reportsReflectionDeleted;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {part} of {whole}'**
+  String reviewStepOf(int part, int whole);
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get reviewNext;
+
+  /// No description provided for @reviewFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get reviewFinish;
+
+  /// No description provided for @reviewReport.
+  ///
+  /// In en, this message translates to:
+  /// **'How it went'**
+  String get reviewReport;
+
+  /// No description provided for @reviewWins.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well'**
+  String get reviewWins;
+
+  /// No description provided for @reviewWinsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your records of the week.'**
+  String get reviewWinsNote;
+
+  /// No description provided for @reviewNoWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing stands out in the records this time. What went well outside them can go into your reflection.'**
+  String get reviewNoWins;
+
+  /// No description provided for @reviewTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left over'**
+  String get reviewTasks;
+
+  /// No description provided for @reviewTasksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned tasks whose day has passed. Each one needs a decision.'**
+  String get reviewTasksNote;
+
+  /// No description provided for @reviewNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No task is waiting for a decision.'**
+  String get reviewNoTasks;
+
+  /// No description provided for @reviewDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Decide on this task} other{Decide on these {count} tasks}}'**
+  String reviewDecide(int count);
+
+  /// No description provided for @reviewGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get reviewGoals;
+
+  /// No description provided for @reviewGoalsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A change applies from tomorrow. Past days keep the goal they had.'**
+  String get reviewGoalsNote;
+
+  /// No description provided for @reviewNoGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracker has a goal that can be adjusted here.'**
+  String get reviewNoGoals;
+
+  /// No description provided for @reviewFromTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}, from tomorrow'**
+  String reviewFromTomorrow(String goal);
+
+  /// No description provided for @reviewGoalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal for {name}, from tomorrow'**
+  String reviewGoalChanged(String name);
+
+  /// No description provided for @reviewFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: from'**
+  String reviewFrom(String name);
+
+  /// No description provided for @reviewTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: to'**
+  String reviewTo(String name);
+
+  /// No description provided for @reviewReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words'**
+  String get reviewReflection;
+
+  /// No description provided for @reviewReflectionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept with the report of this week.'**
+  String get reviewReflectionNote;
+
+  /// No description provided for @reviewReflectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write as much or as little as you like'**
+  String get reviewReflectionHint;
+
+  /// No description provided for @reviewPromptA.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to remember from this week?'**
+  String get reviewPromptA;
+
+  /// No description provided for @reviewPromptB.
+  ///
+  /// In en, this message translates to:
+  /// **'What got in the way, and what helped?'**
+  String get reviewPromptB;
+
+  /// No description provided for @reviewPromptC.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you do differently if the week started again?'**
+  String get reviewPromptC;
+
+  /// No description provided for @reviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as you write.'**
+  String get reviewSaved;
+
+  /// No description provided for @reviewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'The week ahead'**
+  String get reviewPlan;
+
+  /// No description provided for @reviewPlanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task to a day, or leave the days as they are.'**
+  String get reviewPlanNote;
+
+  /// No description provided for @reviewNoDayYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a day yet'**
+  String get reviewNoDayYet;
+
+  /// No description provided for @reviewPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get reviewPickDay;
+
+  /// No description provided for @reviewAddTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task on {day}'**
+  String reviewAddTask(String day);
+
+  /// No description provided for @reviewOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review, {dates}'**
+  String reviewOffer(String dates);
+
+  /// No description provided for @reviewStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get reviewStart;
+
+  /// No description provided for @reviewDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss the review'**
+  String get reviewDismiss;
+
+  /// No description provided for @reviewDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review dismissed'**
+  String get reviewDismissed;
 
   /// A kind of record in the import summary.
   ///
