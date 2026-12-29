@@ -48,22 +48,27 @@ class _StartDayWheelState extends State<_StartDayWheel> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = EditorText.of(context);
-    return Well(
-      child: WheelPicker(
-        itemCount: _count,
-        index: _index,
-        semanticLabel: l10n.editorScheduleStart,
-        labelOf: (i) {
-          final day = _first.addDays(i);
-          return day == widget.today
-              ? l10n.editorScheduleToday(text.date(day))
-              : text.dayAndDate(day);
-        },
-        onChanged: (i) {
-          setState(() => _index = i);
-          widget.onChanged(_first.addDays(i));
-        },
-      ),
+    return WheelGroup(
+      direction: Directionality.of(context),
+      slots: <WheelSlot>[
+        WheelSlot(
+          wheel: WheelPicker(
+            itemCount: _count,
+            index: _index,
+            semanticLabel: l10n.editorScheduleStart,
+            labelOf: (i) {
+              final day = _first.addDays(i);
+              return day == widget.today
+                  ? l10n.editorScheduleToday(text.date(day))
+                  : text.dayAndDate(day);
+            },
+            onChanged: (i) {
+              setState(() => _index = i);
+              widget.onChanged(_first.addDays(i));
+            },
+          ),
+        ),
+      ],
     );
   }
 }

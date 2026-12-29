@@ -21,4 +21,5 @@ export 'text_field_well.dart';
 export 'time_inputs.dart';
 export 'undo_toast.dart';
 export 'value_stepper.dart';
+export 'wheel_group.dart' show WheelGroup, WheelSlot;
 export 'wheel_picker.dart';
