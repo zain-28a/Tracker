@@ -6,24 +6,10 @@ never inside `build`. No strings here are meant for the user; issues are enums t
 
 ## Wiring
 
-Nothing is wired yet. In `bootstrap()`, with `repositories` a `SembastRepositories`:
-
-```dart
-final appointments = AppointmentService(
-  repository: SembastAgendaRepository(repositories.database),
-  clock: clock, ids: ids, currentLogicalDay: () => settings.value.logicalDay);
-final notes = NoteService(
-  repository: SembastNoteRepository(repositories.database), clock: clock, ids: ids);
-final noteFolders = NoteFolderService(
-  repository: SembastNoteFolderRepository(repositories.database), clock: clock, ids: ids);
-```
-
-- Carry the three services in `AppServices`.
-- Add their `purgeDeletedBefore(cutoff)` to the 30-day purge at start.
-- Export and import: every record has `toJson` and `fromJson(value, path)`, and every repository
-  offers `all(includeDeleted: true)` and `saveAll`. The records are `AppointmentSeries`,
-  `AppointmentException`, `Note` and `NoteFolder`.
-- Stores used: `appointments`, `appointmentExceptions`, `notes`, `noteFolders`.
+`AppServices` carries `appointments`, `notes` and `noteFolders`; their storage is at
+`repositories.agenda`, `.notes` and `.noteFolders` (stores `appointments`, `appointmentExceptions`,
+`notes`, `noteFolders`). The 30-day purge, the export and import and "recently deleted" include them.
+Pictures of notes are not part of the export yet: nothing stores them.
 
 ## Appointments
 

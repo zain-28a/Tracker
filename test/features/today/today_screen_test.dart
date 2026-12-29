@@ -195,11 +195,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel(l10n.todayStartTimer('Run')));
     await settle(tester);
     expect(find.text(l10n.entryTimerBusyTitle), findsOneWidget);
-    expect(tester.widget<TimerTile>(find.byType(TimerTile)).tracker.name, 'Study');
+    expect(tester.widget<TimerTile>(find.byType(TimerTile)).timer.name, 'Study');
 
     await tester.tap(find.text(l10n.entryTimerFinishAndStart));
     await settle(tester);
-    expect(tester.widget<TimerTile>(find.byType(TimerTile)).tracker.name, 'Run');
+    expect(tester.widget<TimerTile>(find.byType(TimerTile)).timer.name, 'Run');
     expect(_figure('0:15 / 1:00'), findsOneWidget);
   });
 

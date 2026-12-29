@@ -6,7 +6,9 @@
   adherence, the bars of the day strip, and the quick action of each row. No widgets.
 - `today_actions.dart`: `TodayActions`, the one-tap entries, in order and each with its undo. The timer goes
   through `features/entry/timer/`.
+- `today_planning.dart`: `TodayPlanning`, the plan, the appointments, the tasks left over and the live
+  task timer.
 - `today_format.dart`: `TodayFormat`, values as localised text.
-- `widgets/`: `TodayHero`, `TimerTile`, `TodayRow`, `SpringReveal` (a tile that comes and goes) and
+- `widgets/`: `PlanSection`, `AppointmentsSection`, `TodayHero`, `TimerTile`, `TodayRow`, `SpringReveal` (a tile that comes and goes) and
   `BoardEntrance` (the first appearance).
-- `l10n/`: strings, prefix `today`.
+- `l10n/`: strings, prefixes `today` and `plan`.
