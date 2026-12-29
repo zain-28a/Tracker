@@ -78,19 +78,42 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the time stops while the mouse is over it', (tester) async {
+  testWidgets('a mouse left lying on it does not keep it', (tester) async {
     final (_, log) = await show(tester);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(find.text('Deleted')));
-    await tester.pump(const Duration(seconds: 20));
-    expect(log.expired, 0);
-    await mouse.moveTo(Offset.zero);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(milliseconds: 6100));
     expect(log.expired, 1);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('a message without an undo stays four seconds', (tester) async {
+    final (host, _) = await show(tester);
+    host.show(UndoToastData.notice(message: 'Failed', closeLabel: 'Close'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3900));
+    expect(host.current?.message, 'Failed');
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(host.current, isNull);
+    await tester.pumpAndSettle();
+    expect(find.text('Failed'), findsNothing);
+  });
+
+  for (final way in <double>[-1, 1]) {
+    testWidgets('a swipe to the ${way < 0 ? 'left' : 'right'} dismisses it', (tester) async {
+      final (_, log) = await show(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.drag(find.text('Deleted'), Offset(40 * way, 0));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(log.expired, 0, reason: 'a short pull lets go');
+      await tester.fling(find.text('Deleted'), Offset(120 * way, 0), 900);
+      await tester.pumpAndSettle();
+      expect(log.expired, 1);
+      expect(log.undone, 0);
+      expect(find.text('Deleted'), findsNothing);
+    });
+  }
 
   testWidgets('a second toast replaces the first, which expires', (tester) async {
     final (host, log) = await show(tester);
@@ -132,17 +155,18 @@ void main() {
     expect(find.text('Deleted'), findsNothing, reason: 'it leaves at once');
   });
 
-  testWidgets('waits for a screen reader', (tester) async {
+  testWidgets('with an accessibility service it stays longer, and still leaves', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
       accessibleNavigation: true,
     );
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    final (host, log) = await show(tester);
-    await tester.pump(const Duration(seconds: 60));
+    final (_, log) = await show(tester);
+    await tester.pump(const Duration(milliseconds: 9900));
     expect(log.expired, 0);
-    host.dismiss();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
     expect(log.expired, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Deleted'), findsNothing);
   });
 
   testWidgets('a screen reader can dismiss it', (tester) async {
