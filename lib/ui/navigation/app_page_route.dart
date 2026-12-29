@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../core/motion/app_springs.dart';
 import '../../core/motion/motion_policy.dart';
+import '../../core/motion/settling_spring.dart';
 import 'app_page_transition.dart';
 import 'back_gesture.dart';
 
@@ -39,7 +39,7 @@ class AppPageRoute<T> extends MaterialPageRoute<T> {
 
   @override
   Duration get transitionDuration =>
-      _policy.duration(AppDurations.page, reduced: AppDurations.reducedFade);
+      _policy.duration(AppDurations.travel, reduced: AppDurations.reducedFade);
 
   @override
   Duration get reverseTransitionDuration => transitionDuration;
@@ -52,13 +52,13 @@ class AppPageRoute<T> extends MaterialPageRoute<T> {
     final velocity = _velocity;
     _velocity = 0;
     if (from == null || !_policy.allowsSpatial) return null;
-    return SpringSimulation(
-      AppSprings.smooth,
+    final width = MediaQuery.maybeSizeOf(navigator!.context)?.width ?? 400;
+    return SettlingSpring(
+      AppSprings.travel,
       from,
       forward ? 1 : 0,
       velocity,
-      tolerance: const Tolerance(distance: 0.001, velocity: 0.01),
-      snapToEnd: true,
+      restWithin: 0.5 / width,
     );
   }
 
