@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart'
-    show AdaptiveTextSelectionToolbar, materialTextSelectionHandleControls;
+import 'package:flutter/material.dart' show materialTextSelectionHandleControls;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +14,7 @@ import '../../../domain/notes/note_lines.dart';
 import '../logic/line_controller.dart';
 import '../logic/note_editor_controller.dart';
 import '../paper/paper_look.dart';
+import 'text_bar.dart';
 
 /// Lets a selection reach over the lines of a note, each of which is a field of
 /// its own.
@@ -327,12 +327,12 @@ class _SpanLayerState extends State<SpanLayer> {
 
     return TextFieldTapRegion(
       child: ReadingDirection(
-        child: AdaptiveTextSelectionToolbar.buttonItems(
+        child: NoteTextBar(
           anchors: TextSelectionToolbarAnchors(
             primaryAnchor: Offset(middle, above?.dy ?? view.height / 2),
             secondaryAnchor: Offset(middle, (below?.dy ?? view.height / 2) + 24),
           ),
-          buttonItems: <ContextMenuButtonItem>[
+          items: <ContextMenuButtonItem>[
             ContextMenuButtonItem(
               type: ContextMenuButtonType.cut,
               label: l10n.notesCut,
@@ -480,7 +480,14 @@ class _SpanPainter extends CustomPainter {
     }
     for (final id in note.blocksInSpan) {
       final area = note.lines.boxOf(id);
-      if (area != null) canvas.drawRect(toCanvas(area, Offset.zero & area.size), paint);
+      if (area == null) continue;
+      canvas.drawRect(
+        toCanvas(
+          area,
+          const EdgeInsets.symmetric(horizontal: 14).deflateRect(Offset.zero & area.size),
+        ),
+        paint,
+      );
     }
   }
 
