@@ -209,8 +209,7 @@ class DeletedItemsController extends ChangeNotifier {
               : services.entryService.restore(displaced),
         );
       case DeletedTask():
-        await services.tasks.tasks.restore(<String>[id]);
-        return UndoToken(() => services.tasks.tasks.delete(<String>[id]));
+        return services.tasks.tasks.restore(<String>[id]);
       case DeletedTaskList():
         await services.tasks.lists.restore(id);
         return UndoToken(() => services.tasks.lists.delete(id));

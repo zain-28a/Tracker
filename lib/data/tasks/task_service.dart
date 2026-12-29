@@ -216,20 +216,33 @@ class TaskService {
 
   /// Restores deleted tasks from the "recently deleted" list. When an
   /// unfinished occurrence of a repeating task returns, the one that took its
-  /// place is taken away as [reopen] does.
-  Future<void> restore(Iterable<String> ids) {
+  /// place is taken away as [reopen] does. The token puts both back as they
+  /// were, so that a series neither ends nor comes back to life by it.
+  Future<UndoToken> restore(Iterable<String> ids) {
     final wanted = ids.toSet();
     return runInTaskLane(_tasks, () async {
+      final before = <Task>[];
       final restored = <Task>[];
-      final replaced = <String>{};
+      final replaced = <String, Task>{};
       for (final id in wanted) {
         final task = await _tasks.tasks.get(id);
         if (task == null || !task.isDeleted) continue;
+        before.add(task);
         restored.add(task.copyWith(deletedAt: null, updatedAt: _context.now()));
         if (task.isDone) continue;
-        replaced.addAll((await _series.unusedNext(task)).map((next) => next.id));
+        for (final next in await _series.unusedNext(task)) {
+          replaced[next.id] = next;
+        }
       }
-      await _tasks.tasks.write(save: restored, remove: replaced);
+      await _tasks.tasks.write(save: restored, remove: replaced.keys);
+      return UndoToken(
+        () => _undo(
+          before,
+          const <Task>[],
+          replaced.values.toList(),
+          (now, before) => now.copyWith(deletedAt: before.deletedAt),
+        ),
+      );
     });
   }
 

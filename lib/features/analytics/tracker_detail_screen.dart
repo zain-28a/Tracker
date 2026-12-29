@@ -9,9 +9,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/models/models.dart';
+import '../../domain/notes/note.dart' show NoteLink;
 import '../../ui/controls/controls.dart';
 import '../../ui/glass/glass.dart';
 import '../shell/shell_metrics.dart';
+import '../slots/notes_slot.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'logic/analytics_period.dart';
 import 'logic/analytics_text.dart';
@@ -177,7 +179,7 @@ class _TrackerDetailScreenState extends State<TrackerDetailScreen> {
         ],
       ],
       side: <Widget>[
-        if (report != null)
+        if (report != null) ...<Widget>[
           EntryList(
             tracker: report.tracker,
             entries: _entries(report, picked),
@@ -185,6 +187,8 @@ class _TrackerDetailScreenState extends State<TrackerDetailScreen> {
             picked: picked == null ? null : text.span(picked.$1, picked.$2, report.today),
             onShowAll: () => _pick(null),
           ),
+          ?notesSlot.linked?.call(context, NoteLink.tracker(widget.trackerId)),
+        ],
       ],
     );
   }

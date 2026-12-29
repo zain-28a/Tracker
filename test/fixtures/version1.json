@@ -1,0 +1,682 @@
+{
+  "app": "disciline",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-09T12:00:00.000Z",
+  "categories": [
+    {
+      "id": "id-1",
+      "name": "دراسة",
+      "sortOrder": 0,
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "deletedAt": null
+    }
+  ],
+  "trackers": [
+    {
+      "id": "id-2",
+      "name": "Study",
+      "icon": "book",
+      "color": 4286357247,
+      "categoryId": "id-1",
+      "fields": [
+        {
+          "id": "id-2-f",
+          "name": "Study",
+          "type": "timeRange"
+        }
+      ],
+      "primaryFieldId": "id-2-f",
+      "entryMode": "many",
+      "goal": {
+        "type": "atLeast",
+        "lower": 10800.0
+      },
+      "showOnTimeline": true,
+      "archivedAt": null,
+      "sortOrder": 0,
+      "history": [
+        {
+          "effectiveFrom": "2026-12-01",
+          "config": {
+            "primaryFieldId": "id-2-f",
+            "primaryFieldType": "timeRange",
+            "goal": {
+              "type": "atLeast",
+              "lower": 7200.0
+            },
+            "dayStartHour": 4
+          }
+        },
+        {
+          "effectiveFrom": "2026-12-09",
+          "config": {
+            "primaryFieldId": "id-2-f",
+            "primaryFieldType": "timeRange",
+            "goal": {
+              "type": "atLeast",
+              "lower": 10800.0
+            },
+            "dayStartHour": 4
+          }
+        }
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-3",
+      "name": "نوم",
+      "icon": "book",
+      "color": 4286357247,
+      "categoryId": "id-1",
+      "fields": [
+        {
+          "id": "id-3-f",
+          "name": "نوم",
+          "type": "duration"
+        }
+      ],
+      "primaryFieldId": "id-3-f",
+      "entryMode": "once",
+      "goal": {
+        "type": "atLeast",
+        "lower": 28800.0
+      },
+      "showOnTimeline": true,
+      "archivedAt": null,
+      "sortOrder": 1,
+      "history": [
+        {
+          "effectiveFrom": "2026-12-01",
+          "config": {
+            "primaryFieldId": "id-3-f",
+            "primaryFieldType": "duration",
+            "goal": {
+              "type": "atLeast",
+              "lower": 28800.0
+            },
+            "dayStartHour": 4
+          }
+        }
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-01T09:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-4",
+      "name": "Old",
+      "icon": "book",
+      "color": 4286357247,
+      "categoryId": "id-1",
+      "fields": [
+        {
+          "id": "id-4-f",
+          "name": "Old",
+          "type": "duration"
+        }
+      ],
+      "primaryFieldId": "id-4-f",
+      "entryMode": "many",
+      "goal": {
+        "type": "none"
+      },
+      "showOnTimeline": true,
+      "archivedAt": "2026-12-09T12:00:00.000Z",
+      "sortOrder": 2,
+      "history": [
+        {
+          "effectiveFrom": "2026-12-01",
+          "config": {
+            "primaryFieldId": "id-4-f",
+            "primaryFieldType": "duration",
+            "goal": {
+              "type": "none"
+            },
+            "dayStartHour": 4
+          }
+        },
+        {
+          "effectiveFrom": "2026-12-09",
+          "config": null
+        }
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-5",
+      "name": "Gone",
+      "icon": "book",
+      "color": 4286357247,
+      "categoryId": "id-1",
+      "fields": [
+        {
+          "id": "id-5-f",
+          "name": "Gone",
+          "type": "duration"
+        }
+      ],
+      "primaryFieldId": "id-5-f",
+      "entryMode": "many",
+      "goal": {
+        "type": "none"
+      },
+      "showOnTimeline": true,
+      "archivedAt": null,
+      "sortOrder": 3,
+      "history": [
+        {
+          "effectiveFrom": "2026-12-01",
+          "config": {
+            "primaryFieldId": "id-5-f",
+            "primaryFieldType": "duration",
+            "goal": {
+              "type": "none"
+            },
+            "dayStartHour": 4
+          }
+        }
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": "2026-12-09T12:00:00.000Z"
+    }
+  ],
+  "entries": [
+    {
+      "id": "id-10",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-03",
+      "loggedAt": "2026-12-03T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-03T09:00:00.000Z",
+          "end": "2026-12-03T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-03T12:00:00.000Z",
+      "updatedAt": "2026-12-03T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-11",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-03",
+      "loggedAt": "2026-12-03T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 23400
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-03T12:00:00.000Z",
+      "updatedAt": "2026-12-03T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-12",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-04",
+      "loggedAt": "2026-12-04T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-04T09:00:00.000Z",
+          "end": "2026-12-04T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-04T12:00:00.000Z",
+      "updatedAt": "2026-12-04T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-13",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-04",
+      "loggedAt": "2026-12-04T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 24000
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-04T12:00:00.000Z",
+      "updatedAt": "2026-12-04T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-14",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-05",
+      "loggedAt": "2026-12-05T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-05T09:00:00.000Z",
+          "end": "2026-12-05T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-05T12:00:00.000Z",
+      "updatedAt": "2026-12-05T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-15",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-05",
+      "loggedAt": "2026-12-05T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 24600
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-05T12:00:00.000Z",
+      "updatedAt": "2026-12-05T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-16",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-06",
+      "loggedAt": "2026-12-06T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-06T09:00:00.000Z",
+          "end": "2026-12-06T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-17",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-06",
+      "loggedAt": "2026-12-06T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 25200
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-18",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-07",
+      "loggedAt": "2026-12-07T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-07T09:00:00.000Z",
+          "end": "2026-12-07T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "updatedAt": "2026-12-07T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-19",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-07",
+      "loggedAt": "2026-12-07T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 25800
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "updatedAt": "2026-12-07T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-20",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-08",
+      "loggedAt": "2026-12-08T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-08T09:00:00.000Z",
+          "end": "2026-12-08T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-08T12:00:00.000Z",
+      "updatedAt": "2026-12-08T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-21",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-08",
+      "loggedAt": "2026-12-08T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 26400
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-08T12:00:00.000Z",
+      "updatedAt": "2026-12-08T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-22",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-09",
+      "loggedAt": "2026-12-09T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-09T09:00:00.000Z",
+          "end": "2026-12-09T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 10800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-23",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-09",
+      "loggedAt": "2026-12-09T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 27000
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-24",
+      "trackerId": "id-3",
+      "kind": "skip",
+      "day": "2026-12-10",
+      "loggedAt": "2026-12-09T12:00:00.000Z",
+      "values": {},
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-6",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-01",
+      "loggedAt": "2026-12-01T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-01T09:00:00.000Z",
+          "end": "2026-12-01T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-01T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-7",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-01",
+      "loggedAt": "2026-12-01T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 22200
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-01T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-8",
+      "trackerId": "id-2",
+      "kind": "log",
+      "day": "2026-12-02",
+      "loggedAt": "2026-12-02T12:00:00.000Z",
+      "values": {
+        "id-2-f": {
+          "type": "timeRange",
+          "start": "2026-12-02T09:00:00.000Z",
+          "end": "2026-12-02T11:00:00.000Z"
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-2-f",
+        "primaryFieldType": "timeRange",
+        "goal": {
+          "type": "atLeast",
+          "lower": 7200.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-02T12:00:00.000Z",
+      "updatedAt": "2026-12-02T12:00:00.000Z",
+      "deletedAt": null
+    },
+    {
+      "id": "id-9",
+      "trackerId": "id-3",
+      "kind": "log",
+      "day": "2026-12-02",
+      "loggedAt": "2026-12-02T12:00:00.000Z",
+      "values": {
+        "id-3-f": {
+          "type": "duration",
+          "seconds": 22800
+        }
+      },
+      "snapshot": {
+        "primaryFieldId": "id-3-f",
+        "primaryFieldType": "duration",
+        "goal": {
+          "type": "atLeast",
+          "lower": 28800.0
+        },
+        "dayStartHour": 4
+      },
+      "createdAt": "2026-12-02T12:00:00.000Z",
+      "updatedAt": "2026-12-02T12:00:00.000Z",
+      "deletedAt": null
+    }
+  ],
+  "timer": {
+    "id": "id-25",
+    "trackerId": "id-2",
+    "fieldId": "id-2-f",
+    "day": "2026-12-09",
+    "startedAt": "2026-12-09T12:00:00.000Z",
+    "accumulatedMs": 0,
+    "runningSince": "2026-12-09T12:00:00.000Z",
+    "pausedAt": null,
+    "createdAt": "2026-12-09T12:00:00.000Z",
+    "updatedAt": "2026-12-09T12:00:00.000Z",
+    "deletedAt": null
+  },
+  "settings": {
+    "languageCode": "ar",
+    "dayStartHour": 4,
+    "haptics": "full",
+    "soundsEnabled": false,
+    "glassQuality": "automatic",
+    "motion": "system"
+  }
+}

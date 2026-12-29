@@ -18,7 +18,7 @@ import 'package:disciline/ui/glass/glass.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../today/today_harness.dart';
+import '../tasks/support.dart';
 import 'shell_harness.dart';
 
 void main() {
@@ -96,6 +96,34 @@ void main() {
     expect(await tester.binding.handlePopRoute(), isTrue);
     await settle(tester);
     expect(find.byType(TodayScreen), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isFalse);
+  });
+
+  testWidgets('back ends a selection and stays; one out of sight does not hold it', (tester) async {
+    final l10n = stringsOf('en');
+    final harness = await openHarness(tester, 'en');
+    await addTask(tester, harness, 'One', day: 10);
+    await pumpScreen(tester, harness, shell);
+    await tester.tap(tabNamed(l10n.shellTabLibrary));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel(l10n.libraryTasks).first);
+    await settle(tester);
+    Finder inTasks(String text) =>
+        find.descendant(of: find.byType(TasksScreen), matching: find.text(text));
+    await tester.longPress(inTasks('One'));
+    await settle(tester);
+    expect(inTasks(l10n.tasksSelected(1)), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await settle(tester);
+    expect(inTasks(l10n.tasksSelected(1)), findsNothing);
+    expect(inTasks('One').hitTestable(), findsOneWidget, reason: 'still in the Library');
+
+    // A selection left behind in another tab does not keep the app open.
+    await tester.longPress(inTasks('One'));
+    await settle(tester);
+    await tester.tap(tabNamed(l10n.tabToday));
+    await settle(tester);
     expect(await tester.binding.handlePopRoute(), isFalse);
   });
 

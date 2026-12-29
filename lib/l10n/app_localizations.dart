@@ -1464,7 +1464,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesInkColor.
   ///
   /// In en, this message translates to:
-  /// **'Colour {number}'**
+  /// **'Color {number}'**
   String notesInkColor(String number);
 
   /// No description provided for @notesEraseParts.
@@ -1800,13 +1800,13 @@ abstract class AppLocalizations {
   /// No description provided for @notesColor.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
+  /// **'Color'**
   String get notesColor;
 
   /// No description provided for @notesColorNone.
   ///
   /// In en, this message translates to:
-  /// **'No colour'**
+  /// **'No color'**
   String get notesColorNone;
 
   /// No description provided for @notesTags.
@@ -1820,6 +1820,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as a picture'**
   String get notesSavePicture;
+
+  /// No description provided for @notesLinkedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked notes'**
+  String get notesLinkedHere;
 
   /// No description provided for @notesLink.
   ///
@@ -1890,7 +1896,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesColoredToast.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Colour changed: {title}} other{Colour of {count} notes changed}}'**
+  /// **'{count, plural, =1{Color changed: {title}} other{Color of {count} notes changed}}'**
   String notesColoredToast(int count, String title);
 
   /// No description provided for @notesTaggedToast.
@@ -2058,7 +2064,7 @@ abstract class AppLocalizations {
   /// No description provided for @planningTimes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{rule}, once} other{{rule}, {count} times}}'**
+  /// **'{count, plural, =1{{rule}, only once} other{{rule}, {count} times in all}}'**
   String planningTimes(int count, String rule);
 
   /// No description provided for @planningRepeat.
@@ -3722,6 +3728,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added: {title}'**
   String tasksAddedToast(String title);
+
+  /// The day the task is planned for, as inside a sentence: today, tomorrow, Sunday, Monday 28 December.
+  ///
+  /// In en, this message translates to:
+  /// **'Added for {day}: {title}'**
+  String tasksAddedOnToast(String day, String title);
 
   /// No description provided for @tasksSavedToast.
   ///

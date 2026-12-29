@@ -168,4 +168,31 @@ void main() {
     final (first, last) = TimelineModel.windowFor(dec(1), dec(31));
     expect((first, last), (LogicalDate(2026, 1, 1), LogicalDate(2027, 12, 31)));
   });
+
+  test('time on a task that was logged as an amount shows once', () {
+    final session = TaskSession(
+      id: 's',
+      taskId: 'a',
+      day: dec(10),
+      startedAt: DateTime(2026, 12, 10, 8),
+      endedAt: DateTime(2026, 12, 10, 9),
+      elapsed: const Duration(hours: 1),
+      entryId: 's',
+      createdAt: created,
+      updatedAt: created,
+    );
+    final logged = entry('s', const DurationValue(Duration(hours: 1)));
+    final both = model(
+      trackers: [trackerWith()],
+      entries: [logged],
+      sessions: [session],
+      tasks: [task('a')],
+    );
+    expect(both.data.spans.single.id, 'session:s');
+    expect(both.data.points, isEmpty);
+    // Without its task only the entry is left to tell of it.
+    final alone = model(trackers: [trackerWith()], entries: [logged], sessions: [session]);
+    expect(alone.data.spans, isEmpty);
+    expect(alone.data.points.single.id, 'entry:s');
+  });
 }
