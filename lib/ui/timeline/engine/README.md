@@ -11,7 +11,7 @@ The maths of the timeline. No widgets, no canvas.
 - `cluster_tree.dart`: `ClusterTree`. Groups are decided once, in time; a zoom only chooses how
   deep to look, so nothing can flicker.
 - `branch_lanes.dart`: `assignBranchLanes`, lanes above the thread and folding when they run out.
-- `flag_rows.dart`: `FlagRows`, rows under the thread, no pole through any text.
+- `pendant_rows.dart`: `PendantRows`, rows under the thread, no stem through any text.
 - `label_field.dart`: `LabelField`, the obstacle map that keeps labels clear of lines.
 - `geometry.dart`: `Box`, `CurveSegment`, `BranchCurve`.
 - `activity_histogram.dart`: `ActivityHistogram`, logged time per day and week.

@@ -14,6 +14,7 @@ class TimelineSpan {
     required this.color,
     required this.start,
     this.end,
+    this.bounds,
   });
 
   /// Identifies the span in callbacks. Unique across spans and points.
@@ -31,6 +32,10 @@ class TimelineSpan {
   /// When it ended, or null while it is still running.
   final DateTime? end;
 
+  /// How early and how late it may be moved and stretched by hand, or null
+  /// when it stays as it was logged.
+  final (DateTime, DateTime)? bounds;
+
   @override
   bool operator ==(Object other) =>
       other is TimelineSpan &&
@@ -38,10 +43,11 @@ class TimelineSpan {
       other.title == title &&
       other.color == color &&
       other.start == start &&
-      other.end == end;
+      other.end == end &&
+      other.bounds == bounds;
 
   @override
-  int get hashCode => Object.hash(id, title, color, start, end);
+  int get hashCode => Object.hash(id, title, color, start, end, bounds);
 }
 
 /// What a [TimelinePoint] stands for.
@@ -51,11 +57,17 @@ enum TimelinePointKind {
 
   /// Something that happens at a set time. It never branches.
   appointment,
+
+  /// A deadline that stands on its own: its task has no work date.
+  deadline,
+
+  /// Something logged that took no time: a glass of water, a weight.
+  log,
 }
 
-/// A task or an appointment on the timeline.
+/// A task, an appointment or another single moment on the timeline.
 ///
-/// It knows nothing of the task and agenda models: the screen that shows the
+/// It knows nothing of the app's models: the screen that shows the
 /// timeline maps its records to points.
 @immutable
 class TimelinePoint {
@@ -114,6 +126,12 @@ class TimelinePoint {
 
   /// Whether this is a completed task.
   bool get isDone => completedAt != null;
+
+  /// Whether it can be moved along the thread by hand.
+  bool get isMovable => (isTask && !isDone) || kind == TimelinePointKind.appointment;
+
+  /// Whether its ends can be dragged.
+  bool get isResizable => isMovable && end != null && !allDay;
 
   @override
   bool operator ==(Object other) =>

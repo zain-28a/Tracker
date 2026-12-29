@@ -4,7 +4,7 @@ import 'dart:math' as math;
 ///
 /// Top to bottom: the axis heading, the axis labels, a caption row that is
 /// always free of lines, the lanes of the branches, the thread, the captions
-/// of logged ranges, and the rows of flags. Above the thread is what slipped,
+/// of logged ranges, and the rows of pendants. Above the thread is what slipped,
 /// on it what happened, below it what is planned.
 class TimelineMetrics {
   /// Lays out a view of [width] x [height]. [insetTop] and [insetBottom] are
@@ -32,11 +32,13 @@ class TimelineMetrics {
         ? minSpacing
         : (laneRoom / (maxLanes - 1)).clamp(minSpacing, 50 * textScale);
 
-    final flagTop = threadY + _barReach + 24 * textScale;
+    final pendantTop = threadY + _barReach + 24 * textScale;
     final minRow = 42 * textScale;
-    final rowRoom = math.max(0.0, bottom - flagTop);
-    final flagRows = (rowRoom / minRow).floor().clamp(0, 6);
-    final rowHeight = flagRows == 0 ? minRow : (rowRoom / flagRows).clamp(minRow, 54 * textScale);
+    final rowRoom = math.max(0.0, bottom - pendantTop);
+    final pendantRows = (rowRoom / minRow).floor().clamp(0, 6);
+    final rowHeight = pendantRows == 0
+        ? minRow
+        : (rowRoom / pendantRows).clamp(minRow, 54 * textScale);
 
     return TimelineMetrics._(
       width: width,
@@ -48,8 +50,8 @@ class TimelineMetrics {
       threadY: threadY,
       maxLanes: maxLanes,
       laneSpacing: laneSpacing.toDouble(),
-      flagTop: flagTop,
-      flagRows: flagRows,
+      pendantTop: pendantTop,
+      pendantRows: pendantRows,
       rowHeight: rowHeight.toDouble(),
       bottom: bottom,
     );
@@ -65,8 +67,8 @@ class TimelineMetrics {
     required this.threadY,
     required this.maxLanes,
     required this.laneSpacing,
-    required this.flagTop,
-    required this.flagRows,
+    required this.pendantTop,
+    required this.pendantRows,
     required this.rowHeight,
     required this.bottom,
   });
@@ -98,13 +100,13 @@ class TimelineMetrics {
   /// The distance between two lanes.
   final double laneSpacing;
 
-  /// The top of the first row of flags.
-  final double flagTop;
+  /// The top of the first row of pendants.
+  final double pendantTop;
 
-  /// How many rows of flags there are.
-  final int flagRows;
+  /// How many rows of pendants there are.
+  final int pendantRows;
 
-  /// The height of a row of flags.
+  /// The height of a row of pendants.
   final double rowHeight;
 
   /// The lowest line content may reach.
@@ -116,9 +118,15 @@ class TimelineMetrics {
   /// How far the beam of now reaches up and down from the thread.
   double get beamReach => 44;
 
+  /// How far a deadline mark floats above the thread, to its middle.
+  static const double deadlineRise = 18;
+
+  /// How far a deadline mark reaches from its middle.
+  static const double deadlineReach = 7;
+
   /// The height of [lane]; lane 1 is next to the thread.
   double laneY(int lane) => threadY - _firstLane - (lane - 1) * laneSpacing;
 
-  /// The top of [row] of flags, from 0.
-  double rowY(int row) => flagTop + row * rowHeight;
+  /// The top of [row] of pendants, from 0.
+  double rowY(int row) => pendantTop + row * rowHeight;
 }

@@ -39,6 +39,12 @@ class TimelineIndex {
       longest = math.max(longest, (span.end == null ? nowMs : msOf(span.end!)) - msOf(span.start));
     }
 
+    var longestPoint = 0.0;
+    for (final point in data.points) {
+      if (point.end == null || point.allDay) continue;
+      longestPoint = math.max(longestPoint, msOf(point.end!) - msOf(point.start));
+    }
+
     final anchors = {for (final p in data.points) p.id: anchorOf(p, logicalDay)};
     final onThread = <TimelinePoint>[];
     final branches = <BranchExtent>[];
@@ -90,6 +96,7 @@ class TimelineIndex {
       logicalDay: logicalDay,
       spans: spans,
       longestSpanMs: longest,
+      longestPointMs: longestPoint,
       spansById: {for (final span in spans) span.id: span},
       points: {for (final p in data.points) p.id: p},
       anchors: anchors,
@@ -108,6 +115,7 @@ class TimelineIndex {
     required this.logicalDay,
     required this.spans,
     required this.longestSpanMs,
+    required this.longestPointMs,
     required this.spansById,
     required this.points,
     required this.anchors,
@@ -131,6 +139,9 @@ class TimelineIndex {
 
   /// The longest logged range: how far left of the screen to look.
   final double longestSpanMs;
+
+  /// The longest task or appointment.
+  final double longestPointMs;
 
   /// The logged ranges by id.
   final Map<String, TimelineSpan> spansById;

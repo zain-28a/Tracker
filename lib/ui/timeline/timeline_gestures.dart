@@ -130,7 +130,7 @@ class TimelineGestures extends StatelessWidget {
     final point = index.points[target.ids.single];
     if (point == null || !point.isTask || point.isDone) return;
     final ms = index.overdue.contains(point.id) ? nowMs() : index.anchors[point.id]!;
-    // Taken by its flag or its branch, it comes to the finger.
+    // Taken by its pendant or its branch, it comes to the finger.
     final itemX = camera.viewport.xOf(ms);
     final isNear = (itemX - at.dx).abs() < 28;
     drag.pickUp(point, index, itemX, at.dx, grabsOffset: isNear);

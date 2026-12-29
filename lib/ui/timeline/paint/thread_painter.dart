@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import '../scene/timeline_frame.dart';
 import '../scene/timeline_metrics.dart';
 import '../timeline_colors.dart';
+import 'item_painter.dart';
 import 'light.dart';
 
 /// Paints the thread: lit and solid up to now, thin and quiet after it, with
@@ -53,14 +54,8 @@ class ThreadPainter {
     }
   }
 
-  /// The thread itself and the logged ranges on it.
-  void paintThread(
-    Canvas canvas,
-    TimelineFrame frame,
-    TimelineMetrics m,
-    double until,
-    double dim,
-  ) {
+  /// The thread ahead of now.
+  void paintAhead(Canvas canvas, TimelineFrame frame, TimelineMetrics m, double dim) {
     final y = m.threadY;
     final nowX = frame.nowX;
     if (nowX < m.width) {
@@ -80,6 +75,17 @@ class ThreadPainter {
         );
       }
     }
+  }
+
+  /// The lit thread up to now and the logged ranges on it.
+  void paintThread(
+    Canvas canvas,
+    TimelineFrame frame,
+    TimelineMetrics m,
+    double until,
+    double dim,
+  ) {
+    final y = m.threadY;
     if (until > 0) {
       canvas.drawRect(
         Rect.fromLTRB(-4, y - _core / 2, until, y + _core / 2),
@@ -166,41 +172,34 @@ class ThreadPainter {
       ..drawCircle(center, 7.5, Paint()..color = white.withValues(alpha: opacity));
   }
 
-  /// Deadline marks: a post through the thread with a pennant, so that shape
-  /// alone tells them from everything else.
+  /// Deadline marks, each afloat over its moment on a fine tether.
   void paintDeadlines(Canvas canvas, TimelineFrame frame, TimelineMetrics m, double opacity) {
     final y = m.threadY;
     for (final mark in frame.deadlines) {
       final alpha = mark.opacity * opacity;
       if (alpha <= 0) continue;
-      final color = mark.color.withValues(alpha: alpha);
-      final top = y - (mark.isSelected ? 22 : 19);
-      final reach = mark.isSelected ? 11.0 : 8.5;
-      canvas
-        ..drawLine(
-          Offset(mark.x, top),
-          Offset(mark.x, y + 7),
-          Paint()
-            ..color = TimelineColors.ground.withValues(alpha: alpha)
-            ..strokeWidth = 5,
-        )
-        ..drawLine(
-          Offset(mark.x, top),
-          Offset(mark.x, y + 6),
-          Paint()
-            ..color = color
-            ..strokeWidth = 1.75
-            ..strokeCap = StrokeCap.round,
-        )
-        ..drawPath(
-          Path()
-            ..moveTo(mark.x, top - 0.75)
-            ..lineTo(mark.x + reach, top + reach * 0.42)
-            ..lineTo(mark.x, top + reach * 0.9)
-            ..close(),
-          Paint()..color = color,
-        );
-      if (mark.isSelected) Light.halo(canvas, Offset(mark.x, y), 26, mark.color, 0.4 * alpha);
+      final center = Offset(mark.x, y - TimelineMetrics.deadlineRise);
+      final tether = Rect.fromLTRB(mark.x - 0.6, center.dy + 5, mark.x + 0.6, y + 3);
+      canvas.drawRect(
+        tether,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              mark.color.withValues(alpha: 0.9 * alpha),
+              mark.color.withValues(alpha: 0.35 * alpha),
+            ],
+          ).createShader(tether),
+      );
+      if (mark.isSelected) Light.halo(canvas, center, 26, mark.color, 0.4 * alpha);
+      ItemPainter.paintDiamond(
+        canvas,
+        center,
+        mark.color,
+        alpha,
+        reach: TimelineMetrics.deadlineReach + (mark.isSelected ? 1.5 : 0),
+      );
     }
   }
 }

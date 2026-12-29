@@ -5,10 +5,11 @@ import '../engine/timeline_index.dart';
 import '../timeline_colors.dart';
 import 'axis_builder.dart';
 import 'branch_builder.dart';
-import 'flag_builder.dart';
+import 'pendant_builder.dart';
 import 'frame_context.dart';
 import 'thread_builder.dart';
 import 'timeline_frame.dart';
+import 'timeline_metrics.dart';
 import 'timeline_text.dart';
 
 /// Turns data, view and time into a [TimelineFrame].
@@ -23,7 +24,7 @@ class FrameBuilder {
 
   final AxisBuilder _axis = AxisBuilder();
   static const BranchBuilder _branches = BranchBuilder();
-  static const FlagBuilder _flags = FlagBuilder();
+  static const PendantBuilder _pendants = PendantBuilder();
   static const ThreadBuilder _thread = ThreadBuilder();
 
   /// Forgets measured widths, after a change of language or text size.
@@ -46,7 +47,7 @@ class FrameBuilder {
     _thread.buildActivity(c);
     final requests = _branches.buildShapes(c);
     _thread.buildDeadlines(c);
-    _flags.build(c);
+    _pendants.build(c);
     _addDeadlineThread(c);
     _addDrag(c);
     _branches.buildLabels(c, requests);
@@ -76,7 +77,8 @@ class FrameBuilder {
     if (math.max(x, endX) < 0 || math.min(x, endX) > width) return;
 
     final threadY = c.metrics.threadY;
-    final endY = threadY - 19;
+    const markTop = TimelineMetrics.deadlineRise + TimelineMetrics.deadlineReach;
+    final endY = threadY - markTop;
     final CurveSegment curve;
     if (y < threadY - 1) {
       // From the tip of an overdue branch: on along its lane, then down.

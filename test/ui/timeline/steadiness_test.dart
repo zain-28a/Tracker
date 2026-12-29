@@ -83,7 +83,7 @@ void main() {
             width: 390,
           ).panBy(x - 450);
           final frame = build(scene, viewport, x / 180);
-          final now = {for (final flag in frame.flags) flag.id: flag.top};
+          final now = {for (final pendant in frame.pendants) pendant.id: pendant.top};
           for (final MapEntry(:key, :value) in now.entries) {
             if (!before.containsKey(key)) continue;
             before[key] == value ? kept++ : moves++;
@@ -95,7 +95,7 @@ void main() {
     }
   });
 
-  test('a flag and a branch label of one task settle side by side', () {
+  test('a pendant and a branch label of one task settle side by side', () {
     // Between narrow and whole both are partly there.
     final data = TimelineData(
       points: [

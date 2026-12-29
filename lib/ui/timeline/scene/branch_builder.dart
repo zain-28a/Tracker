@@ -28,7 +28,7 @@ class BranchBuilder {
       smoothRamp(extent.lengthMs * viewport.pxPerMs, _foldPx, _wholePx);
 
   /// Whether a branch of [presence] carries the name of its task, rather than
-  /// the flag or the fold that takes over when it is narrow.
+  /// the pendant or the fold that takes over when it is narrow.
   static bool names(double presence) => presence >= 0.5;
 
   /// Adds branches and tips to the frame, and their lines to the field.
