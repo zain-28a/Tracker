@@ -3,6 +3,7 @@ import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/domain/scoring/scoring.dart';
 import 'package:disciline/features/analytics/analytics_screen.dart';
 import 'package:disciline/features/analytics/tracker_detail_screen.dart';
+import 'package:disciline/features/analytics/widgets/period_bar.dart';
 import 'package:disciline/ui/charts/charts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,7 +108,11 @@ void main() {
 
         await tester.tap(find.bySemanticsLabel(w['previous']!));
         await _settle(tester);
-        expect(find.text(w['range']!), findsOneWidget);
+        // The reports tile further down names the same week.
+        expect(
+          find.descendant(of: find.byType(PeriodBar), matching: find.text(w['range']!)),
+          findsOneWidget,
+        );
         final before = _percent(Adherence.ofPeriod(scorers, dec(6), dec(12)));
         expect(find.bySemanticsLabel(before), findsWidgets);
 
