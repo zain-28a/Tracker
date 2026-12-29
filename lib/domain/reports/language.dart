@@ -49,11 +49,19 @@ abstract class ReportLanguage {
   /// The words for the period itself: `period`, and `aperiod` in Arabic.
   String? periodWord(String slot, ReportKind kind, String? form);
 
+  /// How a sentence may start that already leans on something: a linking word
+  /// before it would be one lead-in too many.
+  RegExp get leadIns;
+
+  /// Whether linking words may come before [phrase].
+  bool takesLink(String phrase) =>
+      !marksOf(phrase).contains('d|') && !leadIns.hasMatch(templateOf(phrase));
+
   /// Puts [link] before [sentence].
   String join(String link, String template, String sentence);
 
   static final RegExp _slot = RegExp(r'\{(\w+)(?:\.(\w+))?(?::(\w+))?\}');
-  static final RegExp _marks = RegExp(r'^((?:[cdu]\|)*)');
+  static final RegExp _marks = RegExp(r'^((?:[cdup]\|)*)');
 
   /// The marks before a phrase.
   static String marksOf(String phrase) => _marks.firstMatch(phrase)![1]!;
@@ -193,13 +201,23 @@ class EnglishReport extends ReportLanguage {
         return counted(value.amount.round(), 'days');
       case AmountKind.rating:
         return ReportLanguage.number(value.amount);
-      case AmountKind.clock:
-        final (text, morning) = ReportLanguage.clock(value.amount);
+      case AmountKind.clock || AmountKind.hour:
+        final (text, morning) = ReportLanguage.clock(
+          value.amount,
+          wholeHour: value.kind == AmountKind.hour,
+        );
         return '$text ${morning ? 'AM' : 'PM'}';
       case AmountKind.share:
         return '${(value.amount * 100).round()}% of days';
     }
   }
+
+  @override
+  RegExp get leadIns => _leadIns;
+
+  static final RegExp _leadIns = RegExp(
+    r'^(On|With|After|Over|Across|Of|If|Compared|From|By|At|What|Look)\b',
+  );
 
   @override
   String join(String link, String template, String sentence) =>
@@ -290,6 +308,15 @@ class ArabicReport extends ReportLanguage {
       few: 'أسابيع',
       many: 'أسبوعًا',
       hundred: 'أسبوع',
+    ),
+    'goals': ArabicNoun(
+      one: 'هدف واحد',
+      oneAccusative: 'هدفًا واحدًا',
+      two: 'هدفان',
+      twoOblique: 'هدفين',
+      few: 'أهداف',
+      many: 'هدفًا',
+      hundred: 'هدف',
     ),
     'points': ArabicNoun(
       one: 'نقطة واحدة',
@@ -423,13 +450,23 @@ class ArabicReport extends ReportLanguage {
         return nouns['days']!.after(value.amount.round(), form: form);
       case AmountKind.rating:
         return ReportLanguage.number(value.amount);
-      case AmountKind.clock:
-        final (text, morning) = ReportLanguage.clock(value.amount);
+      case AmountKind.clock || AmountKind.hour:
+        final (text, morning) = ReportLanguage.clock(
+          value.amount,
+          wholeHour: value.kind == AmountKind.hour,
+        );
         return '$text ${morning ? 'ص' : 'م'}';
       case AmountKind.share:
         return '${(value.amount * 100).round()}% من الأيام';
     }
   }
+
+  @override
+  RegExp get leadIns => _leadIns;
+
+  static final RegExp _leadIns = RegExp(
+    '^(على|من|بعد|في|مع|إذا|إن|خلال|مقارنة|حين|ما|مضى|يوم|انظر|{value}) ',
+  );
 
   @override
   String join(String link, String template, String sentence) => '$link$sentence';

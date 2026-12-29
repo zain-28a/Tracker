@@ -283,7 +283,7 @@ class ReportPlanner {
     return ReportPlan(
       structure: structure,
       tone: tone,
-      headline: _headline(chosen),
+      headline: _headline(chosen, paragraphs),
       paragraphs: _joinShort(paragraphs),
     );
   }
@@ -439,15 +439,17 @@ class ReportPlanner {
     for (final (i, fact) in facts.indexed) {
       final way = i == 0 || linked ? null : _way(facts[i - 1], fact);
       linked = way != null;
-      sentences.add(
-        PlannedSentence(fact.key, <String, SentenceChoice>{
-          for (final language in ReportLanguage.all)
-            language.code: SentenceChoice(
-              _phrase(fact, language, tone),
-              way == null ? null : _link(way, language, used),
-            ),
-        }),
-      );
+      final choices = <String, SentenceChoice>{};
+      for (final language in ReportLanguage.all) {
+        final phrase = _phrase(fact, language, tone);
+        choices[language.code] = SentenceChoice(
+          phrase,
+          way != null && language.takesLink(language.phrases[fact.kind]![phrase])
+              ? _link(way, language, used)
+              : null,
+        );
+      }
+      sentences.add(PlannedSentence(fact.key, choices));
     }
     return sentences;
   }
@@ -458,7 +460,9 @@ class ReportPlanner {
     final fitting = <int>[
       for (final (i, phrase) in phrases.indexed)
         if (ReportLanguage.marksOf(phrase) case final marks
-            when !marks.contains(other) && (fact.isUnique || !marks.contains('u|')))
+            when !marks.contains(other) &&
+                (fact.isUnique || !marks.contains('u|')) &&
+                !(fact.isWhole && marks.contains('p|')))
           i,
     ];
     return _pick(
@@ -480,6 +484,29 @@ class ReportPlanner {
     );
     used.add('${language.code} $link');
     return link;
+  }
+
+  static final RegExp _words = RegExp(r'(?<![{\w])[\p{L}]{4,}', unicode: true);
+
+  /// The headlines that do not say in the same words what [sentence] says, or
+  /// all of them when only stale ones are left.
+  static List<int> _unlike(
+    List<String> headlines,
+    String sentence, {
+    required bool Function(int index) isStale,
+  }) {
+    Set<String> wordsOf(String text) => <String>{
+      for (final match in _words.allMatches(text.toLowerCase())) match[0]!,
+    };
+    final said = wordsOf(sentence);
+    final all = List<int>.generate(headlines.length, (i) => i);
+    final fresh = <int>[
+      for (final i in all)
+        if (wordsOf(headlines[i]) case final words
+            when words.isEmpty || words.where(said.contains).length * 2 < words.length)
+          i,
+    ];
+    return fresh.every(isStale) ? all : fresh;
   }
 
   /// How [next] follows [last], or `null` to let it stand on its own.
@@ -505,7 +532,10 @@ class ReportPlanner {
     },
   };
 
-  PlannedSentence _headline(Map<ReportRole, List<Fact>> chosen) {
+  PlannedSentence _headline(
+    Map<ReportRole, List<Fact>> chosen,
+    List<List<PlannedSentence>> paragraphs,
+  ) {
     final candidates = <Fact>[
       for (final role in const <ReportRole>[
         ReportRole.opening,
@@ -517,11 +547,18 @@ class ReportPlanner {
           if (ReportLanguage.en.headlines.containsKey(fact.kind)) fact,
     ]..sort((a, b) => _worth(b).compareTo(_worth(a)));
     final lead = _pick(candidates.take(3).toList(), 'headline', (fact) => 'headline ${fact.key}');
+    final told = paragraphs.expand((p) => p).firstWhere((s) => s.fact == lead.key);
     return PlannedSentence(lead.key, <String, SentenceChoice>{
       for (final language in ReportLanguage.all)
         language.code: SentenceChoice(
           _pick(
-            List<int>.generate(language.headlines[lead.kind]!.length, (i) => i),
+            _unlike(
+              language.headlines[lead.kind]!,
+              language.phrases[lead.kind]![told.choices[language.code]!.phrase],
+              isStale: (i) =>
+                  _memory.lastUse(ReportPlan.headlineMark(language.code, lead.kind.name, i)) !=
+                  null,
+            ),
             'title ${language.code}',
             (i) => ReportPlan.headlineMark(language.code, lead.kind.name, i),
           ),
