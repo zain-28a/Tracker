@@ -61,6 +61,9 @@ class SettingsController extends ChangeNotifier implements ValueListenable<AppSe
     _value = next;
     notifyListeners();
     final map = next.toMap();
-    return _pending = _pending.then((_) => _store.write(map));
+    // One failed write must not hold back the ones after it.
+    return _pending = _pending
+        .then<void>((_) {}, onError: (Object _) {})
+        .then((_) => _store.write(map));
   }
 }

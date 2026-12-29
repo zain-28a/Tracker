@@ -1,3 +1,4 @@
+import '../../core/time/logical_day.dart';
 import '../../domain/export/csv_export.dart';
 import '../../domain/export/export_bundle.dart';
 import '../../domain/export/export_codec.dart';
@@ -5,7 +6,9 @@ import '../../domain/export/import_merge.dart';
 import '../../domain/models/entry.dart';
 import '../../domain/models/json.dart';
 import '../../domain/models/stored_record.dart';
+import '../../domain/models/tracker.dart';
 import 'service_context.dart';
+import 'service_lanes.dart';
 
 /// What an import did.
 class ImportSummary {
@@ -82,8 +85,24 @@ class BackupService {
   /// first: on an [ImportException] nothing has been written. The file's
   /// live timer is taken only when this device has none and its tracker is
   /// in use here after the merge.
+  ///
+  /// It runs in every lane at once, so an entry saved while the file is being
+  /// merged is never overwritten by the older copy the merge had read.
   Future<ImportSummary> importJson(String text) async {
     final incoming = ExportCodec.decode(text);
+    return _context.inLane(
+      ServiceLane.categories,
+      () => _context.inLane(
+        ServiceLane.trackers,
+        () => _context.inLane(
+          ServiceLane.timer,
+          () => _context.inLane(ServiceLane.entries, () => _merge(incoming)),
+        ),
+      ),
+    );
+  }
+
+  Future<ImportSummary> _merge(ExportBundle incoming) async {
     final repositories = _context.repositories;
 
     final categories = mergeById(
@@ -100,11 +119,13 @@ class BackupService {
       for (final entry in incoming.entries)
         if (knownTrackers.contains(entry.trackerId)) entry,
     ];
-    final entries = mergeById(await repositories.entries.all(includeDeleted: true), placeable);
+    final storedEntries = await repositories.entries.all(includeDeleted: true);
+    final entries = mergeById(storedEntries, placeable);
 
     await repositories.categories.saveAll(categories.toWrite);
     await repositories.trackers.saveAll(trackers.toWrite);
     await repositories.entries.saveAll(entries.toWrite);
+    await _keepOnePerDay(stored: storedEntries, incoming: placeable);
     final timer = incoming.timer;
     if (timer != null && await repositories.timer.get() == null) {
       final tracker = await repositories.trackers.get(timer.trackerId);
@@ -123,5 +144,38 @@ class BackupService {
       orphanEntries: incoming.entries.length - placeable.length,
       settings: incoming.settings,
     );
+  }
+
+  /// Two devices may each have logged the same day of a "once a day" tracker,
+  /// under two ids. Both would count, so the side with the latest change keeps
+  /// the day and the other moves to "recently deleted".
+  Future<void> _keepOnePerDay({required List<Entry> stored, required List<Entry> incoming}) async {
+    final repositories = _context.repositories;
+    final once = <String>{
+      for (final tracker in await repositories.trackers.all())
+        if (tracker.entryMode == EntryMode.once) tracker.id,
+    };
+    Map<(String, LogicalDate), List<Entry>> onlyIn(List<Entry> side, List<Entry> other) {
+      final shared = <String>{for (final entry in other) entry.id};
+      final days = <(String, LogicalDate), List<Entry>>{};
+      for (final entry in side) {
+        if (entry.isDeleted || entry.isSkip || shared.contains(entry.id)) continue;
+        if (!once.contains(entry.trackerId)) continue;
+        (days[(entry.trackerId, entry.day)] ??= <Entry>[]).add(entry);
+      }
+      return days;
+    }
+
+    DateTime latest(List<Entry> entries) =>
+        entries.map((e) => e.updatedAt).reduce((a, b) => b.isAfter(a) ? b : a);
+
+    final here = onlyIn(stored, incoming);
+    final there = onlyIn(incoming, stored);
+    final losers = <String>[
+      for (final MapEntry(key: day, value: ours) in here.entries)
+        if (there[day] case final theirs?)
+          for (final entry in latest(theirs).isAfter(latest(ours)) ? ours : theirs) entry.id,
+    ];
+    if (losers.isNotEmpty) await repositories.entries.softDelete(losers, _context.now());
   }
 }

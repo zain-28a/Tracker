@@ -5,6 +5,18 @@ import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/logical_day.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Refuses the first write, as a full disk would.
+class _FlakyStore extends MemorySettingsStore {
+  bool _failed = false;
+
+  @override
+  Future<void> write(Map<String, Object?> settings) {
+    if (_failed) return super.write(settings);
+    _failed = true;
+    return Future<void>.error(StateError('no room'));
+  }
+}
+
 void main() {
   test('defaults are the owner\'s choices', () {
     const settings = AppSettings();
@@ -63,5 +75,13 @@ void main() {
     expect(notified, 2);
     final reloaded = await SettingsController.load(store);
     expect(reloaded.value, const AppSettings(dayStartHour: 4, languageCode: 'ar'));
+  });
+
+  test('a write that failed does not hold back the next one', () async {
+    final store = _FlakyStore();
+    final controller = SettingsController(store);
+    await expectLater(controller.update((s) => s.copyWith(dayStartHour: 4)), throwsStateError);
+    await controller.update((s) => s.copyWith(dayStartHour: 3));
+    expect((await store.read())!['dayStartHour'], 3);
   });
 }
