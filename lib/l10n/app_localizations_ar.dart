@@ -2196,6 +2196,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String streakUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم متتالٍ',
+      many: 'يومًا متتاليًا',
+      few: 'أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم متتالٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakAnnounce(String name, int count) {
+    return '$name: عدد الأيام المتتالية $count';
+  }
+
+  @override
   String get tasksNew => 'مهمة جديدة';
 
   @override

@@ -527,6 +527,8 @@
   "shellTabTimeline": "الخط الزمني",
   "shellTabLibrary": "المكتبة",
   "shellOpenTimer": "فتح المؤقت: {name}",
+  "streakUnit": "{count, plural, =1{يوم متتالٍ} two{يومان متتاليان} few{أيام متتالية} many{يومًا متتاليًا} other{يوم متتالٍ}}",
+  "streakAnnounce": "{name}: عدد الأيام المتتالية {count}",
   "tasksNew": "مهمة جديدة",
   "tasksEdit": "تعديل المهمة",
   "tasksDelete": "حذف المهمة",
