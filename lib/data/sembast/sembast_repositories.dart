@@ -5,12 +5,19 @@ import '../../domain/models/category.dart';
 import '../../domain/models/entry.dart';
 import '../../domain/models/tracker.dart';
 import '../../domain/timer/timer_state.dart';
+import '../agenda/agenda_repository.dart';
+import '../agenda/sembast_agenda_repository.dart';
+import '../notes/note_repository.dart';
+import '../notes/sembast_note_repositories.dart';
 import '../repositories.dart';
+import '../tasks/sembast_task_repositories.dart';
+import '../tasks/task_repositories.dart';
 import 'database_opener.dart';
 import 'sembast_records.dart';
 
-/// The sembast-backed [Repositories]: one database, five stores
-/// (`trackers`, `entries`, `categories`, `timer`, `settings`).
+/// The sembast-backed [Repositories]: one database with the stores `trackers`,
+/// `entries`, `categories`, `timer` and `settings`, beside those of the tasks,
+/// the agenda and the notes, which their own classes name.
 class SembastRepositories implements Repositories {
   /// Wraps an open [database].
   SembastRepositories(this.database)
@@ -18,6 +25,10 @@ class SembastRepositories implements Repositories {
       entries = _Entries(database),
       categories = _Categories(database),
       timer = _Timer(database),
+      tasks = SembastTaskRepositories(database),
+      agenda = SembastAgendaRepository(database),
+      notes = SembastNoteRepository(database),
+      noteFolders = SembastNoteFolderRepository(database),
       settings = _Settings(database);
 
   /// Opens the app's database: a file in the app's support directory on
@@ -43,6 +54,18 @@ class SembastRepositories implements Repositories {
 
   @override
   final TimerRepository timer;
+
+  @override
+  final TaskRepositories tasks;
+
+  @override
+  final AgendaRepository agenda;
+
+  @override
+  final NoteRepository notes;
+
+  @override
+  final NoteFolderRepository noteFolders;
 
   @override
   final SettingsRepository settings;

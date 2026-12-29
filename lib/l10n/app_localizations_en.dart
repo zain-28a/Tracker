@@ -701,6 +701,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get backupTasks => 'Tasks';
+
+  @override
+  String get backupTaskLists => 'Task lists';
+
+  @override
+  String get backupTaskSessions => 'Time spent on tasks';
+
+  @override
+  String get backupAppointments => 'Appointments';
+
+  @override
+  String get backupAppointmentChanges => 'Changed dates of repeating appointments';
+
+  @override
+  String get backupNotes => 'Notes';
+
+  @override
+  String get backupNoteFolders => 'Note folders';
+
+  @override
+  String get settingsDeletedTask => 'Task';
+
+  @override
+  String get settingsDeletedTaskList => 'Task list';
+
+  @override
+  String get settingsDeletedAppointment => 'Appointment';
+
+  @override
+  String get settingsDeletedNote => 'Note';
+
+  @override
+  String get settingsDeletedNoteFolder => 'Note folder';
+
+  @override
+  String get settingsDeletedUntitled => 'Untitled';
+
+  @override
   String get settingsSectionGeneral => 'General';
 
   @override

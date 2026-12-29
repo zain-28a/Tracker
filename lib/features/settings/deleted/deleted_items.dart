@@ -4,7 +4,11 @@ import 'package:flutter/foundation.dart' hide Category;
 
 import '../../../app/app_scope.dart';
 import '../../../data/services/services.dart';
+import '../../../domain/agenda/appointment.dart';
 import '../../../domain/models/models.dart';
+import '../../../domain/notes/note.dart';
+import '../../../domain/notes/note_folder.dart';
+import '../../../domain/tasks/tasks.dart';
 
 /// One thing in the "recently deleted" list.
 sealed class DeletedItem {
@@ -56,6 +60,66 @@ class DeletedEntry extends DeletedItem {
   String get name => tracker.name;
 }
 
+/// A deleted task.
+class DeletedTask extends DeletedItem {
+  /// Wraps [record].
+  const DeletedTask(this.record);
+
+  @override
+  final Task record;
+
+  @override
+  String get name => record.title;
+}
+
+/// A deleted task list; its tasks were kept.
+class DeletedTaskList extends DeletedItem {
+  /// Wraps [record].
+  const DeletedTaskList(this.record);
+
+  @override
+  final TaskList record;
+
+  @override
+  String get name => record.name;
+}
+
+/// A deleted appointment, with every date of a repeating one.
+class DeletedAppointment extends DeletedItem {
+  /// Wraps [record].
+  const DeletedAppointment(this.record);
+
+  @override
+  final AppointmentSeries record;
+
+  @override
+  String get name => record.details.title;
+}
+
+/// A deleted note.
+class DeletedNote extends DeletedItem {
+  /// Wraps [record].
+  const DeletedNote(this.record);
+
+  @override
+  final Note record;
+
+  @override
+  String get name => record.heading;
+}
+
+/// A deleted note folder; its notes were kept.
+class DeletedNoteFolder extends DeletedItem {
+  /// Wraps [record].
+  const DeletedNoteFolder(this.record);
+
+  @override
+  final NoteFolder record;
+
+  @override
+  String get name => record.name;
+}
+
 /// Watches what was deleted lately and restores it.
 class DeletedItemsController extends ChangeNotifier {
   /// Starts watching the storage behind [services].
@@ -66,6 +130,11 @@ class DeletedItemsController extends ChangeNotifier {
       repositories.categories.watchDeleted().listen((list) => _update(() => _categories = list)),
       repositories.entries.watchDeleted().listen((list) => _update(() => _entries = list)),
       repositories.trackers.watchAll().listen((list) => _update(() => _live = list)),
+      _follow(0, repositories.tasks.tasks.watchDeleted(), DeletedTask.new),
+      _follow(1, repositories.tasks.lists.watchDeleted(), DeletedTaskList.new),
+      _follow(2, repositories.agenda.series.watchDeleted(), DeletedAppointment.new),
+      _follow(3, repositories.notes.watchDeleted(), DeletedNote.new),
+      _follow(4, repositories.noteFolders.watchDeleted(), DeletedNoteFolder.new),
     ];
   }
 
@@ -78,6 +147,16 @@ class DeletedItemsController extends ChangeNotifier {
   List<Entry>? _entries;
   List<Tracker>? _live;
 
+  /// The deleted tasks, lists, appointments, notes and folders, each kind in
+  /// its place; `null` until read.
+  final List<List<DeletedItem>?> _planning = List<List<DeletedItem>?>.filled(5, null);
+
+  StreamSubscription<void> _follow<T>(
+    int place,
+    Stream<List<T>> records,
+    DeletedItem Function(T record) wrap,
+  ) => records.listen((list) => _update(() => _planning[place] = list.map(wrap).toList()));
+
   List<DeletedItem> _items = const <DeletedItem>[];
   int _hiddenEntries = 0;
 
@@ -89,7 +168,12 @@ class DeletedItemsController extends ChangeNotifier {
   int get hiddenEntries => _hiddenEntries;
 
   /// Whether everything has been read once.
-  bool get isReady => _trackers != null && _categories != null && _entries != null && _live != null;
+  bool get isReady =>
+      _trackers != null &&
+      _categories != null &&
+      _entries != null &&
+      _live != null &&
+      !_planning.contains(null);
 
   /// Whole days until [item] is removed for good, at least 1.
   int daysLeft(DeletedItem item) {
@@ -117,6 +201,21 @@ class DeletedItemsController extends ChangeNotifier {
               ? services.entryService.delete(id)
               : services.entryService.restore(displaced),
         );
+      case DeletedTask():
+        await services.tasks.tasks.restore(<String>[id]);
+        return UndoToken(() => services.tasks.tasks.delete(<String>[id]));
+      case DeletedTaskList():
+        await services.tasks.lists.restore(id);
+        return UndoToken(() => services.tasks.lists.delete(id));
+      case DeletedAppointment():
+        await services.appointments.restore(id);
+        return UndoToken(() => services.appointments.deleteSeries(id));
+      case DeletedNote():
+        await services.notes.restore(<String>[id]);
+        return UndoToken(() => services.notes.delete(<String>[id]));
+      case DeletedNoteFolder():
+        await services.noteFolders.restore(id);
+        return UndoToken(() => services.noteFolders.delete(id));
     }
   }
 
@@ -144,6 +243,7 @@ class DeletedItemsController extends ChangeNotifier {
       for (final category in _categories!) DeletedCategory(category),
       for (final entry in entries)
         if (live[entry.trackerId] case final tracker?) DeletedEntry(entry, tracker),
+      for (final kind in _planning) ...kind!,
     ]..sort((a, b) => b.record.deletedAt!.compareTo(a.record.deletedAt!));
     _hiddenEntries = entries.where((entry) => deletedTrackers.contains(entry.trackerId)).length;
     notifyListeners();

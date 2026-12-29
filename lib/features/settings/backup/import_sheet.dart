@@ -88,6 +88,8 @@ class _ImportSummary extends StatelessWidget {
                 _kind(context, l10n.settingsImportCategories, preview.categories),
               if (preview.entries.hasVisibleChange)
                 _kind(context, l10n.settingsImportEntries, preview.entries),
+              for (final MapEntry(key: kind, value: change) in preview.planning.entries)
+                if (change.hasVisibleChange) _kind(context, _planningName(l10n, kind), change),
               if (preview.archived > 0)
                 GroupedRow(
                   title: l10n.settingsImportArchive,
@@ -127,6 +129,16 @@ class _ImportSummary extends StatelessWidget {
       ],
     );
   }
+
+  static String _planningName(AppLocalizations l10n, PlanningKind kind) => switch (kind) {
+    PlanningKind.tasks => l10n.backupTasks,
+    PlanningKind.taskLists => l10n.backupTaskLists,
+    PlanningKind.taskSessions => l10n.backupTaskSessions,
+    PlanningKind.appointments => l10n.backupAppointments,
+    PlanningKind.appointmentChanges => l10n.backupAppointmentChanges,
+    PlanningKind.notes => l10n.backupNotes,
+    PlanningKind.noteFolders => l10n.backupNoteFolders,
+  };
 
   /// One kind of record, with only the figures that are not zero.
   Widget _kind(BuildContext context, String title, KindPreview kind) {

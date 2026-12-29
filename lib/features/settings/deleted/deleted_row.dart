@@ -35,6 +35,9 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
   late final SpringController _gap = SpringController(vsync: this, value: 1);
   bool _leaving = false;
 
+  String _nameOf(AppLocalizations l10n) =>
+      widget.item.name.isEmpty ? l10n.settingsDeletedUntitled : widget.item.name;
+
   Future<void> _restore() async {
     if (_leaving) return;
     setState(() => _leaving = true);
@@ -47,7 +50,7 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
       if (policy.allowsSpatial) await _gap.animateTo(0, spring: AppSprings.snappy);
       final undo = await widget.controller.restore(widget.item);
       toast = UndoToastData(
-        message: l10n.settingsDeletedRestored(widget.item.name),
+        message: l10n.settingsDeletedRestored(_nameOf(l10n)),
         undoLabel: l10n.actionUndo,
         onUndo: undo.undo,
       );
@@ -87,7 +90,16 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
         ].where((part) => part.isNotEmpty).join(' · '),
         Color(tracker.color),
       ),
+      DeletedTask() => (l10n.settingsDeletedTask, AppColors.muted),
+      DeletedTaskList(:final record) => (l10n.settingsDeletedTaskList, Color(record.color)),
+      DeletedAppointment(:final record) => (
+        l10n.settingsDeletedAppointment,
+        Color(record.details.color),
+      ),
+      DeletedNote() => (l10n.settingsDeletedNote, AppColors.muted),
+      DeletedNoteFolder() => (l10n.settingsDeletedNoteFolder, AppColors.muted),
     };
+    final name = _nameOf(l10n);
     return AnimatedBuilder(
       animation: _gap.animation,
       builder: (context, child) => ClipRect(
@@ -102,6 +114,7 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
         child: MergeSemantics(
           child: _content(
             context,
+            name: name,
             color: color,
             lines: <String>[what, left],
             restore: GhostButton(
@@ -119,6 +132,7 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
   /// rather than end early: the days left must stay readable at any size.
   Widget _content(
     BuildContext context, {
+    required String name,
     required Color color,
     required List<String> lines,
     required Widget restore,
@@ -145,7 +159,7 @@ class _DeletedRowState extends State<DeletedRow> with SingleTickerProviderStateM
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(
-                          widget.item.name,
+                          name,
                           style: AppText.rowTitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
