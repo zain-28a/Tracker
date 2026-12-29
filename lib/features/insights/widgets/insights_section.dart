@@ -187,22 +187,25 @@ class _TasksAdherenceRowState extends State<TasksAdherenceRow> {
       final adherence = insight?.adherence;
       if (insight == null || adherence == null) return const SizedBox.shrink();
       final l10n = context.l10n;
-      return GroupedList(
-        footer: l10n.insightsTasksApart,
-        children: <Widget>[
-          GroupedRow(
-            leading: const ColorDot(color: AppColors.ink),
-            title: l10n.insightsTasks,
-            subtitle: l10n.insightsOfPlanned(insight.finishedOnDay, insight.planned),
-            value: AppFormat.ltr(l10n.analyticsPercentValue(AppFormat.percent(adherence))),
-            progress: RowProgress(value: adherence, color: AppColors.ink),
-            showChevron: true,
-            onPressed: () => pushPage<void>(
-              Navigator.of(context),
-              (_) => TaskInsightsScreen(kind: widget.period.kind),
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.tileGap),
+        child: GroupedList(
+          footer: l10n.insightsTasksApart,
+          children: <Widget>[
+            GroupedRow(
+              leading: const ColorDot(color: AppColors.ink),
+              title: l10n.insightsTasks,
+              subtitle: l10n.insightsOfPlanned(insight.finishedOnDay, insight.planned),
+              value: AppFormat.ltr(l10n.analyticsPercentValue(AppFormat.percent(adherence))),
+              progress: RowProgress(value: adherence, color: AppColors.ink),
+              showChevron: true,
+              onPressed: () => pushPage<void>(
+                Navigator.of(context),
+                (_) => TaskInsightsScreen(kind: widget.period.kind),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     },
   );

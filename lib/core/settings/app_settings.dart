@@ -4,8 +4,10 @@ import '../feedback/feedback_service.dart';
 import '../motion/motion_policy.dart';
 import '../time/logical_day.dart';
 import 'note_settings.dart';
+import 'section_layout.dart';
 
 export 'note_settings.dart';
+export 'section_layout.dart';
 
 /// How the floating chrome (bars, sheets, toasts) is drawn.
 enum GlassQuality {
@@ -67,6 +69,10 @@ class AppSettings {
     this.motion = MotionPreference.system,
     this.notes = const NoteSettings(),
     this.recentIcons = const <String>[],
+    this.todayLayout = const SectionLayout(),
+    this.analyticsLayout = const SectionLayout(),
+    this.introSeen = false,
+    this.celebratedStreaks = const <String, int>{},
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -77,6 +83,8 @@ class AppSettings {
     final hour = map['dayStartHour'];
     final sounds = map['soundsEnabled'];
     final icons = map['recentIcons'];
+    final introSeen = map['introSeen'];
+    final celebrated = map['celebratedStreaks'];
     return AppSettings(
       languageCode: language is String && supportedLanguageCodes.contains(language)
           ? language
@@ -93,6 +101,15 @@ class AppSettings {
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
       notes: NoteSettings.fromMap(map['notes']),
       recentIcons: icons is List ? icons.whereType<String>().toList() : defaults.recentIcons,
+      todayLayout: SectionLayout.fromMap(map['todayLayout']),
+      analyticsLayout: SectionLayout.fromMap(map['analyticsLayout']),
+      introSeen: introSeen is bool ? introSeen : defaults.introSeen,
+      celebratedStreaks: celebrated is Map
+          ? <String, int>{
+              for (final MapEntry(:key, :value) in celebrated.entries)
+                if (key is String && value is int) key: value,
+            }
+          : defaults.celebratedStreaks,
     );
   }
 
@@ -138,6 +155,19 @@ class AppSettings {
     ].take(maxRecentIcons).toList(),
   );
 
+  /// The order and hidden sections of the Today screen.
+  final SectionLayout todayLayout;
+
+  /// The order and hidden sections of the Analytics overview.
+  final SectionLayout analyticsLayout;
+
+  /// Whether the introduction of the first launch is done with.
+  final bool introSeen;
+
+  /// The logical day (`LogicalDate.key`) on which each tracker's streak was
+  /// last celebrated, by tracker id: once a day each.
+  final Map<String, int> celebratedStreaks;
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -154,6 +184,10 @@ class AppSettings {
     MotionPreference? motion,
     NoteSettings? notes,
     List<String>? recentIcons,
+    SectionLayout? todayLayout,
+    SectionLayout? analyticsLayout,
+    bool? introSeen,
+    Map<String, int>? celebratedStreaks,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -164,6 +198,10 @@ class AppSettings {
     motion: motion ?? this.motion,
     notes: notes ?? this.notes,
     recentIcons: recentIcons ?? this.recentIcons,
+    todayLayout: todayLayout ?? this.todayLayout,
+    analyticsLayout: analyticsLayout ?? this.analyticsLayout,
+    introSeen: introSeen ?? this.introSeen,
+    celebratedStreaks: celebratedStreaks ?? this.celebratedStreaks,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -177,6 +215,10 @@ class AppSettings {
     'motion': motion.name,
     'notes': notes.toMap(),
     'recentIcons': recentIcons,
+    'todayLayout': todayLayout.toMap(),
+    'analyticsLayout': analyticsLayout.toMap(),
+    'introSeen': introSeen,
+    'celebratedStreaks': celebratedStreaks,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -197,7 +239,11 @@ class AppSettings {
       other.barIndicator == barIndicator &&
       other.motion == motion &&
       other.notes == notes &&
-      listEquals(other.recentIcons, recentIcons);
+      listEquals(other.recentIcons, recentIcons) &&
+      other.todayLayout == todayLayout &&
+      other.analyticsLayout == analyticsLayout &&
+      other.introSeen == introSeen &&
+      mapEquals(other.celebratedStreaks, celebratedStreaks);
 
   @override
   int get hashCode => Object.hash(
@@ -210,5 +256,9 @@ class AppSettings {
     motion,
     notes,
     Object.hashAll(recentIcons),
+    todayLayout,
+    analyticsLayout,
+    introSeen,
+    Object.hashAll(celebratedStreaks.keys),
   );
 }

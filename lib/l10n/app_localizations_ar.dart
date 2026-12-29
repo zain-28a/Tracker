@@ -264,6 +264,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String analyticsDayChart(String date, String first, String last) {
+    return 'مسار الالتزام يوم $date، من $first% إلى $last%.';
+  }
+
+  @override
   String get analyticsNothingScheduled => 'لا أهداف مجدولة في هذه الفترة.';
 
   @override
@@ -562,6 +567,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get analyticsTrackerGone => 'لم يعد هذا المتتبع موجودًا.';
+
+  @override
+  String get arrangeTitle => 'ترتيب الأقسام';
+
+  @override
+  String get arrangeHint => 'اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.';
+
+  @override
+  String get arrangeDone => 'تم';
+
+  @override
+  String get arrangeButton => 'رتّب الأقسام';
+
+  @override
+  String get arrangeHidden => 'المخفية';
+
+  @override
+  String get arrangeAllHidden => 'كل الأقسام مخفية.';
+
+  @override
+  String arrangeHide(String name) {
+    return 'أخفِ $name';
+  }
+
+  @override
+  String arrangeShow(String name) {
+    return 'أظهر $name';
+  }
+
+  @override
+  String get arrangeMoveUp => 'انقل إلى الأعلى';
+
+  @override
+  String get arrangeMoveDown => 'انقل إلى الأسفل';
+
+  @override
+  String get arrangeDayStrip => 'خط اليوم';
+
+  @override
+  String get arrangeAdherence => 'الالتزام';
+
+  @override
+  String get arrangeTimers => 'المؤقتات الجارية';
+
+  @override
+  String get arrangePlan => 'خطة اليوم';
+
+  @override
+  String get arrangeTrackers => 'المتتبعات';
+
+  @override
+  String get arrangeAppointments => 'المواعيد';
+
+  @override
+  String get arrangeQuickNote => 'ملاحظة سريعة';
+
+  @override
+  String get arrangeSummary => 'جملة الملخص';
+
+  @override
+  String get arrangeBreakdown => 'الأصناف والمتتبعات';
+
+  @override
+  String get arrangeInsights => 'التقارير والرؤى';
 
   @override
   String get entryPreviousDay => 'اليوم السابق';
@@ -1281,6 +1350,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String insightsTaskDue(String day) {
     return 'موعدها النهائي $day';
+  }
+
+  @override
+  String get introDayTitle => 'يومك على خط واحد';
+
+  @override
+  String get introDayBody => 'ما أنجزته وما خططت له، جنبًا إلى جنب، من الصباح إلى الليل.';
+
+  @override
+  String get introTrackTitle => 'تابع ما تختاره';
+
+  @override
+  String get introTrackBody => 'لا شيء مُعدّ مسبقًا. أنشئ متتبعاتك بحقولها وأهدافها.';
+
+  @override
+  String get introOwnTitle => 'بياناتك تبقى معك';
+
+  @override
+  String get introOwnBody => 'كل شيء محفوظ على هذا الجهاز، ويمكنك تصدير نسخة منه في أي وقت.';
+
+  @override
+  String get introExampleStudy => 'الدراسة';
+
+  @override
+  String get introExampleWater => 'الماء';
+
+  @override
+  String get introExampleSport => 'الرياضة';
+
+  @override
+  String get introSkip => 'تخطّي';
+
+  @override
+  String get introNext => 'التالي';
+
+  @override
+  String get introStart => 'ابدأ';
+
+  @override
+  String introPage(int page, int count) {
+    return 'الصفحة $page من $count';
   }
 
   @override
@@ -2752,6 +2862,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String shellOpenTimer(String name) {
     return 'فتح المؤقت: $name';
+  }
+
+  @override
+  String streakUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم متتالٍ',
+      many: 'يومًا متتاليًا',
+      few: 'أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم متتالٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakAnnounce(String name, int count) {
+    return '$name: عدد الأيام المتتالية $count';
   }
 
   @override

@@ -1,5 +1,7 @@
 import '../../core/time/logical_day.dart';
 import '../models/entry.dart';
+import '../models/field.dart';
+import '../models/goal.dart';
 import '../models/schedule.dart';
 import '../models/scoring_config.dart';
 import '../models/tracker.dart';
@@ -109,6 +111,28 @@ class TrackerScorer {
 
   /// How [day] stands: its state, total and score.
   DayResult on(LogicalDate day) => _results[day] ??= _resolve(day);
+
+  /// The score of a scheduled [day] as if only the entries that pass
+  /// [counted] had been logged, under the rules that score the whole day.
+  /// With all of them it equals the day's score. See `dayCurve`.
+  double scoreOf(LogicalDate day, bool Function(Entry entry) counted) {
+    final base = _base(day);
+    final config = base.config;
+    // A day with nothing logged scores 0 from beginning to end.
+    if (config == null || base.total == null) return 0;
+    final total = dailyTotal(
+      (_logs[day] ?? const <Entry>[]).where(counted),
+      fieldId: config.primaryFieldId,
+      type: config.primaryFieldType,
+      dayStartHour: config.dayStartHour,
+    );
+    if (total != null) return configScore(config, total) ?? 0;
+    final quantity = switch (config.primaryFieldType) {
+      FieldType.timeRange || FieldType.duration || FieldType.number || FieldType.yesNo => true,
+      _ => false,
+    };
+    return quantity && config.effectiveGoal.type == GoalType.atMost ? 1 : 0;
+  }
 
   /// The results of every day from [first] to [last], both included.
   Iterable<DayResult> between(LogicalDate first, LogicalDate last) sync* {

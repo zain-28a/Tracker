@@ -3,6 +3,7 @@ import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/domain/scoring/scoring.dart';
 import 'package:disciline/features/analytics/analytics_screen.dart';
 import 'package:disciline/features/analytics/tracker_detail_screen.dart';
+import 'package:disciline/features/analytics/widgets/day_curve_chart.dart';
 import 'package:disciline/features/analytics/widgets/period_bar.dart';
 import 'package:disciline/ui/charts/charts.dart';
 import 'package:flutter/widgets.dart';
@@ -124,6 +125,9 @@ void main() {
         await _settle(tester);
         expect(find.text(w['today']!), findsOneWidget);
         expect(find.bySemanticsLabel(_percent(Adherence.ofDay(scorers, dec(17)))), findsWidgets);
+        // A day is told by the line of its hours, not by rings.
+        expect(find.byType(DayCurveChart), findsOneWidget);
+        expect(find.byType(WeekRings), findsNothing);
 
         await tester.tap(find.bySemanticsLabel(w['month']!));
         await _settle(tester);

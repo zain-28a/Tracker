@@ -20,7 +20,10 @@ import '../week_review_screen.dart';
 /// ended, until it is gone through or put aside. It takes no room otherwise.
 class WeekReviewTile extends StatefulWidget {
   /// Creates the tile.
-  const WeekReviewTile({super.key});
+  const WeekReviewTile({super.key, this.leads = false});
+
+  /// Whether it stands first, with its gap below instead of above.
+  final bool leads;
 
   @override
   State<WeekReviewTile> createState() => _WeekReviewTileState();
@@ -74,7 +77,10 @@ class _WeekReviewTileState extends State<WeekReviewTile> {
     if (report == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.tileGap),
+      padding: EdgeInsets.only(
+        top: widget.leads ? 0 : AppSpacing.tileGap,
+        bottom: widget.leads ? AppSpacing.tileGap : 0,
+      ),
       child: DepthTile(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
