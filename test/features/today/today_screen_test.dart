@@ -248,4 +248,40 @@ void main() {
     await settle(tester);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a session under a minute shows its seconds', (tester) async {
+    for (final language in <String>['en', 'ar']) {
+      final l10n = stringsOf(language);
+      final harness = await openHarness(tester, language);
+      await addNamed(tester, harness, 'Study', _time, goal: const Goal.atLeast(3600));
+      await pumpScreen(tester, harness, const TodayScreen());
+      await tester.tap(find.bySemanticsLabel(l10n.todayStartTimer('Study')));
+      await settle(tester);
+      harness.clock.advance(const Duration(seconds: 10));
+      await tester.tap(find.text(l10n.todayFinish));
+      await settle(tester);
+      expect(_figure('10'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(TodayRow), matching: find.text(l10n.unitSecondShort)),
+        findsOneWidget,
+      );
+      expect(find.textContaining(l10n.todayAtLeast('\u20661:00\u2069')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a toast in the old language goes when the language changes', (tester) async {
+    final l10n = stringsOf('en');
+    final harness = await openHarness(tester, 'en');
+    await addNamed(tester, harness, 'Water', _count, goal: const Goal.atLeast(8));
+    await pumpScreen(tester, harness, const TodayScreen());
+    await tester.tap(find.bySemanticsLabel(l10n.todayAddOne('Water')));
+    await settle(tester);
+    expect(find.text(l10n.todayOneAdded('Water')), findsOneWidget);
+    await tester.runAsync(
+      () => harness.services.settings.update((s) => s.copyWith(languageCode: 'ar')),
+    );
+    await settle(tester);
+    expect(find.text(l10n.todayOneAdded('Water')), findsNothing);
+  });
 }

@@ -1,3 +1,4 @@
+import '../../../core/direction.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/ids.dart';
@@ -44,6 +45,27 @@ enum EditorTemplate {
       }]
       .toARGB32();
 
+  GoalDraft get _goal => switch (this) {
+    sleep => const GoalDraft(type: GoalType.between, lower: 7 * 3600, upper: 9 * 3600),
+    study => const GoalDraft(type: GoalType.atLeast, lower: 2 * 3600),
+    water => const GoalDraft(type: GoalType.atLeast, lower: 8),
+    protein => const GoalDraft(type: GoalType.atLeast, lower: 100),
+    phone => const GoalDraft(type: GoalType.atMost, upper: 2 * 3600),
+  };
+
+  /// The example's goal in a few words, such as "At least 8 cups".
+  String goalText(AppLocalizations l10n) {
+    String time(double? seconds) => l10n.durationShort(Duration(seconds: seconds!.round()));
+    String count(String unit) => '${AppFormat.number(_goal.lower!)} $unit';
+    return switch (this) {
+      sleep => l10n.trackersGoalBetween(time(_goal.lower), time(_goal.upper)),
+      study => l10n.trackersGoalAtLeast(time(_goal.lower)),
+      water => l10n.trackersGoalAtLeast(count(l10n.editorTemplateUnitCups)),
+      protein => l10n.trackersGoalAtLeast(count(l10n.editorTemplateUnitGrams)),
+      phone => l10n.trackersGoalAtMost(time(_goal.upper)),
+    };
+  }
+
   /// Fills [blank] with the example. The names are written in the language
   /// of [l10n] and are the user's own from then on.
   EditorDraft fill(EditorDraft blank, AppLocalizations l10n, IdGenerator ids) {
@@ -75,13 +97,6 @@ enum EditorTemplate {
         FieldDefinition.duration(id: id, name: l10n.editorTemplateFieldTime),
       ],
     };
-    final goal = switch (this) {
-      sleep => const GoalDraft(type: GoalType.between, lower: 7 * 3600, upper: 9 * 3600),
-      study => const GoalDraft(type: GoalType.atLeast, lower: 2 * 3600),
-      water => const GoalDraft(type: GoalType.atLeast, lower: 8),
-      protein => const GoalDraft(type: GoalType.atLeast, lower: 100),
-      phone => const GoalDraft(type: GoalType.atMost, upper: 2 * 3600),
-    };
     final once = this == sleep || this == phone;
     return blank.copyWith(
       tracker: blank.tracker.copyWith(
@@ -94,7 +109,7 @@ enum EditorTemplate {
         // Sleep stays off the line of the day (owner decision 25).
         showOnTimeline: this == study,
       ),
-      goals: <String, GoalDraft>{id: goal},
+      goals: <String, GoalDraft>{id: _goal},
     );
   }
 

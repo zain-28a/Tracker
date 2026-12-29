@@ -16,6 +16,8 @@ import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
 import '../entry/timer/timer_sheet.dart';
 import '../shell/shell_metrics.dart';
+import '../trackers/editor/editor_templates.dart';
+import '../trackers/editor/widgets/template_tiles.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'today_actions.dart';
 import 'today_controller.dart';
@@ -25,6 +27,7 @@ import 'widgets/spring_reveal.dart';
 import 'widgets/timer_tile.dart';
 import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
+import 'widgets/welcome_tile.dart';
 
 /// The Today tab: the day strip, the day's overall adherence, the running
 /// timer and today's trackers.
@@ -71,9 +74,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     super.dispose();
   }
 
-  void _createTracker() =>
+  void _createTracker([EditorTemplate? template]) =>
       Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const TrackerEditorScreen()));
+          .push(MaterialPageRoute<void>(builder: (_) => TrackerEditorScreen(template: template)));
 
   void _toast(UndoToastHostState host, String message, TakeBack undo) {
     if (!mounted) return;
@@ -141,7 +144,12 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     if (!snapshot.hasTrackers) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[strip, gap, _entering(1, _noTrackers(context))],
+        children: <Widget>[
+          strip,
+          gap,
+          _entering(1, WelcomeTile(onCreate: _createTracker)),
+          _entering(2, TemplateTiles(onChosen: _createTracker)),
+        ],
       );
     }
     final figures = <Widget>[
@@ -211,15 +219,6 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
       ),
     );
   }
-
-  Widget _noTrackers(BuildContext context) => DepthTile(
-    hero: true,
-    child: EmptyState(
-      message: context.l10n.todayEmptyMessage,
-      actionLabel: context.l10n.todayCreateFirst,
-      onAction: _createTracker,
-    ),
-  );
 
   Widget _trackers(BuildContext context, TodaySnapshot snapshot) {
     if (snapshot.items.isEmpty) {

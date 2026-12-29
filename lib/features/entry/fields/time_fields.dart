@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/direction.dart';
@@ -14,29 +13,7 @@ import '../entry_text.dart';
 import '../entry_total.dart';
 import '../time_range_draft.dart';
 import 'choice_target.dart';
-
-/// The wheels for one time of day.
-class _TimeWheels extends StatelessWidget {
-  const _TimeWheels({required this.minutes, required this.onChanged});
-
-  final int minutes;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return TimeOfDayInput(
-      value: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      onChanged: (time) => onChanged(time.hour * 60 + time.minute),
-      use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
-      am: l10n.timeAm,
-      pm: l10n.timePm,
-      hourLabel: l10n.entryHours,
-      minuteLabel: l10n.entryMinutes,
-      periodLabel: l10n.entryPeriod,
-    );
-  }
-}
+import 'time_wheels.dart';
 
 /// A time of day on wheels.
 class TimeOfDayField extends StatelessWidget {
@@ -50,7 +27,7 @@ class TimeOfDayField extends StatelessWidget {
   final FieldDefinition field;
 
   @override
-  Widget build(BuildContext context) => _TimeWheels(
+  Widget build(BuildContext context) => TimeWheels(
     minutes: switch (form.inputs.valueOf(field)) {
       TimeOfDayValue(:final minutes) => minutes,
       _ => 0,
@@ -99,11 +76,11 @@ class _TimeRangeFieldState extends State<TimeRangeField> {
       // Read again: both wheels may turn before the next build.
       (form.inputs.rangeOf(widget.field) ?? draft).copyWith(startMinutes: start, endMinutes: end),
     );
-    final start = _TimeWheels(
+    final start = TimeWheels(
       minutes: draft.startMinutes,
       onChanged: (m) => set(start: m),
     );
-    final end = _TimeWheels(
+    final end = TimeWheels(
       minutes: draft.endMinutes,
       onChanged: (m) => set(end: m),
     );
@@ -274,13 +251,9 @@ class DurationField extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         if (mode == DurationMode.wheels)
-          DurationInput(
-            value: duration,
+          DurationWheels(
+            duration: duration,
             onChanged: (value) => form.inputs.setValue(field, DurationValue(value)),
-            hourUnit: l10n.unitHourShort,
-            minuteUnit: l10n.unitMinuteShort,
-            hoursLabel: l10n.entryHours,
-            minutesLabel: l10n.entryMinutes,
           )
         else ...<Widget>[
           Center(

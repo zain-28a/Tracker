@@ -161,7 +161,7 @@ class GroupedRow extends StatelessWidget {
         excludeSemantics: semanticLabel != null,
         borderRadius: AppRadii.tileInnerBorder,
         onPressedChanged: onPressedChanged,
-        child: CustomPaint(painter: _RowLightPainter(press), child: _content(context)),
+        child: CustomPaint(painter: RowLightPainter(press), child: _content(context)),
       ),
     );
   }
@@ -223,7 +223,16 @@ class GroupedRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tilePadding),
       child: Row(
         children: <Widget>[
-          if (leading != null) ...<Widget>[leading!, const SizedBox(width: 10)],
+          if (leading != null) ...<Widget>[
+            // The mark stands beside the text, not beside text and track.
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: track == null ? 0 : AppSpacing.sm + AppSizes.progressTrack,
+              ),
+              child: leading,
+            ),
+            const SizedBox(width: 10),
+          ],
           Expanded(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -259,9 +268,11 @@ class GroupedRow extends StatelessWidget {
 }
 
 /// A row lights up a little while pressed.
-class _RowLightPainter extends CustomPainter {
-  const _RowLightPainter(this.press) : super(repaint: press);
+class RowLightPainter extends CustomPainter {
+  /// Creates the painter; [press] runs from 0 at rest to 1.
+  const RowLightPainter(this.press) : super(repaint: press);
 
+  /// How far the row is pressed.
   final ValueListenable<double> press;
 
   @override
@@ -272,5 +283,5 @@ class _RowLightPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RowLightPainter oldDelegate) => oldDelegate.press != press;
+  bool shouldRepaint(RowLightPainter oldDelegate) => oldDelegate.press != press;
 }

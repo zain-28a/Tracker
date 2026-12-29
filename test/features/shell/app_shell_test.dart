@@ -92,6 +92,8 @@ void main() {
   ) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
+    // One row, which ends well above the bottom bar.
+    await addNamed(tester, harness, 'First', const FieldDefinition.yesNo(id: 'f', name: 'n'));
     await pumpScreen(tester, harness, const AppShell());
     bool top() => tester.widget<GlassTopBar>(find.byType(GlassTopBar)).contentUnderneath;
     bool bottom() => tester.widget<GlassBottomBar>(find.byType(GlassBottomBar)).contentUnderneath;

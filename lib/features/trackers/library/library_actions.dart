@@ -10,6 +10,7 @@ import '../../../domain/models/category.dart';
 import '../../../domain/models/tracker.dart';
 import '../../../ui/controls/controls.dart';
 import '../../analytics/tracker_detail_screen.dart';
+import '../editor/editor_templates.dart';
 import '../tracker_editor_screen.dart';
 import 'library_controller.dart';
 
@@ -28,8 +29,8 @@ class LibraryActions {
   /// The state the actions work on.
   final LibraryController controller;
 
-  /// Opens the editor for a new tracker.
-  void create() => _open(const TrackerEditorScreen());
+  /// Opens the editor for a new tracker, filled in with [template] if given.
+  void create([EditorTemplate? template]) => _open(TrackerEditorScreen(template: template));
 
   /// Opens the editor for [tracker].
   void edit(Tracker tracker) => _open(TrackerEditorScreen(trackerId: tracker.id));
