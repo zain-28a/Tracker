@@ -1893,6 +1893,24 @@ abstract class AppLocalizations {
   /// **'Save as a picture'**
   String get notesSavePicture;
 
+  /// No description provided for @notesSavePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get notesSavePdf;
+
+  /// No description provided for @notesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved'**
+  String get notesSaveFailed;
+
+  /// No description provided for @notesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notesTryAgain;
+
   /// No description provided for @notesLinkedHere.
   ///
   /// In en, this message translates to:

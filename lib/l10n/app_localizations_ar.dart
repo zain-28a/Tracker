@@ -1204,6 +1204,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesSavePicture => 'حفظ على شكل صورة';
 
   @override
+  String get notesSavePdf => 'حفظ بصيغة PDF';
+
+  @override
+  String get notesSaveFailed => 'تعذّر حفظ الملف';
+
+  @override
+  String get notesTryAgain => 'إعادة المحاولة';
+
+  @override
   String get notesLinkedHere => 'الملاحظات المرتبطة';
 
   @override
