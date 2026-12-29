@@ -8,3 +8,4 @@ export 'timeline_items.dart';
 export 'timeline_list.dart';
 export 'timeline_strings.dart';
 export 'timeline_view.dart';
+export 'scene/frame_context.dart' show TimelineOpening;

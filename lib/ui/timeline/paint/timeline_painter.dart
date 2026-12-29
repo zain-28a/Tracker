@@ -93,6 +93,10 @@ class TimelinePainter extends CustomPainter {
     }
     final deadline = frame.deadlineThread;
     if (deadline != null) items.paintDeadlineThread(canvas, deadline, rest, picture.focus);
+    final handles = frame.handles;
+    if (handles != null) items.paintHandles(canvas, handles, m, rest);
+    final opening = frame.opening;
+    if (opening != null) items.paintOpening(canvas, opening, m, rest);
     final drag = frame.drag;
     if (drag != null) items.paintDrag(canvas, drag, 1);
 

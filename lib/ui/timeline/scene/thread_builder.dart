@@ -44,7 +44,7 @@ class ThreadBuilder {
       final left = c.viewport.xOf(startMs);
       final right = c.viewport.xOf(span.end == null ? c.nowMs : msOf(span.end!));
       if (right < 0) continue;
-      final opacity = weight * c.presence(span.id);
+      final opacity = weight * c.presence(span.id) * c.dragPresence(span.id);
       c.frame.spans.add(
         SpanShape(
           span.id,
@@ -57,7 +57,7 @@ class ThreadBuilder {
       );
       if (c.isSelected(span.id)) {
         c.frame.selectedAt = ((left + right) / 2, c.metrics.threadY);
-        if (span.bounds != null && right - left >= 30 && c.drag == null) {
+        if (c.canStretch && span.bounds != null && right - left >= 30 && c.drag == null) {
           c.frame.handles = HandleShape(span.id, left, right, span.color, c.focus * weight);
         }
       }

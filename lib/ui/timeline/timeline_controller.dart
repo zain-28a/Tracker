@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'engine/detail_bands.dart';
 import 'engine/timeline_viewport.dart';
+import 'scene/frame_context.dart';
 import 'timeline_camera.dart';
 
 /// Steers a `TimelineView` from the screen around it: a level control, a
@@ -20,6 +21,8 @@ class TimelineController extends ChangeNotifier {
   double Function()? _nowMs;
   bool Function(String id)? _reveal;
   String? _selectedId;
+  TimelineOpening? _opening;
+  final _Moves _moves = _Moves();
   TimelineLevel? _level;
   TimelineBand? _band;
 
@@ -43,9 +46,47 @@ class TimelineController extends ChangeNotifier {
   /// Selects the item with [id], or clears the selection with null. The view
   /// reports taps itself; this is for the screen.
   void select(String? id) {
-    if (id == _selectedId) return;
+    if (id == _selectedId && _opening == null) return;
     _selectedId = id;
+    _opening = null;
     notifyListeners();
+  }
+
+  /// The empty moment the user pointed at to add something there, or null.
+  /// There is never an opening and a selection at once.
+  TimelineOpening? get opening => _opening;
+
+  /// Points at an empty moment.
+  void open(TimelineOpening opening) {
+    if (opening == _opening) return;
+    _opening = opening;
+    _selectedId = null;
+    notifyListeners();
+  }
+
+  /// Fires on every frame in which the view moves, for what follows along
+  /// beside it. For everything else listen to the controller itself.
+  Listenable get moves => _moves;
+
+  /// Whether the view is moving by itself: coasting, or on its way somewhere.
+  bool get isMoving => _camera?.isMoving ?? false;
+
+  /// How far in from the left edge [leading] is.
+  static const double _leadInset = 20;
+
+  /// The instant a little in from the left edge: where a list beside the view
+  /// begins.
+  DateTime? get leading {
+    final viewport = _camera?.viewport;
+    return viewport == null ? null : _instant(viewport.msAt(_leadInset));
+  }
+
+  /// Puts [instant] where [leading] is, at once: a list that leads the view.
+  void lead(DateTime instant) {
+    final camera = _camera;
+    if (camera == null) return;
+    final viewport = camera.viewport;
+    camera.panBy(_leadInset - viewport.xOf(instant.millisecondsSinceEpoch.toDouble()));
   }
 
   /// Brings the item with [id] into view, close enough to stand alone, and
@@ -131,6 +172,7 @@ class TimelineController extends ChangeNotifier {
   }
 
   void _onCamera() {
+    _moves.fire();
     final camera = _camera!;
     final level = TimelineLevel.nearest(camera.viewport);
     if (level == _level && camera.band == _band) return;
@@ -139,5 +181,15 @@ class TimelineController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
+  void dispose() {
+    _moves.dispose();
+    super.dispose();
+  }
+
   static DateTime _instant(double ms) => DateTime.fromMillisecondsSinceEpoch(ms.round());
+}
+
+class _Moves extends ChangeNotifier {
+  void fire() => notifyListeners();
 }
