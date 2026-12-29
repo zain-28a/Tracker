@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart' show Icons, Scaffold;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_scope.dart';
@@ -122,6 +123,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
   double _topPadding = 0;
   InkController? _zoomed;
   final GlobalKey _overKey = GlobalKey();
+  final FocusNode _keys = FocusNode(debugLabel: 'note pen', skipTraversal: true);
   bool _isSettled = false;
   bool _isClosed = false;
   Animation<double>? _entrance;
@@ -135,6 +137,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     dismissToastOnOpen(context);
     _scroll.addListener(_follow);
     _note.lines.canvas = _overBox;
+    _note.tools.addListener(_followTools);
     if (widget.draws) _note.startDrawing();
   }
 
@@ -255,6 +258,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     _entrance?.removeStatusListener(_onEntrance);
     _note.dispose();
+    _keys.dispose();
     _scroll.dispose();
     _top.dispose();
     _scrolled.dispose();
@@ -311,6 +315,46 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     _scroll.jumpTo(
       (position.pixels - delta / _scale).clamp(position.minScrollExtent, position.maxScrollExtent),
     );
+  }
+
+  /// Pastes copied ink in the middle of what is in view.
+  void _pasteInk() {
+    final box = _overBox();
+    if (box == null) return;
+    _note.pasteInk(_note.over.ink.viewport.toPage(box.size.center(Offset.zero)));
+  }
+
+  /// The keys while the pen is in hand, when no line has the focus.
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || !_note.tools.isDrawing) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    final chosen = _note.chosenInk.value;
+    final act = keys.isControlPressed || keys.isMetaPressed
+        ? switch (event.logicalKey) {
+            LogicalKeyboardKey.keyZ => keys.isShiftPressed ? _note.redo : _note.undo,
+            LogicalKeyboardKey.keyY => _note.redo,
+            LogicalKeyboardKey.keyC when chosen != null => _note.copyInk,
+            LogicalKeyboardKey.keyX when chosen != null => _note.cutInk,
+            LogicalKeyboardKey.keyV => _pasteInk,
+            _ => null,
+          }
+        : switch (event.logicalKey) {
+            LogicalKeyboardKey.delete ||
+            LogicalKeyboardKey.backspace when chosen != null => _note.deleteInk,
+            LogicalKeyboardKey.escape when chosen != null => chosen.clearSelection,
+            _ => null,
+          };
+    if (act == null) return KeyEventResult.ignored;
+    act();
+    return KeyEventResult.handled;
+  }
+
+  bool _wasDrawing = false;
+
+  void _followTools() {
+    if (_note.tools.isDrawing == _wasDrawing) return;
+    _wasDrawing = _note.tools.isDrawing;
+    if (_wasDrawing) _keys.requestFocus();
   }
 
   Future<void> _makeTask() async {
@@ -399,61 +443,65 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
     onPopInvokedWithResult: (didPop, _) {
       if (didPop) _close();
     },
-    child: ListenableBuilder(
-      listenable: _note,
-      builder: (context, _) {
-        final look = PaperLook.of(_note.page);
-        return Scaffold(
-          backgroundColor: AppColors.black,
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final sheet = _measure(constraints.maxWidth);
-              _topPadding = GlassTopBar.heightOf(context) + AppSpacing.md;
-              WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _follow() : null);
-              final safe = MediaQuery.viewPaddingOf(context).bottom;
-              final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-              return Stack(
-                children: <Widget>[
-                  Center(
-                    child: SizedBox(
-                      width: sheet,
-                      height: double.infinity,
-                      child: RepaintBoundary(
-                        child: CustomPaint(painter: SheetPainter(_note.page, top: _top)),
+    child: Focus(
+      focusNode: _keys,
+      onKeyEvent: _handleKey,
+      child: ListenableBuilder(
+        listenable: _note,
+        builder: (context, _) {
+          final look = PaperLook.of(_note.page);
+          return Scaffold(
+            backgroundColor: AppColors.black,
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                final sheet = _measure(constraints.maxWidth);
+                _topPadding = GlassTopBar.heightOf(context) + AppSpacing.md;
+                WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _follow() : null);
+                final safe = MediaQuery.viewPaddingOf(context).bottom;
+                final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+                return Stack(
+                  children: <Widget>[
+                    Center(
+                      child: SizedBox(
+                        width: sheet,
+                        height: double.infinity,
+                        child: RepaintBoundary(
+                          child: CustomPaint(painter: SheetPainter(_note.page, top: _top)),
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned.fill(child: _scaled(context, constraints.biggest, sheet)),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: _scrolled,
-                      builder: (context, scrolled, _) => _topBar(
-                        context,
-                        contentUnderneath: _isSettled && (scrolled || look == PaperLook.light),
+                    Positioned.fill(child: _scaled(context, constraints.biggest, sheet)),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _scrolled,
+                        builder: (context, scrolled, _) => _topBar(
+                          context,
+                          contentUnderneath: _isSettled && (scrolled || look == PaperLook.light),
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: AppSizes.bottomBarInset,
-                    right: AppSizes.bottomBarInset,
-                    bottom: keyboard > 0 ? AppSpacing.sm : safe + AppSizes.bottomBarFloat - 4,
-                    child: Center(
-                      heightFactor: 1,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: _maxBar),
-                        child: _tools(context, sheet),
+                    Positioned(
+                      left: AppSizes.bottomBarInset,
+                      right: AppSizes.bottomBarInset,
+                      bottom: keyboard > 0 ? AppSpacing.sm : safe + AppSizes.bottomBarFloat - 4,
+                      child: Center(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: _maxBar),
+                          child: _tools(context, sheet),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      },
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
     ),
   );
 
@@ -518,6 +566,7 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
           onDraw: () => _draw(sheet),
           onType: _type,
           onMakeTask: () => unawaited(_makeTask()),
+          onPasteInk: _pasteInk,
         ),
       ],
     ),

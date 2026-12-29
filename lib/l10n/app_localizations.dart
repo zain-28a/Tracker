@@ -1443,6 +1443,36 @@ abstract class AppLocalizations {
   /// **'Eraser'**
   String get notesEraser;
 
+  /// No description provided for @notesLasso.
+  ///
+  /// In en, this message translates to:
+  /// **'Select ink'**
+  String get notesLasso;
+
+  /// No description provided for @notesLassoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle the ink to select it'**
+  String get notesLassoHint;
+
+  /// No description provided for @notesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get notesCopy;
+
+  /// No description provided for @notesCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get notesCut;
+
+  /// No description provided for @notesPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get notesPaste;
+
   /// No description provided for @notesThin.
   ///
   /// In en, this message translates to:

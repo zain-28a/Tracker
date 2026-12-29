@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart' show Offset;
 
 import '../../../app/app_scope.dart';
 import '../../../data/services/service_context.dart';
@@ -13,6 +14,7 @@ import '../../../domain/notes/note_document.dart';
 import '../../../domain/notes/note_page.dart';
 import '../../../domain/notes/styled_text.dart';
 import '../../../ui/ink/ink.dart';
+import 'ink_clipboard.dart';
 import 'ink_pad.dart';
 import 'line_controller.dart';
 import 'page_ink.dart';
@@ -180,7 +182,7 @@ class NoteEditorController extends ChangeNotifier {
     tools.applyTo(ink);
     ink
       ..onEdit = _drewOver
-      ..addListener(() => tools.learnFrom(ink))
+      ..addListener(() => _follows(ink))
       ..document.addListener(() {
         if (!over.isCarrying) _scheduleSave(_afterDrawing);
       });
@@ -603,7 +605,7 @@ class NoteEditorController extends ChangeNotifier {
       tools.applyTo(ink);
       ink
         ..onEdit = (() => _drew(pad))
-        ..addListener(() => tools.learnFrom(ink))
+        ..addListener(() => _follows(ink))
         ..document.addListener(() {
           pad.dropStandIn();
           _scheduleSave(_afterDrawing);
@@ -674,6 +676,53 @@ class NoteEditorController extends ChangeNotifier {
       _document = NoteDocument(<NoteBlock>[TextBlock(_app.ids.newId())]);
     }
     notifyListeners();
+  }
+
+  // Chosen ink.
+
+  final ValueNotifier<InkController?> _chosenInk = ValueNotifier<InkController?>(null);
+
+  /// The drawing in which the lasso has chosen something, or `null`.
+  ValueListenable<InkController?> get chosenInk => _chosenInk;
+
+  void _follows(InkController ink) {
+    tools.learnFrom(ink);
+    final chosen = _chosenInk.value;
+    if (ink.hasSelection && chosen != ink) {
+      _chosenInk.value = ink;
+      // One selection at a time in the whole note.
+      chosen?.clearSelection();
+    } else if (!ink.hasSelection && chosen == ink) {
+      _chosenInk.value = null;
+    }
+  }
+
+  /// Copies the chosen ink.
+  void copyInk() {
+    final ink = _chosenInk.value;
+    if (ink != null) InkClipboard.strokes.value = ink.selectedStrokes;
+  }
+
+  /// Copies the chosen ink and takes it off the page.
+  void cutInk() {
+    copyInk();
+    deleteInk();
+  }
+
+  /// Takes the chosen ink off the page.
+  void deleteInk() => _chosenInk.value?.deleteSelection();
+
+  /// Pastes ink with its middle at [at], in sheet units from the top of the
+  /// sheet, and leaves it chosen.
+  void pasteInk(Offset at) {
+    final strokes = InkClipboard.strokes.value;
+    if (strokes == null) return;
+    tools.tool = InkTool.lasso;
+    final item = lines.itemAt(at.dy);
+    final block = item == null ? null : _document.block(item.id);
+    final top = item == null ? 0.0 : lines.topOf(item.id)!;
+    final ink = block is InkBlock && at.dy < top + lines.heightOf(block.id) ? pad(block).ink : null;
+    ink == null ? over.ink.paste(strokes, at) : ink.paste(strokes, at - Offset(0, top));
   }
 
   /// Wipes every drawing in view of the pen. One step to undo for each.
@@ -921,6 +970,7 @@ class NoteEditorController extends ChangeNotifier {
     lines.dispose();
     over.dispose();
     _caret.dispose();
+    _chosenInk.dispose();
     for (final line in _lines.values) {
       line.dispose();
     }
