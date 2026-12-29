@@ -14,6 +14,7 @@ One folder per screen. These are the entry points; each folder's README lists it
 - `trackers/tracker_editor_screen.dart`: `TrackerEditorScreen({String? trackerId})`.
 - `entry/entry_sheet.dart`: `showEntrySheet(context, {required String trackerId, DateTime? day})`.
 - `entry/add_sheet.dart`: `showAddSheet(context)`.
+- `timeline/timeline_screen.dart`: `TimelineScreen()`.
 - `analytics/analytics_screen.dart`: `AnalyticsScreen()`.
 - `analytics/tracker_detail_screen.dart`: `TrackerDetailScreen({required String trackerId})`.
 - `settings/settings_page.dart`: `SettingsPage()`, the settings as a pushed page.

@@ -97,6 +97,14 @@ class AgendaRows {
     return days * dayExtent + (i - days) * itemExtent;
   }
 
+  /// The height of them all.
+  double get height => rows.isEmpty ? 0 : topOf(rows.length - 1) + extentOf(rows.length - 1);
+
+  /// The row at the height [offset].
+  int indexAt(double offset) => rows.isEmpty
+      ? 0
+      : (lowerBound(rows.length, topOf, offset + 1e-6) - 1).clamp(0, rows.length - 1);
+
   /// The first row at or after [ms]; its day when it is the first of it.
   int firstFrom(double ms) {
     final i = lowerBound(rows.length, (i) => rows[i].ms, ms);
@@ -115,8 +123,7 @@ class AgendaRows {
   /// one to the next.
   double msAt(double offset) {
     if (rows.isEmpty) return 0;
-    // Row tops ascend, so the row under the offset is a binary search away.
-    final i = (lowerBound(rows.length, topOf, offset + 1e-6) - 1).clamp(0, rows.length - 1);
+    final i = indexAt(offset);
     final here = rows[i].ms;
     if (i + 1 >= rows.length) return here;
     final part = ((offset - topOf(i)) / extentOf(i)).clamp(0.0, 1.0);
