@@ -8,15 +8,16 @@ import '../../core/motion/app_springs.dart';
 import '../../core/motion/motion_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
-import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
+import '../library/library_state.dart';
+import '../library/library_tabs.dart';
 import '../shell/shell_metrics.dart';
 import 'categories/category_sheets.dart';
 import 'library/library_actions.dart';
 import 'library/library_controller.dart';
 import 'library/library_lists.dart';
 
-/// The Trackers tab: the user's trackers, with create, reorder, archive and delete.
+/// The Trackers part of the Library: the user's trackers, with create, reorder, archive and delete.
 class TrackersScreen extends StatefulWidget {
   /// Creates the screen.
   const TrackersScreen({super.key});
@@ -57,9 +58,9 @@ class _TrackersScreenState extends State<TrackersScreen> {
               builder: (context, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _Header(actions: _actions),
+                  const LibraryTabs(only: LibrarySection.trackers),
                   const SizedBox(height: AppSpacing.sm),
-                  _buildFilter(context),
+                  _Header(actions: _actions, filter: _buildFilter(context)),
                   const SizedBox(height: AppSpacing.lg),
                   if (_controller.isReady) _buildLists(context, bars),
                 ],
@@ -112,29 +113,21 @@ class _TrackersScreenState extends State<TrackersScreen> {
   }
 }
 
-/// The page title with the two buttons that make things: categories and a
+/// The filter with the two buttons that make things: categories and a
 /// new tracker.
 class _Header extends StatelessWidget {
-  const _Header({required this.actions});
+  const _Header({required this.actions, required this.filter});
 
   final LibraryActions actions;
+  final Widget filter;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Row(
       children: <Widget>[
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.tabTrackers,
-              style: AppText.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
+        Expanded(child: filter),
+        const SizedBox(width: AppSpacing.xs),
         IconCircleButton(
           icon: const Icon(Icons.folder_outlined, size: 18, color: AppColors.ink),
           semanticLabel: l10n.trackersCategories,
