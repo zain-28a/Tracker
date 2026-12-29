@@ -77,7 +77,7 @@ class GlassLens {
   final ui.FragmentShader _shader;
 
   /// Floats after the engine's own `uSize`, in the shader's order.
-  static const int uniformCount = 31;
+  static const int uniformCount = 33;
 
   Float32List? _last;
   ui.ImageFilter? _filter;
@@ -145,12 +145,13 @@ class GlassLens {
       // uTint
       tint.r, tint.g, tint.b, lit ? tint.a : 0,
       // uLight
-      light.dx, light.dy, lit ? material.specular : 0, scale,
+      light.dx, light.dy, lit ? material.rim : 0, scale,
       // uTouch
       x(touch.position.dx), y(touch.position.dy),
       GlassTouch.radius * scale, lit ? touch.strength.clamp(0.0, 1.0) : 0,
       // uTone
       lit ? material.saturation : 1, lit ? material.shade : 0,
+      lit ? material.rimSide : 0, lit ? material.haze : 0,
     ]);
   }
 
