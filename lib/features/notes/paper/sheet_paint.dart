@@ -14,8 +14,12 @@ import 'paper_look.dart';
 /// drawings are, so that ink and lines keep to each other at any size.
 class SheetPainter extends CustomPainter {
   /// Creates the painter. [top] says where the sheet's top is, for one that
-  /// scrolls.
-  SheetPainter(this.page, {this.top}) : super(repaint: top);
+  /// scrolls. [isLying] is for a sheet among others in a list, where black
+  /// paper needs a trace of light to stand out from the black behind it.
+  SheetPainter(this.page, {this.top, this.isLying = false}) : super(repaint: top);
+
+  /// Whether it lies on the black of a list.
+  final bool isLying;
 
   /// The look of the paper.
   final NotePage page;
@@ -26,7 +30,10 @@ class SheetPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final look = PaperLook.of(page);
-    canvas.drawRect(Offset.zero & size, Paint()..color = look.paper);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = isLying && !page.isLight ? const Color(0xFF0E0E10) : look.paper,
+    );
     final units = PaperLook.stepOf(page.template);
     if (units == null || size.isEmpty) return;
     final step = units * size.width / PaperLook.sheetUnits;

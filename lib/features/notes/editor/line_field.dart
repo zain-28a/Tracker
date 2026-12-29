@@ -124,23 +124,25 @@ class NoteLineField extends StatelessWidget {
         child: SizedBox(width: markWidth - 6, height: height, child: mark.build(look)),
       );
     }
-    return Transform.translate(
-      // The box is easy to hit beyond its edge, and still lines up.
-      offset: Offset(-9 * dirSign(context), 0),
-      child: Pressable(
-        onPressed: () => note.toggleItem(block!.id, item!.id),
-        feedback: mark.isDone ? FeedbackToken.toggleOff : FeedbackToken.toggleOn,
-        pressedScale: 0.84,
-        selected: mark.isDone,
-        semanticLabel: context.l10n.notesTick(item!.text.text),
-        excludeSemantics: true,
-        borderRadius: AppRadii.tileInnerBorder,
-        child: SizedBox(
-          width: markWidth + 9,
-          height: height,
+    return Pressable(
+      onPressed: () => note.toggleItem(block!.id, item!.id),
+      feedback: mark.isDone ? FeedbackToken.toggleOff : FeedbackToken.toggleOn,
+      pressedScale: 0.84,
+      selected: mark.isDone,
+      semanticLabel: context.l10n.notesTick(item!.text.text),
+      excludeSemantics: true,
+      borderRadius: AppRadii.tileInnerBorder,
+      child: SizedBox(
+        width: markWidth + 4,
+        height: height,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
           child: SelectMark(
             selected: mark.isDone,
-            builder: (_, t) => TickBox(t: t, look: look),
+            builder: (_, t) => SizedBox(
+              width: 20,
+              child: TickBox(t: t, look: look),
+            ),
           ),
         ),
       ),
