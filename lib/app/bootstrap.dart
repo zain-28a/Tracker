@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/accessibility/screen_reader.dart';
 import '../core/feedback/platform_feedback_service.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
@@ -44,6 +45,7 @@ Future<AppServices> bootstrap() async {
     glassQuality.start(),
     LiquidLens.load(),
     services.purgeExpired(),
+    ScreenReader.start(),
   ]);
   // Not waited for: the first frame does not depend on it.
   unawaited(ReminderScheduler(services).start());
