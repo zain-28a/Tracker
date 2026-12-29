@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../feedback/feedback_service.dart';
 import '../motion/motion_policy.dart';
 import '../time/logical_day.dart';
+import 'note_settings.dart';
+
+export 'note_settings.dart';
 
 /// How the floating chrome (bars, sheets, toasts) is drawn.
 enum GlassQuality {
@@ -52,6 +55,7 @@ class AppSettings {
     this.soundsEnabled = false,
     this.glassChoice = GlassChoice.automatic,
     this.motion = MotionPreference.system,
+    this.notes = const NoteSettings(),
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -74,6 +78,7 @@ class AppSettings {
         defaults.glassChoice,
       ),
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
+      notes: NoteSettings.fromMap(map['notes']),
     );
   }
 
@@ -99,6 +104,9 @@ class AppSettings {
   /// The user's motion setting.
   final MotionPreference motion;
 
+  /// How the notes were left.
+  final NoteSettings notes;
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -112,6 +120,7 @@ class AppSettings {
     bool? soundsEnabled,
     GlassChoice? glassChoice,
     MotionPreference? motion,
+    NoteSettings? notes,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -119,6 +128,7 @@ class AppSettings {
     soundsEnabled: soundsEnabled ?? this.soundsEnabled,
     glassChoice: glassChoice ?? this.glassChoice,
     motion: motion ?? this.motion,
+    notes: notes ?? this.notes,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -129,6 +139,7 @@ class AppSettings {
     'soundsEnabled': soundsEnabled,
     'glassQuality': glassChoice.name,
     'motion': motion.name,
+    'notes': notes.toMap(),
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -146,9 +157,10 @@ class AppSettings {
       other.haptics == haptics &&
       other.soundsEnabled == soundsEnabled &&
       other.glassChoice == glassChoice &&
-      other.motion == motion;
+      other.motion == motion &&
+      other.notes == notes;
 
   @override
   int get hashCode =>
-      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassChoice, motion);
+      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassChoice, motion, notes);
 }

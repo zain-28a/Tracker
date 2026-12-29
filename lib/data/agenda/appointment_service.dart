@@ -148,8 +148,9 @@ class AppointmentService {
   });
 
   /// Stores [plan] and returns the way back: records that existed return to
-  /// what they were, new ones are deleted. The records are stamped again, so
-  /// that sync sees the undo as the newest change.
+  /// what they were, stamped again so that sync sees the undo as the newest
+  /// change. New ones, such as the second half of a split series, go for good:
+  /// the user never made them and must not find them among the deleted things.
   Future<UndoToken> _apply(AgendaPlan plan) async {
     final seriesBefore = <AppointmentSeries, AppointmentSeries?>{
       for (final record in plan.series) record: await _repository.series.get(record.id),
@@ -165,12 +166,16 @@ class AppointmentService {
         final now = _now;
         return _repository.saveTogether(
           series: <AppointmentSeries>[
-            for (final MapEntry(key: after, value: before) in seriesBefore.entries)
-              before?.copyWith(updatedAt: now) ?? after.copyWith(updatedAt: now, deletedAt: now),
+            for (final before in seriesBefore.values) ?before?.copyWith(updatedAt: now),
           ],
           exceptions: <AppointmentException>[
+            for (final before in exceptionsBefore.values) ?before?.copyWith(updatedAt: now),
+          ],
+          removed: <String>[
+            for (final MapEntry(key: after, value: before) in seriesBefore.entries)
+              if (before == null) after.id,
             for (final MapEntry(key: after, value: before) in exceptionsBefore.entries)
-              before?.copyWith(updatedAt: now) ?? after.copyWith(updatedAt: now, deletedAt: now),
+              if (before == null) after.id,
           ],
         );
       }),

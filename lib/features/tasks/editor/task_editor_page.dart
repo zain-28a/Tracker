@@ -11,6 +11,7 @@ import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/agenda/series_editor.dart' show EditScope;
 import '../../../domain/models/tracker.dart';
+import '../../../domain/notes/note.dart' show NoteLink;
 import '../../../domain/reminders/reminder.dart';
 import '../../../domain/reminders/reminder_times.dart';
 import '../../../domain/tasks/tasks.dart';
@@ -21,6 +22,7 @@ import '../../planning/form_page.dart';
 import '../../planning/recurrence_sheet.dart';
 import '../../planning/scope_sheet.dart';
 import '../../reminders/reminder_row.dart';
+import '../../slots/notes_slot.dart';
 import '../../trackers/editor/widgets/editor_section.dart';
 import '../lists/list_sheets.dart';
 import '../logic/task_actions.dart';
@@ -167,7 +169,7 @@ class _TaskEditorPageState extends State<TaskEditorPage> {
     _saving = true;
     final toasts = UndoToastHost.of(context);
     final navigator = Navigator.of(context);
-    final l10n = context.l10n;
+    final text = TaskText.of(context);
     final service = _app.tasks.tasks;
     final before = widget.baseline;
     final isNew = widget.isNew;
@@ -177,11 +179,12 @@ class _TaskEditorPageState extends State<TaskEditorPage> {
       if (saved == null || !mounted) return;
       _app.feedback.play(FeedbackToken.success);
       navigator.pop();
-      final title = EntryText.isolate(saved.title);
       toasts.show(
         UndoToastData(
-          message: isNew ? l10n.tasksAddedToast(title) : l10n.tasksSavedToast(title),
-          undoLabel: l10n.actionUndo,
+          message: isNew
+              ? text.added(saved)
+              : text.l10n.tasksSavedToast(EntryText.isolate(saved.title)),
+          undoLabel: text.l10n.actionUndo,
           onUndo: () => unawaited(
             isNew ? service.delete(<String>[saved.id], endSeries: true) : service.revert(before),
           ),
@@ -286,7 +289,14 @@ class _TaskEditorPageState extends State<TaskEditorPage> {
           if (widget.baseline.isDone) _rating(context),
           _when(context),
         ],
-        side: <Widget>[_steps(context), _details(context), if (!widget.isNew) _ends(context)],
+        side: <Widget>[
+          _steps(context),
+          _details(context),
+          if (!widget.isNew) ...<Widget>[
+            ?notesSlot.linked?.call(context, NoteLink.task(_task.id)),
+            _ends(context),
+          ],
+        ],
       ),
     );
   }

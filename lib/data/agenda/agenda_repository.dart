@@ -23,10 +23,12 @@ abstract interface class AgendaRepository {
   /// The live exceptions of the series [seriesId].
   Future<List<AppointmentException>> exceptionsOf(String seriesId);
 
-  /// Stores all of these records or, on failure, none.
+  /// Stores all of these records and removes the series and exceptions with
+  /// the ids in [removed] for good, or, on failure, does nothing.
   Future<void> saveTogether({
     Iterable<AppointmentSeries> series,
     Iterable<AppointmentException> exceptions,
+    Iterable<String> removed,
   });
 
   /// Removes for good what was deleted before [cutoff], and every exception

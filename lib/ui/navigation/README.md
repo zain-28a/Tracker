@@ -1,5 +1,6 @@
 # ui/navigation
 
+- `expanding_page_route.dart`: `ExpandingPageRoute`, a page that grows out of a tile and back.
 - `app_page_route.dart`: `AppPageRoute`, the one route for full screens, and
   `AppPageTransitionsBuilder`, which gives every other page route the same movement (it is in the
   theme).

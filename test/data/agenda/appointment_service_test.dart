@@ -131,6 +131,21 @@ void main() {
     expect((await repository.snapshot()).exceptions.single.isCancelled, isTrue);
   });
 
+  test('undoing "this and following" leaves nothing among the deleted things', () async {
+    await service.create(detailsAt(at(d(1, 5), 9)), recurrence: threeDays);
+    final middle = (await january())[1];
+    final edit = await service.edit(
+      middle,
+      middle.details.copyWith(title: 'E'),
+      scope: EditScope.thisAndFollowing,
+    );
+    expect(await list(), ['5 Lecture', '6 E', '7 E']);
+    await edit.undo();
+    expect(await list(), ['5 Lecture', '6 Lecture', '7 Lecture']);
+    expect(await service.watchDeleted().first, isEmpty);
+    expect(await repository.series.all(includeDeleted: true), hasLength(1));
+  });
+
   test('two edits at once both count', () async {
     await service.create(detailsAt(at(d(1, 5), 9)), recurrence: threeDays);
     final all = await january();
