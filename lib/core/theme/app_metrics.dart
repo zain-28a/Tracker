@@ -110,9 +110,6 @@ abstract final class AppSizes {
   /// Small round buttons inside tiles.
   static const double roundButton = 34;
 
-  /// The avatar button in the top bar.
-  static const double avatar = 32;
-
   /// Height of a progress track.
   static const double progressTrack = 7;
 

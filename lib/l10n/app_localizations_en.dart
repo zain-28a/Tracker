@@ -1036,9 +1036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersion => 'Version';
 
   @override
-  String get shellOpenSettings => 'Open settings';
-
-  @override
   String get todayAdherence => 'Today’s adherence';
 
   @override

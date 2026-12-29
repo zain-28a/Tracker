@@ -215,7 +215,7 @@ abstract final class AppSpacing { xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32
     tilePadding 14, screenMargin 16, sheetPadding 18 }
 abstract final class AppSizes { topBarHeight 60, bottomBarHeight 66, bottomBarFloat 16,
     bottomBarInset 14, addButton 62, addButtonRise 19, addButtonGap 6, minTouch 44, roundButton 34,
-    avatar 32, progressTrack 7, compactMaxWidth 600 }
+    progressTrack 7, compactMaxWidth 600 }
 abstract final class AppTheme { static ThemeData dark(); static const SystemUiOverlayStyle overlayStyle; }
 ```
 
@@ -541,7 +541,7 @@ const List<Shadow> glassTextShadows;   // add to the style of labels on a bar
 ```dart
 Stack(children: [
   content,                                              // scrolls under both bars
-  Positioned(left: 0, right: 0, top: 0, child: GlassTopBar(leading: wordmark, trailing: avatar)),
+  Positioned(left: 0, right: 0, top: 0, child: GlassTopBar(leading: wordmark)),
   Positioned(
     left: AppSizes.bottomBarInset, right: AppSizes.bottomBarInset,
     bottom: AppSizes.bottomBarFloat + MediaQuery.viewPaddingOf(context).bottom,
