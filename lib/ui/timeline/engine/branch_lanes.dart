@@ -76,7 +76,9 @@ BranchLanes assignBranchLanes(List<BranchExtent> branches, {required int maxLane
   final folded = <String>[];
   final kept = <String, int>{};
   final anyOpenOver = sorted.any((b) => b.isOpen && compact[b.id]! > maxLanes);
-  final limit = anyOpenOver && maxLanes > 1 ? maxLanes - 1 : maxLanes;
+  // The outermost lane is the fold's alone, also when it is the only one: two
+  // overdue tasks drawn over each other would look like one.
+  final limit = anyOpenOver ? maxLanes - 1 : maxLanes;
   for (final branch in sorted) {
     final lane = compact[branch.id]!;
     if (lane <= limit) {

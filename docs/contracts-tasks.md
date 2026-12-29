@@ -89,7 +89,7 @@ Future<TaskChange> unplan(Iterable<String> ids);
 Future<TaskChange> moveToList(Iterable<String> ids, String? listId);
 Future<TaskChange> tag(Iterable<String> ids, {Iterable<String> add, Iterable<String> remove});
 Future<TaskChange> delete(Iterable<String> ids, {bool endSeries = false});
-Future<void> restore(Iterable<String> ids);
+Future<UndoToken> restore(Iterable<String> ids);
 Future<TaskChange> triage(Map<String, TriageDecision> decisions);
 Future<void> purgeExpired();                                 // once at start-up
 
