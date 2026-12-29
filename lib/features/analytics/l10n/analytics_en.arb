@@ -1,0 +1,460 @@
+{
+  "analyticsPeriodDay": "Day",
+  "@analyticsPeriodDay": {
+    "description": "Segment: look at one day."
+  },
+  "analyticsPeriodWeek": "Week",
+  "@analyticsPeriodWeek": {
+    "description": "Segment: look at one week."
+  },
+  "analyticsPeriodMonth": "Month",
+  "@analyticsPeriodMonth": {
+    "description": "Segment: look at one month."
+  },
+  "analyticsPeriodYear": "Year",
+  "@analyticsPeriodYear": {
+    "description": "Segment: look at one year."
+  },
+  "analyticsCurrentPeriod": "{period, select, day{Today} week{This week} month{This month} other{This year}}",
+  "@analyticsCurrentPeriod": {
+    "description": "Name of the period that holds today.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsBackToCurrent": "{period, select, day{Back to today} week{Back to this week} month{Back to this month} other{Back to this year}}",
+  "@analyticsBackToCurrent": {
+    "description": "Under the name of an earlier period: a tap returns to the current one.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPreviousPeriod": "{period, select, day{Previous day} week{Previous week} month{Previous month} other{Previous year}}",
+  "@analyticsPreviousPeriod": {
+    "description": "Button: go one period back. Read by screen readers.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNextPeriod": "{period, select, day{Next day} week{Next week} month{Next month} other{Next year}}",
+  "@analyticsNextPeriod": {
+    "description": "Button: go one period forward. Read by screen readers.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsDateRange": "{first} – {last}",
+  "@analyticsDateRange": {
+    "description": "A range of dates.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsFieldValue": "{field}: {value}",
+  "@analyticsFieldValue": {
+    "description": "One extra field of an entry, for example Subject: Physics.",
+    "placeholders": {
+      "field": {"type": "String"},
+      "value": {"type": "String"}
+    }
+  },
+  "analyticsOverall": "Overall adherence",
+  "@analyticsOverall": {
+    "description": "Caption of the hero figure."
+  },
+  "analyticsPercentValue": "{percent}%",
+  "@analyticsPercentValue": {
+    "description": "A percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPercentSign": "%",
+  "@analyticsPercentSign": {
+    "description": "Unit after the rolling adherence figure."
+  },
+  "analyticsChange": "{period, select, day{{change} vs the day before} week{{change} vs the week before} month{{change} vs the month before} other{{change} vs the year before}}",
+  "@analyticsChange": {
+    "description": "Difference from the period before; change is signed, such as +5 or +1 h 20 min.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNoChange": "{period, select, day{Same as the day before} week{Same as the week before} month{Same as the month before} other{Same as the year before}}",
+  "@analyticsNoChange": {
+    "description": "No difference from the period before.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsOverallChart": "Adherence, {range}: {percent}% overall.",
+  "@analyticsOverallChart": {
+    "description": "Screen reader summary of the adherence chart.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNothingScheduled": "No goals were scheduled in this period.",
+  "@analyticsNothingScheduled": {
+    "description": "Hero tile when nothing was scheduled."
+  },
+  "analyticsNoGoals": "Set a goal on a tracker to see your adherence here.",
+  "@analyticsNoGoals": {
+    "description": "Hero tile when no tracker has a goal."
+  },
+  "analyticsEmpty": "Your analytics start with your first tracker.",
+  "@analyticsEmpty": {
+    "description": "Empty state of the analytics screen."
+  },
+  "analyticsCreateTracker": "Create a tracker",
+  "@analyticsCreateTracker": {
+    "description": "Button of the empty state."
+  },
+  "analyticsBreakdown": "By category",
+  "@analyticsBreakdown": {
+    "description": "Header of the breakdown when there are categories."
+  },
+  "analyticsBreakdownTrackers": "By tracker",
+  "@analyticsBreakdownTrackers": {
+    "description": "Header of the breakdown when the user has no categories."
+  },
+  "analyticsNoCategory": "No category",
+  "@analyticsNoCategory": {
+    "description": "Row that groups the trackers without a category."
+  },
+  "analyticsListSeparator": ", ",
+  "@analyticsListSeparator": {
+    "description": "Between names in a list. Keep the space."
+  },
+  "analyticsArchived": "Archived",
+  "@analyticsArchived": {
+    "description": "Under the name of an archived tracker."
+  },
+  "analyticsTrackerDays": "Met on {met} of {total, plural, one{1 day} other{{total} days}}",
+  "@analyticsTrackerDays": {
+    "description": "Under a tracker's name: days on which its goal was met.",
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNoGoal": "No goal, {count, plural, =0{no entries} one{1 entry} other{{count} entries}}",
+  "@analyticsNoGoal": {
+    "description": "Under the name of a tracker without a goal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNoScheduledDays": "No scheduled days",
+  "@analyticsNoScheduledDays": {
+    "description": "Under a tracker with a goal when no day of the period counts."
+  },
+  "analyticsExpandHint": "Show trackers",
+  "@analyticsExpandHint": {
+    "description": "Screen reader hint on a collapsed category."
+  },
+  "analyticsCollapseHint": "Hide trackers",
+  "@analyticsCollapseHint": {
+    "description": "Screen reader hint on an open category."
+  },
+  "analyticsSummaryAllMetInDay": "{count, plural, two{You met both goals.} other{You met all {count} goals.}}",
+  "@analyticsSummaryAllMetInDay": {
+    "description": "Summary: every goal of the day was met; count is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryAllMet": "You met every goal on every scheduled day.",
+  "@analyticsSummaryAllMet": {
+    "description": "Summary: nothing was missed in the period."
+  },
+  "analyticsSummaryMoreTime": "{period, select, week{You logged {amount} more for {name} than the week before.} month{You logged {amount} more for {name} than the month before.} other{You logged {amount} more for {name} than the year before.}}",
+  "@analyticsSummaryMoreTime": {
+    "description": "Summary: more time than in the period before.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsSummaryImproved": "{period, select, week{Adherence to {name} rose by {points} points from the week before.} month{Adherence to {name} rose by {points} points from the month before.} other{Adherence to {name} rose by {points} points from the year before.}}",
+  "@analyticsSummaryImproved": {
+    "description": "Summary: a tracker improved; points is at least 10.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryWithinLimit": "You kept {name} within its limit on {met} of {total} days.",
+  "@analyticsSummaryWithinLimit": {
+    "description": "Summary: an upper limit was respected on most days; total is at least 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryBestDay": "Your best day was {day}, at {percent}%.",
+  "@analyticsSummaryBestDay": {
+    "description": "Summary: one day stood out. day is like Tuesday 22 December.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsSummaryStrongest": "{name} was your most consistent tracker, at {percent}%.",
+  "@analyticsSummaryStrongest": {
+    "description": "Summary: the tracker with the highest adherence.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTotalTime": "Total time",
+  "@analyticsTotalTime": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsTotal": "Total",
+  "@analyticsTotal": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsAverage": "Average",
+  "@analyticsAverage": {
+    "description": "Caption of a tracker's figure."
+  },
+  "analyticsAverageTime": "Average time",
+  "@analyticsAverageTime": {
+    "description": "Caption: the average clock time."
+  },
+  "analyticsDaysDone": "Days done",
+  "@analyticsDaysDone": {
+    "description": "Caption: how many days were answered yes."
+  },
+  "analyticsEntryCount": "Entries",
+  "@analyticsEntryCount": {
+    "description": "Caption: how many entries there are; also the header of the list of entries."
+  },
+  "analyticsDailyAverage": "Average per logged day",
+  "@analyticsDailyAverage": {
+    "description": "Caption of a small figure."
+  },
+  "analyticsAverageStart": "Average start",
+  "@analyticsAverageStart": {
+    "description": "Caption: when time ranges begin on average."
+  },
+  "analyticsAverageEnd": "Average end",
+  "@analyticsAverageEnd": {
+    "description": "Caption: when time ranges end on average."
+  },
+  "analyticsStartSpread": "Start varies by",
+  "@analyticsStartSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsEndSpread": "End varies by",
+  "@analyticsEndSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsTimeSpread": "Time varies by",
+  "@analyticsTimeSpread": {
+    "description": "Caption above a figure such as ± 25 min."
+  },
+  "analyticsRateCaption": "Last 30 days",
+  "@analyticsRateCaption": {
+    "description": "Caption of the 30-day rate."
+  },
+  "analyticsRateOf": "of {total, plural, one{1 day} other{{total} days}}",
+  "@analyticsRateOf": {
+    "description": "After the number of days on which the goal was met.",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCurrentStreak": "Current streak",
+  "@analyticsCurrentStreak": {
+    "description": "Caption."
+  },
+  "analyticsLongestStreak": "Longest streak",
+  "@analyticsLongestStreak": {
+    "description": "Caption."
+  },
+  "analyticsDayUnit": "{count, plural, one{day} other{days}}",
+  "@analyticsDayUnit": {
+    "description": "Unit after a rolling number of days; the number itself is shown separately.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOutOf": "/ {max}",
+  "@analyticsOutOf": {
+    "description": "After an average rating: 4.2 / 5.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNothingLogged": "Nothing was logged in this period.",
+  "@analyticsNothingLogged": {
+    "description": "When a tracker has no entries in the period."
+  },
+  "analyticsDone": "Done",
+  "@analyticsDone": {
+    "description": "A yes/no entry answered yes."
+  },
+  "analyticsNotDone": "Not done",
+  "@analyticsNotDone": {
+    "description": "A yes/no entry answered no."
+  },
+  "analyticsSkipped": "Skipped day",
+  "@analyticsSkipped": {
+    "description": "A day the user marked as skipped."
+  },
+  "analyticsOptions": "Choices",
+  "@analyticsOptions": {
+    "description": "Header of the list of chosen options."
+  },
+  "analyticsTimes": "{count, plural, one{once} two{twice} other{{count} times}}",
+  "@analyticsTimes": {
+    "description": "How often an option was chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHeatmap": "Year {year}",
+  "@analyticsHeatmap": {
+    "description": "Header of the calendar heatmap.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsHeatmapLabel": "Calendar of {year}: {count, plural, one{1 day logged} other{{count} days logged}}.",
+  "@analyticsHeatmapLabel": {
+    "description": "Screen reader summary of the heatmap.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsLess": "Less",
+  "@analyticsLess": {
+    "description": "Left end of the heatmap legend."
+  },
+  "analyticsMore": "More",
+  "@analyticsMore": {
+    "description": "Right end of the heatmap legend."
+  },
+  "analyticsEntriesOf": "Entries, {date}",
+  "@analyticsEntriesOf": {
+    "description": "Header of the entries behind a chart mark.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsNoEntriesHere": "Nothing was logged here.",
+  "@analyticsNoEntriesHere": {
+    "description": "When the chosen chart mark has no entries."
+  },
+  "analyticsShowAll": "Show all",
+  "@analyticsShowAll": {
+    "description": "Button: stop showing only the entries of one chart mark."
+  },
+  "analyticsShowMore": "Show more",
+  "@analyticsShowMore": {
+    "description": "Button: show older entries."
+  },
+  "analyticsTrackerChart": "{name}, {range}: {value}.",
+  "@analyticsTrackerChart": {
+    "description": "Screen reader summary of a tracker's chart.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTrackerGone": "This tracker no longer exists.",
+  "@analyticsTrackerGone": {
+    "description": "Detail screen of a deleted tracker."
+  }
+}
