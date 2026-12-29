@@ -32,8 +32,8 @@ import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
 import 'widgets/welcome_tile.dart';
 
-/// The Today tab, in the order the owner decided: the day strip, the running
-/// timer, the plan of the day, today's trackers under the overall adherence,
+/// The Today tab, in the order the owner decided (62): the day strip, the
+/// overall adherence, the live timers, the plan of the day, today's trackers,
 /// the appointments and the quick note. A part with nothing in it is not
 /// shown.
 ///
@@ -152,12 +152,12 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
             ),
     );
     final live = _planning.timers.value;
-    final timer = part(1, live.isEmpty ? null : TimerStack(timers: live));
-    final plan = part(2, _planning.hasPlan ? PlanSection(planning: _planning) : null);
     final hero = part(
-      3,
+      1,
       snapshot.hasAdherence ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70) : null,
     );
+    final timers = part(2, live.isEmpty ? null : TimerStack(timers: live));
+    final plan = part(3, _planning.hasPlan ? PlanSection(planning: _planning) : null);
     final trackers = part(3, _trackerPart(context, snapshot, hasPlanning: hasPlanning));
     final appointments = part(
       4,
@@ -165,9 +165,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     );
     final note = part(5, notesSlot.today?.call(context));
 
-    // Two columns only when there is something for both.
-    final hasLeft = _planning.hasPlan || _planning.appointments.isNotEmpty || live.isNotEmpty;
-    if (wide && (hasLeft || snapshot.hasAdherence)) {
+    // Two columns only when there is something for both. They read in the same
+    // order, down the first and then the second.
+    if (wide && (snapshot.hasAdherence || live.isNotEmpty || _planning.hasPlan)) {
       Widget column(List<Widget> children) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
@@ -178,9 +178,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              column(<Widget>[timer, plan, if (!hasPlanning) hero, appointments, note]),
+              column(<Widget>[hero, timers, plan]),
               gap,
-              column(<Widget>[if (hasPlanning) hero, trackers]),
+              column(<Widget>[trackers, appointments, note]),
             ],
           ),
         ],
@@ -188,7 +188,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[strip, timer, plan, hero, trackers, appointments, note],
+      children: <Widget>[strip, hero, timers, plan, trackers, appointments, note],
     );
   }
 
