@@ -1,0 +1,46 @@
+# Architecture
+
+Flutter, one codebase for Android, iOS and the web. Local-first: every record lives on the device and
+is ready for a later sync (UUID, `createdAt`, `updatedAt`, `deletedAt`). No state-management package.
+
+## Layers
+
+| Folder | What it holds | May import |
+| --- | --- | --- |
+| `lib/domain` | Models, scoring, timer, export formats. Pure Dart. | `core/time` |
+| `lib/data` | Repositories behind interfaces (sembast: a file on devices, IndexedDB on the web) and the services, which are the use cases. | `domain`, `core` |
+| `lib/core` | Theme tokens, motion, haptics, time, settings, strings helpers. | nothing above it |
+| `lib/ui` | Shared widgets: `glass`, `depth`, `controls`, `sheets`, `charts`, `navigation`. No strings, no features. | `core` |
+| `lib/features` | One folder per screen, with its logic, widgets and string fragments. | all of the above |
+| `lib/app` | Start-up and `AppScope`, which hands the services to every screen. | all of the above |
+
+Every folder has a `README.md`; `docs/contracts.md` lists the public APIs.
+
+## How data flows
+
+Screens listen to repository **streams** and call **services** to change anything. A controller
+(`ChangeNotifier`) turns the streams into one immutable snapshot or report, and widgets draw that.
+Services that read, decide and write take turns in lanes (`service_lanes.dart`), so that overlapping
+taps, or an import, never decide on old data.
+
+## Rules that shape the code
+
+- **Logical day.** A day runs from 05:00 to 05:00 (a setting). Always ask `LogicalDay` with the
+  injected `Clock`; never call `DateTime.now()`. Weeks start on `kWeekStart`, Sunday.
+- **History stays.** An entry carries a snapshot of the rules it was logged under, and a tracker keeps
+  its revisions, so changing a goal never rescores the past.
+- **A timer is a start instant.** Elapsed time is worked out when asked for, which is why it survives
+  a restart.
+- **Deletes are soft**, with an undo toast, and purged after 30 days.
+- **Geometry runs left to right in both languages**; only text follows the reading direction
+  (`GeometryLtr`, `ReadingDirection`).
+- **Motion** is driven by springs that can be turned round (`SpringController`) and asks `MotionPolicy`.
+  Every tappable thing is a `Pressable` and plays a feedback token.
+- **Glass** is for floating chrome and the lens of the wheels. One shape and one light model feed three
+  tiers: refractive (shader), frosted, solid. Under the automatic choice a governor may lower the tier.
+- **Pages** are pushed with `AppPageRoute`; the main screens sit side by side in `ShellPager`, whose
+  live position also drives the bottom bar.
+
+## Decisions
+
+`docs/decisions.md` holds the owner's decisions and wins over every other document.
