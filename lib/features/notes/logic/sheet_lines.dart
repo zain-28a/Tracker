@@ -112,6 +112,12 @@ class SheetLines extends ChangeNotifier {
     return found;
   }
 
+  /// The box of the item [id], when the list has it on screen or close by.
+  RenderBox? boxOf(String id) => switch (_boxes[id]) {
+    final box? when box.isInView => box,
+    _ => null,
+  };
+
   /// Where the top of the sheet is on the [canvas] now, in the canvas's pixels.
   Offset get origin {
     final canvas = this.canvas?.call();
@@ -174,9 +180,12 @@ class RenderMeasured extends RenderProxyBox {
   }
 
   /// Whether the list has it in its place, rather than only keeping it alive.
-  bool get isInView {
-    if (!attached || !hasSize) return false;
-    RenderObject? node = this;
+  bool get isInView => isInList(this);
+
+  /// Whether [box] is laid out in a list that has it in its place.
+  static bool isInList(RenderBox box) {
+    if (!box.attached || !box.hasSize) return false;
+    RenderObject? node = box;
     while (node != null) {
       final data = node.parentData;
       if (data is SliverMultiBoxAdaptorParentData) {
