@@ -90,6 +90,13 @@ class TaskService {
     return result;
   });
 
+  /// Puts [before], a task as it was read earlier, back in the place of what
+  /// a later [save] made of it: the undo of an edit.
+  Future<void> revert(Task before) => runInTaskLane(_tasks, () async {
+    if (await _tasks.tasks.get(before.id) == null) return;
+    await _tasks.tasks.save(before.copyWith(updatedAt: _context.now()));
+  });
+
   /// Finishes the open tasks among [ids].
   ///
   /// [at] is when they were finished, by default now; pass an earlier
