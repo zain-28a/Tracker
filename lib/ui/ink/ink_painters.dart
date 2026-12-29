@@ -118,7 +118,10 @@ class InkFinishedPainter extends CustomPainter {
     required this.tiles,
     required this.devicePixelRatio,
     required this.onIncomplete,
+    required this.erasedArea,
     required Listenable changes,
+    this.tone = InkTone.dark,
+    this.standIn,
   }) : super(repaint: changes);
 
   /// The document, read when painting.
@@ -133,13 +136,25 @@ class InkFinishedPainter extends CustomPainter {
   /// Device pixels per logical pixel.
   final double devicePixelRatio;
 
+  /// Where the eraser changed something since the last frame; see
+  /// [InkController.takeErasedArea].
+  final ValueGetter<Rect?> erasedArea;
+
+  /// The paper.
+  final InkTone tone;
+
+  /// A picture of the whole page to show until the tiles are made.
+  final ui.Image? standIn;
+
   /// Called when another frame is needed to finish the pictures.
   final VoidCallback onIncomplete;
 
   @override
   void paint(Canvas canvas, Size size) {
     final offset = inkPageOffset(viewport, devicePixelRatio);
-    tiles.update(document().strokes);
+    tiles
+      ..tone = tone
+      ..update(document().strokes, within: erasedArea());
     canvas
       ..save()
       ..clipRect(offset & viewport.page * viewport.scale);
@@ -148,6 +163,7 @@ class InkFinishedPainter extends CustomPainter {
       viewport: viewport,
       offset: offset,
       devicePixelRatio: devicePixelRatio,
+      standIn: standIn,
     );
     canvas.restore();
     if (!complete) onIncomplete();
@@ -157,14 +173,23 @@ class InkFinishedPainter extends CustomPainter {
   bool shouldRepaint(InkFinishedPainter oldDelegate) =>
       oldDelegate.viewport != viewport ||
       oldDelegate.tiles != tiles ||
+      oldDelegate.tone != tone ||
+      oldDelegate.standIn != standIn ||
       oldDelegate.devicePixelRatio != devicePixelRatio;
 }
 
 /// The top layer: the stroke being drawn, or the eraser's ring.
 class InkLivePainter extends CustomPainter {
   /// Creates the painter.
-  InkLivePainter({required this.live, required this.viewport, required this.devicePixelRatio})
-    : super(repaint: live);
+  InkLivePainter({
+    required this.live,
+    required this.viewport,
+    required this.devicePixelRatio,
+    this.tone = InkTone.dark,
+  }) : super(repaint: live);
+
+  /// The paper.
+  final InkTone tone;
 
   /// What is under the pointer.
   final InkLiveLayer live;
@@ -186,20 +211,21 @@ class InkLivePainter extends CustomPainter {
         ..clipRect(offset & viewport.page * scale)
         ..translate(offset.dx, offset.dy)
         ..scale(scale)
-        ..drawPath(stroke.path, InkStyle.paintOf(stroke.brush, stroke.color))
+        ..drawPath(stroke.path, InkStyle.paintOf(stroke.brush, stroke.color, tone))
         ..restore();
     }
     final eraser = live.eraser;
     if (eraser != null) {
       final center = eraser.center * scale + offset;
       final radius = eraser.radius * scale;
+      final ring = tone == InkTone.dark ? AppColors.ink : AppColors.black;
       canvas
-        ..drawCircle(center, radius, Paint()..color = AppColors.ink.withValues(alpha: 0.12))
+        ..drawCircle(center, radius, Paint()..color = ring.withValues(alpha: 0.12))
         ..drawCircle(
           center,
           radius,
           Paint()
-            ..color = AppColors.ink.withValues(alpha: 0.8)
+            ..color = ring.withValues(alpha: 0.8)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.2,
         );
@@ -209,6 +235,7 @@ class InkLivePainter extends CustomPainter {
   @override
   bool shouldRepaint(InkLivePainter oldDelegate) =>
       oldDelegate.live != live ||
+      oldDelegate.tone != tone ||
       oldDelegate.viewport != viewport ||
       oldDelegate.devicePixelRatio != devicePixelRatio;
 }

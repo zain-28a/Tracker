@@ -85,14 +85,18 @@ class QuickAddPanel extends StatelessWidget {
             label: l10n.quickAddAppointment,
             onPressed: () => open((_) => const AppointmentEditorScreen()),
           ),
-          if (notesSlot.create case final create?)
-            AppChip(
-              label: l10n.quickAddNote,
-              onPressed: () {
-                AppSheetController.of(context).close();
-                if (screen.mounted) create(screen);
-              },
-            ),
+          for (final (label, begin) in <(String, void Function(BuildContext)?)>[
+            (l10n.quickAddNote, notesSlot.create),
+            (l10n.quickAddDrawing, notesSlot.draw),
+          ])
+            if (begin != null)
+              AppChip(
+                label: label,
+                onPressed: () {
+                  AppSheetController.of(context).close();
+                  if (screen.mounted) begin(screen);
+                },
+              ),
         ],
       ),
     );
