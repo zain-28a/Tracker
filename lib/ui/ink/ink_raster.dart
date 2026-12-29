@@ -76,10 +76,7 @@ abstract final class InkRaster {
         recorder = ui.PictureRecorder();
         canvas = ui.Canvas(recorder!)..scale(scale);
       }
-      canvas!.drawPath(
-        stroke.buildOutline(),
-        InkStyle.paintOf(stroke.brush, stroke.color, tone),
-      );
+      canvas!.drawPath(stroke.buildOutline(), InkStyle.paintOf(stroke.brush, stroke.color, tone));
       if (watch.elapsed > _step) {
         finishStep();
         await Future<void>.delayed(Duration.zero);
