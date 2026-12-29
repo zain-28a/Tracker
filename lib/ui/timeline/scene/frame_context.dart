@@ -1,0 +1,116 @@
+import '../engine/geometry.dart';
+import '../engine/label_field.dart';
+import '../engine/timeline_index.dart';
+import '../engine/timeline_viewport.dart';
+import '../timeline_strings.dart';
+import 'label_memory.dart';
+import 'timeline_frame.dart';
+import 'timeline_metrics.dart';
+import 'timeline_text.dart';
+
+/// A drag in progress: the task and the instant it would move to.
+class TimelineDrag {
+  /// Creates a drag of [id] to [target], held at [x] on screen.
+  const TimelineDrag({
+    required this.id,
+    required this.target,
+    required this.x,
+    required this.dateOnly,
+    this.lift = 1,
+  });
+
+  /// The task.
+  final String id;
+
+  /// Where it would land.
+  final DateTime target;
+
+  /// Where it is drawn: on its way from one step to the next.
+  final double x;
+
+  /// Whether it moves by whole days.
+  final bool dateOnly;
+
+  /// How far it is lifted off the thread, 0 to 1.
+  final double lift;
+}
+
+/// What the parts of the frame builder share while one frame is made.
+class FrameContext {
+  /// Starts a frame.
+  FrameContext({
+    required this.viewport,
+    required this.nowMs,
+    required this.index,
+    required this.metrics,
+    required this.strings,
+    required this.measurer,
+    required this.memory,
+    required this.maxPxPerDay,
+    this.selectedId,
+    this.focus = 0,
+    this.drag,
+    this.pill,
+  }) : nowX = viewport.xOf(nowMs);
+
+  /// What is on screen.
+  final TimelineViewport viewport;
+
+  /// The present.
+  final double nowMs;
+
+  /// The present on screen.
+  final double nowX;
+
+  /// The data.
+  final TimelineIndex index;
+
+  /// Where everything stands.
+  final TimelineMetrics metrics;
+
+  /// The words.
+  final TimelineStrings strings;
+
+  /// Measures text.
+  final TimelineTextMeasurer measurer;
+
+  /// The last frame's labels.
+  final LabelMemory memory;
+
+  /// The closest zoom there is.
+  final double maxPxPerDay;
+
+  /// The selected item, or the one that has just been let go of.
+  final String? selectedId;
+
+  /// How far the selection has taken over, 0 to 1.
+  final double focus;
+
+  /// The drag in progress.
+  final TimelineDrag? drag;
+
+  /// Where the pill that returns to now covers the axis, if it does.
+  final Box? pill;
+
+  /// What is above the thread.
+  final LabelField above = LabelField();
+
+  /// What is between the thread and the first row of flags.
+  final LabelField below = LabelField();
+
+  /// The result.
+  final TimelineFrame frame = TimelineFrame();
+
+  /// Whether [id] is the selected item and still holds the selection.
+  bool isSelected(String? id) => id != null && id == selectedId && focus > 0;
+
+  /// The dimming of [id]: everything but the selected item steps back.
+  double presence(String? id) => id != null && id == selectedId ? 1 : 1 - 0.66 * focus;
+
+  /// The dimming of [id] while a drag is on.
+  double dragPresence(String id) => drag == null
+      ? 1
+      : drag!.id == id
+      ? 1 - 0.75 * drag!.lift
+      : 1 - 0.5 * drag!.lift;
+}
