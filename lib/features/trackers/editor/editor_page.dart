@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart' show MaterialPageRoute, Scaffold;
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_scope.dart';
+import '../../../app/push_page.dart';
 import '../../../core/feedback/feedback_service.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/motion/app_curves.dart';
@@ -13,6 +14,7 @@ import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/glass/glass.dart';
+import '../../shell/shell_metrics.dart';
 import 'details/details_section.dart';
 import 'editor_controller.dart';
 import 'editor_draft.dart';
@@ -30,10 +32,13 @@ import 'widgets/reveal.dart';
 /// brings the whole form back.
 class EditorPage extends StatefulWidget {
   /// Creates the page. It disposes the controller it gets from [create].
-  const EditorPage({super.key, required this.create});
+  const EditorPage({super.key, required this.create, this.template});
 
   /// Makes the state of the form, once.
   final EditorController Function() create;
+
+  /// The example the form opens with, if any.
+  final EditorTemplate? template;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -63,6 +68,21 @@ class _EditorPageState extends State<EditorPage> {
     super.initState();
     _controller.addListener(_syncName);
     _scroll.addListener(() => _scrolled.value = _scroll.offset > 0.5);
+  }
+
+  bool _opened = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_opened) return;
+    _opened = true;
+    final template = widget.template;
+    if (template == null) return;
+    // Before the first build, so the form appears filled in.
+    _template = template;
+    _templateDraft = template.fill(_blank, context.l10n, _controller.ids);
+    _controller.draft = _templateDraft!;
   }
 
   @override
@@ -197,18 +217,17 @@ class _EditorPageState extends State<EditorPage> {
         undoLabel: context.l10n.actionUndo,
         onUndo: () {
           if (!navigator.mounted) return;
-          navigator.push(
-            MaterialPageRoute<Object?>(
-              builder: (_) => EditorPage(
-                create: () => EditorController(
-                  service: old.service,
-                  ids: old.ids,
-                  today: old.today,
-                  blank: old.baseline.tracker,
-                  original: old.original,
-                  fixedFieldIds: old.fixedFieldIds,
-                )..draft = draft,
-              ),
+          pushPage<Object?>(
+            navigator,
+            (_) => EditorPage(
+              create: () => EditorController(
+                service: old.service,
+                ids: old.ids,
+                today: old.today,
+                blank: old.baseline.tracker,
+                original: old.original,
+                fixedFieldIds: old.fixedFieldIds,
+              )..draft = draft,
             ),
           );
         },
@@ -235,24 +254,30 @@ class _EditorPageState extends State<EditorPage> {
               left: 0,
               right: 0,
               top: 0,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _scrolled,
-                builder: (context, scrolled, _) => GlassTopBar(
-                  contentUnderneath: scrolled,
-                  leading: Transform.translate(
-                    offset: const Offset(-AppSpacing.sm, 0),
-                    child: IconCircleButton(
-                      icon: const GlyphIcon(Glyph.close, size: 14, stroke: 2.2),
-                      semanticLabel: l10n.actionClose,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
-                  ),
-                  trailing: RejectShake(
-                    signal: _rejected,
-                    child: PrimaryButton.compact(
-                      label: l10n.actionSave,
-                      onPressed: _save,
-                      inScroller: false,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: ShellMetrics.contentMaxWidth),
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _scrolled,
+                    builder: (context, scrolled, _) => GlassTopBar(
+                      contentUnderneath: scrolled,
+                      leading: Transform.translate(
+                        offset: const Offset(-AppSpacing.sm, 0),
+                        child: IconCircleButton(
+                          icon: const GlyphIcon(Glyph.close, size: 14, stroke: 2.2),
+                          semanticLabel: l10n.actionClose,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                      trailing: RejectShake(
+                        signal: _rejected,
+                        child: PrimaryButton.compact(
+                          label: l10n.actionSave,
+                          onPressed: _save,
+                          inScroller: false,
+                        ),
+                      ),
                     ),
                   ),
                 ),

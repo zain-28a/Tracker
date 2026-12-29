@@ -1,20 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../core/direction.dart';
-import '../../../core/motion/app_springs.dart';
-import '../../../core/motion/motion_policy.dart';
-import '../../../core/motion/pressable.dart';
-import '../../../core/motion/spring_controller.dart';
-import '../../../core/settings/app_settings.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_metrics.dart';
-import '../../../core/theme/app_typography.dart';
-import '../glass.dart';
+import 'package:disciline/core/direction.dart';
+import 'package:disciline/core/motion/app_springs.dart';
+import 'package:disciline/core/motion/motion_policy.dart';
+import 'package:disciline/core/motion/pressable.dart';
+import 'package:disciline/core/motion/spring_controller.dart';
+import 'package:disciline/core/settings/app_settings.dart';
+import 'package:disciline/core/theme/app_colors.dart';
+import 'package:disciline/core/theme/app_metrics.dart';
+import 'package:disciline/core/theme/app_typography.dart';
+import 'package:disciline/ui/glass/glass.dart';
 
 /// Every glass surface over busy content, for checking by eye.
 ///
-/// A developer tool: nothing in the app routes to it, so a release build drops
-/// it. The tabs switch the tier, the round button raises and lowers the sheet
+/// A developer tool, which is why it lives with the tests. The tabs switch the tier, the round button raises and lowers the sheet
 /// and the toast. To run it, pass it as `home` to `DiscilineApp`.
 class GlassGallery extends StatefulWidget {
   /// Creates the gallery, showing [initialQuality] first.

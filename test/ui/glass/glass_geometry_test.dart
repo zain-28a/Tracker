@@ -157,21 +157,57 @@ void main() {
       expect(GlassOptics.refraction(1), 0);
     });
 
-    test('light is strong on the rim facing it, weaker opposite, absent inside', () {
-      ({double white, double shade}) light(double inside, Offset normal) => GlassOptics.light(
-        inside: inside,
-        bezel: 22,
-        normal: normal,
-        toLight: GlassMaterial.bottomBar.light,
-        specular: 1,
-        shade: 0.3,
+    ({double white, double shade}) lightOn(GlassMaterial material, double inside, Offset normal) =>
+        GlassOptics.light(
+          inside: inside,
+          bezel: material.bezel,
+          normal: normal,
+          toLight: material.light,
+          rim: material.rim,
+          rimSide: material.rimSide,
+          haze: material.haze,
+          shade: material.shade,
+        );
+
+    test('the rim shines toward the light, answers opposite, and is never an outline', () {
+      const materials = <GlassMaterial>[
+        GlassMaterial.topBar,
+        GlassMaterial.bottomBar,
+        GlassMaterial.sheet,
+        GlassMaterial.toast,
+      ];
+      for (final material in materials) {
+        double white(Offset normal, [double inside = 0]) => lightOn(material, inside, normal).white;
+        final toward = material.light;
+        final across = Offset(-toward.dy, toward.dx);
+        expect(white(toward), greaterThan(white(-toward)));
+        expect(white(-toward), greaterThan(white(across)));
+        expect(white(across), lessThan(0.12), reason: 'the sides all but go out');
+        expect(white(toward), lessThan(0.55), reason: 'and the best of it stays a glint');
+        // A hairline: what is left 1 px in is the thickness alone.
+        expect(white(toward, 1.11), lessThan(material.haze + 1e-9));
+        expect(white(toward, material.bezel), closeTo(0, 1e-6));
+        expect(lightOn(material, material.bezel, -toward).shade, closeTo(0, 1e-6));
+      }
+      expect(
+        lightOn(GlassMaterial.bottomBar, 0, -GlassMaterial.bottomBar.light).shade,
+        greaterThan(lightOn(GlassMaterial.bottomBar, 0, GlassMaterial.bottomBar.light).shade),
       );
-      final toward = GlassMaterial.bottomBar.light;
-      expect(light(0, toward).white, greaterThan(light(0, -toward).white));
-      expect(light(0, -toward).white, greaterThan(0.3));
-      expect(light(0, -toward).shade, greaterThan(light(0, toward).shade));
-      expect(light(22, toward).white, closeTo(0, 1e-6));
-      expect(light(22, -toward).shade, closeTo(0, 1e-6));
+    });
+
+    test('the reflection has no hard end anywhere round a corner', () {
+      var last = GlassOptics.reflection(-1);
+      for (var facing = -1.0; facing <= 1; facing += 0.01) {
+        final value = GlassOptics.reflection(facing);
+        expect((value - last).abs(), lessThan(0.05));
+        last = value;
+      }
+    });
+
+    test('large surfaces shine less than small ones', () {
+      expect(GlassMaterial.sheet.rim, lessThan(GlassMaterial.bottomBar.rim));
+      expect(GlassMaterial.topBar.rim, lessThan(GlassMaterial.bottomBar.rim));
+      expect(GlassMaterial.sheet.haze, lessThan(GlassMaterial.topBar.haze));
     });
 
     test('the bezel never outgrows its shape', () {

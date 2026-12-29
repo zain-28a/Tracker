@@ -67,4 +67,4 @@ latest change be undone.
 
 `PlanningText.of(context)` (days by name, times, rules), `showDateSheet`, `showRecurrenceSheet`,
 `showScopeSheet`, `MonthCalendar`, `PaletteRow`, `FormPage`, `DayWatcher`. All wheels are in
-`wheels.dart`.
+`wheels.dart`, also those of entries and goals (`DurationWheels(minuteStep: 1)`).

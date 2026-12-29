@@ -68,7 +68,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   literals in widgets. Arabic copy follows simple, direct فصحى: short verbs on buttons, no
   exclamation marks, no hype words.
 - **Geometry always runs left to right in both languages** (owner decision 41): the app bar
-  (wordmark left, avatar right), the bottom bar order, charts, the day strip, progress bars,
+  (wordmark left), the bottom bar order, charts, the day strip, progress bars,
   timelines. Only running Arabic text and the rows that are essentially text (list rows, form
   rows) follow the reading direction. Implement this as: the app's `Directionality` follows the
   locale, and the geometric widgets wrap themselves in `Directionality(textDirection: ltr)`.
@@ -89,7 +89,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   27 logical px, stretched vertically about 12% (`Transform.scale(scaleY: 1.12)`).
 - **Top bar**: liquid glass hanging from above the screen like Waffr's header. It has no top
   edge (it bleeds past the top); only its bottom edge and bottom corners (radius about 30) are
-  optical. Content: wordmark at the left, avatar button at the right. Height 60 plus status bar.
+  optical. Content: wordmark at the left; no settings button (owner decision 53). Height 60 plus status bar.
 - **Bottom bar**: one whole liquid glass capsule with all its edges, floating about 16 px above
   the bottom, flat along its bottom edge. Its top edge wraps round the centre add button: a
   round cradle concentric with the button and an even gap (about 6 px) away from it, exactly as
@@ -97,7 +97,9 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   inside the bar's height and a third rises above the bar. The glass rim and refraction follow
   the cradle. The add button is a clean white disc, 62 px, with a plain plus of two short bars,
   with a restrained white glow (the owner found a strong glow too much): a faint light on the
-  glass close to it and a slightly brighter rim on the cradle. Two tabs on each side. Stage 1 tabs, left to right: Today, Trackers, (add), Analytics,
+  glass close to it and a slightly brighter rim on the cradle. Two tabs on each side, each an icon over a label; the open one is
+  larger and stands on a lit pill (owner decision 52). The screens lie side by side and are swiped
+  (decision 56). Stage 1 tabs, left to right: Today, Trackers, (add), Analytics,
   Settings. The exact shape maths is in `prototypes/liquid-glass.js`, function `buildBumpMaps`
   with `{ rise: 26, r: 37, cy: 38, smooth: 7, dip: true }` on a bar 66 px tall.
 - **Liquid glass** must be real refraction (decision 37): displacement from the shape's signed
@@ -108,12 +110,13 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   `/home/user/zain-28a/waffr/lib/widgets/glass/` (a working Flutter liquid glass with a `bleed`
   option, read-only reference). Glass is only for floating chrome: top bar, bottom bar, sheets,
   toasts. Never on tiles, never glass on glass.
-- **Glass quality tiers** behind one widget, with a user setting "Glass: refractive / frosted /
+- **Glass quality tiers** behind one widget, with a user setting "Glass: automatic / refractive / frosted /
   solid": refractive (shader), frosted (blur plus painted rim and sheen), solid (opaque dark
   surface with the same painted rim). Default is **refractive** wherever the shader filter is
   supported (owner's choice; the research recommends frosted by default, the owner accepted the
   cost). Fall back automatically when unsupported, when the platform reports reduced
-  transparency or high contrast, or when the runtime governor sees sustained missed frames.
+  transparency or high contrast, or when the runtime governor sees that the device truly cannot cope
+  (owner decision 50).
   While nothing is scrolled under a bar, disable its backdrop filter (pure black shows the same).
 - **Line chart** in Waffr's manner (read `/home/user/zain-28a/waffr/lib/screens/offline/report/report_chart.dart`):
   a smooth white line, a soft white area fill fading to nothing, the last point marked, drawn in

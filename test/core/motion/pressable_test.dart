@@ -70,6 +70,22 @@ void main() {
     expect(pressed, 1);
   });
 
+  testWidgets('a drag that carries it along lets go of the press', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: Pressable(onPressed: () {}, child: _box()),
+      ),
+    );
+    final start = tester.getCenter(find.byKey(_target));
+    final gesture = await tester.startGesture(start);
+    await tester.pump(const Duration(milliseconds: 40));
+    // Past the slop but still over the box.
+    await gesture.moveBy(const Offset(kTouchSlop + 2, 0));
+    await tester.pumpAndSettle();
+    expect(_scale(tester), closeTo(1, 0.0005));
+    await gesture.up();
+  });
+
   testWidgets('the release overshoots a little, then rests at 1', (tester) async {
     await tester.pumpWidget(
       _host(

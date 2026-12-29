@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../slots/timeline_slot.dart';
+import 'widgets/shell_tab_bar.dart' show ShellDestination;
 
 /// The tabs of the bottom bar and the places of the sidebar, left to right.
 /// The add button sits between the second and the third.
@@ -34,6 +35,10 @@ enum ShellTab {
     ShellTab.analytics => l10n.tabAnalytics,
     ShellTab.library => l10n.shellTabLibrary,
   };
+
+  /// How the bottom bar shows the tab.
+  ShellDestination destination(AppLocalizations l10n) =>
+      ShellDestination(label: label(l10n), icon: icon, openIcon: selectedIcon);
 
   /// The tabs that have a screen.
   static List<ShellTab> available(TimelineSlot timeline) => <ShellTab>[

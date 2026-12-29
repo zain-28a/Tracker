@@ -1893,17 +1893,65 @@ abstract class AppLocalizations {
   /// **'Solid'**
   String get settingsGlassSolid;
 
-  /// No description provided for @settingsGlassHint.
+  /// No description provided for @settingsGlassAutomatic.
   ///
   /// In en, this message translates to:
-  /// **'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.'**
-  String get settingsGlassHint;
+  /// **'Automatic'**
+  String get settingsGlassAutomatic;
 
-  /// No description provided for @settingsGlassShowing.
+  /// No description provided for @settingsGlassAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Showing now: {tier}'**
-  String settingsGlassShowing(String tier);
+  /// **'The best look this device can keep up with'**
+  String get settingsGlassAutomaticHint;
+
+  /// No description provided for @settingsGlassRefractiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends what is behind it and uses the most battery'**
+  String get settingsGlassRefractiveHint;
+
+  /// No description provided for @settingsGlassFrostedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blurs what is behind it'**
+  String get settingsGlassFrostedHint;
+
+  /// No description provided for @settingsGlassSolidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A plain dark surface that uses the least battery'**
+  String get settingsGlassSolidHint;
+
+  /// No description provided for @settingsGlassNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing now'**
+  String get settingsGlassNow;
+
+  /// No description provided for @settingsGlassSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The app went down a level because this device was drawing the glass too slowly.'**
+  String get settingsGlassSlow;
+
+  /// No description provided for @settingsGlassUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw refractive glass.'**
+  String get settingsGlassUnsupported;
+
+  /// No description provided for @settingsGlassContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast is on in your device settings, so the glass is solid.'**
+  String get settingsGlassContrast;
+
+  /// No description provided for @settingsGlassReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to refractive'**
+  String get settingsGlassReturn;
 
   /// No description provided for @settingsMotion.
   ///
@@ -2229,7 +2277,7 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get settingsVersion;
 
-  /// What the round avatar button in the top bar does, for screen readers.
+  /// What the settings button beside the title of the Library does, for screen readers.
   ///
   /// In en, this message translates to:
   /// **'Open settings'**
@@ -3051,6 +3099,12 @@ abstract class AppLocalizations {
   /// **'Track what matters to you, with the fields you choose.'**
   String get todayEmptyMessage;
 
+  /// Heading of Today before the first tracker exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day, on one line'**
+  String get todayWelcomeTitle;
+
   /// Button under todayEmptyMessage.
   ///
   /// In en, this message translates to:
@@ -3206,6 +3260,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start from an example, or fill it in yourself'**
   String get editorTemplatesTitle;
+
+  /// Caption above example trackers; choosing one opens the form filled in.
+  ///
+  /// In en, this message translates to:
+  /// **'Or start from an example and make it yours'**
+  String get editorExamples;
 
   /// Toast after an example overwrote edits.
   ///
@@ -3938,24 +3998,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decimal point'**
   String get editorPadPoint;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Hours'**
-  String get editorWheelHours;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes'**
-  String get editorWheelMinutes;
-
-  /// Wheel.
-  ///
-  /// In en, this message translates to:
-  /// **'Morning or evening'**
-  String get editorWheelPeriod;
 
   /// Button: create a tracker.
   ///
