@@ -1,0 +1,22 @@
+{
+  "quickAddField": "اكتب مهمة أو موعدًا",
+  "quickAddHint": "مراجعة فيزياء غدًا 5 مساءً #جامعة",
+  "quickAddTask": "مهمة جديدة",
+  "quickAddAppointment": "موعد جديد",
+  "quickAddNote": "ملاحظة جديدة",
+  "quickAddKindTask": "مهمة",
+  "quickAddKindAppointment": "موعد",
+  "quickAddNoTitle": "اكتب عنوانًا",
+  "quickAddPlanned": "الخطة: {when}",
+  "quickAddUnplanned": "بلا يوم بعد. تنتقل إلى المهام غير المخطَّطة.",
+  "quickAddNeedsDay": "أضف يومًا أو وقتًا، مثل «الخميس 10 صباحًا».",
+  "quickAddWhichHalf": "صباحًا أم مساءً؟",
+  "quickAddWhichHalfDeadline": "الموعد النهائي صباحًا أم مساءً؟",
+  "quickAddUntil": "حتى {day}",
+  "quickAddPriorityLow": "أولوية منخفضة",
+  "quickAddPriorityMedium": "أولوية متوسطة",
+  "quickAddPriorityHigh": "أولوية عالية",
+  "quickAddDismissHint": "اضغط على أيٍّ منها لتبقى كلماته في العنوان.",
+  "quickAddDismiss": "{meaning}. إبقاء «{words}» في العنوان",
+  "quickAddDetails": "تفاصيل أكثر"
+}
