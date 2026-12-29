@@ -8,7 +8,7 @@ import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/models/models.dart';
 import '../../ui/controls/controls.dart';
-import '../trackers/tracker_icons.dart';
+import '../trackers/icons/tracker_glyph.dart';
 
 /// How a tracker stands today, shown by a small badge on its target.
 enum AddTargetState {
@@ -107,8 +107,8 @@ class _Target extends StatelessWidget {
                   Positioned.fill(
                     child: CustomPaint(
                       painter: _DiscPainter(Color(tracker.color), press),
-                      child: Icon(
-                        TrackerIcons.of(tracker.icon),
+                      child: TrackerGlyph(
+                        iconKey: tracker.icon,
                         size: 26,
                         color: AppColors.onWhite.withValues(alpha: 0.82),
                       ),

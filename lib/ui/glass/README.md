@@ -18,6 +18,20 @@ Import `glass.dart`; the APIs are described in `docs/contracts.md`, section 3.
 | `glass_painter.dart` | Paints face, bezel light, lamp and touch light without a shader |
 | `render_glass.dart` | The render object and backdrop layer behind every surface |
 
+| `liquid/liquid_lens.dart` | `LiquidLens`: a bubble that slides over a row of labels, fed by a place and its speed |
+| `liquid/drop_physics.dart` | How that bubble moves, stretches, leans and settles; plain arithmetic |
+| `liquid/drop_shape.dart` | Its outline: constant volume, flowing round an obstacle |
+| `liquid/drop_shader.dart` | Loads `shaders/liquid_drop.frag`, writes its uniforms |
+
+## The bubble
+
+Owner decision 57. It lies over the labels of a bar, so it bends an image of the labels, not the
+backdrop: the bar stays the only surface that filters the screen, the bubble works on every renderer
+(the web and the frosted tier too), and it costs nothing at rest. `LiquidLens` knows nothing of tabs:
+give it a `Listenable`, a function that says where the bubble should be, and optionally a round
+obstacle. On the bottom bar `ShellBubble` does that; a slab with other sections can do the same.
+Its child must hold no `RepaintBoundary`.
+
 ## How the tiers stay one object
 
 There is one signed distance field and one light model, written twice: in GLSL for the refractive

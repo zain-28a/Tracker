@@ -37,6 +37,8 @@ void main() {
       soundsEnabled: true,
       glassChoice: GlassChoice.frosted,
       motion: MotionPreference.reduced,
+      barIndicator: BarIndicator.pill,
+      recentIcons: <String>['swim.line', 'emoji:🦊'],
     );
     expect(AppSettings.fromMap(settings.toMap()), settings);
     expect(AppSettings.fromMap(const AppSettings().toMap()), const AppSettings());

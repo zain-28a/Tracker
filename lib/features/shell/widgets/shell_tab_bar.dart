@@ -4,10 +4,12 @@ import '../../../core/direction.dart';
 import '../../../core/motion/app_springs.dart';
 import '../../../core/motion/motion_policy.dart';
 import '../../../core/motion/pressable.dart';
+import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../ui/glass/glass.dart';
+import 'shell_bubble.dart';
 import 'shell_pager.dart';
 import 'shell_tab_layout.dart';
 import 'shell_tab_pill.dart';
@@ -32,7 +34,8 @@ class ShellDestination {
 /// in every language.
 ///
 /// The open tab has a larger label and a larger, filled icon, takes more room
-/// and stands on a lit pill. All of it follows the pager's live position, so a
+/// and is marked by a bubble of liquid glass over it, or by a lit pill behind it
+/// (owner decisions 52 and 57). All of it follows the pager's live position, so a
 /// finger on the pages and a tap on the bar move it alike. Everything moves by
 /// transforms and fades: nothing is laid out again on the way.
 class ShellTabBar extends StatelessWidget {
@@ -43,6 +46,7 @@ class ShellTabBar extends StatelessWidget {
     required this.pager,
     required this.onSelected,
     this.leading,
+    this.indicator = BarIndicator.pill,
   });
 
   /// The places, left to right.
@@ -50,6 +54,10 @@ class ShellTabBar extends StatelessWidget {
 
   /// How many of them stand to the left of the cradle; half by default.
   final int? leading;
+
+  /// What marks the open tab. The bubble gives way to the pill on solid glass,
+  /// under reduced motion and where its shader cannot run.
+  final BarIndicator indicator;
 
   /// Where the pages stand.
   final ShellPagerController pager;
@@ -61,54 +69,79 @@ class ShellTabBar extends StatelessWidget {
   /// its size, and screen readers read the full names anyway.
   static const double _maxTextScale = 1.12;
 
+  /// Whether [indicator] can be drawn as a bubble here.
+  bool _hasBubble(BuildContext context) =>
+      indicator == BarIndicator.bubble &&
+      LiquidLens.isAvailable &&
+      GlassQualityScope.of(context) != GlassQuality.solid &&
+      MotionPolicy.of(context).allowsSpatial;
+
   @override
-  Widget build(BuildContext context) => GeometryLtr(
-    child: MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _maxTextScale,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final layout = ShellTabLayout(
-            count: destinations.length,
-            leading: leading,
-            width: constraints.maxWidth,
-          );
-          return Stack(
-            children: <Widget>[
-              const Positioned.fill(
-                child: RepaintBoundary(child: CustomPaint(painter: ShellTabShade())),
-              ),
-              Positioned.fill(
-                child: ShellTabPill(pager: pager, layout: layout),
-              ),
-              Positioned.fill(
-                child: _FadeOnJump(
-                  pager: pager,
-                  child: Flow(
-                    delegate: _TabFlow(pager: pager, layout: layout),
-                    children: <Widget>[
-                      for (final (i, destination) in destinations.indexed)
-                        ValueListenableBuilder<int>(
-                          valueListenable: pager.page,
-                          builder: (context, page, _) => _Tab(
-                            destination: destination,
-                            index: i,
-                            pager: pager,
-                            room: layout.widthOf(i, i.toDouble()),
-                            idleRoom: layout.narrowest,
-                            selected: i == page,
-                            onPressed: () => onSelected(i),
-                          ),
-                        ),
-                    ],
+  Widget build(BuildContext context) {
+    final bubble = _hasBubble(context);
+    return GeometryLtr(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: _maxTextScale,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final layout = ShellTabLayout(
+              count: destinations.length,
+              leading: leading,
+              width: constraints.maxWidth,
+            );
+            final children = <Widget>[
+              for (final (i, destination) in destinations.indexed)
+                ValueListenableBuilder<int>(
+                  valueListenable: pager.page,
+                  builder: (context, page, _) => _Tab(
+                    destination: destination,
+                    index: i,
+                    pager: pager,
+                    room: layout.widthOf(i, i.toDouble()),
+                    idleRoom: layout.narrowest,
+                    selected: i == page,
+                    // Under the bubble the open tab swells with it instead.
+                    gives: !(bubble && i == page),
+                    // The round lower corners of the bubble take some.
+                    spare: bubble ? 18 : 10,
+                    rise: bubble ? 2.5 : 0,
+                    onPressed: () => onSelected(i),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+            ];
+            final delegate = _TabFlow(pager: pager, layout: layout);
+            if (bubble) {
+              return ShellBubble(
+                pager: pager,
+                layout: layout,
+                child: CustomPaint(
+                  painter: const ShellTabShade(),
+                  // Without the boundaries of a plain flow, see [LiquidLens].
+                  child: Flow.unwrapped(delegate: delegate, children: children),
+                ),
+              );
+            }
+            return Stack(
+              children: <Widget>[
+                const Positioned.fill(
+                  child: RepaintBoundary(child: CustomPaint(painter: ShellTabShade())),
+                ),
+                Positioned.fill(
+                  child: ShellTabPill(pager: pager, layout: layout),
+                ),
+                Positioned.fill(
+                  child: _FadeOnJump(
+                    pager: pager,
+                    child: Flow(delegate: delegate, children: children),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Puts every tab where the live position wants it, by transform alone.
@@ -146,6 +179,9 @@ class _Tab extends StatelessWidget {
     required this.room,
     required this.idleRoom,
     required this.selected,
+    required this.gives,
+    required this.spare,
+    required this.rise,
     required this.onPressed,
   });
 
@@ -159,6 +195,15 @@ class _Tab extends StatelessWidget {
   /// The least it has while another tab is open.
   final double idleRoom;
   final bool selected;
+
+  /// Whether it shrinks under a finger.
+  final bool gives;
+
+  /// The room its large label leaves at its sides.
+  final double spare;
+
+  /// How far its large label rises.
+  final double rise;
   final VoidCallback onPressed;
 
   static const double _idleIcon = 21;
@@ -183,7 +228,7 @@ class _Tab extends StatelessWidget {
     selected: selected,
     semanticLabel: destination.label,
     excludeSemantics: true,
-    pressedScale: 0.92,
+    pressedScale: gives ? 0.92 : 1,
     borderRadius: AppRadii.pillBorder,
     child: AnimatedBuilder(
       animation: pager,
@@ -210,14 +255,14 @@ class _Tab extends StatelessWidget {
               ),
             ),
             _at(
-              _labelY,
+              _labelY - rise * t,
               24,
               _CrossFade(
                 t: t,
                 idle: Transform.scale(scale: labelScale, child: _label(_idle, idleRoom - 3)),
                 open: Transform.scale(
                   scale: labelScale * _labelRatio,
-                  child: _label(_open, room - 10),
+                  child: _label(_open, room - spare),
                 ),
               ),
             ),
