@@ -39,6 +39,8 @@ overlapping taps nor an import ever decide on old data.
   Every tappable thing is a `Pressable` and plays a feedback token.
 - **Glass** is for floating chrome and the lens of the wheels. One shape and one light model feed three
   tiers: refractive (shader), frosted, solid. Under the automatic choice a governor may lower the tier.
+- **Reminders** follow the data: `ReminderScheduler` hands the nearest ones to the device after every
+  change. Nothing else schedules notifications, and the web has none.
 - **Pages** are pushed with `pushPage`; the main screens sit side by side in `ShellPager`, whose
   live position also drives the bottom bar.
 
