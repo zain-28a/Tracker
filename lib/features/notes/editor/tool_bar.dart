@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/notes/note_block.dart';
+import '../../../domain/notes/note_lines.dart';
 import '../../../domain/notes/styled_text.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/glass/glass.dart';
@@ -88,8 +89,7 @@ class NoteToolBar extends StatelessWidget {
 
   Widget _text(BuildContext context) {
     final l10n = context.l10n;
-    final block = note.currentBlock;
-    final style = block is TextBlock ? block.style : null;
+    final kind = note.activeKind;
     final marks = note.activeMarks;
     final picture = note.chosenPicture.value;
     Widget act(IconData icon, String label, VoidCallback? onPressed) => BarButton(
@@ -113,7 +113,7 @@ class NoteToolBar extends StatelessWidget {
     Widget line(TextBlockStyle type, IconData icon, String label) => BarButton(
       icon: Icon(icon, size: 21, color: AppColors.ink),
       label: label,
-      selected: style == type,
+      selected: kind?.name == type.name,
       onPressed: () => note.toggleStyle(type),
     );
     return SizedBox(
@@ -139,7 +139,7 @@ class NoteToolBar extends StatelessWidget {
                       BarButton(
                         icon: const Icon(Icons.checklist_rounded, size: 21, color: AppColors.ink),
                         label: l10n.notesChecklist,
-                        selected: block is ChecklistBlock,
+                        selected: kind == LineKind.check,
                         onPressed: note.toggleChecklist,
                       ),
                       line(TextBlockStyle.heading, Icons.title_rounded, l10n.notesHeading),
