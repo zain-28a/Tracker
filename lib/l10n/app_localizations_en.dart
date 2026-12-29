@@ -1404,6 +1404,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesEraser => 'Eraser';
 
   @override
+  String get notesLasso => 'Select ink';
+
+  @override
+  String get notesLassoHint => 'Circle the ink to select it';
+
+  @override
+  String get notesCopy => 'Copy';
+
+  @override
+  String get notesCut => 'Cut';
+
+  @override
+  String get notesPaste => 'Paste';
+
+  @override
+  String get notesSelectAllText => 'Select all';
+
+  @override
   String get notesThin => 'Thin';
 
   @override
@@ -1434,7 +1452,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'This drawing was made with a newer version of the app. It is kept as it is.';
 
   @override
-  String get notesPictureMissing => 'Picture';
+  String get notesPicture => 'Picture';
+
+  @override
+  String get notesPictureMissing => 'This picture is not on this device';
+
+  @override
+  String get notesPictureInsert => 'Add pictures';
+
+  @override
+  String get notesPictureRetry => 'Choose again';
+
+  @override
+  String get notesPictureUp => 'Move up';
+
+  @override
+  String get notesPictureDown => 'Move down';
+
+  @override
+  String notesPictureFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures could not be added',
+      one: 'One picture could not be added',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get notesWholePage => 'Whole page';
@@ -1617,6 +1661,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notesSavePicture => 'Save as a picture';
+
+  @override
+  String get notesSavePdf => 'Save as PDF';
+
+  @override
+  String get notesSaveFailed => 'The file could not be saved';
+
+  @override
+  String get notesTryAgain => 'Try again';
 
   @override
   String get notesLinkedHere => 'Linked notes';

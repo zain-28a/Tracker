@@ -12,6 +12,10 @@ import 'ink_style.dart';
 import 'ink_viewport.dart';
 
 /// Keeps outlines of finished strokes, dropping those used longest ago.
+///
+/// Strokes that differ only in colour or in their height on the page share one
+/// outline: text that grows moves the ink below it without a line of it being
+/// worked out again.
 class InkOutlineCache {
   /// Creates a cache for outlines of up to [maxPoints] stroke points in all.
   InkOutlineCache({this.maxPoints = 200000});
@@ -19,30 +23,41 @@ class InkOutlineCache {
   /// The bound, counted in stroke points.
   final int maxPoints;
 
-  final LinkedHashMap<InkStroke, Path> _paths = LinkedHashMap<InkStroke, Path>.identity();
+  // By shape: the outline, the height it was made at and its points.
+  final LinkedHashMap<Object, (Path, double, int)> _paths =
+      LinkedHashMap<Object, (Path, double, int)>.identity();
   int _points = 0;
 
   /// How many outlines are held.
   int get length => _paths.length;
 
-  /// The outline of [stroke], in page units.
-  Path of(InkStroke stroke) {
-    final known = _paths.remove(stroke);
-    if (known != null) return _paths[stroke] = known;
-    final path = _paths[stroke] = stroke.buildOutline();
+  /// The outline of [stroke] and how far down it has to be moved, in page
+  /// units.
+  (Path, double) of(InkStroke stroke) {
+    final shape = stroke.shape;
+    final known = _paths.remove(shape);
+    if (known != null) {
+      _paths[shape] = known;
+      return (known.$1, stroke.shift - known.$2);
+    }
+    final path = stroke.buildOutline();
+    _paths[shape] = (path, stroke.shift, stroke.length);
     _points += stroke.length;
     while (_points > maxPoints && _paths.length > 1) {
-      forget(_paths.keys.first);
+      _forget(_paths.keys.first);
     }
-    return path;
+    return (path, 0);
   }
 
   /// Whether the outline of [stroke] is held.
-  bool has(InkStroke stroke) => _paths.containsKey(stroke);
+  bool has(InkStroke stroke) => _paths.containsKey(stroke.shape);
 
   /// Drops the outline of [stroke].
-  void forget(InkStroke stroke) {
-    if (_paths.remove(stroke) != null) _points -= stroke.length;
+  void forget(InkStroke stroke) => _forget(stroke.shape);
+
+  void _forget(Object shape) {
+    final gone = _paths.remove(shape);
+    if (gone != null) _points -= gone.$3;
   }
 
   /// Drops everything.
@@ -157,8 +172,8 @@ class InkTileCache {
     final touched = edit.touched.toList();
     final onTop = edit.removed.isEmpty && edit.start == _strokes.length;
     if (!onTop) {
-      final kept = Set<InkStroke>.identity()..addAll(strokes);
-      touched.where((stroke) => !kept.contains(stroke)).forEach(_outlines.forget);
+      final kept = Set<Object>.identity()..addAll(strokes.map((stroke) => stroke.shape));
+      touched.where((stroke) => !kept.contains(stroke.shape)).forEach(_outlines.forget);
     }
     _strokes = strokes;
     if (touched.isEmpty) return;
@@ -433,7 +448,17 @@ class InkTileCache {
   void _paintStrokes(Canvas canvas, Iterable<InkStroke> strokes) {
     for (final stroke in strokes) {
       strokesDrawn++;
-      canvas.drawPath(_outlines.of(stroke), InkStyle.paintOf(stroke.brush, stroke.color, _tone));
+      final (outline, down) = _outlines.of(stroke);
+      final paint = InkStyle.paintOf(stroke.brush, stroke.color, _tone);
+      if (down == 0) {
+        canvas.drawPath(outline, paint);
+      } else {
+        canvas
+          ..save()
+          ..translate(0, down)
+          ..drawPath(outline, paint)
+          ..restore();
+      }
     }
   }
 

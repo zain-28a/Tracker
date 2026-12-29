@@ -54,9 +54,21 @@ Future<List<Note>> storedNotes(WidgetTester tester, DataHarness harness) =>
 /// The fields of the open note, the title first.
 Finder get fields => find.byType(EditableText);
 
+/// The drawings of the open note, apart from the ink over its page.
+Finder get drawings =>
+    find.byWidgetPredicate((widget) => widget is InkCanvas && widget.moves == null);
+
+/// The field of the line that reads [text].
+Finder lineOf(String text) => find.byWidgetPredicate(
+  (widget) => widget is EditableText && widget.controller.text == '${LineTextController.mark}$text',
+);
+
 /// Types [text] over what the field at [index] holds, as a keyboard does.
 Future<void> typeIn(WidgetTester tester, int index, String text) async {
   await tester.showKeyboard(fields.at(index));
   tester.testTextInput.enterText('${LineTextController.mark}$text');
   await tester.pump();
 }
+
+/// A body of [blocks].
+NoteDocument noteOf(List<NoteBlock> blocks) => NoteDocument(blocks);

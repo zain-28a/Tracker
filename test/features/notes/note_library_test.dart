@@ -63,7 +63,7 @@ void main() {
         await pumpScreen(tester, harness, const NotesSection());
         await tester.tap(find.bySemanticsLabel(l10n.notesNewDrawing));
         await settle(tester);
-        expect(find.byType(InkCanvas), findsOneWidget);
+        expect(drawings, findsOneWidget);
         await tester.dragFrom(const Offset(100, 300), const Offset(120, 60));
         await tester.dragFrom(const Offset(100, 400), const Offset(120, 60));
         await settle(tester);
@@ -225,7 +225,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.bySemanticsLabel('Draw'));
     await settle(tester);
-    final before = tester.getTopLeft(find.byType(InkCanvas)).dy;
+    final before = tester.getTopLeft(drawings).dy;
     final one = await tester.startGesture(Offset(120, before + 60), pointer: 21);
     final two = await tester.startGesture(Offset(260, before + 60), pointer: 22);
     for (var i = 0; i < 10; i++) {
@@ -236,7 +236,7 @@ void main() {
     await one.up();
     await two.up();
     await settle(tester);
-    expect(tester.getTopLeft(find.byType(InkCanvas)).dy, closeTo(before - 100, 12));
+    expect(tester.getTopLeft(drawings).dy, closeTo(before - 100, 12));
     await leave(tester);
     final ink = (await storedNotes(tester, harness)).single.document.blocks.last as InkBlock;
     expect(InkDocument.fromJson(ink.drawing).strokes, hasLength(1));
@@ -253,7 +253,9 @@ void main() {
         page: const NotePage(paper: NotePaper.light, template: NoteTemplate.grid),
       ),
     );
-    final bytes = await tester.runAsync(() => NoteImage.png(note, reading: TextDirection.ltr));
+    final bytes = await tester.runAsync(
+      () => NoteImage.png(note, reading: TextDirection.ltr, images: harness.services.noteImages),
+    );
     expect(bytes!.sublist(1, 4), 'PNG'.codeUnits);
   });
 

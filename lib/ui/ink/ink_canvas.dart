@@ -41,7 +41,32 @@ class InkCanvas extends StatefulWidget {
     this.paintsPage = true,
     this.standIn,
     this.onScrollAround,
-  });
+    this.skips,
+  }) : moves = null;
+
+  /// Creates a canvas that lies over other content, for a [controller] made with
+  /// [InkController.over]. It is transparent, draws no page, and lets through
+  /// to what is below every pointer it has no use for. [moves] beats when the
+  /// content below it moved.
+  const InkCanvas.over({
+    super.key,
+    required this.controller,
+    required Listenable this.moves,
+    this.tone = InkTone.dark,
+    this.maxPictureBytes = 64 << 20,
+    this.onScrollAround,
+    this.skips,
+  }) : semanticLabel = '',
+       enabled = true,
+       paintsPage = false,
+       standIn = null;
+
+  /// Beats when what the canvas lies over has moved, or `null` for a canvas that
+  /// stands for itself.
+  final Listenable? moves;
+
+  /// Whether to leave a pointer that comes down to others altogether.
+  final bool Function(PointerDownEvent event)? skips;
 
   /// The drawing and its tools. Owned, and disposed, by the caller.
   final InkController controller;
@@ -115,7 +140,9 @@ class _InkCanvasState extends State<InkCanvas>
     _contentChanges = Listenable.merge(<Listenable>[
       _controller.document,
       _controller.viewport,
+      _controller.live.content,
       _morePictures,
+      ?widget.moves,
     ]);
   }
 
@@ -150,7 +177,7 @@ class _InkCanvasState extends State<InkCanvas>
       _tiles.clear();
       _tiles = InkTileCache(maxBytes: widget.maxPictureBytes);
     }
-    if (oldWidget.controller != widget.controller) {
+    if (oldWidget.controller != widget.controller || oldWidget.moves != widget.moves) {
       _detach(oldWidget.controller);
       _attach();
     } else if (oldWidget.enabled && !widget.enabled) {
@@ -191,7 +218,7 @@ class _InkCanvasState extends State<InkCanvas>
 
   void _handleSignal(PointerSignalEvent event) {
     final viewport = _controller.viewport;
-    if (_controller.isInteracting) return;
+    if (_controller.isInteracting || viewport.isDriven) return;
     if (event is PointerScaleEvent) {
       _claimSignal(event, () => viewport.zoomBy(event.scale, event.localPosition));
       return;
@@ -226,7 +253,7 @@ class _InkCanvasState extends State<InkCanvas>
   }
 
   void _handleTrackpadStart(PointerPanZoomStartEvent event) {
-    if (_controller.isInteracting) return;
+    if (_controller.isInteracting || _controller.viewport.isDriven) return;
     _trackpadAt = event.localPosition;
     _trackpadHolds = false;
     _trackpadVelocity = VelocityTracker.withKind(PointerDeviceKind.trackpad);
@@ -294,7 +321,7 @@ class _InkCanvasState extends State<InkCanvas>
             RepaintBoundary(
               child: CustomPaint(
                 painter: InkFinishedPainter(
-                  document: () => _controller.document.value,
+                  strokes: () => _controller.shownStrokes,
                   viewport: viewport,
                   tiles: _tiles,
                   devicePixelRatio: devicePixelRatio,
@@ -313,6 +340,7 @@ class _InkCanvasState extends State<InkCanvas>
                   viewport: viewport,
                   devicePixelRatio: devicePixelRatio,
                   tone: widget.tone,
+                  moves: widget.moves,
                 ),
               ),
             ),
@@ -321,6 +349,7 @@ class _InkCanvasState extends State<InkCanvas>
       },
     );
 
+    if (widget.moves != null) return ClipRect(child: _interactive(IgnorePointer(child: layers)));
     return Semantics(
       container: true,
       image: true,
@@ -329,9 +358,12 @@ class _InkCanvasState extends State<InkCanvas>
     );
   }
 
+  HitTestBehavior get _behavior =>
+      widget.moves == null ? HitTestBehavior.opaque : HitTestBehavior.translucent;
+
   Widget _interactive(Widget child) => RawGestureDetector(
     excludeFromSemantics: true,
-    behavior: HitTestBehavior.opaque,
+    behavior: _behavior,
     gestures: <Type, GestureRecognizerFactory>{
       InkArenaRecognizer: GestureRecognizerFactoryWithHandlers<InkArenaRecognizer>(
         () => InkArenaRecognizer(claims: _claims, onLost: _handleLost),
@@ -341,8 +373,10 @@ class _InkCanvasState extends State<InkCanvas>
     // Inside the detector, so that the input has judged a pointer by the
     // time the recogniser asks about it.
     child: Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _input.down,
+      behavior: _behavior,
+      onPointerDown: (event) {
+        if (!(widget.skips?.call(event) ?? false)) _input.down(event);
+      },
       onPointerMove: _input.move,
       onPointerUp: _input.up,
       onPointerCancel: _input.cancel,
@@ -351,7 +385,9 @@ class _InkCanvasState extends State<InkCanvas>
       onPointerPanZoomStart: _handleTrackpadStart,
       onPointerPanZoomUpdate: _handleTrackpadUpdate,
       onPointerPanZoomEnd: _handleTrackpadEnd,
-      child: MouseRegion(cursor: SystemMouseCursors.precise, child: child),
+      child: widget.moves != null
+          ? child
+          : MouseRegion(cursor: SystemMouseCursors.precise, child: child),
     ),
   );
 }

@@ -2205,6 +2205,42 @@ abstract class AppLocalizations {
   /// **'Eraser'**
   String get notesEraser;
 
+  /// No description provided for @notesLasso.
+  ///
+  /// In en, this message translates to:
+  /// **'Select ink'**
+  String get notesLasso;
+
+  /// No description provided for @notesLassoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle the ink to select it'**
+  String get notesLassoHint;
+
+  /// No description provided for @notesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get notesCopy;
+
+  /// No description provided for @notesCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get notesCut;
+
+  /// No description provided for @notesPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get notesPaste;
+
+  /// No description provided for @notesSelectAllText.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get notesSelectAllText;
+
   /// No description provided for @notesThin.
   ///
   /// In en, this message translates to:
@@ -2259,11 +2295,47 @@ abstract class AppLocalizations {
   /// **'This drawing was made with a newer version of the app. It is kept as it is.'**
   String get notesDrawingUnreadable;
 
-  /// No description provided for @notesPictureMissing.
+  /// No description provided for @notesPicture.
   ///
   /// In en, this message translates to:
   /// **'Picture'**
+  String get notesPicture;
+
+  /// No description provided for @notesPictureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is not on this device'**
   String get notesPictureMissing;
+
+  /// No description provided for @notesPictureInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pictures'**
+  String get notesPictureInsert;
+
+  /// No description provided for @notesPictureRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose again'**
+  String get notesPictureRetry;
+
+  /// No description provided for @notesPictureUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get notesPictureUp;
+
+  /// No description provided for @notesPictureDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get notesPictureDown;
+
+  /// No description provided for @notesPictureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One picture could not be added} other{{count} pictures could not be added}}'**
+  String notesPictureFailed(int count);
 
   /// No description provided for @notesWholePage.
   ///
@@ -2582,6 +2654,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as a picture'**
   String get notesSavePicture;
+
+  /// No description provided for @notesSavePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get notesSavePdf;
+
+  /// No description provided for @notesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved'**
+  String get notesSaveFailed;
+
+  /// No description provided for @notesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notesTryAgain;
 
   /// No description provided for @notesLinkedHere.
   ///
