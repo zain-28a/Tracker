@@ -44,11 +44,11 @@ class PenTools extends ChangeNotifier {
   bool get erasesStrokes => _erasesStrokes;
   set erasesStrokes(bool value) => _set(() => _erasesStrokes = value);
 
-  /// The colour of the tool in hand; the eraser has none.
+  /// The colour of the tool in hand; the eraser and the lasso have none.
   int? get color => switch (_tool) {
     InkTool.pen => _penColor,
     InkTool.highlighter => _highlighterColor,
-    InkTool.eraser => null,
+    InkTool.eraser || InkTool.lasso => null,
   };
   set color(int? value) => _set(() {
     if (value == null) return;
@@ -56,9 +56,9 @@ class PenTools extends ChangeNotifier {
     if (_tool == InkTool.highlighter) _highlighterColor = value;
   });
 
-  /// The colours the tool in hand offers.
+  /// The colours the tool in hand offers; the lasso's are for what it chose.
   List<int> get palette => switch (_tool) {
-    InkTool.pen => InkStyle.penPalette,
+    InkTool.pen || InkTool.lasso => InkStyle.penPalette,
     InkTool.highlighter => InkStyle.highlighterPalette,
     InkTool.eraser => const <int>[],
   };
@@ -67,7 +67,7 @@ class PenTools extends ChangeNotifier {
   int? colorOf(InkTool tool) => switch (tool) {
     InkTool.pen => _penColor,
     InkTool.highlighter => _highlighterColor,
-    InkTool.eraser => null,
+    InkTool.eraser || InkTool.lasso => null,
   };
 
   /// The width of the tool in hand.
@@ -75,12 +75,14 @@ class PenTools extends ChangeNotifier {
     InkTool.pen => _penWidth,
     InkTool.highlighter => _highlighterWidth,
     InkTool.eraser => _eraserWidth,
+    InkTool.lasso => 0,
   };
   set width(double value) => _set(
     () => switch (_tool) {
       InkTool.pen => _penWidth = value,
       InkTool.highlighter => _highlighterWidth = value,
       InkTool.eraser => _eraserWidth = value,
+      InkTool.lasso => 0,
     },
   );
 
@@ -89,6 +91,7 @@ class PenTools extends ChangeNotifier {
     InkTool.pen => InkStyle.penWidths,
     InkTool.highlighter => InkStyle.highlighterWidths,
     InkTool.eraser => InkStyle.eraserWidths,
+    InkTool.lasso => const <double>[],
   };
 
   void _set(VoidCallback change) {

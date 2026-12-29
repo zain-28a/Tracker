@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import '../../core/theme/app_colors.dart';
 import 'ink_document.dart';
 import 'ink_live.dart';
+import 'ink_stroke.dart';
 import 'ink_style.dart';
 import 'ink_tile_cache.dart';
 import 'ink_viewport.dart';
@@ -113,7 +114,7 @@ class InkPagePainter extends CustomPainter {
 class InkFinishedPainter extends CustomPainter {
   /// Creates the painter. It repaints on [changes].
   InkFinishedPainter({
-    required this.document,
+    required this.strokes,
     required this.viewport,
     required this.tiles,
     required this.devicePixelRatio,
@@ -124,8 +125,8 @@ class InkFinishedPainter extends CustomPainter {
     this.standIn,
   }) : super(repaint: changes);
 
-  /// The document, read when painting.
-  final ValueGetter<InkDocument> document;
+  /// The strokes, read when painting.
+  final ValueGetter<List<InkStroke>> strokes;
 
   /// The view of the page.
   final InkViewport viewport;
@@ -154,7 +155,7 @@ class InkFinishedPainter extends CustomPainter {
     final offset = inkPageOffset(viewport, devicePixelRatio);
     tiles
       ..tone = tone
-      ..update(document().strokes, within: erasedArea());
+      ..update(strokes(), within: erasedArea());
     canvas
       ..save()
       ..clipRect(offset & viewport.page * viewport.scale);
@@ -186,7 +187,8 @@ class InkLivePainter extends CustomPainter {
     required this.viewport,
     required this.devicePixelRatio,
     this.tone = InkTone.dark,
-  }) : super(repaint: live);
+    Listenable? moves,
+  }) : super(repaint: moves == null ? live : Listenable.merge(<Listenable>[live, moves]));
 
   /// The paper.
   final InkTone tone;
@@ -214,6 +216,16 @@ class InkLivePainter extends CustomPainter {
         ..drawPath(stroke.path, InkStyle.paintOf(stroke.brush, stroke.color, tone))
         ..restore();
     }
+    if (live.lift case final lift?) {
+      canvas
+        ..save()
+        ..clipRect(offset & viewport.page * scale)
+        ..translate(offset.dx, offset.dy)
+        ..scale(scale);
+      lift.paint(canvas, tone);
+      canvas.restore();
+    }
+    if (live.loop != null || live.frame != null) _paintLasso(canvas, offset, scale);
     final eraser = live.eraser;
     if (eraser != null) {
       final center = eraser.center * scale + offset;
@@ -230,6 +242,51 @@ class InkLivePainter extends CustomPainter {
             ..strokeWidth = 1.2,
         );
     }
+  }
+
+  void _paintLasso(Canvas canvas, Offset offset, double scale) {
+    final color = tone == InkTone.dark ? AppColors.ink : const Color(0xFF17171A);
+    Offset toView(Offset at) => at * scale + offset;
+    final line = Paint()
+      ..color = color.withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    if (live.loop case final loop? when loop.length > 1) {
+      final path = Path()..addPolygon(loop.map(toView).toList(), false);
+      canvas
+        ..drawPath(path, Paint()..color = color.withValues(alpha: 0.07))
+        ..drawPath(_dashed(path, 5, 5), line);
+    }
+    if (live.frame case final frame?) {
+      final box = Rect.fromPoints(
+        toView(frame.topLeft),
+        toView(frame.bottomRight),
+      ).inflate(framePadding);
+      canvas.drawPath(
+        _dashed(Path()..addRRect(RRect.fromRectAndRadius(box, const Radius.circular(8))), 5, 4),
+        line..color = color.withValues(alpha: 0.6),
+      );
+      final paper = tone == InkTone.dark ? AppColors.black : const Color(0xFFF6F5F1);
+      for (final corner in <Offset>[box.topLeft, box.topRight, box.bottomLeft, box.bottomRight]) {
+        canvas
+          ..drawCircle(corner, 6.5, Paint()..color = paper)
+          ..drawCircle(corner, 5, Paint()..color = color);
+      }
+    }
+  }
+
+  /// How far the frame stands off what is chosen, in pixels.
+  static const double framePadding = 6;
+
+  static Path _dashed(Path path, double dash, double gap) {
+    final result = Path();
+    for (final metric in path.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += dash + gap) {
+        result.addPath(metric.extractPath(at, at + dash), Offset.zero);
+      }
+    }
+    return result;
   }
 
   @override

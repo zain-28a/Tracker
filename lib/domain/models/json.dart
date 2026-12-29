@@ -201,3 +201,20 @@ const Object unset = _Unset();
 class _Unset {
   const _Unset();
 }
+
+/// Whether two pieces of plain JSON are equal all the way down.
+bool sameJson(Object? a, Object? b) {
+  if (identical(a, b)) return true;
+  if (a is Map && b is Map) {
+    return a.length == b.length &&
+        a.entries.every((e) => b.containsKey(e.key) && sameJson(e.value, b[e.key]));
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!sameJson(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
