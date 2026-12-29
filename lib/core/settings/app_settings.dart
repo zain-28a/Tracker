@@ -41,6 +41,15 @@ enum GlassChoice {
   };
 }
 
+/// The mark of the open tab on the bottom bar (owner decision 57, on trial).
+enum BarIndicator {
+  /// A bubble of liquid glass that slides over the tabs.
+  bubble,
+
+  /// A lit pill behind them.
+  pill,
+}
+
 /// The user's settings. Immutable; change it through `SettingsController`.
 @immutable
 class AppSettings {
@@ -51,6 +60,7 @@ class AppSettings {
     this.haptics = HapticsLevel.full,
     this.soundsEnabled = false,
     this.glassChoice = GlassChoice.automatic,
+    this.barIndicator = BarIndicator.bubble,
     this.motion = MotionPreference.system,
     this.recentIcons = const <String>[],
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
@@ -75,6 +85,7 @@ class AppSettings {
         map['glassQuality'] ?? map['glassChoice'],
         defaults.glassChoice,
       ),
+      barIndicator: _byName(BarIndicator.values, map['barIndicator'], defaults.barIndicator),
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
       recentIcons: icons is List ? icons.whereType<String>().toList() : defaults.recentIcons,
     );
@@ -98,6 +109,9 @@ class AppSettings {
   /// How the user wants the glass. Stored under `glassQuality`, its name in
   /// earlier versions.
   final GlassChoice glassChoice;
+
+  /// What marks the open tab on the bottom bar.
+  final BarIndicator barIndicator;
 
   /// The user's motion setting.
   final MotionPreference motion;
@@ -128,6 +142,7 @@ class AppSettings {
     HapticsLevel? haptics,
     bool? soundsEnabled,
     GlassChoice? glassChoice,
+    BarIndicator? barIndicator,
     MotionPreference? motion,
     List<String>? recentIcons,
   }) => AppSettings(
@@ -136,6 +151,7 @@ class AppSettings {
     haptics: haptics ?? this.haptics,
     soundsEnabled: soundsEnabled ?? this.soundsEnabled,
     glassChoice: glassChoice ?? this.glassChoice,
+    barIndicator: barIndicator ?? this.barIndicator,
     motion: motion ?? this.motion,
     recentIcons: recentIcons ?? this.recentIcons,
   );
@@ -147,6 +163,7 @@ class AppSettings {
     'haptics': haptics.name,
     'soundsEnabled': soundsEnabled,
     'glassQuality': glassChoice.name,
+    'barIndicator': barIndicator.name,
     'motion': motion.name,
     'recentIcons': recentIcons,
   };
@@ -166,6 +183,7 @@ class AppSettings {
       other.haptics == haptics &&
       other.soundsEnabled == soundsEnabled &&
       other.glassChoice == glassChoice &&
+      other.barIndicator == barIndicator &&
       other.motion == motion &&
       listEquals(other.recentIcons, recentIcons);
 
@@ -176,6 +194,7 @@ class AppSettings {
     haptics,
     soundsEnabled,
     glassChoice,
+    barIndicator,
     motion,
     Object.hashAll(recentIcons),
   );

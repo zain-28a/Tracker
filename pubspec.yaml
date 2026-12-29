@@ -83,3 +83,4 @@ flutter:
 
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/liquid_drop.frag
