@@ -1,5 +1,6 @@
 import 'package:disciline/ui/controls/controls.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -142,5 +143,41 @@ void main() {
     host.dismiss();
     await tester.pumpAndSettle();
     expect(log.expired, 1);
+  });
+
+  testWidgets('a screen reader can dismiss it', (tester) async {
+    final handle = tester.ensureSemantics();
+    final (_, log) = await show(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+    final node = tester.getSemantics(find.text('Deleted'));
+    expect(node.getSemanticsData().hasAction(SemanticsAction.dismiss), isTrue);
+    node.owner!.performAction(node.id, SemanticsAction.dismiss);
+    await tester.pumpAndSettle();
+    expect(log.expired, 1);
+    handle.dispose();
+  });
+
+  testWidgets('tells the content how much it covers while it is there', (tester) async {
+    var room = 0.0;
+    await pumpControl(
+      tester,
+      Builder(
+        builder: (context) {
+          room = UndoToastHost.clearanceOf(context);
+          return const SizedBox.expand();
+        },
+      ),
+    );
+    expect(room, 0);
+    final host = tester.state<UndoToastHostState>(find.byType(UndoToastHost));
+    host.show(UndoToastData(message: 'Deleted', undoLabel: 'Undo', onUndo: () {}));
+    await tester.pump();
+    final line = tester.getSize(
+      find.ancestor(of: find.text('Deleted'), matching: find.byType(CustomPaint)).first,
+    );
+    expect(room, greaterThanOrEqualTo(line.height));
+    host.dismiss();
+    await tester.pump();
+    expect(room, 0);
   });
 }

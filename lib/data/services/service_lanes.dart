@@ -11,6 +11,9 @@ import '../repositories.dart';
 /// A use case may enter a later lane while holding an earlier one, in the
 /// order declared here, and never the other way round.
 enum ServiceLane {
+  /// Changes to categories.
+  categories,
+
   /// Changes to trackers.
   trackers,
 

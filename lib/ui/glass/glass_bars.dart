@@ -37,7 +37,7 @@ class GlassTopBar extends StatelessWidget {
   /// The wordmark or a title, at the left.
   final Widget? leading;
 
-  /// The avatar or an action, at the right.
+  /// An action, at the right.
   final Widget? trailing;
 
   /// Whether content has scrolled under the bar. See

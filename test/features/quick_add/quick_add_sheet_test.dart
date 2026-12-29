@@ -20,7 +20,7 @@ void main() {
   }
 
   Future<void> write(WidgetTester tester, String line) async {
-    await tester.enterText(find.byType(EditableText).first, line);
+    await tester.enterText(find.byType(EditableText).last, line);
     await settle(tester);
   }
 
@@ -31,11 +31,11 @@ void main() {
     testWidgets('[$language] a line becomes a task, lit up as it is typed', (tester) async {
       final harness = await open(tester, language);
       await write(tester, arabic ? 'قراءة بكرا الساعة 6 #كتب' : 'Read tomorrow at 6 #books');
-      final field = tester.widget<EditableText>(find.byType(EditableText).first);
+      final field = tester.widget<EditableText>(find.byType(EditableText).last);
       final controller = field.controller as TokenTextController;
       expect(controller.tokens, hasLength(3));
       final span = controller.buildTextSpan(
-        context: tester.element(find.byType(EditableText).first),
+        context: tester.element(find.byType(EditableText).last),
         withComposing: false,
       );
       expect(span.toPlainText(), controller.text);

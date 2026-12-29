@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_scope.dart';
+import '../../../app/push_page.dart';
 import '../../../core/direction.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../ui/controls/controls.dart';
@@ -8,7 +11,6 @@ import '../backup/backup_controller.dart';
 import '../backup/backup_files.dart';
 import '../backup/import_sheet.dart';
 import '../deleted/recently_deleted_screen.dart';
-import '../widgets/settings_route.dart';
 import '../widgets/task_row.dart';
 
 /// Export, import and what was deleted lately.
@@ -93,9 +95,9 @@ class _DataSectionState extends State<DataSection> {
             title: l10n.settingsDeleted,
             subtitle: l10n.settingsDeletedHint,
             showChevron: true,
-            onPressed: () =>
-                Navigator.of(context)
-                    .push(settingsRoute(context, (_) => const RecentlyDeletedScreen())),
+            onPressed: () => unawaited(
+              pushPage<void>(Navigator.of(context), (_) => const RecentlyDeletedScreen()),
+            ),
           ),
         ],
       );

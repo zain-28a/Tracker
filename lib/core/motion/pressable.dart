@@ -110,6 +110,7 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
   late final SpringController _press = SpringController(vsync: this);
 
   int? _pointer;
+  Offset _origin = Offset.zero;
   bool _down = false;
   bool _focusRing = false;
 
@@ -140,6 +141,7 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
     if (!_enabled || _pointer != null) return;
     if (event.kind == PointerDeviceKind.mouse && event.buttons != kPrimaryButton) return;
     _pointer = event.pointer;
+    _origin = event.position;
     _setDown(true);
     final token = widget.downFeedback;
     if (token != null) FeedbackScope.of(context).play(token);
@@ -147,6 +149,9 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
 
   void _handlePointerMove(PointerMoveEvent event) {
     if (event.pointer != _pointer || !_down) return;
+    // A drag that carries the surface along keeps the finger over it, but it is
+    // no tap any more.
+    if ((event.position - _origin).distance > kTouchSlop) return _setDown(false);
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     // The finger may wander a little past the edge before the press lets go.

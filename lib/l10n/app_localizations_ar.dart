@@ -145,6 +145,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String agendaAddedOnToast(String day, String title) {
+    return 'أُضيف ($day): $title';
+  }
+
+  @override
   String agendaSavedToast(String title) {
     return 'حُفظ: $title';
   }
@@ -1576,6 +1581,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickAddDetails => 'تفاصيل أكثر';
 
   @override
+  String get remindersTitle => 'التذكير';
+
+  @override
+  String get remindersNone => 'بلا تذكير';
+
+  @override
+  String get remindersAtTheTime => 'في الوقت نفسه';
+
+  @override
+  String remindersMinutesBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      many: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersHoursBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      many: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersBefore(String duration) {
+    return 'قبل $duration';
+  }
+
+  @override
+  String remindersOnTheDay(String time) {
+    return 'في اليوم نفسه، $time';
+  }
+
+  @override
+  String remindersDaysBeforeAt(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم، $time',
+      many: 'قبل $count يومًا، $time',
+      few: 'قبل $count أيام، $time',
+      two: 'قبل يومين، $time',
+      one: 'في اليوم السابق، $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersOff => 'الإشعارات متوقفة في إعدادات الجهاز.';
+
+  @override
+  String remindersDeadline(String when) {
+    return 'الموعد النهائي: $when';
+  }
+
+  @override
+  String get remindersChannel => 'التذكيرات';
+
+  @override
+  String get remindersChannelDescription => 'المهام والمواعيد التي طلبت التذكير بها.';
+
+  @override
   String get backupTasks => 'المهام';
 
   @override
@@ -1702,13 +1796,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGlassSolid => 'صلب';
 
   @override
-  String get settingsGlassHint =>
-      'الزجاج الكاسر للضوء يستهلك البطارية أكثر، وقد يخفّض التطبيق المستوى تلقائيًا إن لم يواكبه الجهاز.';
+  String get settingsGlassAutomatic => 'تلقائي';
 
   @override
-  String settingsGlassShowing(String tier) {
-    return 'المعروض الآن: $tier';
-  }
+  String get settingsGlassAutomaticHint => 'أفضل مظهر يستطيع هذا الجهاز مواكبته';
+
+  @override
+  String get settingsGlassRefractiveHint => 'يحني صورة ما خلفه، وهو الأكثر استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassFrostedHint => 'يموّه ما خلفه';
+
+  @override
+  String get settingsGlassSolidHint => 'سطح داكن معتم، وهو الأقل استهلاكًا للبطارية';
+
+  @override
+  String get settingsGlassNow => 'المعروض الآن';
+
+  @override
+  String get settingsGlassSlow => 'خفّض التطبيق المستوى لأن هذا الجهاز كان يرسم الزجاج ببطء شديد.';
+
+  @override
+  String get settingsGlassUnsupported => 'لا يستطيع هذا الجهاز رسم الزجاج الكاسر للضوء.';
+
+  @override
+  String get settingsGlassContrast =>
+      'التباين العالي مفعّل في إعدادات جهازك، لذلك يظهر الزجاج صلبًا.';
+
+  @override
+  String get settingsGlassReturn => 'العودة إلى الكاسر للضوء';
 
   @override
   String get settingsMotion => 'الحركة';
@@ -2564,6 +2680,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayEmptyMessage => 'تتبّع ما يهمك، بالحقول التي تختارها.';
 
   @override
+  String get todayWelcomeTitle => 'يومك على خط واحد';
+
+  @override
   String get todayCreateFirst => 'أنشئ متتبعك الأول';
 
   @override
@@ -2660,6 +2779,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorTemplatesTitle => 'ابدأ من مثال، أو املأ الحقول بنفسك';
+
+  @override
+  String get editorExamples => 'أو ابدأ من مثال وعدّله كما تريد';
 
   @override
   String editorTemplateApplied(String name) {
@@ -3235,15 +3357,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorPadPoint => 'الفاصلة العشرية';
 
   @override
-  String get editorWheelHours => 'الساعات';
-
-  @override
-  String get editorWheelMinutes => 'الدقائق';
-
-  @override
-  String get editorWheelPeriod => 'صباحًا أو مساءً';
-
-  @override
   String get trackersNew => 'متتبع جديد';
 
   @override
@@ -3491,7 +3604,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String trackersWeekdayShort(String day) {
     String _temp0 = intl.Intl.selectLogic(day, {
-      'd1': 'الإثنين',
+      'd1': 'الاثنين',
       'd2': 'الثلاثاء',
       'd3': 'الأربعاء',
       'd4': 'الخميس',

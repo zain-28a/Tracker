@@ -28,6 +28,8 @@
   "agendaDeleteRepeating": "This appointment repeats. Delete which?",
   "agendaAddedToast": "Added: {title}",
   "@agendaAddedToast": {"placeholders": {"title": {"type": "String"}}},
+  "agendaAddedOnToast": "Added for {day}: {title}",
+  "@agendaAddedOnToast": {"description": "The appointment is not today. The day is one inside a sentence: tomorrow, Sunday, Monday 28 December.", "placeholders": {"day": {"type": "String"}, "title": {"type": "String"}}},
   "agendaSavedToast": "Saved: {title}",
   "@agendaSavedToast": {"placeholders": {"title": {"type": "String"}}},
   "agendaDeletedToast": "Deleted: {title}",

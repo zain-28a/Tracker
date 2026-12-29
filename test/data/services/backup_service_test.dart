@@ -1,5 +1,6 @@
 import 'package:disciline/domain/export/csv_export.dart';
 import 'package:disciline/domain/export/export_codec.dart';
+import 'package:disciline/domain/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/data_harness.dart';
@@ -94,5 +95,67 @@ void main() {
     expect(lines, hasLength(2));
     expect(lines.first, endsWith(CsvExport.columns.join(',')));
     expect(lines.last, contains(',7200,'));
+  });
+
+  group('two devices that logged the same day', () {
+    Future<Entry> log(DataHarness on, String id, int hours) => on.services.entryService.log(
+      id: id,
+      trackerId: 'once',
+      values: <String, FieldValue>{'f': DurationValue(Duration(hours: hours))},
+    );
+    Future<List<String>> live(DataHarness on) async => <String>[
+      for (final entry in await on.repositories.entries.forTracker('once')) entry.id,
+    ];
+
+    Future<void> logOnBoth(EntryMode mode) async {
+      await from.addTracker(id: 'once', entryMode: mode);
+      await to.addTracker(id: 'once', entryMode: mode);
+      await log(from, 'older', 7);
+      to.clock.advance(const Duration(minutes: 5));
+      await log(to, 'newer', 8);
+    }
+
+    test('"once a day" keeps the latest, whichever side it is on', () async {
+      await logOnBoth(EntryMode.once);
+      final older = await from.services.backupService.exportJson();
+      final newer = await to.services.backupService.exportJson();
+      await from.services.backupService.importJson(newer);
+      await to.services.backupService.importJson(older);
+      expect(await live(from), <String>['newer']);
+      expect(await live(to), <String>['newer']);
+      expect((await from.repositories.entries.get('older'))!.isDeleted, isTrue);
+    });
+
+    test('"many a day" keeps both', () async {
+      await logOnBoth(EntryMode.many);
+      await from.services.backupService.importJson(await to.services.backupService.exportJson());
+      expect(await live(from), unorderedEquals(<String>['older', 'newer']));
+    });
+
+    test('a day that held several entries before "once" comes back whole', () async {
+      final tracker = await from.addTracker(id: 'once');
+      await log(from, 'a', 1);
+      await log(from, 'b', 2);
+      await from.services.trackerService.save(tracker.copyWith(entryMode: EntryMode.once));
+      await to.services.backupService.importJson(await from.services.backupService.exportJson());
+      expect(await live(to), unorderedEquals(<String>['a', 'b']));
+    });
+  });
+
+  test('an edit made during an import is not overwritten by it', () async {
+    final entry = await from.logHours(1);
+    from.clock.advance(const Duration(minutes: 1));
+    Map<String, FieldValue> hours(int n) => <String, FieldValue>{
+      'f': DurationValue(Duration(hours: n)),
+    };
+    await from.services.entryService.update(entry.id, values: hours(2));
+    final text = await from.services.backupService.exportJson();
+    await from.repositories.entries.save(entry);
+    from.clock.advance(const Duration(minutes: 1));
+    await Future.wait(<Future<void>>[
+      from.services.backupService.importJson(text),
+      from.services.entryService.update(entry.id, values: hours(3)),
+    ]);
+    expect((await from.repositories.entries.get(entry.id))!.values, hours(3));
   });
 }

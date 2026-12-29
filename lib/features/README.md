@@ -18,6 +18,7 @@ One folder per screen. These are the entry points; each folder's README lists it
 - `analytics/tracker_detail_screen.dart`: `TrackerDetailScreen({required String trackerId})`.
 - `settings/settings_page.dart`: `SettingsPage()`, the settings as a pushed page.
 - `slots/`: where the timeline and the notes plug in.
+- `reminders/`: the notifications of tasks and appointments.
 - `planning/`, `quick_add/`: what tasks and appointments share, and writing them in one line.
 
 A feature keeps its strings in its own `l10n/` folder (see `lib/l10n/README.md`).

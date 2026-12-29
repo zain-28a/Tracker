@@ -23,6 +23,8 @@
   "@editorTemplatesTitle": {
     "description": "Heading above the optional examples."
   },
+  "editorExamples": "Or start from an example and make it yours",
+  "@editorExamples": {"description": "Caption above example trackers; choosing one opens the form filled in."},
   "editorTemplateApplied": "Your entries were replaced by “{name}”",
   "@editorTemplateApplied": {
     "description": "Toast after an example overwrote edits.",
@@ -701,17 +703,5 @@
   "editorPadPoint": "Decimal point",
   "@editorPadPoint": {
     "description": "Number pad key."
-  },
-  "editorWheelHours": "Hours",
-  "@editorWheelHours": {
-    "description": "Wheel."
-  },
-  "editorWheelMinutes": "Minutes",
-  "@editorWheelMinutes": {
-    "description": "Wheel."
-  },
-  "editorWheelPeriod": "Morning or evening",
-  "@editorWheelPeriod": {
-    "description": "Wheel."
   }
 }

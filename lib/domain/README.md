@@ -7,6 +7,7 @@ Pure Dart, no Flutter imports: what the app's data means and how it is scored.
 - `timer/`: `TimerState`, the timer as stored timestamps, and `TimerSession`.
 - `tasks/`, `agenda/`, `notes/`: tasks, appointments and notes.
 - `recurrence/`: how tasks and appointments repeat.
+- `reminders/`: when to remind of tasks and appointments.
 - `quick_add/`: reads a typed line in Arabic or English.
 - `export/`: the JSON export and import format, and CSV.
 - `ids.dart`: `IdGenerator` and `UuidGenerator`.

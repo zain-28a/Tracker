@@ -6,6 +6,15 @@ import 'dart:async';
 /// double tap, an autosave during a pin) could both decide on the same old
 /// state, so each service passes its writes through one queue.
 class SerialQueue {
+  /// Creates a queue.
+  SerialQueue();
+
+  /// The one queue of the writes to [repository], shared by its service and
+  /// the import of a backup.
+  factory SerialQueue.of(Object repository) => _queues[repository] ??= SerialQueue();
+
+  static final Expando<SerialQueue> _queues = Expando<SerialQueue>('serial queues');
+
   Future<void> _tail = Future<void>.value();
 
   /// Runs [action] once everything before it has finished, whether that

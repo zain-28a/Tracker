@@ -2,6 +2,7 @@ import '../../core/time/logical_day.dart';
 import '../models/json.dart';
 import '../models/stored_record.dart';
 import '../recurrence/recurrence.dart';
+import '../reminders/reminder_times.dart';
 import 'task_date.dart';
 import 'task_parts.dart';
 
@@ -48,6 +49,7 @@ class Task implements StoredRecord {
     this.subtasks = const <Subtask>[],
     this.recurrence,
     this.occurrence,
+    this.reminders = const <int>[],
     this.trackerId,
     this.postponements = const <Postponement>[],
     this.completion,
@@ -78,6 +80,7 @@ class Task implements StoredRecord {
       subtasks: json.objects('subtasks', Subtask.read),
       recurrence: optional('recurrence', Recurrence.read),
       occurrence: optional('occurrence', TaskOccurrence.read),
+      reminders: ReminderTimes.normalise(ReminderTimes.read(json)),
       trackerId: json.optString('trackerId'),
       postponements: json.objects('postponements', Postponement.read),
       completion: optional('completion', TaskCompletion.read),
@@ -124,6 +127,10 @@ class Task implements StoredRecord {
 
   /// The task's place in its series; set exactly when [recurrence] is.
   final TaskOccurrence? occurrence;
+
+  /// How many minutes before to remind, smallest first. They count back from
+  /// the work date, or from the deadline without one.
+  final List<int> reminders;
 
   /// The tracker that time spent on this task is also logged to.
   final String? trackerId;
@@ -196,6 +203,7 @@ class Task implements StoredRecord {
     List<Subtask>? subtasks,
     Object? recurrence = unset,
     Object? occurrence = unset,
+    List<int>? reminders,
     Object? trackerId = unset,
     List<Postponement>? postponements,
     Object? completion = unset,
@@ -217,6 +225,7 @@ class Task implements StoredRecord {
       subtasks: subtasks ?? this.subtasks,
       recurrence: pick(recurrence, this.recurrence),
       occurrence: pick(occurrence, this.occurrence),
+      reminders: reminders ?? this.reminders,
       trackerId: pick(trackerId, this.trackerId),
       postponements: postponements ?? this.postponements,
       completion: pick(completion, this.completion),
@@ -240,6 +249,7 @@ class Task implements StoredRecord {
     if (subtasks.isNotEmpty) 'subtasks': <Object?>[for (final step in subtasks) step.toJson()],
     if (recurrence != null) 'recurrence': recurrence!.toJson(),
     if (occurrence != null) 'occurrence': occurrence!.toJson(),
+    if (reminders.isNotEmpty) 'reminders': reminders,
     if (trackerId != null) 'trackerId': trackerId,
     if (postponements.isNotEmpty)
       'postponements': <Object?>[for (final slip in postponements) slip.toJson()],
@@ -264,6 +274,7 @@ class Task implements StoredRecord {
       sameItems(other.subtasks, subtasks) &&
       other.recurrence == recurrence &&
       other.occurrence == occurrence &&
+      sameItems(other.reminders, reminders) &&
       other.trackerId == trackerId &&
       sameItems(other.postponements, postponements) &&
       other.completion == completion &&
