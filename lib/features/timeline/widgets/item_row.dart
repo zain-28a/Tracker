@@ -59,8 +59,13 @@ class ItemRow extends StatelessWidget {
         details,
       ),
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.raisedRim.withValues(alpha: 0.09) : null,
+          borderRadius: AppRadii.tileInnerBorder,
+        ),
         child: Row(
           children: <Widget>[
             ItemMark(item: item, isDeadline: isDeadline),

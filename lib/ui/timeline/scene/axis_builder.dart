@@ -57,6 +57,8 @@ class AxisBuilder {
 
   void _addNowChip(FrameContext c) {
     c.frame.nowX = c.nowX;
+    // The pill back to now has taken the chip's place.
+    if (c.pill != null) return;
     final now = DateTime.fromMillisecondsSinceEpoch(c.nowMs.round());
     final text = TimelineText(TimelineTextRole.chip, c.strings.now(now));
     final width = c.measurer.widthOf(text) + 16;
