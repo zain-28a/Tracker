@@ -128,7 +128,10 @@ class EntryService {
 
   /// Soft-deletes the entry and returns the token that undoes it.
   Future<UndoToken> delete(String entryId) async {
-    await _context.repositories.entries.softDelete(<String>[entryId], _context.now());
+    await _context.inLane(
+      ServiceLane.entries,
+      () => _context.repositories.entries.softDelete(<String>[entryId], _context.now()),
+    );
     return UndoToken(() => restore(entryId));
   }
 
