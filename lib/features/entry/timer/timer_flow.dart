@@ -5,16 +5,18 @@ import 'package:flutter/widgets.dart';
 import '../../../app/app_scope.dart';
 import '../../../core/feedback/feedback_service.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/services/services.dart';
+import '../../../data/tasks/task_timer_busy.dart';
 import '../../../domain/models/models.dart';
 import '../../../ui/charts/charts.dart';
 import '../../../ui/controls/controls.dart';
+import '../../tasks/timer/live_timer_question.dart';
+import '../../tasks/timer/task_timer_sheet.dart';
 import '../entry_text.dart';
 import '../sheet_flow.dart';
 import 'timer_controller.dart';
+import 'timer_question.dart';
 import 'timer_sheet.dart';
 
 /// Starts a timer for the tracker with [trackerId]: the "Start" quick action.
@@ -22,7 +24,7 @@ import 'timer_sheet.dart';
 /// * With no timer live it starts at once, and opens the timer view only
 ///   when [openView] is set.
 /// * When this tracker is already being timed, it opens the timer view.
-/// * When another tracker is, or when a "once a day" tracker already holds a
+/// * When another tracker or a task is, or when a "once a day" tracker already holds a
 ///   value that the session would replace, it asks first. The question takes
 ///   the place of the open sheet, if there is one.
 ///
@@ -42,8 +44,14 @@ Future<void> startTrackerTimer(
   if (live != null) {
     services.feedback.play(FeedbackToken.selection);
     if (live.trackerId == trackerId) return showTimerSheet(context);
-    return _askAboutLive(context, live: live, next: tracker);
+    return askAboutLiveTimer(context, nextName: tracker.name, startNext: _startNext(trackerId));
   }
+  if (await services.repositories.tasks.timer.get() != null) {
+    if (!context.mounted) return;
+    services.feedback.play(FeedbackToken.selection);
+    return askAboutLiveTimer(context, nextName: tracker.name, startNext: _startNext(trackerId));
+  }
+  if (!context.mounted) return;
   if (tracker.entryMode == EntryMode.once) {
     final today = services.today;
     final value = (await services.repositories.entries.inRange(
@@ -60,6 +68,9 @@ Future<void> startTrackerTimer(
   await _start(context, trackerId, openView: openView);
 }
 
+Future<void> Function(BuildContext context) _startNext(String trackerId) =>
+    (context) => startTrackerTimer(context, trackerId: trackerId, openView: true);
+
 /// Starts, whatever the day already holds.
 Future<void> _start(BuildContext context, String trackerId, {required bool openView}) async {
   final services = AppScope.of(context);
@@ -68,6 +79,9 @@ Future<void> _start(BuildContext context, String trackerId, {required bool openV
   } on TimerBusyException {
     // A second tap got here first: that timer is the one to show.
     if (context.mounted) await showTimerSheet(context);
+    return;
+  } on TaskTimerBusyException {
+    if (context.mounted) await showTaskTimerSheet(context);
     return;
   } on RecordNotFoundException {
     return;
@@ -127,43 +141,6 @@ Future<void> discardLiveTimer(BuildContext context) async {
   );
 }
 
-Future<void> _askAboutLive(
-  BuildContext context, {
-  required TimerState live,
-  required Tracker next,
-}) async {
-  final services = AppScope.of(context);
-  final current = await services.repositories.trackers.get(live.trackerId);
-  final atRisk = await TimerActions(services).valueAtRisk();
-  if (current == null || !context.mounted) return;
-  final l10n = context.l10n;
-  final busy = l10n.entryTimerBusyNote(EntryText.isolate(next.name));
-
-  Future<void> replace(BuildContext context, Future<void> Function(BuildContext) end) async {
-    await end(context);
-    if (context.mounted) await startTrackerTimer(context, trackerId: next.id, openView: true);
-  }
-
-  await openFlowPage(
-    context,
-    title: l10n.entryTimerBusyTitle,
-    builder: (context) => _Question(
-      note: atRisk == null ? busy : '$busy\n\n${_replaceNote(context, current, atRisk)}',
-      child: GroupedList(
-        children: <Widget>[
-          LiveTimerRow(tracker: current, state: live, onPressed: () => showTimerSheet(context)),
-        ],
-      ),
-    ),
-    footer: (_) => _Answers(
-      primary: l10n.entryTimerFinishAndStart,
-      onPrimary: (context) => replace(context, (context) => finishLiveTimer(context, warned: true)),
-      secondary: l10n.entryTimerDiscardAndStart,
-      onSecondary: (context) => replace(context, discardLiveTimer),
-    ),
-  );
-}
-
 Future<void> _askAboutReplacing(
   BuildContext context, {
   required Tracker tracker,
@@ -173,15 +150,16 @@ Future<void> _askAboutReplacing(
   return openFlowPage(
     context,
     title: l10n.entryTimerReplaceTitle,
-    builder: (context) => _Question(note: _replaceNote(context, tracker, value)),
-    footer: (_) => _Answers(
+    builder: (context) => TimerQuestion(note: timerReplaceNote(context, tracker, value)),
+    footer: (_) => TimerAnswers(
       primary: l10n.entryTimerStartAnyway,
       onPrimary: (context) => _start(context, tracker.id, openView: true),
     ),
   );
 }
 
-String _replaceNote(BuildContext context, Tracker tracker, FieldValue value) =>
+/// Says that finishing replaces [value], which [tracker] holds for the day.
+String timerReplaceNote(BuildContext context, Tracker tracker, FieldValue value) =>
     context.l10n.entryTimerReplaceNote(
       EntryText.isolate(tracker.name),
       EntryText.isolate(EntryText.of(context).timed(value)),
@@ -222,60 +200,4 @@ class LiveTimerRow extends StatelessWidget {
       onPressed: onPressed,
     );
   }
-}
-
-class _Question extends StatelessWidget {
-  const _Question({required this.note, this.child});
-
-  final String note;
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      Text(note, style: AppText.body.copyWith(color: AppColors.soft)),
-      if (child != null) ...<Widget>[const SizedBox(height: AppSpacing.lg), child!],
-      const SizedBox(height: AppSpacing.sm),
-    ],
-  );
-}
-
-/// The answers to a question; the first one taken wins.
-class _Answers extends StatefulWidget {
-  const _Answers({
-    required this.primary,
-    required this.onPrimary,
-    this.secondary,
-    this.onSecondary,
-  });
-
-  final String primary;
-  final Future<void> Function(BuildContext context) onPrimary;
-  final String? secondary;
-  final Future<void> Function(BuildContext context)? onSecondary;
-
-  @override
-  State<_Answers> createState() => _AnswersState();
-}
-
-class _AnswersState extends State<_Answers> {
-  bool _answered = false;
-
-  void _answer(Future<void> Function(BuildContext context) action) {
-    if (_answered) return;
-    _answered = true;
-    unawaited(action(context));
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: <Widget>[
-      PrimaryButton(label: widget.primary, onPressed: () => _answer(widget.onPrimary)),
-      if (widget.secondary != null) ...<Widget>[
-        const SizedBox(height: AppSpacing.sm),
-        GhostButton(label: widget.secondary!, onPressed: () => _answer(widget.onSecondary!)),
-      ],
-    ],
-  );
 }

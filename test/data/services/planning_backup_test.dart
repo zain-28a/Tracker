@@ -13,6 +13,7 @@ import 'package:disciline/domain/agenda/wall_date_time.dart';
 import 'package:disciline/domain/export/export_codec.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/domain/tasks/tasks.dart';
+import 'package:disciline/features/settings/backup/import_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/data_harness.dart';
@@ -98,6 +99,20 @@ void main() {
 
     final again = await to.services.backupService.importJson(await export(from));
     expect(again.changedAnything, isFalse);
+  });
+
+  test('the summary before an import tells what the import then does', () async {
+    final text = await export(from);
+    Future<ImportPreview> preview() =>
+        ImportPreview.read(text, to.repositories, current: to.services.settings.value);
+    final before = await preview();
+    expect(before.planning[PlanningKind.tasks]!.added, 1);
+    expect(before.planning[PlanningKind.tasks]!.archived, 1);
+    expect(before.planning[PlanningKind.appointments]!.added, 1);
+    expect(before.planning[PlanningKind.notes]!.added, 1);
+    expect(before.bringsTimer, isTrue);
+    await to.services.backupService.importJson(text);
+    expect((await preview()).hasChanges, isFalse);
   });
 
   test('a file of version 1, without the new lists, still imports', () async {

@@ -1,6 +1,7 @@
 # features/settings
 
-- `settings_screen.dart`: `SettingsScreen`, the Settings tab. One column on a phone, two when wide.
+- `settings_page.dart`: `SettingsPage`, the page pushed from the Library and the sidebar.
+- `settings_screen.dart`: `SettingsScreen`, its content. One column on a phone, two when wide.
 - `day_start_sheet.dart`: the sheet that sets the hour at which a day starts.
 - `app_version.dart`: the version in the About row; a test keeps it equal to `pubspec.yaml`.
 - `sections/`: the groups of the screen (general, look and feel, data).

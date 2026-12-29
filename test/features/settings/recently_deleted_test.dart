@@ -1,4 +1,6 @@
 import 'package:disciline/core/motion/motion_policy.dart';
+import 'package:disciline/domain/agenda/appointment_details.dart';
+import 'package:disciline/domain/agenda/appointment_time.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/settings/deleted/deleted_row.dart';
 import 'package:flutter/widgets.dart';
@@ -40,6 +42,40 @@ void main() {
       expect(await db(tester, harness.repositories.trackers.all), isEmpty);
     });
   }
+
+  testWidgets('tasks, lists, appointments, notes and folders come back too', (tester) async {
+    final harness = await openHarness(tester);
+    final services = harness.services;
+    await db(tester, () async {
+      final task = await services.tasks.tasks.save(services.tasks.tasks.draft(title: 'Essay'));
+      final list = await services.tasks.lists.create(name: 'Home', color: 0xFF62D2A2);
+      final series = await services.appointments.create(
+        AppointmentDetails(
+          title: 'Dentist',
+          time: AllDaySpan.on(services.today),
+          color: 0xFF62D2A2,
+        ),
+      );
+      final note = await services.notes.save(services.notes.draft().copyWith(title: 'Idea'));
+      final folder = await services.noteFolders.create('Drafts');
+      await services.tasks.tasks.delete(<String>[task.id]);
+      await services.tasks.lists.delete(list.id);
+      await services.appointments.deleteSeries(series.id);
+      await services.notes.delete(<String>[note.id]);
+      await services.noteFolders.delete(folder.id);
+    });
+    final l10n = await pumpSettings(tester, services);
+    await tapText(tester, l10n.settingsDeleted);
+    expect(find.byType(DeletedRow), findsNWidgets(5));
+    for (var left = 5; left > 0; left--) {
+      await tester.tap(find.text(l10n.settingsDeletedRestore).first);
+      await _untilToast(tester);
+      expect(find.byType(DeletedRow), findsNWidgets(left - 1));
+    }
+    expect(await db(tester, harness.repositories.tasks.tasks.all), hasLength(1));
+    expect(await db(tester, harness.repositories.agenda.series.all), hasLength(1));
+    expect(await db(tester, harness.repositories.notes.all), hasLength(1));
+  });
 
   for (final language in languages) {
     testWidgets('fits a small phone with large text ($language)', (tester) async {
