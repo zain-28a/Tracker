@@ -212,6 +212,45 @@ void main() {
     expect(onScreen(tester)[1] - topOf(tester, 'line 50'), closeTo(before, 0.1));
   });
 
+  testWidgets('the lasso moves ink over the text to another line, which then carries it', (
+    tester,
+  ) async {
+    final note = await stored(
+      tester,
+      blocks: <NoteBlock>[for (var i = 0; i < 12; i++) para('l$i', 'line $i')],
+      ink: inkOn(<String, double>{'l2': 12}),
+    );
+    await show(tester, note, draws: true);
+    await tester.tap(find.bySemanticsLabel('Select ink'));
+    await settle(tester);
+    expect(find.text('Circle the ink to select it'), findsOneWidget);
+    // A tap on the ink is enough.
+    final y = onScreen(tester).single;
+    await tester.tapAt(Offset(70, y));
+    await settle(tester);
+    expect(find.bySemanticsLabel('Copy'), findsOneWidget);
+    final hand = await tester.startGesture(Offset(70, y));
+    final by = topOf(tester, 'line 7') - topOf(tester, 'line 2');
+    await hand.moveBy(Offset(0, by / 2));
+    await tester.pump();
+    await hand.moveBy(Offset(0, by / 2));
+    await hand.up();
+    await settle(tester);
+    final strokes = over(tester).controller.document.value.strokes;
+    expect(strokes.single.anchor, 'l7');
+    expect(strokes.single.fromAnchor.top, closeTo(12, 0.6));
+    await tester.tap(find.bySemanticsLabel('Copy'));
+    await tester.tap(find.bySemanticsLabel('Delete'));
+    await settle(tester);
+    expect(over(tester).controller.document.value.strokes, isEmpty);
+    await tester.tap(find.bySemanticsLabel('Paste'));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Undo'));
+    await tester.tap(find.bySemanticsLabel('Undo'));
+    await settle(tester);
+    expect(over(tester).controller.document.value.strokes.single.anchor, 'l7');
+  });
+
   group('without a screen', () {
     late NoteEditorController note;
 

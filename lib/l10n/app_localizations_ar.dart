@@ -936,6 +936,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesEraser => 'ممحاة';
 
   @override
+  String get notesLasso => 'تحديد الرسم';
+
+  @override
+  String get notesLassoHint => 'أحِط الرسم بحلقة لتحديده';
+
+  @override
+  String get notesCopy => 'نسخ';
+
+  @override
+  String get notesCut => 'قص';
+
+  @override
+  String get notesPaste => 'لصق';
+
+  @override
   String get notesThin => 'رفيع';
 
   @override
