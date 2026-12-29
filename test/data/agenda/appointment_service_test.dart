@@ -104,6 +104,33 @@ void main() {
     );
   });
 
+  test('a cancelled occurrence is gone too, and an old screen cannot bring it back', () async {
+    await service.create(detailsAt(at(d(1, 5), 9)), recurrence: threeDays);
+    final middle = (await january())[1];
+    await service.delete(middle, scope: EditScope.thisOne);
+    await expectLater(
+      service.edit(middle, middle.details.copyWith(title: 'x'), scope: EditScope.thisOne),
+      throwsA(isA<RecordNotFoundException>()),
+    );
+    expect(await list(), ['5 Lecture', '7 Lecture']);
+  });
+
+  test('a split of a series with cancelled first ones is undone whole', () async {
+    await service.create(detailsAt(at(d(1, 5), 9)), recurrence: threeDays);
+    await service.delete((await january()).first, scope: EditScope.thisOne);
+    final next = (await january()).first;
+    final edit = await service.edit(
+      next,
+      next.details.copyWith(title: 'E'),
+      scope: EditScope.thisAndFollowing,
+    );
+    expect(await list(), ['6 E', '7 E']);
+    expect((await repository.snapshot()).series, hasLength(1));
+    await edit.undo();
+    expect(await list(), ['6 Lecture', '7 Lecture']);
+    expect((await repository.snapshot()).exceptions.single.isCancelled, isTrue);
+  });
+
   test('two edits at once both count', () async {
     await service.create(detailsAt(at(d(1, 5), 9)), recurrence: threeDays);
     final all = await january();
