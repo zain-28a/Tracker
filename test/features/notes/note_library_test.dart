@@ -5,6 +5,7 @@ import 'package:disciline/domain/notes/note.dart';
 import 'package:disciline/domain/notes/note_block.dart';
 import 'package:disciline/domain/notes/note_document.dart';
 import 'package:disciline/domain/notes/note_page.dart';
+import 'package:disciline/features/notes/editor/note_page_view.dart';
 import 'package:disciline/features/notes/library/note_tile.dart';
 import 'package:disciline/features/notes/library/notes_section.dart';
 import 'package:disciline/features/notes/logic/note_library_controller.dart';
@@ -13,9 +14,11 @@ import 'package:disciline/features/notes/paper/note_image.dart';
 import 'package:disciline/features/notes/today/quick_note_tile.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/ui/ink/ink.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/back_gesture.dart';
 import 'support.dart';
 
 /// Leaves the open note, saving it.
@@ -150,6 +153,53 @@ void main() {
     await leave(tester);
     expect(tester.getRect(find.byType(PaperSheet)), tile);
     expect(find.bySemanticsLabel('Back'), findsNothing);
+  });
+
+  testWidgets('the back gesture takes the page back toward its tile', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await addNote(tester, harness, title: 'One', blocks: <NoteBlock>[para('a', 'x')]);
+    await pumpScreen(tester, harness, const NotesSection());
+    final tile = tester.getRect(find.byType(PaperSheet));
+    await tester.tap(find.byType(NoteTile));
+    await settle(tester);
+    double left() => tester.getTopLeft(find.byType(NotePageView)).dx;
+    expect(left(), 0);
+    await startBack(tester);
+    await moveBack(tester, 0.4);
+    expect(left(), closeTo(tile.left * 0.4, 0.5));
+    await cancelBack(tester);
+    await settle(tester);
+    expect(left(), 0);
+    await startBack(tester);
+    await moveBack(tester, 0.4);
+    await commitBack(tester);
+    await settle(tester);
+    expect(find.byType(NotePageView), findsNothing);
+  });
+
+  testWidgets('arrows lead from line to line, and Ctrl+Z takes typing back', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await addNote(tester, harness, title: 'T', blocks: <NoteBlock>[para('a', 'x'), para('b', 'y')]);
+    await pumpScreen(tester, harness, const NotesSection());
+    await tester.tap(find.byType(NoteTile));
+    await settle(tester);
+    bool focused(int index) => tester.widget<EditableText>(fields.at(index)).focusNode.hasFocus;
+    await typeIn(tester, 2, 'yes');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(tester.widget<EditableText>(fields.at(2)).controller.text, endsWith('y'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(focused(1), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(focused(0), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(focused(1), isTrue);
+    await leave(tester);
   });
 
   testWidgets('two fingers on a drawing scroll the note', (tester) async {
