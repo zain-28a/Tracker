@@ -52,6 +52,7 @@ class AppSettings {
     this.soundsEnabled = false,
     this.glassChoice = GlassChoice.automatic,
     this.motion = MotionPreference.system,
+    this.recentIcons = const <String>[],
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -61,6 +62,7 @@ class AppSettings {
     final language = map['languageCode'];
     final hour = map['dayStartHour'];
     final sounds = map['soundsEnabled'];
+    final icons = map['recentIcons'];
     return AppSettings(
       languageCode: language is String && supportedLanguageCodes.contains(language)
           ? language
@@ -74,6 +76,7 @@ class AppSettings {
         defaults.glassChoice,
       ),
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
+      recentIcons: icons is List ? icons.whereType<String>().toList() : defaults.recentIcons,
     );
   }
 
@@ -99,6 +102,20 @@ class AppSettings {
   /// The user's motion setting.
   final MotionPreference motion;
 
+  /// The tracker icons chosen lately, the latest first (`Tracker.icon` keys).
+  final List<String> recentIcons;
+
+  /// How many of [recentIcons] are kept.
+  static const int maxRecentIcons = 12;
+
+  /// These settings with [icon] at the head of [recentIcons].
+  AppSettings withRecentIcon(String icon) => copyWith(
+    recentIcons: <String>[
+      icon,
+      ...recentIcons.where((other) => other != icon),
+    ].take(maxRecentIcons).toList(),
+  );
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -112,6 +129,7 @@ class AppSettings {
     bool? soundsEnabled,
     GlassChoice? glassChoice,
     MotionPreference? motion,
+    List<String>? recentIcons,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -119,6 +137,7 @@ class AppSettings {
     soundsEnabled: soundsEnabled ?? this.soundsEnabled,
     glassChoice: glassChoice ?? this.glassChoice,
     motion: motion ?? this.motion,
+    recentIcons: recentIcons ?? this.recentIcons,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -129,6 +148,7 @@ class AppSettings {
     'soundsEnabled': soundsEnabled,
     'glassQuality': glassChoice.name,
     'motion': motion.name,
+    'recentIcons': recentIcons,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -146,9 +166,17 @@ class AppSettings {
       other.haptics == haptics &&
       other.soundsEnabled == soundsEnabled &&
       other.glassChoice == glassChoice &&
-      other.motion == motion;
+      other.motion == motion &&
+      listEquals(other.recentIcons, recentIcons);
 
   @override
-  int get hashCode =>
-      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassChoice, motion);
+  int get hashCode => Object.hash(
+    languageCode,
+    dayStartHour,
+    haptics,
+    soundsEnabled,
+    glassChoice,
+    motion,
+    Object.hashAll(recentIcons),
+  );
 }

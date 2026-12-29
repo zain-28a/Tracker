@@ -2568,54 +2568,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorIconChange => 'تغيير الأيقونة';
 
   @override
-  String editorIconName(String icon) {
-    String _temp0 = intl.Intl.selectLogic(icon, {
-      'book': 'كتاب',
-      'study': 'دراسة',
-      'write': 'قلم',
-      'work': 'عمل',
-      'laptop': 'حاسوب محمول',
-      'code': 'برمجة',
-      'science': 'علوم',
-      'language': 'لغة',
-      'run': 'جري',
-      'walk': 'مشي',
-      'gym': 'أثقال',
-      'bike': 'دراجة',
-      'swim': 'سباحة',
-      'ball': 'كرة قدم',
-      'heart': 'قلب',
-      'weight': 'ميزان',
-      'food': 'طعام',
-      'protein': 'بيضة',
-      'water': 'ماء',
-      'coffee': 'قهوة',
-      'medicine': 'دواء',
-      'smoke': 'تدخين',
-      'sleep': 'قمر',
-      'wake': 'شمس',
-      'mind': 'تأمل',
-      'mood': 'مزاج',
-      'pray': 'مسجد',
-      'phone': 'هاتف',
-      'screen': 'تلفاز',
-      'game': 'ألعاب',
-      'music': 'موسيقى',
-      'art': 'فن',
-      'camera': 'كاميرا',
-      'money': 'مال',
-      'home': 'منزل',
-      'clean': 'تنظيف',
-      'people': 'أشخاص',
-      'pet': 'حيوان أليف',
-      'plant': 'نبتة',
-      'car': 'سيارة',
-      'travel': 'سفر',
-      'timer': 'مؤقت',
-      'chart': 'رسم بياني',
-      'star': 'نجمة',
-      'check': 'علامة صح',
-      'other': 'أيقونة',
+  String get editorIconTabIcons => 'أيقونات';
+
+  @override
+  String get editorIconTabEmoji => 'إيموجي';
+
+  @override
+  String get editorIconTabLetters => 'أحرف';
+
+  @override
+  String get editorIconSearch => 'ابحث عن أيقونة';
+
+  @override
+  String get editorIconOutline => 'مفرّغة';
+
+  @override
+  String get editorIconNoResults => 'لا توجد أيقونة تطابق هذا البحث';
+
+  @override
+  String get editorIconNoResultsHint => 'جرّب كلمة أخرى، أو استخدم إيموجي أو أحرفًا.';
+
+  @override
+  String get editorIconSuggested => 'مقترحة';
+
+  @override
+  String editorIconSuggestion(String name) {
+    return 'أيقونة مقترحة: $name';
+  }
+
+  @override
+  String get editorIconRecent => 'المستخدمة مؤخرًا';
+
+  @override
+  String get editorIconEmojiHint => 'اكتب إيموجي';
+
+  @override
+  String get editorIconLettersHint => 'حرف أو حرفان';
+
+  @override
+  String editorIconGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'study': 'الدراسة',
+      'work': 'العمل',
+      'health': 'الصحة',
+      'sleep': 'النوم',
+      'fitness': 'الرياضة',
+      'food': 'الطعام',
+      'drink': 'المشروبات',
+      'faith': 'العبادة',
+      'money': 'المال',
+      'home': 'المنزل',
+      'family': 'العائلة',
+      'hobbies': 'الهوايات',
+      'travel': 'السفر',
+      'technology': 'التقنية',
+      'quit': 'الإقلاع',
+      'mood': 'المزاج',
+      'nature': 'الطبيعة',
+      'animals': 'الحيوانات',
+      'vehicles': 'المركبات',
+      'other': 'الرموز',
     });
     return '$_temp0';
   }

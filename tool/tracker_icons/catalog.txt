@@ -1,0 +1,558 @@
+# The tracker icons: one line each, grouped under [group] headings.
+#
+#   key=glyph | English name, more search words | الاسم بالعربية، كلمات بحث أخرى
+#
+# key    what a tracker stores: never rename or remove one (it is in the user's data and exports)
+# glyph  the Phosphor name of the drawing; leave out "=glyph" when it is the same as the key
+# The first word group of each language is the name; the others are only searched.
+# After a change run: python3 tool/tracker_icons/build.py (see tool/README.md)
+
+[study]
+book=book-open | Book, reading, read, novel, pages, literature | كتاب، قراءة، مطالعة، رواية، صفحات، ورد القراءة
+study=graduation-cap | School, study, studying, university, college, graduation, degree | دراسة، مذاكرة، جامعة، مدرسة، تخرج، تعلم، كلية
+write=pencil-simple | Pencil, writing, write, draft, homework | قلم، كتابة، واجب، تأليف
+student | Student, desk, class, lesson, course | طالب، حصة، درس، دورة، صف
+backpack | School bag, backpack, school | حقيبة مدرسية، مدرسة، حقيبة ظهر
+books | Books, library, bookshelf, references | كتب، مكتبة، مراجع
+book-bookmark | Bookmarked book, bookmark, chapter | كتاب بعلامة، فصل، علامة
+notebook | Notebook, journal, diary, journaling | دفتر، يوميات، مذكرات، تدوين
+notepad | Notepad, notes, summary | مفكرة، ملاحظات، تلخيص
+note-pencil | Note, essay, assignment, article | ملاحظة، مقال، بحث، تكليف
+exam | Exam, test, quiz, grade, marks | امتحان، اختبار، علامات، درجات
+chalkboard-teacher | Teacher, lecture, teaching, tutor, lesson | معلم، محاضرة، تدريس، شرح، درس خصوصي
+lectern | Lecture, speech, public speaking, talk | منبر، خطابة، إلقاء، كلمة
+brain | Brain, memory, focus, thinking, memorising, concentration | دماغ، ذاكرة، تركيز، حفظ، تفكير، عقل
+lightbulb | Idea, light bulb, creativity, inspiration | فكرة، مصباح، إبداع، إلهام
+language=translate | Language, translation, vocabulary, english, arabic, words | لغة، ترجمة، مفردات، إنكليزي، إنجليزي، كلمات
+science=flask | Science, chemistry, laboratory, experiment | علوم، كيمياء، مختبر، تجربة
+atom | Atom, physics, nuclear | ذرة، فيزياء
+microscope | Microscope, biology, research, laboratory | مجهر، أحياء، بحث علمي، مختبر
+dna | DNA, genetics, biology | حمض نووي، وراثة، جينات، أحياء
+test-tube | Test tube, chemistry, analysis | أنبوب اختبار، كيمياء، تحليل
+calculator | Calculator, maths, mathematics, arithmetic, accounting | آلة حاسبة، رياضيات، حساب، محاسبة
+math=math-operations | Mathematics, maths, equations, algebra | عمليات حسابية، رياضيات، جبر، معادلات
+function | Function, calculus, formula | دالة، تفاضل، تكامل، معادلة
+pi | Pi, geometry, maths | باي، هندسة، رياضيات
+ruler | Ruler, measure, length | مسطرة، قياس، طول
+compass-tool | Compasses, geometry, drawing | فرجار، هندسة، رسم هندسي
+globe-stand | Geography, globe, world, map | جغرافيا، كرة أرضية، عالم
+scroll | Scroll, history, document, manuscript | مخطوطة، تاريخ، وثيقة
+certificate | Certificate, diploma, course completed | شهادة، دبلوم، إنجاز
+quotes | Quotation, quote, poetry, poem | اقتباس، شعر، قصيدة، نص
+eyeglasses | Glasses, reading glasses, sight | نظارات، قراءة، نظر
+highlighter | Highlighter, marker, revision, review | قلم تظليل، مراجعة، تحديد
+eraser | Eraser, rubber, correction | ممحاة، تصحيح، محو
+pencil-ruler | Design, technical drawing, stationery | تصميم، رسم هندسي، قرطاسية
+paperclip | Paper clip, attachment, papers | مشبك ورق، مرفق، أوراق
+typing=text-aa | Typing, letters, spelling, handwriting | كتابة الحروف، إملاء، خط، طباعة
+shapes | Shapes, geometry, kindergarten | أشكال، هندسة، روضة
+
+[work]
+work=briefcase | Work, job, career, office, business | عمل، وظيفة، شغل، دوام، مكتب
+desk | Desk, office, deep work | مكتب، عمل مركز، دوام
+office-chair | Office chair, sitting, desk work | كرسي مكتب، جلوس، عمل مكتبي
+buildings | Company, office, city, buildings | شركة، مبان، مدينة، مؤسسة
+presentation | Presentation, slides, meeting | عرض تقديمي، شرائح، اجتماع
+presentation-chart | Report, presentation, results | تقرير، عرض، نتائج
+chart=chart-line-up | Chart, growth, progress, statistics | رسم بياني، نمو، تقدم، إحصاء
+chart-bar | Bar chart, statistics, figures, analytics | أعمدة بيانية، إحصاءات، تحليل
+chart-pie=chart-pie-slice | Pie chart, share, budget | رسم دائري، نسبة، حصة، ميزانية
+clipboard=clipboard-text | Clipboard, form, record, checklist | لوح ملاحظات، نموذج، سجل
+list-checks | Checklist, tasks, to-do, plan | قائمة مهام، مهام، تخطيط
+kanban | Board, project, planning | لوحة مشروع، مشروع، تنظيم
+calendar | Calendar, date, schedule, appointment | تقويم، موعد، جدول، تاريخ
+calendar-check | Attendance, appointment kept, schedule | حضور، التزام، موعد، جدول
+folder | Folder, project, files | مجلد، مشروع، ملفات
+file-text | Document, file, paper, report | مستند، ملف، ورقة، تقرير
+archive | Archive, storage, box | أرشيف، تخزين، حفظ
+envelope | Email, mail, letter, message, inbox | بريد، رسالة، بريد إلكتروني، مراسلة
+paper-plane=paper-plane-tilt | Send, message, paper plane | إرسال، رسالة، طائرة ورقية
+phone-call | Phone call, call, calling | مكالمة، اتصال، هاتف
+headset | Support, customer service, call centre | دعم، خدمة العملاء، سماعة رأس
+handshake | Deal, agreement, partnership, client | اتفاق، مصافحة، شراكة، عميل، صفقة
+strategy | Strategy, tactics, plan | استراتيجية، خطة، تكتيك
+target | Goal, target, aim, focus | هدف، تركيز، غاية
+gavel | Law, court, judge, justice | قانون، محكمة، محاماة، قضاء
+scales | Justice, balance, law, fairness | عدالة، توازن، ميزان، قانون
+newspaper | News, newspaper, article, press | أخبار، جريدة، صحافة، مقال
+megaphone | Marketing, announcement, advertising | تسويق، إعلان، ترويج
+storefront | Shop, store, selling, business | متجر، محل، بيع، تجارة
+factory | Factory, industry, production | مصنع، صناعة، إنتاج
+warehouse | Warehouse, stock, storage | مستودع، مخزن، مخزون
+package | Package, delivery, parcel, order | طرد، توصيل، شحن، طلب
+hard-hat | Construction, engineering, site, safety | خوذة بناء، هندسة، إنشاءات، ورشة
+crane | Crane, building, construction | رافعة، بناء، إنشاءات
+blueprint | Blueprint, architecture, design plan | مخطط، هندسة معمارية، تصميم
+identification-badge | Badge, identity, employee | بطاقة عمل، هوية، موظف
+signature | Signature, contract, sign | توقيع، عقد، إمضاء
+stamp | Stamp, approval, official | ختم، موافقة، معاملة
+cube | Cube, model, three dimensions | مكعب، مجسم، نموذج، تصميم ثلاثي الأبعاد
+mailbox | Post, mailbox, letters | صندوق بريد، بريد، رسائل
+tray | Inbox, tray, sorting papers | صندوق الوارد، بريد وارد، ترتيب الأوراق
+user-focus | Interview, recruiting, attention | مقابلة، توظيف، انتباه
+
+[health]
+heart | Heart, health, love | قلب، صحة، حب
+heartbeat | Heartbeat, heart rate, cardio, blood pressure, pulse | نبض القلب، ضغط الدم، نبض، صحة
+pulse | Vital signs, activity, pulse | مؤشرات حيوية، نبض، نشاط
+weight=gauge | Scale, weight, weigh, gauge, body weight | ميزان، وزن، قياس، وزن الجسم
+medicine=pill | Medicine, pill, tablet, medication, vitamins, supplement | دواء، حبة، فيتامين، مكمل، حبوب
+prescription | Prescription, medicine, pharmacy | وصفة طبية، صيدلية، دواء
+syringe | Injection, insulin, vaccine, syringe | حقنة، إنسولين، لقاح، إبرة، تطعيم
+stethoscope | Doctor, check-up, stethoscope, clinic | طبيب، فحص، سماعة طبية، عيادة، معاينة
+first-aid-kit | First aid, treatment, emergency | إسعافات أولية، علاج، طوارئ
+bandaids | Plaster, wound, healing, bandage | لاصق جروح، جرح، ضماد، شفاء
+hospital | Hospital, clinic, medical | مستشفى، مشفى، عيادة
+thermometer | Thermometer, temperature, fever | ميزان حرارة، حرارة، حمى
+tooth | Teeth, brushing, dentist, tooth, floss | أسنان، تنظيف الأسنان، سن، سواك، طبيب أسنان
+eye | Eyes, sight, vision, eye drops | عين، نظر، رؤية، قطرة عين
+ear | Ear, hearing | أذن، سمع
+bone | Bone, joints, calcium | عظم، مفاصل، كالسيوم
+face-mask | Face mask, illness, protection | كمامة، مرض، وقاية
+virus | Virus, illness, flu, cold | فيروس، مرض، زكام، إنفلونزا
+shower | Shower, washing, cold shower, hygiene | استحمام، دش، نظافة، حمام بارد
+bathtub | Bath, bathtub, relax | حوض استحمام، حمام، استرخاء
+hand-soap | Hand washing, soap, hygiene | غسل اليدين، صابون، نظافة
+hair-dryer | Hair, hair care, hairdryer | مجفف شعر، شعر، عناية بالشعر
+scissors | Haircut, scissors, barber, cutting | مقص، حلاقة، قص الشعر، قص
+skin=sparkle | Skin care, sparkle, beauty, glow | عناية بالبشرة، بريق، جمال، بشرة
+sunscreen=sun-dim | Sunscreen, vitamin D, sunlight | واقي الشمس، فيتامين د، ضوء الشمس
+drop=drop-half | Blood sugar, blood, drop, glucose, period | سكر الدم، دم، قطرة، دورة
+wheelchair | Wheelchair, mobility, accessibility | كرسي متحرك، حركة، إعاقة
+wind | Breathing, breath, wind, air | تنفس، نفس، رياح، هواء، تمارين التنفس
+body=person-arms-spread | Body, posture, stretching, flexibility | جسم، وضعية، تمدد، مرونة، إطالة
+toilet | Toilet, bathroom, digestion | مرحاض، حمام، هضم
+cold=thermometer-cold | Cold, chill, low temperature | برودة، انخفاض الحرارة، برد
+hot=thermometer-hot | Heat, high temperature, sauna | حرارة مرتفعة، ساونا، حر
+eye-rest=eye-closed | Resting the eyes, eye exercise | إراحة العينين، تمارين العين، نظر
+voice=user-sound | Voice, speech, pronunciation | صوت، نطق، كلام، لفظ
+siren | Emergency, siren, urgent | طوارئ، صفارة إنذار، عاجل
+
+[sleep]
+sleep=moon | Moon, sleep, night, bedtime, early night | قمر، نوم، ليل، نوم مبكر، سهر
+wake=sun | Sun, waking up, wake up, morning, day | شمس، استيقاظ، صباح، نهار، صحو
+bed | Bed, sleep, rest, nap | سرير، نوم، راحة، قيلولة
+moon-stars | Night, dreams, late night, sleep quality | ليل، أحلام، سهر، جودة النوم
+sun-horizon | Sunrise, dawn, sunset, early rising | شروق، فجر، غروب، استيقاظ مبكر، بكور
+alarm | Alarm clock, wake up, alarm | منبه، استيقاظ، ساعة منبهة
+bell-z | Snooze, nap, quiet | غفوة، قيلولة، تأجيل المنبه
+lamp | Lamp, bedside, evening | مصباح، مساء، إضاءة
+cloud-moon | Evening, calm night, cloudy night | مساء، ليلة هادئة، ليلة غائمة
+couch | Sofa, rest, relax, lounging | أريكة، راحة، استرخاء، كنبة
+
+[fitness]
+run=person-simple-run | Running, run, jogging, sprint, jog | جري، ركض، هرولة، عدو
+walk=person-simple-walk | Walking, walk, stroll | مشي، نزهة، تمشية
+gym=barbell | Weights, gym, strength, lifting, workout, exercise | أثقال، نادي، جيم، تمرين، رياضة، حديد، كمال أجسام
+bike=person-simple-bike | Cycling, bike, cycle | دراجة، ركوب الدراجة، دراجة هوائية
+swim=person-simple-swim | Swimming, swim | سباحة، مسبح، عوم
+ball=soccer-ball | Football, soccer, ball | كرة قدم، كرة، مباراة
+steps=footprints | Steps, footprints, step count, pedometer | خطوات، عدد الخطوات، آثار أقدام
+hike=person-simple-hike | Hiking, hike, trekking, trail | مشي جبلي، تسلق، رحلة جبلية، هايكنغ
+stretch=person-simple-tai-chi | Tai chi, stretching, yoga, balance, martial arts, karate | تاي تشي، تمدد، يوغا، توازن، فنون قتالية، كاراتيه
+throw=person-simple-throw | Handball, throwing, javelin, athletics | كرة يد، رمي، ألعاب قوى
+ski=person-simple-ski | Skiing, ski, snow | تزلج، ثلج
+snowboard=person-simple-snowboard | Snowboarding, snowboard | تزلج على اللوح، لوح ثلج
+sneaker=sneaker-move | Sports shoe, trainers, training, cardio, skipping rope | حذاء رياضي، تدريب، كارديو، نط الحبل
+basketball | Basketball | كرة سلة، سلة
+volleyball | Volleyball | كرة طائرة، طائرة
+tennis-ball | Tennis, tennis ball | كرة مضرب، تنس
+racquet | Racket, padel, badminton, squash, tennis | مضرب، بادل، ريشة، سكواش، تنس
+ping-pong | Table tennis, ping pong | كرة طاولة، بينغ بونغ
+boxing-glove | Boxing, boxing glove, fighting, kickboxing | ملاكمة، قفاز ملاكمة، قتال، كيك بوكسينغ
+baseball | Baseball | بيسبول، كرة قاعدة
+american-football=football | American football, rugby | كرة قدم أمريكية، رغبي
+cricket | Cricket | كريكيت
+golf | Golf | غولف، جولف
+hockey | Hockey, ice hockey | هوكي، هوكي الجليد
+bowling-ball | Bowling | بولينغ، بولنغ
+boules | Boules, petanque | كرات حديدية، بيتانك
+goggles | Goggles, diving, swimming goggles | نظارات سباحة، غوص، نظارات واقية
+sword | Fencing, sword | سيف، مبارزة، سلاح
+horse-riding=horse | Horse riding, horse, equestrian | فروسية، حصان، ركوب الخيل، خيل
+court=court-basketball | Sports court, pitch, match | ملعب، مباراة، ساحة رياضية
+stopwatch=timer | Stopwatch, interval, plank, hiit | ساعة إيقاف، تمرين متقطع، بلانك
+trophy | Trophy, win, championship, cup | كأس، فوز، بطولة
+medal | Medal, achievement, race | ميدالية، إنجاز، سباق
+flag-checkered | Race, finish line, marathon | سباق، خط النهاية، ماراثون
+fire | Calories, fire, burn, streak, energy | سعرات، نار، حرق السعرات، حماس، طاقة
+lightning | Energy, power, lightning, electricity | طاقة، قوة، برق، كهرباء
+swimming-pool | Swimming pool, pool, water exercise | مسبح، بركة سباحة، تمارين مائية
+beach-ball | Beach ball, beach games | كرة شاطئ، ألعاب الشاطئ
+parachute | Parachute, paragliding, skydiving | مظلة هبوط، قفز مظلي، طيران شراعي
+cap=baseball-cap | Sports cap, hat, team | قبعة رياضية، قبعة، فريق
+
+[food]
+food=fork-knife | Food, meal, eating, lunch, dinner, diet | طعام، وجبة، أكل، غداء، عشاء، حمية، ريجيم
+protein=egg | Egg, protein, breakfast | بيضة، بروتين، فطور، بيض
+breakfast=egg-crack | Breakfast, fried egg, morning meal | فطور، بيض مقلي، إفطار
+bowl=bowl-food | Healthy meal, bowl, rice, salad | وجبة صحية، وعاء، أرز، سلطة
+soup=bowl-steam | Soup, hot meal, noodles | حساء، شوربة، معكرونة، وجبة ساخنة
+cooking-pot | Cooking, pot, home cooking | طبخ، قدر، طهي
+chef-hat | Chef, cooking, recipe | طاه، طبخ، وصفة طعام
+oven | Oven, baking | فرن، خبز، معجنات
+bread | Bread, bakery, carbohydrates | خبز، مخبز، نشويات، كربوهيدرات
+grains | Wheat, grains, gluten, fibre, oats | قمح، حبوب، غلوتين، ألياف، شوفان
+gluten-free=grains-slash | Gluten free, no wheat | خال من الغلوتين، بلا قمح
+orange | Fruit, orange, vitamin C | فاكهة، برتقالة، برتقال، فيتامين سي
+citrus=orange-slice | Orange slice, lemon, fruit | شريحة برتقال، ليمون، فاكهة
+cherries | Cherries, fruit, berries | كرز، فاكهة، توت
+avocado | Avocado, healthy fat | أفوكادو، دهون صحية
+carrot | Carrot, vegetables, vegetable | جزرة، خضار، خضروات، جزر
+pepper | Pepper, chilli, spicy, spice | فلفل، حار، توابل
+greens=plant | Vegetarian, greens, salad, plant, vegan | نباتي، خضراوات، سلطة، نبات
+fish-meal=fish-simple | Fish, seafood, omega 3 | سمك، مأكولات بحرية، أوميغا 3
+shrimp | Shrimp, seafood | روبيان، جمبري، قريدس، مأكولات بحرية
+cheese | Cheese, dairy | جبن، ألبان، جبنة
+hamburger | Fast food, burger, hamburger | وجبات سريعة، برغر، همبرغر
+pizza | Pizza, fast food | بيتزا، وجبات سريعة
+onigiri | Sushi, rice, japanese food | سوشي، أرز، طعام ياباني
+popcorn | Popcorn, snack | فشار، بوشار، وجبة خفيفة
+cookie | Biscuit, cookie, snack, sweets | بسكويت، كعك، وجبة خفيفة، حلويات
+cake | Cake, sugar, sweets, birthday, dessert | كعكة، سكر، حلوى، عيد ميلاد، حلويات
+ice-cream | Ice cream, dessert, sweets | مثلجات، بوظة، آيس كريم، حلوى
+popsicle | Ice lolly, popsicle | مثلجات بعود، بوظة
+groceries=basket | Groceries, basket, food shopping | بقالة، سلة، مشتريات الطعام
+bbq=campfire | Barbecue, grill, campfire | شواء، مشاوي، نار مخيم
+knife | Knife, cutting, food preparation | سكين، تقطيع، تحضير الطعام
+
+[drink]
+water=drop | Water, drink, hydration, drinking water | ماء، شرب الماء، ترطيب، مياه
+glass=pint-glass | Glass, cup of water, drink | كوب، كأس ماء، شراب
+coffee | Coffee, caffeine, espresso, cafe | قهوة، كافيين، إسبريسو، مقهى
+coffee-bean | Coffee bean, caffeine | حبة بن، بن، كافيين
+tea=tea-bag | Tea, herbal tea, green tea | شاي، أعشاب، شاي أخضر، زهورات
+jar | Jar, juice, smoothie, honey | مرطبان، عصير، عسل، سموذي
+beer=beer-stein | Beer, alcohol | جعة، كحول، بيرة
+wine | Wine, alcohol | نبيذ، كحول، خمر
+cocktail=martini | Cocktail, soft drinks, mocktail | مشروب، كوكتيل، عصير
+
+[faith]
+pray=mosque | Mosque, prayer, salah, pray, islam | مسجد، صلاة، جامع، فرض، إسلام
+hands-praying | Prayer, dua, supplication, worship | دعاء، صلاة، عبادة، أذكار، ذكر
+quran=book-open-text | Quran, scripture, recitation, holy book | قرآن، تلاوة، مصحف، ورد، ختمة، حفظ القرآن
+star-and-crescent | Ramadan, fasting, crescent, islam, eid | رمضان، صيام، هلال، صوم، عيد، إسلام
+prayer-rug=rug | Prayer rug, night prayer, sunnah | سجادة صلاة، قيام الليل، سنة، تهجد، ضحى
+hand-heart | Charity, kindness, volunteering, giving | صدقة، إحسان، تطوع، عطاء، خير
+hand-coins | Zakat, donation, alms, charity | زكاة، تبرع، صدقة، مساعدة
+church | Church, mass, sunday service | كنيسة، قداس
+cross | Cross, christianity, christian | صليب، مسيحية
+star-of-david | Star of David, judaism | نجمة داود، يهودية
+synagogue | Synagogue, sabbath | كنيس، سبت
+peace | Peace, calm | سلام، سكينة، هدوء
+yin-yang | Balance, yin yang, harmony | توازن، ين ويانغ، انسجام
+
+[money]
+money | Money, cash, income, salary, spending | مال، نقود، دخل، راتب، مصروف، فلوس
+wallet | Wallet, expenses, spending, budget | محفظة، مصاريف، نفقات، ميزانية
+piggy-bank | Savings, saving, piggy bank | ادخار، حصالة، توفير، مدخرات
+coins | Coins, change, savings | عملات معدنية، قطع نقدية، توفير
+credit-card | Bank card, credit card, payment, debt | بطاقة مصرفية، دفع، دين، بطاقة ائتمان
+bank | Bank, account, loan | مصرف، بنك، حساب، قرض
+receipt | Receipt, expenses, purchase | إيصال، مشتريات، مصروف، وصل
+invoice | Invoice, bill, bills, rent | فاتورة، فواتير، إيجار
+dollar=currency-circle-dollar | Dollar, price, currency | دولار، سعر، عملة
+investing=trend-up | Investing, stocks, profit, trading | استثمار، أسهم، ربح، تداول
+bitcoin=currency-btc | Bitcoin, crypto | بيتكوين، عملات رقمية
+vault | Safe, vault, security | خزنة، أمان، خزينة
+percent | Percentage, discount, interest | نسبة مئوية، خصم، فائدة، حسم
+shopping-cart | Shopping, cart, purchases | تسوق، عربة تسوق، شراء
+shopping-bag | Shopping bag, shopping, clothes shopping | كيس تسوق، تسوق، مشتريات
+tag | Price tag, sale, offer | بطاقة سعر، تخفيضات، عرض
+gift | Gift, present, surprise | هدية، مفاجأة
+no-spend=receipt-x | No spending, cancelled purchase, frugal | بلا إنفاق، يوم بلا مصروف، تقشف
+deposit=hand-deposit | Deposit, instalment, paying back | إيداع، قسط، سداد، دفعة
+handbag | Handbag, bag, accessories | حقيبة يد، شنطة، إكسسوارات
+euro=currency-eur | Euro, currency | يورو، عملة
+
+[home]
+home=house | Home, house, housework, family home | منزل، بيت، أعمال منزلية، دار
+clean=broom | Cleaning, broom, sweeping, chores | تنظيف، مكنسة، ترتيب، كنس، أعمال البيت
+spray-bottle | Cleaning spray, disinfecting, wiping | بخاخ تنظيف، تعقيم، مسح
+washing-machine | Laundry, washing, washing machine | غسيل، غسالة، ملابس
+hand=hand-palm | Hand, stop, pause | كف، توقف، يد
+t-shirt | Clothes, t-shirt, ironing, dressing | ملابس، قميص، كوي، ثياب
+dress | Dress, outfit, fashion | فستان، ثوب، أزياء
+coat-hanger | Wardrobe, hanger, tidying clothes | علاقة ملابس، خزانة، ترتيب الملابس
+towel | Towel, bathroom | منشفة، حمام
+trash | Rubbish, bin, trash, waste | قمامة، سلة مهملات، نفايات
+recycle | Recycling, reuse, environment | إعادة تدوير، بيئة، تدوير
+hammer | Repairs, hammer, do it yourself | إصلاح، مطرقة، صيانة، شاكوش
+wrench | Maintenance, wrench, fixing | صيانة، مفتاح ربط، إصلاح، تصليح
+screwdriver | Screwdriver, assembly, repair | مفك، تركيب، إصلاح
+toolbox | Toolbox, tools, crafts | صندوق أدوات، عدة، حرف
+ladder | Ladder, repairs, painting walls | سلم، إصلاحات، دهان
+paint-roller | Painting walls, decorating, renovation | دهان، طلاء، تجديد، ديكور
+plug | Electricity, plug, energy saving | كهرباء، قابس، توفير الطاقة
+key | Key, lock, security | مفتاح، قفل، أمان
+door | Door, going out, room | باب، خروج، غرفة
+chair | Chair, furniture, sitting | كرسي، أثاث، جلوس
+garden=shovel | Gardening, shovel, digging | بستنة، مجرفة، زراعة، حديقة
+potted-plant | House plant, watering plants, pot | نبتة منزلية، سقاية، أصيص، سقي النباتات
+needle | Sewing, needle, tailoring | خياطة، إبرة، تفصيل
+fan | Fan, cooling, ventilation | مروحة، تبريد، تهوية
+trousers=pants | Trousers, jeans, clothes | سروال، بنطال، ملابس
+sock | Socks, clothes | جوارب، ملابس
+hoodie | Hoodie, winter clothes | سترة، ملابس شتوية
+high-heel | Shoes, heels, elegance | حذاء بكعب، أحذية، أناقة
+drawers=dresser | Drawers, tidying, furniture | أدراج، ترتيب، أثاث
+paint-bucket | Paint bucket, paint, colouring | دلو طلاء، دهان، تلوين
+solar-panel | Solar power, solar panel | طاقة شمسية، لوح شمسي
+fire-extinguisher | Fire extinguisher, safety | طفاية حريق، سلامة
+
+[family]
+people=users | People, friends, social, company | أشخاص، أصدقاء، ناس، علاقات
+family=users-three | Family, relatives, group, gathering | عائلة، أقارب، أسرة، مجموعة، صلة الرحم
+person=user | Person, self, me | شخص، نفسي، أنا
+baby | Baby, child, childcare, infant | طفل، رضيع، رعاية الأطفال، مولود
+baby-carriage | Pram, baby, walk with the baby | عربة أطفال، طفل، نزهة
+relationship=heart-half | Relationship, partner, love | علاقة، شريك، حب، زواج
+diamond=sketch-logo | Marriage, diamond, ring, jewellery | زواج، ألماس، خاتم، مجوهرات
+hand-waving | Greeting, waving, hello, meeting friends | تحية، تلويح، سلام، لقاء الأصدقاء
+chat=chat-circle-dots | Conversation, chat, talking, messages | محادثة، دردشة، حديث، رسائل
+chats | Discussion, conversation, debate | نقاش، حوار، محادثات
+phone-family=phone | Calling family, telephone, call parents | هاتف أرضي، اتصال بالأهل، مكالمة
+confetti | Party, celebration, wedding | احتفال، حفلة، عرس، مناسبة
+balloon | Balloon, birthday, children | بالون، عيد ميلاد، أطفال
+cheers | Toast, celebration, gathering | نخب، احتفال، سهرة
+hand-fist | Commitment, strength, willpower | التزام، قوة، إرادة، قبضة
+lego | Building blocks, toys, playing with children | مكعبات، ألعاب أطفال، لعب مع الأطفال
+pinwheel | Pinwheel, play, childhood | مروحة ورقية، لعب، طفولة
+calendar-heart | Date, anniversary, special day | ذكرى، ذكرى الزواج، يوم مميز
+heart-straight | Like, affection, care | إعجاب، مودة، اهتمام، حنان
+fun=smiley-sticker | Fun, playful, sticker | مرح، ملصق، لهو
+
+[hobbies]
+music=music-notes | Music, songs, listening | موسيقى، أغان، استماع، أناشيد
+guitar | Guitar, instrument, practice | غيتار، جيتار، آلة موسيقية، عزف، عود
+piano-keys | Piano, keyboard, practice | بيانو، عزف، آلة موسيقية
+microphone | Microphone, singing, recording, podcast | ميكروفون، غناء، تسجيل، بودكاست
+microphone-stage | Singing, stage, performance | غناء، مسرح، أداء، إنشاد
+headphones | Headphones, listening, podcast, audiobook | سماعات، استماع، بودكاست، كتاب صوتي
+metronome | Metronome, rhythm, music practice | بندول إيقاع، إيقاع، تمرين موسيقي
+vinyl-record | Vinyl, record, album | أسطوانة، ألبوم، تسجيلات
+radio | Radio, broadcast | مذياع، راديو، إذاعة
+art=palette | Art, painting, colours, drawing | فن، رسم، ألوان، لوحة
+paint-brush | Paintbrush, painting, drawing | فرشاة، رسم، تلوين
+pen-nib | Calligraphy, ink, fountain pen, design | خط عربي، حبر، ريشة، تصميم
+scribble=scribble-loop | Sketching, doodle, drawing | خربشة، رسم سريع، تخطيط
+camera | Camera, photography, photo | كاميرا، تصوير، صورة
+video-camera | Video, filming, vlog | فيديو، تصوير فيديو، كاميرا فيديو
+film-slate | Film-making, editing, cinema | إخراج، مونتاج، سينما، أفلام
+film=film-strip | Film, cinema, series | فيلم، سينما، مسلسل
+ticket | Event, ticket, theatre, concert | تذكرة، فعالية، مسرح، حفل
+yarn | Knitting, wool, crochet | حياكة، صوف، كروشيه، غزل
+puzzle=puzzle-piece | Puzzle, jigsaw, problem solving | أحجية، بازل، حل المشكلات، لغز
+game=game-controller | Games, gaming, video games | ألعاب، ألعاب فيديو، لعب
+joystick | Arcade, joystick, games | عصا تحكم، ألعاب، أركيد
+dice=dice-five | Dice, board games, luck | نرد، ألعاب لوحية، زهر، حظ
+chess=checkerboard | Chess, draughts, board games | شطرنج، داما، ألعاب لوحية
+cards=spade | Playing cards, card games | ورق لعب، شدة، كوتشينة
+magic-wand | Magic, tricks, creativity | سحر، خدع، إبداع
+robot | Robotics, robot, artificial intelligence | روبوت، ذكاء اصطناعي، آلي
+telescope=binoculars | Bird watching, binoculars, exploring | منظار، مراقبة الطيور، استكشاف
+tulip=flower-tulip | Flowers, tulip, arranging flowers | زهور، توليب، تنسيق الزهور، ورد
+crown | Crown, king, excellence | تاج، ملك، تميز
+mask=mask-happy | Theatre, acting, drama | مسرح، تمثيل، دراما
+disco-ball | Dancing, party, disco | رقص، حفلة، ديسكو
+cassette-tape | Cassette, old songs, nostalgia | شريط كاسيت، أغان قديمة، ذكريات
+speaker=speaker-hifi | Speaker, sound, audio | مكبر صوت، صوتيات، صوت
+playlist | Playlist, song list | قائمة تشغيل، قائمة أغان
+waveform | Sound, recording, audio editing | موجة صوتية، تسجيل، هندسة صوت
+swatches | Colours, decoration, colour samples | عينات ألوان، ألوان، ديكور
+detective | Mystery, detective, investigation | غموض، محقق، تحقيق، ألغاز
+flying-saucer | Science fiction, space, ufo | خيال علمي، فضاء، صحن طائر
+ghost | Horror, ghost, scary films | رعب، شبح، أفلام رعب
+cowboy-hat | Hat, cowboy, costume | قبعة، راعي بقر، زي
+axe | Woodwork, chopping wood, axe | فأس، تقطيع الحطب، نجارة
+
+[travel]
+travel=airplane-tilt | Travel, flight, plane, trip | سفر، طيران، طائرة، رحلة
+suitcase=suitcase-rolling | Suitcase, luggage, packing | حقيبة سفر، أمتعة، تجهيز الحقيبة
+map=map-trifold | Map, exploring, route | خريطة، استكشاف، طريق
+map-pin | Place, location, visit | مكان، موقع، زيارة
+compass | Compass, direction, adventure | بوصلة، اتجاه، مغامرة، قبلة
+globe=globe-hemisphere-east | World, globe, earth | عالم، كرة أرضية، أرض
+tent | Camping, tent, outdoors | تخييم، خيمة، بر، كشافة
+umbrella | Umbrella, rain, protection | مظلة، مطر، شمسية
+island | Island, holiday, beach, vacation | جزيرة، عطلة، شاطئ، إجازة، بحر
+road-horizon | Road, road trip, driving | طريق، رحلة بالسيارة، قيادة
+signpost | Direction, decision, sign | لافتة، اتجاه، قرار
+bridge | Bridge, crossing | جسر، عبور
+city | City, town, downtown | مدينة، وسط المدينة، بلد
+lighthouse | Lighthouse, guidance, sea | منارة، إرشاد، بحر
+castle=castle-turret | Castle, history, sightseeing | قلعة، آثار، سياحة
+picnic-table | Picnic, park, outdoors | نزهة، حديقة، هواء طلق، سيران
+sunglasses | Sunglasses, summer, holiday | نظارات شمسية، صيف، عطلة
+anchor | Anchor, harbour, stability | مرساة، ميناء، ثبات
+takeoff=airplane-takeoff | Departure, take-off, airport | إقلاع، مغادرة، مطار
+landing=airplane-landing | Arrival, landing, coming back | هبوط، وصول، عودة، مطار
+cable-car | Cable car, mountain trip | تلفريك، رحلة جبلية
+seat | Seat, booking, waiting | مقعد، حجز، انتظار
+
+[technology]
+phone=device-mobile | Phone, mobile, screen time, smartphone | هاتف، جوال، موبايل، وقت الشاشة، محمول
+screen=television-simple | Television, tv, series, watching | تلفاز، تلفزيون، مسلسلات، مشاهدة
+laptop | Laptop, computer, online work | حاسوب محمول، كمبيوتر، لابتوب، عمل عن بعد
+desktop | Computer, desktop, screen | حاسوب، كمبيوتر، شاشة
+tablet=device-tablet | Tablet, ipad | جهاز لوحي، آيباد، تابلت
+code | Code, programming, coding, software | برمجة، كود، تطوير، برنامج
+terminal=terminal-window | Terminal, command line, coding | سطر أوامر، طرفية، برمجة
+bug | Bug, debugging, insect | خلل برمجي، حشرة، تصحيح الأخطاء
+database | Database, data, server | قاعدة بيانات، بيانات، خادم
+cpu | Processor, chip, hardware | معالج، شريحة، عتاد
+circuit=circuitry | Electronics, circuit, engineering | إلكترونيات، دارة، هندسة
+keyboard | Keyboard, typing | لوحة مفاتيح، طباعة، كيبورد
+mouse | Computer mouse, clicking | فأرة، ماوس، نقر
+wifi=wifi-high | Internet, wifi, online | إنترنت، واي فاي، شبكة
+cloud | Cloud, backup, storage | سحابة، نسخ احتياطي، تخزين سحابي، غيوم
+battery=battery-high | Battery, charge, energy level | بطارية، شحن، مستوى الطاقة
+watch | Watch, smartwatch, time | ساعة يد، ساعة ذكية، وقت
+printer | Printer, printing | طابعة، طباعة
+drone | Drone, aerial filming | طائرة مسيرة، درون، تصوير جوي
+virtual-reality | Virtual reality, headset | واقع افتراضي، نظارة افتراضية
+play=play-circle | Video, play, watching, streaming | تشغيل، فيديو، مشاهدة، يوتيوب
+share=share-network | Social media, sharing, posting | تواصل اجتماعي، مشاركة، نشر، سوشال ميديا
+hashtag=hash | Hashtag, social media, number | وسم، تواصل اجتماعي، هاشتاغ
+at | Address, email, at sign | عنوان إلكتروني، بريد
+save=floppy-disk | Backup, save, storage | حفظ، نسخ احتياطي، قرص
+storage=hard-drive | Hard drive, storage, files | قرص صلب، تخزين، ملفات
+webcam | Webcam, video call, online meeting | كاميرا ويب، مكالمة فيديو، اجتماع عن بعد
+cell-tower | Signal, network, telecommunications | برج اتصالات، إشارة، شبكة
+qr-code | QR code, scan | رمز استجابة سريعة، مسح، باركود
+password | Password, security | كلمة مرور، أمان، كلمة سر
+memory | Memory, chip, electronics | ذاكرة، شريحة، إلكترونيات
+
+[quit]
+smoke=cigarette | Smoking, cigarette, tobacco | تدخين، سيجارة، تبغ، دخان
+no-smoking=cigarette-slash | Quit smoking, smoke-free, no smoking | ترك التدخين، إقلاع عن التدخين، بلا تدخين، ممنوع التدخين
+no-phone=device-mobile-slash | Less phone, phone-free, digital detox | تقليل الهاتف، بلا هاتف، ابتعاد عن الشاشة، جوال
+stop=prohibit | Quit, stop, avoid, forbidden, bad habit | توقف، إقلاع، تجنب، ممنوع، عادة سيئة
+no-alcohol=beer-bottle | Bottle, alcohol, sober | زجاجة، كحول، امتناع عن الكحول
+gambling=poker-chip | Gambling, betting, poker | قمار، مراهنة، رهان
+no-notifications=bell-slash | No notifications, silence, do not disturb | بلا إشعارات، صمت، عدم الإزعاج
+quiet=speaker-slash | Quiet, less noise, silence | هدوء، صمت، بلا ضجيج
+privacy=eye-slash | Avoid watching, hidden, private | غض البصر، تجنب المشاهدة، خصوصية، إخفاء
+warning | Warning, risk, careful | تحذير، خطر، انتباه
+shield=shield-check | Protection, self-control, discipline | حماية، ضبط النفس، انضباط، درع
+lock | Lock, self-control, restriction | قفل، ضبط النفس، تقييد
+broken-link=link-break | Breaking a habit, break free, cut off | كسر عادة، تحرر، قطع
+arrow-down=trend-down | Reduce, less, cut down, decrease | تقليل، أقل، خفض، تخفيف
+skull | Danger, harmful, toxic | خطر، ضار، سام
+thumbs-down | Bad, dislike, regret | سيئ، عدم إعجاب، ندم
+hourglass | Wasted time, procrastination, waiting | ضياع الوقت، تسويف، انتظار، ساعة رملية
+no-chat=chat-circle-slash | Less talking, no gossip, silence | قلة الكلام، ترك الغيبة، صمت، غيبة، نميمة
+bomb | Anger, impulse, explosion | انفعال، اندفاع، انفجار، غضب
+no-video=video-camera-slash | Fewer videos, no filming | تقليل الفيديو، بلا فيديو، يوتيوب
+
+[mood]
+mood=smiley | Mood, happy, smile, happiness | مزاج، سعادة، ابتسامة، فرح
+sad=smiley-sad | Sad, sadness, low mood | حزن، مزاج سيئ، حزين
+neutral=smiley-meh | Neutral, so-so, indifferent | عادي، محايد، لا بأس
+angry=smiley-angry | Anger, angry, temper | غضب، عصبية، غاضب
+anxious=smiley-nervous | Anxiety, nervous, stress, worry | قلق، توتر، ضغط نفسي، عصبي
+wink=smiley-wink | Humour, joke, wink | مرح، مزاح، غمزة
+tired=smiley-x-eyes | Tired, exhausted, burnout | تعب، إرهاق، إنهاك
+melting=smiley-melting | Overwhelmed, heat, embarrassed | ضغط، حر، إحراج
+mind=flower-lotus | Meditation, mindfulness, calm, yoga | تأمل، يقظة ذهنية، هدوء، يوغا، صفاء
+peace-sign=hand-peace | Peace sign, gratitude, positivity | علامة السلام، امتنان، إيجابية
+heart-break | Heartbreak, loss, sadness | انكسار القلب، فقدان، حزن، فراق
+clap=hands-clapping | Praise, applause, encouragement | تصفيق، تشجيع، مدح
+thumbs-up | Good, like, approval | جيد، إعجاب، موافقة
+rainbow | Hope, rainbow, optimism | أمل، قوس قزح، تفاؤل
+therapy=head-circuit | Mental health, therapy, thoughts | صحة نفسية، علاج نفسي، أفكار
+spiral | Overthinking, spiral, stress | تفكير زائد، دوامة، توتر
+
+[nature]
+plant=leaf | Leaf, plant, nature, environment | ورقة شجر، نبتة، طبيعة، بيئة، نبات
+tree | Tree, planting, forest | شجرة، زراعة، غابة، تشجير
+tree-evergreen | Pine, forest, evergreen | صنوبر، غابة، شجرة دائمة الخضرة
+tree-palm | Palm tree, dates, oasis | نخلة، تمر، واحة، نخيل
+flower | Flower, garden, bloom | زهرة، حديقة، وردة، ورد
+clover | Clover, luck | برسيم، حظ، نفل
+cactus | Cactus, desert | صبار، صحراء
+mountains | Mountains, climbing, nature | جبال، تسلق، طبيعة، جبل
+waves | Waves, sea, water | أمواج، بحر، موج
+cloud-sun | Weather, partly cloudy | طقس، غائم جزئيا، جو
+cloud-rain | Rain, weather, winter | مطر، شتاء، طقس
+cloud-lightning | Storm, thunder | عاصفة، رعد، برق
+snowflake | Snow, cold, winter, ice bath | ثلج، برد، شتاء، حمام ثلج
+snowfall=cloud-snow | Snowfall, snowy weather | تساقط الثلوج، طقس مثلج
+tornado | Tornado, chaos, storm | إعصار، فوضى، عاصفة
+planet | Planet, space, astronomy | كوكب، فضاء، فلك
+shooting-star | Shooting star, wish, dream | شهاب، أمنية، حلم، نيزك
+farm | Farm, agriculture, field | مزرعة، زراعة، حقل
+acorn | Acorn, nuts, almonds, autumn, forest | بلوطة، مكسرات، لوز، جوز، بندق، خريف، غابة
+fog=cloud-fog | Fog, mist, weather | ضباب، طقس
+windmill | Windmill, wind power, countryside | طاحونة هواء، طاقة الرياح، ريف
+meteor | Meteor, space, astronomy | نيزك، فضاء، فلك
+
+[animals]
+pet=paw-print | Pets, paw, animal | حيوان أليف، حيوانات، مخلب
+dog | Dog, walking the dog, puppy | كلب، تمشية الكلب، جرو
+cat | Cat, kitten | قطة، هر، قط
+bird | Bird, parrot, canary | طائر، عصفور، ببغاء، كناري
+fish | Fish, aquarium, fishing | سمكة، حوض أسماك، صيد السمك، سمك
+rabbit | Rabbit, bunny | أرنب
+cow | Cow, livestock, milk | بقرة، ماشية، حليب، أبقار
+butterfly | Butterfly, change, lightness | فراشة، تغير، خفة
+beetle=bug-beetle | Beetle, insect | خنفساء، حشرة
+barn | Barn, stable, livestock | حظيرة، إسطبل، ماشية
+
+[vehicles]
+car | Car, driving, drive | سيارة، قيادة، مركبة
+bicycle | Bicycle, bike, commuting | دراجة هوائية، بسكليت، تنقل
+motorcycle | Motorcycle, motorbike | دراجة نارية، موتور
+scooter | Scooter, electric scooter | سكوتر، دراجة صغيرة
+moped | Moped, delivery bike | دراجة آلية، توصيل
+bus | Bus, public transport | حافلة، باص، نقل عام، مواصلات
+train | Train, railway, commuting | قطار، سكة حديد، تنقل
+subway | Underground, metro, subway | مترو، قطار الأنفاق
+tram | Tram, public transport | ترام، نقل عام
+taxi | Taxi, cab | سيارة أجرة، تاكسي
+truck | Lorry, truck, delivery | شاحنة، نقل، توصيل
+jeep | Off-road, jeep, safari | جيب، سيارة دفع رباعي، سفاري
+tractor | Tractor, farming | جرار، زراعة، تراكتور
+ambulance | Ambulance, emergency | سيارة إسعاف، طوارئ
+boat | Ship, boat, ferry | سفينة، قارب، عبارة
+sailboat | Sailing, sailing boat | إبحار، قارب شراعي، شراع
+rocket=rocket-launch | Rocket, launch, project start | صاروخ، إطلاق، بداية مشروع
+gas-pump | Petrol, fuel, gas station | وقود، بنزين، محطة وقود
+charging-station | Electric car, charging | شحن السيارة، سيارة كهربائية
+steering-wheel | Driving lesson, steering wheel | مقود، تعلم القيادة، قيادة
+traffic-signal | Traffic light, traffic | إشارة مرور، ازدحام، مرور
+garage | Garage, car care, parking | مرأب، كراج، موقف سيارات
+truck-trailer | Transport, haulage, heavy lorry | نقل بضائع، شاحنة كبيرة، شحن
+police-car | Police, patrol | سيارة شرطة، شرطة، دورية
+fire-truck | Fire engine, firefighting | سيارة إطفاء، إطفاء، دفاع مدني
+speedometer | Speed, speedometer, pace | سرعة، عداد السرعة، وتيرة
+tire | Tyre, tire, car maintenance | إطار سيارة، عجلة، صيانة السيارة
+engine | Engine, mechanics, oil change | محرك، ميكانيك، تغيير الزيت
+
+[signs]
+star | Star, favourite, important | نجمة، مفضل، مهم
+check=check-circle | Check mark, done, habit, complete | علامة صح، منجز، عادة، تم، إنجاز
+timer=clock | Clock, time, timer, hours | ساعة، وقت، مؤقت، ساعات
+clock-countdown | Countdown, deadline, time limit | عد تنازلي، موعد نهائي، مهلة
+hourglass-half=hourglass-medium | Hourglass, patience, duration | ساعة رملية، صبر، مدة
+flag | Flag, milestone, goal | علم، مرحلة، هدف، راية
+bell | Bell, reminder, notification | جرس، تذكير، تنبيه
+bookmark=bookmark-simple | Bookmark, save, saved | إشارة مرجعية، حفظ، محفوظ
+push-pin | Pin, important, pinned | دبوس، مهم، تثبيت
+circle | Circle, round, simple | دائرة، بسيط
+square | Square, simple | مربع، بسيط
+triangle | Triangle, simple | مثلث، بسيط
+hexagon | Hexagon, simple | مسدس، شكل سداسي
+gem=diamond | Rhombus, diamond shape | معين، شكل ألماسة
+infinity | Infinity, endless, always | لا نهاية، استمرار، دائما
+plus=plus-circle | Plus, more, add | زائد، المزيد، إضافة
+minus=minus-circle | Minus, less, subtract | ناقص، أقل، طرح
+question | Question, unknown, other | سؤال، غير معروف، أخرى
+repeat | Repeat, routine, habit | تكرار، روتين، عادة، إعادة
+lifebuoy | Help, rescue, support | مساعدة، إنقاذ، دعم، نجدة
+seal=seal-check | Quality, verified, trusted | جودة، موثق، معتمد
+ranking | Ranking, competition, podium | ترتيب، منافسة، منصة التتويج
+steps-up=steps | Stairs, step by step, improvement | درج، خطوة بخطوة، تحسن، تطور
+fingerprint | Identity, fingerprint, personal | بصمة، هوية، شخصي
+magnet=magnet-straight | Magnet, attraction, focus | مغناطيس، جذب، تركيز
+magnifying-glass | Search, research, investigation | بحث، تدقيق، استكشاف
