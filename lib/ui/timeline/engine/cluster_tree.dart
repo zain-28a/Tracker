@@ -112,10 +112,10 @@ class ClusterTree {
   final _Node? _root;
 
   /// A group whose items span at most this many pixels is one bead.
-  static const double gatherPx = 44;
+  static const double gatherPx = 50;
 
   /// A group whose items span at least this many pixels has fully parted.
-  static const double partPx = 72;
+  static const double partPx = 68;
 
   /// The beads at [pxPerMs] that fall between [fromMs] and [toMs], in time
   /// order. [maxPxPerMs] is the closest zoom there is, for
@@ -133,7 +133,7 @@ class ClusterTree {
       final left = node.left;
       final open = left == null ? 0.0 : smoothRamp(node.diameter * pxPerMs, gatherPx, partPx);
       if (open < 1) {
-        final fade = left == null ? 1.0 : 1 - smoothRamp(open, 0, 0.45);
+        final fade = left == null ? 1.0 : 1 - smoothRamp(open, 0.2, 0.45);
         if (fade > 0) {
           result.add(
             ClusterBead(

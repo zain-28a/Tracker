@@ -75,28 +75,29 @@ class TimelineList extends StatelessWidget {
       child: ReadingDirection(
         child: ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => CustomScrollView(
-            center: _center,
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.only(top: insets.top),
-                sliver: SliverList.builder(
-                  itemCount: before.length,
-                  itemBuilder: (context, i) => _buildDay(before[i]),
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, constraints) => CustomScrollView(
+              center: _center,
+              // Today starts below the bar, not under it.
+              anchor: (insets.top / constraints.maxHeight).clamp(0.0, 1.0),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(top: insets.top),
+                  sliver: SliverList.builder(
+                    itemCount: before.length,
+                    itemBuilder: (context, i) => _buildDay(before[i]),
+                  ),
                 ),
-              ),
-              SliverPadding(
-                key: _center,
-                padding: EdgeInsets.only(
-                  top: before.isEmpty ? insets.top : 0,
-                  bottom: insets.bottom,
+                SliverPadding(
+                  key: _center,
+                  padding: EdgeInsets.only(bottom: insets.bottom),
+                  sliver: SliverList.builder(
+                    itemCount: after.length,
+                    itemBuilder: (context, i) => _buildDay(after[i]),
+                  ),
                 ),
-                sliver: SliverList.builder(
-                  itemCount: after.length,
-                  itemBuilder: (context, i) => _buildDay(after[i]),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

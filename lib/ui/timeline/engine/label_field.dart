@@ -15,7 +15,9 @@ class _Line {
 /// the guarantee that no line or label ever crosses a label.
 ///
 /// Clearance also drives opacity ([opacityFor]), so a label fades as
-/// something approaches it under the fingers instead of blinking out.
+/// something approaches it under the fingers instead of blinking out. The
+/// fade is short: a view may come to rest inside it, and faint text at rest
+/// looks like a fault.
 class LabelField {
   final List<(Box, Object?)> _boxes = [];
   final List<_Line> _lines = [];
@@ -98,7 +100,7 @@ class LabelField {
   }
 
   /// How visible a label with [clearance] is.
-  static double opacityFor(double clearance) => smoothRamp(clearance, 0.5, comfortable - 1);
+  static double opacityFor(double clearance) => smoothRamp(clearance, 0.5, 3.5);
 
   /// Enters a placed label.
   void place(Box box) => placed.add(box);
