@@ -86,6 +86,27 @@ void main() {
       expect(result.deadline, TaskDate(LogicalDate(2027, 1, 1)));
     });
 
+    test('a first task off the chosen weekdays is one of the count', () {
+      // Monday the 7th, repeating on Tuesdays.
+      Task counted(int count) => anchored(
+        taskOn(7).copyWith(
+          recurrence: weekly.copyWith(weekdays: <int>{DateTime.tuesday}, count: count),
+        ),
+      );
+      final second = next(counted(3), 7)!;
+      expect(second.workDate!.date, dec(8));
+      final third = next(second, 8)!;
+      expect(third.workDate!.date, dec(15));
+      expect(next(third, 15), isNull);
+      expect(next(counted(1), 7), isNull);
+
+      // Starting the series anew keeps what is left: two, this one included.
+      final changed = second.copyWith(
+        recurrence: second.recurrence!.copyWith(weekdays: <int>{DateTime.wednesday}),
+      );
+      expect(anchored(changed, previous: second).recurrence!.count, 2);
+    });
+
     test('ends with the rule', () {
       final counted = anchored(taskOn(10).copyWith(recurrence: daily.copyWith(count: 2)));
       final second = next(counted, 10)!;

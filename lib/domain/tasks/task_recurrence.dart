@@ -1,5 +1,6 @@
 import '../../core/time/logical_day.dart';
 import '../models/json.dart';
+import '../recurrence/recurrence.dart';
 import 'task.dart';
 import 'task_date.dart';
 import 'task_parts.dart';
@@ -59,7 +60,7 @@ abstract final class TaskRecurrence {
     }
     final count = rule.count;
     if (count == null || count != oldRule.count) return task.copyWith(occurrence: fresh);
-    final left = count - oldRule.countBefore(old.start, old.date);
+    final left = count - _countBefore(oldRule, old.start, old.date);
     return task.copyWith(
       occurrence: fresh,
       recurrence: rule.copyWith(count: left < 1 ? 1 : left),
@@ -89,7 +90,7 @@ abstract final class TaskRecurrence {
   /// It falls on the first date of the rule after both this occurrence and
   /// [closedOn]: finishing a daily task three days late asks for tomorrow,
   /// not for the days in between. A series limited to a number of times
-  /// counts the dates that went by.
+  /// counts the dates that went by, the task it began with among them.
   ///
   /// The next task keeps the title, note, list, tags, priority, estimate,
   /// tracker and rule. Its steps are unticked, and it has no postponements.
@@ -105,7 +106,7 @@ abstract final class TaskRecurrence {
     final current = task.occurrence;
     if (rule == null || current == null) return null;
     final after = closedOn.isAfter(current.date) ? closedOn : current.date;
-    final date = rule.next(current.start, after);
+    final date = _nextDate(rule, current.start, after);
     if (date == null) return null;
 
     final TaskDate? workDate;
@@ -144,6 +145,22 @@ abstract final class TaskRecurrence {
       updatedAt: now,
     );
   }
+
+  /// Whether a series starts on a date its own rule does not fall on: a task
+  /// for Monday that repeats every Tuesday. That task is the first of the
+  /// series all the same, so it takes one from the rule's count.
+  static bool _startsOffPattern(Recurrence rule, LogicalDate start) =>
+      !rule.copyWith(until: null, count: null).includes(start, start);
+
+  static LogicalDate? _nextDate(Recurrence rule, LogicalDate start, LogicalDate after) {
+    final count = rule.count;
+    if (count == null || !_startsOffPattern(rule, start)) return rule.next(start, after);
+    return count == 1 ? null : rule.copyWith(count: count - 1).next(start, after);
+  }
+
+  static int _countBefore(Recurrence rule, LogicalDate start, LogicalDate date) =>
+      rule.countBefore(start, date) +
+      (date.isAfter(start) && _startsOffPattern(rule, start) ? 1 : 0);
 
   /// Whether [task] was created by its series and not touched since, so it
   /// can be taken away again when the task before it is reopened.
