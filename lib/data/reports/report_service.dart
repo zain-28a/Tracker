@@ -150,12 +150,23 @@ class ReportService {
     return periods;
   }
 
+  /// Drops the kept reports of [kind] about periods that hold no records any
+  /// more, after what they told of was deleted.
+  Future<void> _dropBeyond(ReportKind kind, Set<LogicalDate> firsts) => _queue.run(() async {
+    final store = _repositories.writtenReports;
+    for (final report in await store.all()) {
+      if (report.kind == kind && !firsts.contains(report.first)) await store.remove(report.key);
+    }
+  });
+
   /// Writes whatever is missing or out of date for [kind], the latest first,
   /// one at a time so that the screen stays free. Stops when [isWanted] says
   /// no.
   Future<void> writeAll(ReportKind kind, {required bool Function() isWanted}) async {
     final records = await RecordSnapshot.read(_repositories);
-    for (final first in await periods(kind, records)) {
+    final firsts = await periods(kind, records);
+    await _dropBeyond(kind, firsts.toSet());
+    for (final first in firsts) {
       if (!isWanted()) return;
       await open(kind, first, records: records);
       await Future<void>.delayed(Duration.zero);
