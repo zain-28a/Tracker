@@ -1755,6 +1755,25 @@
       }
     }
   },
+  "streakUnit": "{count, plural, one{day in a row} other{days in a row}}",
+  "@streakUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakAnnounce": "{name}: {count} days in a row",
+  "@streakAnnounce": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tasksNew": "New task",
   "tasksEdit": "Edit task",
   "tasksDelete": "Delete task",

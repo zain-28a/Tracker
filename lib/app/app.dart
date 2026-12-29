@@ -10,6 +10,7 @@ import '../core/theme/app_theme.dart';
 import '../features/intro/intro_gate.dart';
 import '../features/reminders/reminder_opener.dart';
 import '../features/shell/app_shell.dart';
+import '../features/streaks/streak_celebration.dart';
 import '../ui/controls/undo_toast.dart';
 import '../ui/depth/floating_surface.dart';
 import '../ui/glass/glass.dart';
@@ -74,7 +75,10 @@ class DiscilineApp extends StatelessWidget {
                   // outlives the screen that caused it.
                   child: FloatingSurfaceScope(
                     builder: glassFloatingSurface,
-                    child: UndoToastHost(bottomInset: _toastInset, child: child!),
+                    child: UndoToastHost(
+                      bottomInset: _toastInset,
+                      child: StreakCelebrationHost(child: child!),
+                    ),
                   ),
                 ),
               ),
