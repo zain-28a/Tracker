@@ -933,7 +933,20 @@
   "notesFingerDraws": "Draw with a finger",
   "notesDrawing": "Drawing area",
   "notesDrawingUnreadable": "This drawing was made with a newer version of the app. It is kept as it is.",
-  "notesPictureMissing": "Picture",
+  "notesPicture": "Picture",
+  "notesPictureMissing": "This picture is not on this device",
+  "notesPictureInsert": "Add pictures",
+  "notesPictureRetry": "Choose again",
+  "notesPictureUp": "Move up",
+  "notesPictureDown": "Move down",
+  "notesPictureFailed": "{count, plural, =1{One picture could not be added} other{{count} pictures could not be added}}",
+  "@notesPictureFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notesWholePage": "Whole page",
   "notesClearDrawing": "Clear the drawing",
   "notesPaper": "Paper",

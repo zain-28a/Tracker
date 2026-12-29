@@ -1527,11 +1527,47 @@ abstract class AppLocalizations {
   /// **'This drawing was made with a newer version of the app. It is kept as it is.'**
   String get notesDrawingUnreadable;
 
-  /// No description provided for @notesPictureMissing.
+  /// No description provided for @notesPicture.
   ///
   /// In en, this message translates to:
   /// **'Picture'**
+  String get notesPicture;
+
+  /// No description provided for @notesPictureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is not on this device'**
   String get notesPictureMissing;
+
+  /// No description provided for @notesPictureInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pictures'**
+  String get notesPictureInsert;
+
+  /// No description provided for @notesPictureRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose again'**
+  String get notesPictureRetry;
+
+  /// No description provided for @notesPictureUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get notesPictureUp;
+
+  /// No description provided for @notesPictureDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get notesPictureDown;
+
+  /// No description provided for @notesPictureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One picture could not be added} other{{count} pictures could not be added}}'**
+  String notesPictureFailed(int count);
 
   /// No description provided for @notesWholePage.
   ///
