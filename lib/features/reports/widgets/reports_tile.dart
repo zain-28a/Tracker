@@ -18,7 +18,11 @@ import '../reports_archive_screen.dart';
 /// The way to the reports from Analytics: the headline of the last one.
 class ReportsTile extends StatefulWidget {
   /// Creates the tile.
-  const ReportsTile({super.key});
+  const ReportsTile({super.key, this.records});
+
+  /// The records as they are now; the latest report is read again when this
+  /// changes.
+  final Object? records;
 
   @override
   State<ReportsTile> createState() => _ReportsTileState();
@@ -35,6 +39,12 @@ class _ReportsTileState extends State<ReportsTile> {
     unawaited(_read());
   }
 
+  @override
+  void didUpdateWidget(ReportsTile old) {
+    super.didUpdateWidget(old);
+    if (old.records != widget.records) unawaited(_read());
+  }
+
   Future<void> _read() async {
     final lastWeek = DateSpan.weekOf(_app.today).first.previous;
     final latest = await _app.reports.open(ReportKind.week, lastWeek);
@@ -47,8 +57,6 @@ class _ReportsTileState extends State<ReportsTile> {
 
   Future<void> _open() async {
     await pushPage<void>(Navigator.of(context), (_) => const ReportsArchiveScreen());
-    // Something may have been corrected on the way.
-    if (mounted) await _read();
   }
 
   @override
