@@ -17,7 +17,7 @@ enum ServiceLane {
   /// Changes to trackers.
   trackers,
 
-  /// Changes to the live timer.
+  /// Changes to the live timers.
   timer,
 
   /// Changes to entries.

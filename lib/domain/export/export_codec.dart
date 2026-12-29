@@ -56,21 +56,22 @@ class ImportException implements Exception {
 /// The document is one object:
 ///
 /// ```json
-/// { "app": "disciline", "schemaVersion": 2, "exportedAt": "...Z",
+/// { "app": "disciline", "schemaVersion": 3, "exportedAt": "...Z",
 ///   "trackers": [...], "categories": [...], "entries": [...],
 ///   "taskLists": [...], "tasks": [...], "taskSessions": [...],
 ///   "appointments": [...], "appointmentExceptions": [...],
 ///   "noteFolders": [...], "notes": [...],
-///   "timer": {...} | null, "taskTimer": {...} | null, "settings": {...} | null }
+///   "timers": [...], "taskTimers": [...], "settings": {...} | null }
 /// ```
 ///
 /// Each record is written exactly as it is stored. A file with a higher
 /// `schemaVersion` than [schemaVersion] is refused, so an older app never
 /// drops what it does not know. Older files are read as they are: version 1
-/// had no tasks, appointments or notes, and a list that is absent is empty.
+/// had no tasks, appointments or notes, version 2 had one live timer at most, as
+/// `timer` or `taskTimer`, and a list that is absent is empty.
 abstract final class ExportCodec {
   /// The version this app writes.
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
 
   /// The value of the `app` key, which marks the file as ours.
   static const String appId = 'disciline';
@@ -92,8 +93,8 @@ abstract final class ExportCodec {
     ],
     'noteFolders': <Object?>[for (final record in bundle.noteFolders) record.toJson()],
     'notes': <Object?>[for (final record in bundle.notes) record.toJson()],
-    'timer': bundle.timer?.toJson(),
-    'taskTimer': bundle.taskTimer?.toJson(),
+    'timers': <Object?>[for (final timer in bundle.timers) timer.toJson()],
+    'taskTimers': <Object?>[for (final timer in bundle.taskTimers) timer.toJson()],
     'settings': bundle.settings,
   };
 
@@ -135,6 +136,7 @@ abstract final class ExportCodec {
     try {
       final json = JsonReader(document);
       final settings = json.optObject('settings') == null ? null : json.entries('settings');
+      // The only timer of version 2.
       final timer = document['timer'];
       final taskTimer = document['taskTimer'];
       return ExportBundle(
@@ -155,8 +157,14 @@ abstract final class ExportCodec {
         ),
         noteFolders: _unique(json.list('noteFolders', NoteFolder.fromJson), 'noteFolders'),
         notes: _unique(json.list('notes', Note.fromJson), 'notes'),
-        timer: timer == null ? null : TimerState.fromJson(timer, r'$.timer'),
-        taskTimer: taskTimer == null ? null : TaskTimer.fromJson(taskTimer, r'$.taskTimer'),
+        timers: <TimerState>[
+          ...json.list('timers', TimerState.fromJson),
+          if (timer != null) TimerState.fromJson(timer, r'$.timer'),
+        ],
+        taskTimers: <TaskTimer>[
+          ...json.list('taskTimers', TaskTimer.fromJson),
+          if (taskTimer != null) TaskTimer.fromJson(taskTimer, r'$.taskTimer'),
+        ],
         settings: settings,
       );
     } on ModelFormatException catch (error) {

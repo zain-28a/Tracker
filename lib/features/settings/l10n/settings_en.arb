@@ -127,8 +127,14 @@
       }
     }
   },
-  "settingsImportTimer": "Running timer",
-  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportTimer": "{count, plural, one{1 running timer} other{{count} running timers}}",
+  "@settingsImportTimer": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "settingsImportTimerHint": "{count, plural, one{Continues on this device} other{Continue on this device}}",
+  "@settingsImportTimerHint": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
   "@settingsImportKept": {
     "placeholders": {

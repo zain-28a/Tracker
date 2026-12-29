@@ -75,18 +75,29 @@ void main() {
     expect(await to.repositories.entries.all(includeDeleted: true), hasLength(1));
   });
 
-  test('a timer is not taken for a tracker deleted here, nor over a live one', () async {
+  test('a timer is not taken for a tracker deleted here, nor over its own', () async {
     final text = await from.services.backupService.exportJson();
     from.goTo(11);
     await from.services.trackerService.delete('t');
     await from.services.backupService.importJson(text);
-    expect(await from.repositories.timer.get(), isNull);
+    expect(await from.repositories.timers.all(), isEmpty);
 
     to.goTo(9);
     await to.addTracker(id: 'mine');
-    final live = await to.services.timerService.start('mine');
+    final mine = await to.services.timerService.start('mine');
     await to.services.backupService.importJson(text);
-    expect(await to.repositories.timer.get(), live);
+    expect(await to.repositories.timers.of('mine'), mine);
+    final taken = await to.repositories.timers.of('t');
+    expect(taken, isNotNull, reason: 'timers of other trackers go on beside it');
+
+    await to.services.timerService.pause('t');
+    await to.services.backupService.importJson(text);
+    expect((await to.repositories.timers.of('t'))!.isPaused, isTrue);
+
+    // Finished here meanwhile: the file does not start it again.
+    await to.services.timerService.finish('t');
+    await to.services.backupService.importJson(text);
+    expect(await to.repositories.timers.of('t'), isNull);
   });
 
   test('CSV holds live entries only', () async {

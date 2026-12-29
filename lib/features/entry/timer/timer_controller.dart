@@ -6,6 +6,7 @@ import '../../../app/app_scope.dart';
 import '../../../data/services/service_lanes.dart';
 import '../../../data/services/services.dart';
 import '../../../domain/models/models.dart';
+import '../../tasks/timer/live_timer.dart';
 
 /// What finishing the timer produced.
 class TimerFinish {
@@ -31,7 +32,7 @@ class TimerFinish {
   final UndoToken undo;
 }
 
-/// Finishing and discarding the live timer, both with undo.
+/// Finishing and discarding the live timer of a tracker, both with undo.
 ///
 /// The two are here rather than on `TimerService` because undoing them puts
 /// the stored timer back, which the service has no call for.
@@ -54,11 +55,12 @@ class TimerActions {
     return entries.where((entry) => !entry.isSkip).lastOrNull?.values[state.fieldId];
   }
 
-  /// Reads what finishing the live timer now would replace, if anything.
-  Future<FieldValue?> valueAtRisk() async {
-    final state = await _services.repositories.timer.get();
+  /// Reads what finishing the timer of the tracker now would replace, if
+  /// anything.
+  Future<FieldValue?> valueAtRisk(String trackerId) async {
+    final state = await _services.repositories.timers.of(trackerId);
     if (state == null) return null;
-    final tracker = await _services.repositories.trackers.get(state.trackerId);
+    final tracker = await _services.repositories.trackers.get(trackerId);
     if (tracker == null || tracker.isDeleted) return null;
     final entries = await _services.repositories.entries.inRange(
       state.day,
@@ -68,10 +70,10 @@ class TimerActions {
     return replacedValue(tracker: tracker, state: state, entries: entries);
   }
 
-  /// Ends the live timer and logs it. `null` when there was nothing to
-  /// finish.
-  Future<TimerFinish?> finish() async {
-    final state = await _services.repositories.timer.get();
+  /// Ends the timer of the tracker and logs it. `null` when there was nothing
+  /// to finish.
+  Future<TimerFinish?> finish(String trackerId) async {
+    final state = await _services.repositories.timers.of(trackerId);
     if (state == null) return null;
     // A "once a day" tracker's entry is replaced, not added: keep what it
     // held for the undo.
@@ -88,7 +90,7 @@ class TimerActions {
         if (entry.isSkip) entry.id,
     ];
     final elapsed = state.elapsed(_services.clock.now());
-    final entry = await _services.timerService.finish();
+    final entry = await _services.timerService.finish(trackerId);
     if (entry == null) return null;
     final tracker = await _services.repositories.trackers.get(entry.trackerId);
     if (tracker == null) return null;
@@ -98,6 +100,9 @@ class TimerActions {
       tracker: tracker,
       elapsed: elapsed,
       undo: UndoToken(() async {
+        // The tracker is being timed anew: there is no room for the old timer,
+        // and its time stays logged rather than being lost.
+        if (!await _restore(state)) return;
         if (replaced == null) {
           await _services.entryService.delete(entry.id);
         } else {
@@ -107,20 +112,19 @@ class TimerActions {
         for (final mark in skips) {
           await _services.entryService.restore(mark);
         }
-        await _restore(state);
       }),
     );
   }
 
-  /// Throws the live timer away. `null` when there was none.
+  /// Throws the timer of the tracker away. `null` when there was none.
   ///
-  /// Undoing brings it back. If another timer has started meanwhile, there is
-  /// no room for it, and the session is logged as it stood instead, so the
+  /// Undoing brings it back. If the tracker is being timed anew by then, there
+  /// is no room for it, and the session is logged as it stood instead, so the
   /// time is never lost.
-  Future<UndoToken?> discard() async {
-    final state = await _services.repositories.timer.get();
+  Future<UndoToken?> discard(String trackerId) async {
+    final state = await _services.repositories.timers.of(trackerId);
     if (state == null) return null;
-    await _services.timerService.discard();
+    await _services.timerService.discard(trackerId);
     final session = state.finish(_services.clock.now());
     return UndoToken(() async {
       if (await _restore(state)) return;
@@ -137,20 +141,20 @@ class TimerActions {
     });
   }
 
-  /// Puts [state] back, unless another timer was started meanwhile (false
+  /// Puts [state] back in front, unless its tracker is being timed anew (false
   /// then). A timer is only a start instant, so it goes on as if nothing had
   /// happened.
   Future<bool> _restore(TimerState state) =>
       runInLane(_services.repositories, ServiceLane.timer, () async {
-        final repo = _services.repositories.timer;
-        if (await repo.get() != null) return false;
-        if (await _services.repositories.tasks.timer.get() != null) return false;
+        final repo = _services.repositories.timers;
+        if (await repo.of(state.trackerId) != null) return false;
+        _services.frontTimer.show(LiveTrackerTimer.idOf(state.trackerId));
         await repo.save(state);
         return true;
       });
 }
 
-/// The live timer, for any screen that shows it.
+/// The live timer of one tracker, for any screen that shows it in full.
 ///
 /// It holds no count of its own: [elapsed] is worked out from the stored
 /// start and the clock each time, so it is right after a restart and after
@@ -161,14 +165,20 @@ class TimerActions {
 /// every second. Show the
 /// time with a `RollingClock`, which keeps the seconds itself.
 class TimerController extends ChangeNotifier {
-  /// Follows the live timer of [services].
-  TimerController(this._services) {
-    _states = _services.repositories.timer.watch().listen(_handleState);
+  /// Follows the timer of the tracker with [trackerId].
+  TimerController(this._services, this.trackerId) {
+    _states = _services.repositories.timers.watchAll().listen(
+      (all) => _handleState(all.where((state) => state.trackerId == trackerId).firstOrNull),
+    );
     _lifecycle = AppLifecycleListener(onResume: notifyListeners);
   }
 
   final AppServices _services;
-  late final StreamSubscription<TimerState?> _states;
+
+  /// The tracker whose timer this is.
+  final String trackerId;
+
+  late final StreamSubscription<List<TimerState>> _states;
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<Tracker?>? _trackers;
   StreamSubscription<List<Entry>>? _entries;
@@ -198,9 +208,6 @@ class TimerController extends ChangeNotifier {
   /// The time counted so far; zero when no timer is live.
   Duration elapsed() => state?.elapsed(_services.clock.now()) ?? Duration.zero;
 
-  /// Whether [trackerId] is the tracker being timed.
-  bool isTiming(String trackerId) => state?.trackerId == trackerId;
-
   /// What finishing would replace: the value a "once a day" tracker already
   /// holds for the session's day. Say so before the user finishes.
   FieldValue? get valueAtRisk {
@@ -210,21 +217,22 @@ class TimerController extends ChangeNotifier {
   }
 
   /// Pauses. Harmless when paused already.
-  Future<void> pause() => _services.timerService.pause();
+  Future<void> pause() => _services.timerService.pause(trackerId);
 
   /// Resumes. Harmless when running already.
-  Future<void> resume() => _services.timerService.resume();
+  Future<void> resume() => _services.timerService.resume(trackerId);
 
   /// Logs the session; see [TimerActions.finish].
-  Future<TimerFinish?> finish() => TimerActions(_services).finish();
+  Future<TimerFinish?> finish() => TimerActions(_services).finish(trackerId);
 
   /// Throws the session away; see [TimerActions.discard].
-  Future<UndoToken?> discard() => TimerActions(_services).discard();
+  Future<UndoToken?> discard() => TimerActions(_services).discard(trackerId);
 
   void _handleState(TimerState? next) {
     final before = _state;
+    if (_ready && next == before) return;
     _state = next;
-    if (next != null && next.trackerId == before?.trackerId && next.day == before?.day) {
+    if (next != null && next.day == before?.day) {
       if (_ready) notifyListeners();
       return;
     }

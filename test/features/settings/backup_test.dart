@@ -36,7 +36,7 @@ void main() {
       expect(find.text(l10n.settingsImportTitle), findsOneWidget);
       expect(find.text(l10n.settingsImportNew(1)), findsNWidgets(2), reason: 'tracker and entry');
       expect(find.text(l10n.settingsImportArchiveCount(1)), findsOneWidget);
-      expect(find.text(l10n.settingsImportTimer), findsOneWidget);
+      expect(find.text(l10n.settingsImportTimer(1)), findsOneWidget);
       expect(find.textContaining('2026'), findsOneWidget, reason: 'Western digits');
       expect(
         tester.widget<AppToggle>(find.byType(AppToggle)).value,
@@ -60,8 +60,13 @@ void main() {
           await from.services.backupService.bundle(settings: settings),
         );
       });
-      await db(tester, to.services.timerService.discard);
-      await db(tester, from.services.timerService.discard);
+      for (final harness in [from, to]) {
+        await db(tester, () async {
+          for (final timer in await harness.repositories.timers.all()) {
+            await harness.services.timerService.discard(timer.trackerId);
+          }
+        });
+      }
     });
 
     testWidgets('says why a file cannot be used ($language)', (tester) async {

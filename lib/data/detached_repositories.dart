@@ -31,7 +31,7 @@ class DetachedRepositories implements Repositories {
   CategoryRepository get categories => const _DetachedCategories();
 
   @override
-  TimerRepository get timer => const _DetachedTimer();
+  TimerRepository get timers => const _DetachedTimers();
 
   @override
   TaskRepositories get tasks => const _DetachedTaskSet();
@@ -136,20 +136,23 @@ class _DetachedCategories extends _DetachedRecords<Category> implements Category
   Future<void> reorder(List<String> orderedIds, DateTime at) async {}
 }
 
-class _DetachedTimer implements TimerRepository {
-  const _DetachedTimer();
+class _DetachedTimers implements TimerRepository {
+  const _DetachedTimers();
 
   @override
-  Stream<TimerState?> watch() => Stream<TimerState?>.value(null);
+  Stream<List<TimerState>> watchAll() => _none<TimerState>();
 
   @override
-  Future<TimerState?> get() async => null;
+  Future<List<TimerState>> all() async => const <TimerState>[];
+
+  @override
+  Future<TimerState?> of(String trackerId) async => null;
 
   @override
   Future<void> save(TimerState state) async {}
 
   @override
-  Future<void> clear() async {}
+  Future<void> clear(String trackerId) async {}
 }
 
 class _DetachedSettings implements SettingsRepository {
@@ -175,7 +178,7 @@ class _DetachedTaskSet implements TaskRepositories {
   TaskSessionRepository get sessions => const _DetachedTaskSessions();
 
   @override
-  TaskTimerRepository get timer => const _DetachedTaskTimer();
+  TaskTimerRepository get timers => const _DetachedTaskTimers();
 }
 
 class _DetachedTasks extends _DetachedRecords<Task> implements TaskRepository {
@@ -232,20 +235,23 @@ class _DetachedTaskSessions extends _DetachedRecords<TaskSession> implements Tas
   Future<void> purgeForTasks(Iterable<String> taskIds) async {}
 }
 
-class _DetachedTaskTimer implements TaskTimerRepository {
-  const _DetachedTaskTimer();
+class _DetachedTaskTimers implements TaskTimerRepository {
+  const _DetachedTaskTimers();
 
   @override
-  Stream<TaskTimer?> watch() => Stream<TaskTimer?>.value(null);
+  Stream<List<TaskTimer>> watchAll() => _none<TaskTimer>();
 
   @override
-  Future<TaskTimer?> get() async => null;
+  Future<List<TaskTimer>> all() async => const <TaskTimer>[];
+
+  @override
+  Future<TaskTimer?> of(String taskId) async => null;
 
   @override
   Future<void> save(TaskTimer timer) async {}
 
   @override
-  Future<void> clear() async {}
+  Future<void> clear(String taskId) async {}
 }
 
 class _DetachedAgenda implements AgendaRepository {

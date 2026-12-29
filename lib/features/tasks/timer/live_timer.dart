@@ -8,9 +8,19 @@ import '../../../data/repositories.dart';
 import '../../../domain/models/models.dart';
 import '../../../domain/tasks/tasks.dart';
 
-/// The one timer that is running or paused in the app, whatever it times.
+/// A timer that is running or paused, whatever it times.
 sealed class LiveTimer {
   const LiveTimer();
+
+  /// Names what is being timed among everything that can be: there is at most
+  /// one timer for each (owner decision 61).
+  String get id;
+
+  /// When it was started.
+  DateTime get startedAt;
+
+  /// When it was paused, or `null` while it runs.
+  DateTime? get pausedAt;
 
   /// The name of what is being timed.
   String get name;
@@ -35,6 +45,18 @@ class LiveTrackerTimer extends LiveTimer {
 
   /// What it times.
   final Tracker tracker;
+
+  /// The id of the timer of the tracker with [trackerId].
+  static String idOf(String trackerId) => 'tracker:$trackerId';
+
+  @override
+  String get id => idOf(tracker.id);
+
+  @override
+  DateTime get startedAt => state.startedAt;
+
+  @override
+  DateTime? get pausedAt => state.pausedAt;
 
   @override
   String get name => tracker.name;
@@ -71,6 +93,18 @@ class LiveTaskTimer extends LiveTimer {
   @override
   final Color color;
 
+  /// The id of the timer of the task with [taskId].
+  static String idOf(String taskId) => 'task:$taskId';
+
+  @override
+  String get id => idOf(task.id);
+
+  @override
+  DateTime get startedAt => timer.startedAt;
+
+  @override
+  DateTime? get pausedAt => timer.pausedAt;
+
   @override
   String get name => task.title;
 
@@ -88,91 +122,94 @@ class LiveTaskTimer extends LiveTimer {
   int get hashCode => Object.hash(timer, task, color);
 }
 
-/// Follows the live timer. It tells its listeners when the timer starts,
-/// pauses, resumes or ends, or when what it times changes; not every second.
-class LiveTimerWatcher extends ChangeNotifier implements ValueListenable<LiveTimer?> {
-  /// Follows the timers stored in [_repositories].
-  LiveTimerWatcher(this._repositories) {
-    _subscriptions = <StreamSubscription<void>>[
-      _repositories.timer.watch().listen((state) {
-        _state = state;
-        _trackerTimerKnown = true;
-        _update();
-      }),
-      _repositories.tasks.timer.watch().listen((timer) {
-        _taskTimer = timer;
-        _taskTimerKnown = true;
-        if (timer?.taskId != _taskId) _followTask(timer?.taskId);
-        _update();
-      }),
-      _repositories.trackers.watchAll().listen((trackers) {
-        _trackers = trackers;
-        _update();
-      }),
-      _repositories.tasks.lists.watchAll().listen((lists) {
-        _lists = lists;
-        _update();
-      }),
-    ];
-  }
+/// Which of the live timers is in front, wherever they are shown as a stack:
+/// the tile on Today and the chip in the bar show the same one.
+///
+/// It keeps no timers itself. It is one for the whole app
+/// (`AppServices.frontTimer`) and lasts as long as the app is open.
+class FrontTimer extends ChangeNotifier {
+  String? _id;
+  List<String> _order = const <String>[];
 
-  final Repositories _repositories;
-  late final List<StreamSubscription<void>> _subscriptions;
-  StreamSubscription<Task?>? _taskSubscription;
-
-  TimerState? _state;
-  TaskTimer? _taskTimer;
-  bool _trackerTimerKnown = false;
-  bool _taskTimerKnown = false;
-  List<Tracker>? _trackers;
-  List<TaskList>? _lists;
-  String? _taskId;
-  Task? _task;
-  bool _taskKnown = true;
-  bool _ready = false;
-
-  LiveTimer? _value;
-
-  @override
-  LiveTimer? get value => _value;
-
-  /// Whether the stored timers have been read; until then [value] is `null`
-  /// without meaning that no timer is live.
-  bool get isReady => _ready;
-
-  void _followTask(String? id) {
-    unawaited(_taskSubscription?.cancel());
-    _taskSubscription = null;
-    _taskId = id;
-    _task = null;
-    _taskKnown = id == null;
-    if (id == null) return;
-    _taskSubscription = _repositories.tasks.tasks.watch(id).listen((task) {
-      _task = task;
-      _taskKnown = true;
-      _update();
-    });
-  }
-
-  void _update() {
-    final (trackers, lists) = (_trackers, _lists);
-    if (trackers == null || lists == null) return;
-    if (!_trackerTimerKnown || !_taskTimerKnown || !_taskKnown) return;
-    final next = _read(trackers, lists);
-    if (_ready && next == _value) return;
-    _ready = true;
-    _value = next;
+  /// Brings the timer with [id] to the front; it need not be known yet.
+  void show(String id) {
+    if (_id == id) return;
+    _id = id;
     notifyListeners();
   }
 
-  LiveTimer? _read(List<Tracker> trackers, List<TaskList> lists) {
-    if (_state case final state?) {
-      final tracker = trackers.where((tracker) => tracker.id == state.trackerId).firstOrNull;
-      if (tracker != null) return LiveTrackerTimer(state, tracker);
+  /// The place in [timers] of the one in front. When that one has ended, the
+  /// one that was behind it comes forward.
+  int indexIn(List<LiveTimer> timers) {
+    if (timers.isEmpty) return 0;
+    final order = <String>[for (final timer in timers) timer.id];
+    var index = _id == null ? 0 : order.indexOf(_id!);
+    if (index < 0) {
+      final old = _order.indexOf(_id!);
+      index = old < 0 || old >= order.length ? 0 : old;
     }
-    final (timer, task) = (_taskTimer, _task);
-    if (timer == null || task == null || task.isDeleted) return null;
-    return LiveTaskTimer(timer, task, colorOfTask(task, lists: lists, trackers: trackers));
+    _id = order[index];
+    _order = order;
+    return index;
+  }
+}
+
+/// Follows every live timer, of trackers and of tasks: the one started last
+/// comes first. It tells its listeners when a timer starts, pauses, resumes or
+/// ends, or when what it times changes; not every second.
+class LiveTimers extends ChangeNotifier implements ValueListenable<List<LiveTimer>> {
+  /// Follows the timers stored in [repositories].
+  LiveTimers(Repositories repositories) {
+    _subscriptions = <StreamSubscription<void>>[
+      repositories.timers.watchAll().listen((timers) => _store(() => _ofTrackers = timers)),
+      repositories.tasks.timers.watchAll().listen((timers) => _store(() => _ofTasks = timers)),
+      repositories.trackers.watchAll().listen((trackers) => _store(() => _trackers = trackers)),
+      repositories.tasks.lists.watchAll().listen((lists) => _store(() => _lists = lists)),
+      repositories.tasks.tasks.watchAll().listen((tasks) => _store(() => _tasks = tasks)),
+    ];
+  }
+
+  late final List<StreamSubscription<void>> _subscriptions;
+  List<TimerState>? _ofTrackers;
+  List<TaskTimer>? _ofTasks;
+  List<Tracker>? _trackers;
+  List<TaskList>? _lists;
+  List<Task>? _tasks;
+  List<LiveTimer>? _value;
+
+  @override
+  List<LiveTimer> get value => _value ?? const <LiveTimer>[];
+
+  /// Whether the stored timers have been read; until then [value] is empty
+  /// without meaning that no timer is live.
+  bool get isReady => _value != null;
+
+  /// Whether the task with [taskId] is being timed.
+  bool isTimingTask(String taskId) => value.any((timer) => timer.id == LiveTaskTimer.idOf(taskId));
+
+  void _store(VoidCallback change) {
+    change();
+    final (ofTrackers, ofTasks) = (_ofTrackers, _ofTasks);
+    final (trackers, lists, tasks) = (_trackers, _lists, _tasks);
+    if (ofTrackers == null || ofTasks == null) return;
+    if (trackers == null || lists == null || tasks == null) return;
+    // A timer whose tracker or task is gone, or not read yet, is not shown.
+    final next =
+        <LiveTimer>[
+          for (final state in ofTrackers)
+            for (final tracker in trackers)
+              if (tracker.id == state.trackerId) LiveTrackerTimer(state, tracker),
+          for (final timer in ofTasks)
+            for (final task in tasks)
+              if (task.id == timer.taskId)
+                LiveTaskTimer(timer, task, colorOfTask(task, lists: lists, trackers: trackers)),
+        ]..sort((a, b) {
+          final byStart = b.startedAt.compareTo(a.startedAt);
+          return byStart != 0 ? byStart : a.id.compareTo(b.id);
+        });
+    if (_value != null && listEquals(next, _value)) return;
+    _value = List<LiveTimer>.unmodifiable(next);
+    notifyListeners();
   }
 
   @override
@@ -180,9 +217,23 @@ class LiveTimerWatcher extends ChangeNotifier implements ValueListenable<LiveTim
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
-    unawaited(_taskSubscription?.cancel());
     super.dispose();
   }
+}
+
+/// Reads every live timer once, in the order of [LiveTimers].
+Future<List<LiveTimer>> readLiveTimers(Repositories repositories) async {
+  final timers = LiveTimers(repositories);
+  if (!timers.isReady) {
+    final ready = Completer<void>();
+    timers.addListener(() {
+      if (!ready.isCompleted) ready.complete();
+    });
+    await ready.future;
+  }
+  final value = timers.value;
+  timers.dispose();
+  return value;
 }
 
 /// The colour a task is shown in: that of its list, else of its tracker, else

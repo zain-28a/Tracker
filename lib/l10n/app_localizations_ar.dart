@@ -785,20 +785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get entryTimerBusyTitle => 'يوجد مؤقت آخر';
-
-  @override
-  String entryTimerBusyNote(String tracker) {
-    return 'يعمل مؤقت واحد فقط في كل مرة. أنهِ هذا المؤقت أو تجاهله لبدء $tracker.';
-  }
-
-  @override
-  String get entryTimerFinishAndStart => 'إنهاء وبدء';
-
-  @override
-  String get entryTimerDiscardAndStart => 'تجاهل وبدء';
-
-  @override
   String get entryTimerReplaceTitle => 'لهذا اليوم تسجيل سابق';
 
   @override
@@ -1943,10 +1929,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsImportTimer => 'المؤقت الجاري';
+  String settingsImportTimer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مؤقت جارٍ',
+      many: '$count مؤقتًا جاريًا',
+      few: '$count مؤقتات جارية',
+      two: 'مؤقتان جاريان',
+      one: 'مؤقت جارٍ واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get settingsImportTimerHint => 'يستمر على هذا الجهاز';
+  String settingsImportTimerHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تستمر على هذا الجهاز',
+      many: 'تستمر على هذا الجهاز',
+      few: 'تستمر على هذا الجهاز',
+      two: 'يستمران على هذا الجهاز',
+      one: 'يستمر على هذا الجهاز',
+    );
+    return '$_temp0';
+  }
 
   @override
   String settingsImportKept(int count) {
@@ -2940,6 +2948,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String todayOneAdded(String name) {
     return 'أُضيف واحد إلى $name';
+  }
+
+  @override
+  String todayTimerPlace(int place, int count) {
+    return '$place من $count';
   }
 
   @override

@@ -16,7 +16,10 @@ const FieldDefinition _time = FieldDefinition.duration(id: 'f', name: 'Time');
 void main() {
   for (final language in languages) {
     group('[$language]', () {
-      Future<TimerState?> stored(EntryApp app) => app.run(app.data.repositories.timer.get);
+      Future<TimerState?> stored(EntryApp app) => app.run(() async {
+        final all = await app.data.repositories.timers.all();
+        return all.where((timer) => timer.trackerId == 't').firstOrNull;
+      });
 
       /// The start of the warning, up to and including the hours.
       String willReplace(EntryApp app, String hours) {
@@ -85,7 +88,7 @@ void main() {
 
         app.data.clock.advance(const Duration(hours: 1, minutes: 24, seconds: 10));
         await app.mount();
-        await app.open(showTimerSheet);
+        await app.open((context) => showTimerSheet(context, 't'));
         expect(find.bySemanticsLabel('01:24:10'), findsOneWidget);
       });
 
@@ -101,7 +104,7 @@ void main() {
         expect((await stored(app))!.elapsedAt(app.data.clock), const Duration(minutes: 3));
       });
 
-      testWidgets('starting another asks in the same sheet', (tester) async {
+      testWidgets('another one starts beside it and opens its own view', (tester) async {
         final app = await EntryApp.start(tester, language: language);
         await app.addTracker(const <FieldDefinition>[_time]);
         await app.addTracker(const <FieldDefinition>[_time], id: 'u', name: 'Run');
@@ -109,16 +112,16 @@ void main() {
         app.data.clock.advance(const Duration(minutes: 10));
         await app.open((context) => showEntrySheet(context, trackerId: 'u'));
         await app.tapLabel(app.l10n.entryTimerStart);
-        expect(find.text(app.l10n.entryTimerBusyTitle), findsOneWidget);
-        expect((await stored(app))!.trackerId, 't');
-
-        await app.tapLabel(app.l10n.entryTimerFinishAndStart);
-        expect((await stored(app))!.trackerId, 'u');
-        expect(
-          (await app.entries()).single.values['f'],
-          const DurationValue(Duration(minutes: 10)),
-        );
         expect(find.byType(HoldButton), findsOneWidget);
+        expect(find.bySemanticsLabel('00:00:00'), findsOneWidget);
+        expect(await app.run(app.data.repositories.timers.all), hasLength(2));
+
+        app.data.clock.advance(const Duration(minutes: 5));
+        await hold(app, const Duration(milliseconds: 620));
+        final entry = (await app.run(app.data.repositories.entries.all)).single;
+        expect(entry.trackerId, 'u');
+        expect(entry.values['f'], const DurationValue(Duration(minutes: 5)));
+        expect((await stored(app))!.isRunning, isTrue);
       });
 
       testWidgets('a once-a-day value is not replaced without asking', (tester) async {
@@ -161,27 +164,22 @@ void main() {
 
         // Finishing from another screen stops at the warning.
         app.data.clock.advance(const Duration(minutes: 40));
-        await app.open(finishLiveTimer);
+        await app.open((context) => finishLiveTimer(context, 't'));
         expect(app.played.last, FeedbackToken.warning);
         expect(await stored(app), isNotNull);
         expect(find.textContaining(willReplace(app, '2 ')), findsOneWidget);
 
-        // So does the question about a second timer.
-        await app.open((context) => startTrackerTimer(context, trackerId: 'u'));
-        expect(find.textContaining('2 ${app.l10n.unitHourShort}'), findsOneWidget);
-        expect((await app.entries()).single.values['f'], const DurationValue(Duration(hours: 2)));
-        await app.tapLabel(app.l10n.entryTimerFinishAndStart);
+        await hold(app, const Duration(milliseconds: 620));
         expect(
           (await app.entries()).single.values['f'],
           const DurationValue(Duration(minutes: 40)),
         );
-        expect((await stored(app))!.trackerId, 'u');
       });
 
       testWidgets('a controller follows the stored timer', (tester) async {
         final app = await EntryApp.start(tester, language: language);
         await app.addTracker(const <FieldDefinition>[_time]);
-        final controller = TimerController(app.data.services);
+        final controller = TimerController(app.data.services, 't');
         addTearDown(controller.dispose);
         await app.settle();
         expect((controller.isReady, controller.isLive), (true, false));
@@ -231,19 +229,31 @@ void main() {
     });
   }
 
-  testWidgets('undoing a discard when another timer runs logs the session', (tester) async {
+  testWidgets('undoing never loses time when the tracker is timed anew', (tester) async {
     final app = await EntryApp.start(tester);
     await app.addTracker(const <FieldDefinition>[_time]);
     await app.addTracker(const <FieldDefinition>[_time], id: 'u');
     await app.run(() async {
       final services = app.data.services;
+      final timers = services.repositories.timers;
       await services.timerService.start('t');
       app.data.clock.advance(const Duration(minutes: 7));
-      final undo = await TimerActions(services).discard();
+      final discarded = await TimerActions(services).discard('t');
       await services.timerService.start('u');
-      await undo!.undo();
-      expect((await services.repositories.timer.get())!.trackerId, 'u');
+      await discarded!.undo();
+      expect(await timers.all(), hasLength(2), reason: 'another timer is not in its way');
+
+      final again = await TimerActions(services).discard('t');
+      await services.timerService.start('t');
+      await again!.undo();
+      app.data.clock.advance(const Duration(minutes: 3));
+      final finished = await TimerActions(services).finish('t');
+      await services.timerService.start('t');
+      await finished!.undo.undo();
     });
-    expect((await app.entries()).single.values['f'], const DurationValue(Duration(minutes: 7)));
+    expect((await app.entries()).map((entry) => entry.values['f']), <FieldValue>[
+      const DurationValue(Duration(minutes: 7)),
+      const DurationValue(Duration(minutes: 3)),
+    ]);
   });
 }

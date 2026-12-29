@@ -95,8 +95,11 @@ class _ImportSummary extends StatelessWidget {
                   title: l10n.settingsImportArchive,
                   subtitle: l10n.settingsImportArchiveCount(preview.archived),
                 ),
-              if (preview.bringsTimer)
-                GroupedRow(title: l10n.settingsImportTimer, subtitle: l10n.settingsImportTimerHint),
+              if (preview.timers > 0)
+                GroupedRow(
+                  title: l10n.settingsImportTimer(preview.timers),
+                  subtitle: l10n.settingsImportTimerHint(preview.timers),
+                ),
             ],
           )
         else

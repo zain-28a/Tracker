@@ -33,7 +33,8 @@ class EntryForm extends ChangeNotifier {
         }),
       )
       ..add(
-        _services.repositories.timer.watch().listen((next) {
+        _services.repositories.timers.watchAll().listen((all) {
+          final next = all.where((timer) => timer.trackerId == _tracker.id).firstOrNull;
           if (next == _timer) return;
           _timer = next;
           notifyListeners();
@@ -63,7 +64,7 @@ class EntryForm extends ChangeNotifier {
       chosen,
       trackerId: trackerId,
     );
-    final timer = await services.repositories.timer.get();
+    final timer = await services.repositories.timers.of(trackerId);
     final editing = entries.where((entry) => entry.id == entryId && !entry.isSkip).firstOrNull;
     return EntryForm._(services, tracker, chosen, entries, timer, editing);
   }
@@ -137,11 +138,11 @@ class EntryForm extends ChangeNotifier {
   /// Whether the calendar is open.
   bool get isPicking => _picking;
 
-  /// The live timer, of any tracker.
+  /// The live timer of this tracker.
   TimerState? get timer => _timer;
 
-  /// Whether the live timer is this tracker's.
-  bool get isTiming => _timer?.trackerId == _tracker.id;
+  /// Whether this tracker is being timed.
+  bool get isTiming => _timer != null;
 
   /// Whether to offer the timer: today only, for a new session.
   bool get canStartTimer =>

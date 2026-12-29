@@ -14,13 +14,11 @@ import '../../agenda/appointment_actions.dart';
 import '../../agenda/appointment_editor_screen.dart';
 import '../../entry/entry_sheet.dart';
 import '../../entry/entry_text.dart';
-import '../../entry/timer/timer_sheet.dart';
 import '../../tasks/editor/task_editor_screen.dart';
 import '../../tasks/logic/task_actions.dart';
 import '../../tasks/task_menu.dart';
-import '../../tasks/timer/live_timer.dart';
+import '../../tasks/timer/live_timer_actions.dart';
 import '../../tasks/timer/task_timer_flow.dart';
-import '../../tasks/timer/task_timer_sheet.dart';
 import '../../trackers/library/tracker_row.dart' show actionIcon;
 import '../timeline_actions.dart';
 import '../timeline_model.dart';
@@ -164,7 +162,7 @@ class ItemCard extends StatelessWidget {
         LiveItem(:final timer) => <Widget>[
           PrimaryButton.compact(
             label: words.tasks.l10n.timelineOpenTimer,
-            onPressed: () => _openTimer(timer),
+            onPressed: () => unawaited(timer.open(screen)),
           ),
         ],
         AppointmentItem() => <Widget>[
@@ -228,11 +226,7 @@ class ItemCard extends StatelessWidget {
       case SessionItem(:final session):
         return <String>['${planning.day(session.day)} · ${words.when(item)}'];
       case LiveItem(:final timer):
-        final startedAt = switch (timer) {
-          LiveTrackerTimer(:final state) => state.startedAt,
-          LiveTaskTimer(timer: final task) => task.startedAt,
-        };
-        return <String>['${words.when(item)} · ${l10n.timelineSince(words.time(startedAt))}'];
+        return <String>['${words.when(item)} · ${l10n.timelineSince(words.time(timer.startedAt))}'];
     }
   }
 
@@ -287,11 +281,6 @@ class ItemCard extends StatelessWidget {
     // An undo toast would lie over the sheet.
     UndoToastHost.maybeOf(screen)?.dismiss();
     unawaited(showEntrySheet(screen, trackerId: item.tracker.id, entryId: item.entry.id));
-  }
-
-  void _openTimer(LiveTimer timer) {
-    UndoToastHost.maybeOf(screen)?.dismiss();
-    unawaited(timer is LiveTaskTimer ? showTaskTimerSheet(screen) : showTimerSheet(screen));
   }
 }
 
