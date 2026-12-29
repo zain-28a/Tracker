@@ -73,6 +73,8 @@ class InkController extends ChangeNotifier {
   Offset? _erasedTo;
   List<InkStroke>? _beforeErasing;
 
+  bool _disposed = false;
+
   /// The content. Listen to this to save; while erasing it changes with
   /// every movement, so save after a pause or when [isInteracting] is false.
   ValueListenable<InkDocument> get document => _document;
@@ -238,6 +240,17 @@ class InkController extends ChangeNotifier {
     if (before != null && !identical(before, _document.value.strokes)) _show(before);
   }
 
+  /// Drops whatever the hand was doing and brings the page to rest, once the
+  /// canvas it was done on is gone or disabled.
+  void release() {
+    if (_disposed) return;
+    cancelStroke();
+    final (:zoom, :offset) = viewport.settled;
+    viewport
+      ..moveTo(zoom, offset)
+      ..isMoving = false;
+  }
+
   void _eraseTo(Offset position) {
     final at = viewport.toPage(position);
     final radius = _eraserWidth / 2 / viewport.scale;
@@ -280,6 +293,7 @@ class InkController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _document.dispose();
     live.dispose();
     viewport.dispose();

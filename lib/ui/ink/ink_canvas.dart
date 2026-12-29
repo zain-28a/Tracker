@@ -66,6 +66,9 @@ class _InkCanvasState extends State<InkCanvas>
   bool _trackpadHolds = false;
   VelocityTracker _trackpadVelocity = VelocityTracker.withKind(PointerDeviceKind.trackpad);
 
+  // This canvas's own way to glide; another canvas may have set its own.
+  void Function(double zoom, Offset offset)? _glide;
+
   InkController get _controller => widget.controller;
 
   @override
@@ -78,7 +81,8 @@ class _InkCanvasState extends State<InkCanvas>
 
   void _attach() {
     _motion = InkViewMotion(vsync: this, viewport: _controller.viewport);
-    _controller.viewport.glide = (zoom, offset) => _motion.animateTo(zoom, offset, _policy);
+    _controller.viewport.glide = _glide = (zoom, offset) =>
+        _motion.animateTo(zoom, offset, _policy);
     _input = InkInput(
       _controller,
       onHold: _motion.stop,
@@ -89,6 +93,24 @@ class _InkCanvasState extends State<InkCanvas>
       _controller.viewport,
       _morePictures,
     ]);
+  }
+
+  /// Lets go of [controller] when this canvas stops acting on it. Listeners
+  /// around the canvas may rebuild on what that changes, so it waits until
+  /// the frame being built is done.
+  void _letGo(InkController controller) {
+    _input.reset();
+    _motion.stop();
+    _trackpadAt = null;
+    _trackpadHolds = false;
+    if (!controller.isInteracting && !controller.viewport.isMoving) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) => controller.release());
+  }
+
+  void _detach(InkController controller) {
+    _letGo(controller);
+    if (identical(controller.viewport.glide, _glide)) controller.viewport.glide = null;
+    _motion.dispose();
   }
 
   @override
@@ -105,12 +127,10 @@ class _InkCanvasState extends State<InkCanvas>
       _tiles = InkTileCache(maxBytes: widget.maxPictureBytes);
     }
     if (oldWidget.controller != widget.controller) {
-      _input.reset();
-      oldWidget.controller.viewport.glide = null;
-      _motion.dispose();
+      _detach(oldWidget.controller);
       _attach();
     } else if (oldWidget.enabled && !widget.enabled) {
-      _input.reset();
+      _letGo(_controller);
     }
   }
 
@@ -131,8 +151,7 @@ class _InkCanvasState extends State<InkCanvas>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.viewport.glide = null;
-    _motion.dispose();
+    _detach(_controller);
     _tiles.clear();
     _morePictures.dispose();
     super.dispose();

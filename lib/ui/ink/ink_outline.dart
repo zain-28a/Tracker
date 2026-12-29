@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'ink_curve.dart';
 import 'ink_stroke.dart';
 
 /// The width of a line at a point.
@@ -61,9 +62,6 @@ class InkOutlineBuilder {
   /// The nominal width.
   final double width;
 
-  /// How far the drawn outline may stray from the true curve, in page units.
-  static const double _tolerance = 0.04;
-
   /// Points nearer than this to the last one add nothing to the outline.
   static const double _coincident = 1e-3;
 
@@ -111,56 +109,17 @@ class InkOutlineBuilder {
 
   /// Adds the curve from [from] to [to], shaped by the neighbours.
   static void _piece(_Ribbon ribbon, _Node? before, _Node from, _Node to, _Node? after) {
-    final chord = to.at - from.at;
-    final length = chord.distance;
-    final startTangent = _tangent(before?.at, from.at, to.at);
-    final endTangent = _tangent(from.at, to.at, after?.at);
-    final turn = _angle(startTangent, chord) + _angle(chord, endTangent);
-    var steps = 1;
-    if (turn > 1e-3) {
-      final radius = length / turn + math.max(from.half, to.half);
-      steps = (turn / math.sqrt(8 * _tolerance / radius)).ceil().clamp(1, 24);
-    }
-    final m1 = startTangent * length;
-    final m2 = endTangent * length;
-    ribbon.face(_unit(m1) ?? chord / length);
+    final curve = InkCurve(before?.at, from.at, to.at, after?.at);
+    final steps = curve.stepsFor(math.max(from.half, to.half));
+    ribbon.face(curve.headingAt(0));
     for (var i = 1; i <= steps; i++) {
-      final t = i / steps, t2 = t * t, t3 = t2 * t;
-      final at =
-          from.at * (2 * t3 - 3 * t2 + 1) +
-          m1 * (t3 - 2 * t2 + t) +
-          to.at * (3 * t2 - 2 * t3) +
-          m2 * (t3 - t2);
-      final heading =
-          from.at * (6 * t2 - 6 * t) +
-          m1 * (3 * t2 - 4 * t + 1) +
-          to.at * (6 * t - 6 * t2) +
-          m2 * (3 * t2 - 2 * t);
+      final t = i / steps;
       ribbon.lineTo(
-        i == steps ? to.at : at,
-        _unit(heading) ?? chord / length,
+        i == steps ? to.at : curve.at(t),
+        curve.headingAt(t),
         from.half + (to.half - from.half) * t,
       );
     }
-  }
-
-  /// The direction of the curve at [at], at most one unit long. The nearer
-  /// neighbour counts for more, which keeps uneven spacing from overshooting.
-  static Offset _tangent(Offset? before, Offset at, Offset? after) {
-    if (before == null && after == null) return Offset.zero;
-    if (before == null) return (after! - at) / (after - at).distance;
-    if (after == null) return (at - before) / (at - before).distance;
-    final d0 = (at - before).distance;
-    final d1 = (after - at).distance;
-    return ((at - before) / d0 * d1 + (after - at) / d1 * d0) / (d0 + d1);
-  }
-
-  static double _angle(Offset a, Offset b) =>
-      math.atan2((a.dx * b.dy - a.dy * b.dx).abs(), a.dx * b.dx + a.dy * b.dy);
-
-  static Offset? _unit(Offset vector) {
-    final length = vector.distance;
-    return length < 1e-9 ? null : vector / length;
   }
 }
 
