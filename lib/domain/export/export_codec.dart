@@ -8,6 +8,7 @@ import '../models/stored_record.dart';
 import '../models/tracker.dart';
 import '../notes/note.dart';
 import '../notes/note_folder.dart';
+import '../reports/week_review.dart';
 import '../tasks/tasks.dart';
 import '../timer/timer_state.dart';
 import 'export_bundle.dart';
@@ -70,7 +71,7 @@ class ImportException implements Exception {
 /// had no tasks, appointments or notes, and a list that is absent is empty.
 abstract final class ExportCodec {
   /// The version this app writes.
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
 
   /// The value of the `app` key, which marks the file as ours.
   static const String appId = 'disciline';
@@ -92,6 +93,7 @@ abstract final class ExportCodec {
     ],
     'noteFolders': <Object?>[for (final record in bundle.noteFolders) record.toJson()],
     'notes': <Object?>[for (final record in bundle.notes) record.toJson()],
+    'weekReviews': <Object?>[for (final record in bundle.weekReviews) record.toJson()],
     'timer': bundle.timer?.toJson(),
     'taskTimer': bundle.taskTimer?.toJson(),
     'settings': bundle.settings,
@@ -155,6 +157,7 @@ abstract final class ExportCodec {
         ),
         noteFolders: _unique(json.list('noteFolders', NoteFolder.fromJson), 'noteFolders'),
         notes: _unique(json.list('notes', Note.fromJson), 'notes'),
+        weekReviews: _unique(json.list('weekReviews', WeekReview.fromJson), 'weekReviews'),
         timer: timer == null ? null : TimerState.fromJson(timer, r'$.timer'),
         taskTimer: taskTimer == null ? null : TaskTimer.fromJson(taskTimer, r'$.taskTimer'),
         settings: settings,

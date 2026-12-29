@@ -236,7 +236,7 @@ class ReportPlanner {
     'OCH/P/SGZ',
     'SO/CH/P/GZ',
     'O/H/SCP/GZ',
-    'HS/OC/GP/Z',
+    'HS/OC/PG/Z',
     'OP/H/CS/GZ',
     'OCHS/PGZ',
   ];

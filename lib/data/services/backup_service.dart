@@ -10,6 +10,7 @@ import '../../domain/models/stored_record.dart';
 import '../../domain/models/tracker.dart';
 import '../../domain/notes/note.dart';
 import '../../domain/notes/note_folder.dart';
+import '../../domain/reports/week_review.dart';
 import '../../domain/tasks/tasks.dart';
 import '../../domain/timer/timer_state.dart';
 import '../agenda/serial_queue.dart';
@@ -74,6 +75,7 @@ class BackupService {
       appointmentExceptions: await repositories.agenda.exceptions.all(includeDeleted: true),
       noteFolders: await repositories.noteFolders.all(includeDeleted: true),
       notes: await repositories.notes.all(includeDeleted: true),
+      weekReviews: await repositories.weekReviews.all(includeDeleted: true),
       timer: await repositories.timer.get(),
       taskTimer: await repositories.tasks.timer.get(),
       settings: settings,
@@ -124,6 +126,7 @@ class BackupService {
       SerialQueue.of(repositories.agenda).run,
       SerialQueue.of(repositories.noteFolders).run,
       SerialQueue.of(repositories.notes).run,
+      SerialQueue.of(repositories.weekReviews).run,
     ];
     return queues.reversed.fold(
       action,
@@ -160,6 +163,7 @@ class BackupService {
       ...await _mergeAgenda(incoming.appointments, incoming.appointmentExceptions),
       await _merge<NoteFolder>(repositories.noteFolders, incoming.noteFolders),
       await _merge<Note>(repositories.notes, incoming.notes),
+      await _merge<WeekReview>(repositories.weekReviews, incoming.weekReviews),
     ];
     await _keepOnePerDay(stored: storedEntries, incoming: placeable);
     await _takeTimer(incoming.timer, incoming.taskTimer);

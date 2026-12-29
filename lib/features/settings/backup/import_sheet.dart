@@ -138,6 +138,7 @@ class _ImportSummary extends StatelessWidget {
     PlanningKind.appointmentChanges => l10n.backupAppointmentChanges,
     PlanningKind.notes => l10n.backupNotes,
     PlanningKind.noteFolders => l10n.backupNoteFolders,
+    PlanningKind.weekReviews => l10n.backupWeekReviews,
   };
 
   /// One kind of record, with only the figures that are not zero.

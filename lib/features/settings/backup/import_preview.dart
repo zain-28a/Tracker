@@ -94,6 +94,9 @@ enum PlanningKind {
 
   /// Note folders.
   noteFolders,
+
+  /// Reviews of weeks.
+  weekReviews,
 }
 
 /// What importing a file would do, worked out before anything is written.
@@ -192,6 +195,7 @@ class ImportPreview {
       ),
       PlanningKind.notes: await compare(repositories.notes, bundle.notes),
       PlanningKind.noteFolders: await compare(repositories.noteFolders, bundle.noteFolders),
+      PlanningKind.weekReviews: await compare(repositories.weekReviews, bundle.weekReviews),
     };
   }
 

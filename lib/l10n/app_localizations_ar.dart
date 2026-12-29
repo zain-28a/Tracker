@@ -1712,6 +1712,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDeletedUntitled => 'بلا عنوان';
 
   @override
+  String get backupWeekReviews => 'مراجعات الأسابيع';
+
+  @override
+  String get settingsDeletedWeekReview => 'مراجعة أسبوع';
+
+  @override
   String get settingsSectionGeneral => 'عام';
 
   @override

@@ -7,6 +7,7 @@ import '../domain/models/tracker.dart';
 import '../domain/timer/timer_state.dart';
 import 'agenda/agenda_repository.dart';
 import 'notes/note_repository.dart';
+import 'reports/report_repositories.dart';
 import 'tasks/task_repositories.dart';
 
 export 'detached_repositories.dart';
@@ -151,6 +152,12 @@ abstract interface class Repositories {
 
   /// The folders of the notes.
   NoteFolderRepository get noteFolders;
+
+  /// The reviews of finished weeks.
+  WeekReviewRepository get weekReviews;
+
+  /// The written reports kept so far.
+  WrittenReportStore get writtenReports;
 
   /// The stored settings.
   SettingsRepository get settings;

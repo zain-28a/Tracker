@@ -10,6 +10,8 @@ import '../data/agenda/appointment_service.dart';
 import '../data/notes/note_folder_service.dart';
 import '../data/notes/note_service.dart';
 import '../data/notes/picture_store.dart';
+import '../data/reports/report_service.dart';
+import '../data/reports/week_review_service.dart';
 import '../data/repositories.dart';
 import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
@@ -108,6 +110,20 @@ class AppServices {
     ids: ids,
   );
 
+  /// Writes and keeps the reports of finished weeks and months.
+  late final ReportService reports = ReportService(
+    repositories: repositories,
+    clock: clock,
+    currentLogicalDay: () => settings.value.logicalDay,
+  );
+
+  /// What the user wrote about their weeks.
+  late final WeekReviewService weekReviews = WeekReviewService(
+    repository: repositories.weekReviews,
+    clock: clock,
+    ids: ids,
+  );
+
   /// Create, rename, delete and reorder categories.
   CategoryService get categoryService => CategoryService(_context);
 
@@ -123,6 +139,7 @@ class AppServices {
     await appointments.purgeDeletedBefore(cutoff);
     await notes.purgeDeletedBefore(cutoff);
     await noteFolders.purgeDeletedBefore(cutoff);
+    await weekReviews.purgeDeletedBefore(cutoff);
   }
 
   /// The logical-day rule for the current day start hour.

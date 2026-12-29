@@ -1599,6 +1599,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDeletedUntitled => 'Untitled';
 
   @override
+  String get backupWeekReviews => 'Week reviews';
+
+  @override
+  String get settingsDeletedWeekReview => 'Week review';
+
+  @override
   String get settingsSectionGeneral => 'General';
 
   @override
