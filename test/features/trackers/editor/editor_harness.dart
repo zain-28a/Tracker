@@ -9,6 +9,7 @@ import 'package:disciline/features/trackers/tracker_editor_screen.dart';
 import 'package:disciline/l10n/app_localizations_ar.dart';
 import 'package:disciline/l10n/app_localizations_en.dart';
 import 'package:disciline/ui/controls/controls.dart';
+import 'package:disciline/ui/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,7 +64,7 @@ class EditorHarness {
           backgroundColor: AppColors.black,
           body: TextButton(
             onPressed: () async => harness.result = await Navigator.of(context).push<Object?>(
-              MaterialPageRoute<Object?>(builder: (_) => TrackerEditorScreen(trackerId: trackerId)),
+              AppPageRoute<Object?>(builder: (_) => TrackerEditorScreen(trackerId: trackerId)),
             ),
             child: const Text('open'),
           ),

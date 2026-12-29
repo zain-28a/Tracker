@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
@@ -11,6 +10,7 @@ import '../../core/theme/app_metrics.dart';
 import '../../domain/models/models.dart';
 import '../../ui/charts/charts.dart';
 import '../../ui/controls/controls.dart';
+import '../../ui/navigation/app_page_route.dart';
 import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
@@ -76,7 +76,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
 
   void _createTracker([EditorTemplate? template]) =>
       Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => TrackerEditorScreen(template: template)));
+          .push(AppPageRoute<void>(builder: (_) => TrackerEditorScreen(template: template)));
 
   void _toast(UndoToastHostState host, String message, TakeBack undo) {
     if (!mounted) return;

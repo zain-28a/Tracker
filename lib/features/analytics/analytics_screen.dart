@@ -5,6 +5,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
+import '../../ui/navigation/app_page_route.dart';
 import '../shell/shell_metrics.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'logic/analytics_controller.dart';
@@ -37,14 +38,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   void _openTracker(String id) => Navigator.of(context).push(
-    AnalyticsPageRoute<void>(
+    AppPageRoute<void>(
       builder: (_) => TrackerDetailScreen(trackerId: id, initialPeriod: _controller.period.kind),
     ),
   );
 
   void _createTracker() =>
-      Navigator.of(context)
-          .push(AnalyticsPageRoute<void>(builder: (_) => const TrackerEditorScreen()));
+      Navigator.of(context).push(AppPageRoute<void>(builder: (_) => const TrackerEditorScreen()));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

@@ -71,8 +71,10 @@ void main() {
 
     test('judges against real slowness, not the budget of a fast display', () {
       const hertz120 = Duration(microseconds: 8333);
-      bool miss(int milliseconds, Duration budget) =>
-          GlassGovernor.isMiss(raster: Duration(milliseconds: milliseconds), budget: budget);
+      bool miss(int milliseconds, Duration budget) => GlassGovernor.isMiss(
+        raster: Duration(milliseconds: milliseconds),
+        budget: budget,
+      );
       // 60 to 90 frames a second on a 120 Hz phone.
       expect(miss(11, hertz120), isFalse);
       expect(miss(17, hertz120), isFalse);

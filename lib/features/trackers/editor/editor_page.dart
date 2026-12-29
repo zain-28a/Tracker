@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show MaterialPageRoute, Scaffold;
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,6 +13,7 @@ import '../../../core/theme/app_metrics.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/glass/glass.dart';
+import '../../../ui/navigation/app_page_route.dart';
 import '../../shell/shell_metrics.dart';
 import 'details/details_section.dart';
 import 'editor_controller.dart';
@@ -217,7 +218,7 @@ class _EditorPageState extends State<EditorPage> {
         onUndo: () {
           if (!navigator.mounted) return;
           navigator.push(
-            MaterialPageRoute<Object?>(
+            AppPageRoute<Object?>(
               builder: (_) => EditorPage(
                 create: () => EditorController(
                   service: old.service,
