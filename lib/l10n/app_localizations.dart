@@ -1653,6 +1653,84 @@ abstract class AppLocalizations {
   /// **'More details'**
   String get quickAddDetails;
 
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get remindersNone;
+
+  /// No description provided for @remindersAtTheTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the time'**
+  String get remindersAtTheTime;
+
+  /// No description provided for @remindersMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute before} other{{count} minutes before}}'**
+  String remindersMinutesBefore(int count);
+
+  /// No description provided for @remindersHoursBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour before} other{{count} hours before}}'**
+  String remindersHoursBefore(int count);
+
+  /// No description provided for @remindersDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String remindersDaysBefore(int count);
+
+  /// A length that is not whole hours, such as "1 h 30 min before".
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} before'**
+  String remindersBefore(String duration);
+
+  /// The reminder of something that takes a whole day.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day at {time}'**
+  String remindersOnTheDay(String time);
+
+  /// No description provided for @remindersDaysBeforeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The day before at {time}} other{{count} days before at {time}}}'**
+  String remindersDaysBeforeAt(int count, String time);
+
+  /// Below the chosen reminders, when the device will not show them.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in the device’s settings.'**
+  String get remindersOff;
+
+  /// The second line of a notification about a task.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline: {when}'**
+  String remindersDeadline(String when);
+
+  /// The kind of notification, in the settings of the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersChannel;
+
+  /// No description provided for @remindersChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The tasks and appointments you asked to be reminded of.'**
+  String get remindersChannelDescription;
+
   /// A kind of record in the import summary.
   ///
   /// In en, this message translates to:
