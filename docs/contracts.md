@@ -229,6 +229,7 @@ class GeometryLtr extends StatelessWidget { const GeometryLtr({required Widget c
 class ReadingDirection extends StatelessWidget { const ReadingDirection({required Widget child}); }
 TextDirection readingDirectionOf(BuildContext context);
 double dirSign(BuildContext context);   // +1 LTR, -1 RTL
+TextDirection directionOfText(String text);   // RTL when the text itself holds Arabic letters
 abstract final class AppFormat {        // Western digits in both languages
   static String number(num value, {int maxDecimals = 2, bool grouping = true});   // 1,234.5
   static String percent(double fraction);                                          // 0.784 -> 78
@@ -243,6 +244,11 @@ abstract final class AppFormat {        // Western digits in both languages
 
 - Wrap geometry (bars, charts, the day strip, progress bars, the tab row) in `GeometryLtr`.
   Text placed inside it that should read naturally goes in `ReadingDirection`.
+- A duration with Arabic units (`1 س 20 د`) is Arabic text: hours at the right, minutes to their
+  left, everywhere, charts included. `context.l10n.durationShort(duration)` (`core/l10n/l10n.dart`)
+  writes it and carries its own direction. A widget that sets figures and units side by side takes
+  its direction from the unit: `directionOfText(unit)`. Clock figures (`1:20`, `01:24:10`) stay
+  left to right.
 - Units and markers come from the strings: `l10n.unitHourShort`, `unitMinuteShort`,
   `unitSecondShort`, `timeAm`, `timePm`. For the 24-hour choice use
   `MediaQuery.alwaysUse24HourFormatOf(context)`.
@@ -888,3 +894,17 @@ so a sounds switch would do nothing in this stage: do not show one yet.
 `RecordingFeedback` (in `test/support/test_app.dart`) remains the usual fake.
 `FakeFeedbackService` (in `test/core/feedback/support/`) extends it with `intensities` and a
 settable `capability`, for the settings screen.
+
+## 7. The shell: `features/shell/shell_metrics.dart`
+
+```dart
+abstract final class ShellMetrics {
+  static const double contentMaxWidth, bottomBarMaxWidth, barGap;
+  static double bottomBarOffset(BuildContext context);   // how far the bar floats above the bottom
+  static EdgeInsets scrollPadding(BuildContext context, double width);
+}
+```
+
+- Every tab gives its scroll view `ShellMetrics.scrollPadding(context, width)`, with `width` from a
+  `LayoutBuilder`: content starts clear of the top bar, ends clear of the bottom bar and stays
+  centred on a wide screen, while the mouse wheel works across the whole width.
