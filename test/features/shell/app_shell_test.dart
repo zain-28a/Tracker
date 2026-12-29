@@ -2,12 +2,16 @@ import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/analytics/analytics_screen.dart';
+import 'package:disciline/features/library/library_screen.dart';
 import 'package:disciline/features/settings/settings_screen.dart';
 import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/shell/shell_metrics.dart';
 import 'package:disciline/features/shell/widgets/add_button.dart';
-import 'package:disciline/features/shell/widgets/avatar_button.dart';
+import 'package:disciline/features/shell/widgets/live_timer_pill.dart';
+import 'package:disciline/features/shell/widgets/shell_sidebar.dart';
 import 'package:disciline/features/shell/widgets/wordmark.dart';
+import 'package:disciline/features/slots/timeline_slot.dart';
+import 'package:disciline/features/tasks/tasks_screen.dart';
 import 'package:disciline/features/today/today_screen.dart';
 import 'package:disciline/features/trackers/trackers_screen.dart';
 import 'package:disciline/ui/glass/glass.dart';
@@ -19,18 +23,23 @@ import '../today/today_harness.dart';
 Finder _tab(String label) =>
     find.descendant(of: find.byType(GlassBottomBar), matching: find.bySemanticsLabel(label));
 
+/// The shell as it is once the timeline has its screen.
+const Widget _shell = AppShell(timeline: TimelineSlot(tab: _timeline));
+
+Widget _timeline(BuildContext context) => const Text('the timeline');
+
 void main() {
   for (final language in AppSettings.supportedLanguageCodes) {
     final l10n = stringsOf(language);
 
     testWidgets('[$language] tabs are built on the first visit and kept', (tester) async {
       final harness = await openHarness(tester, language);
-      await pumpScreen(tester, harness, const AppShell());
+      await pumpScreen(tester, harness, _shell);
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(find.byType(TrackersScreen, skipOffstage: false), findsNothing);
       final today = tester.state(find.byType(TodayScreen));
 
-      await tester.tap(_tab(l10n.tabTrackers));
+      await tester.tap(_tab(l10n.shellTabLibrary));
       await settle(tester);
       expect(find.byType(TrackersScreen), findsOneWidget);
       expect(find.byType(TodayScreen), findsNothing);
@@ -38,35 +47,37 @@ void main() {
       expect(find.byType(AnalyticsScreen, skipOffstage: false), findsNothing);
       expect(playedBy(harness), <FeedbackToken>[FeedbackToken.selection]);
 
-      await tester.tap(find.byType(AvatarButton));
+      // The settings are a page over the Library, and back leads there.
+      await tester.tap(find.bySemanticsLabel(l10n.shellOpenSettings));
       await settle(tester);
       expect(find.byType(SettingsScreen), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(l10n.actionBack));
+      await settle(tester);
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(find.byType(TrackersScreen), findsOneWidget);
     });
 
     testWidgets('[$language] the bars run left to right', (tester) async {
       final harness = await openHarness(tester, language);
-      await pumpScreen(tester, harness, const AppShell());
+      await pumpScreen(tester, harness, _shell);
       final xs = <double>[
         tester.getCenter(_tab(l10n.tabToday)).dx,
-        tester.getCenter(_tab(l10n.tabTrackers)).dx,
+        tester.getCenter(_tab(l10n.shellTabTimeline)).dx,
         tester.getCenter(find.byType(AddButton)).dx,
         tester.getCenter(_tab(l10n.tabAnalytics)).dx,
-        tester.getCenter(_tab(l10n.tabSettings)).dx,
+        tester.getCenter(_tab(l10n.shellTabLibrary)).dx,
       ];
       expect(xs, <double>[...xs]..sort());
       expect(xs[2], 195);
-      expect(
-        tester.getCenter(find.byType(Wordmark)).dx,
-        lessThan(tester.getCenter(find.byType(AvatarButton)).dx),
-      );
+      expect(tester.getCenter(find.byType(Wordmark)).dx, lessThan(195));
     });
   }
 
   testWidgets('a change of mind half way ends on the last tab chosen', (tester) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
-    await pumpScreen(tester, harness, const AppShell());
-    await tester.tap(_tab(l10n.tabTrackers));
+    await pumpScreen(tester, harness, _shell);
+    await tester.tap(_tab(l10n.shellTabLibrary));
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(_tab(l10n.tabToday));
     await settle(tester);
@@ -78,8 +89,8 @@ void main() {
   testWidgets('back returns to Today before it leaves the app', (tester) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
-    await pumpScreen(tester, harness, const AppShell());
-    await tester.tap(_tab(l10n.tabTrackers));
+    await pumpScreen(tester, harness, _shell);
+    await tester.tap(_tab(l10n.shellTabLibrary));
     await settle(tester);
     expect(await tester.binding.handlePopRoute(), isTrue);
     await settle(tester);
@@ -92,7 +103,7 @@ void main() {
   ) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
-    await pumpScreen(tester, harness, const AppShell());
+    await pumpScreen(tester, harness, _shell);
     bool top() => tester.widget<GlassTopBar>(find.byType(GlassTopBar)).contentUnderneath;
     bool bottom() => tester.widget<GlassBottomBar>(find.byType(GlassBottomBar)).contentUnderneath;
     expect((top(), bottom()), (false, false));
@@ -117,14 +128,61 @@ void main() {
     expect(top(), isFalse);
   });
 
-  testWidgets('on a laptop the bars stay centred and narrow', (tester) async {
+  testWidgets('a tab without a screen is not shown', (tester) async {
+    final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
-    await pumpScreen(tester, harness, const AppShell(), size: const Size(1440, 900));
-    final top = tester.getRect(find.byType(GlassTopBar));
+    await pumpScreen(tester, harness, const AppShell(timeline: TimelineSlot()));
+    expect(_tab(l10n.shellTabTimeline), findsNothing);
+    expect(_tab(l10n.tabAnalytics), findsOneWidget);
+  });
+
+  testWidgets('a wide window keeps the bars centred, up to the sidebar', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await pumpScreen(tester, harness, _shell, size: const Size(990, 900));
     final bottom = tester.getRect(find.byType(GlassBottomBar));
-    expect(top.width, ShellMetrics.contentMaxWidth);
     expect(bottom.width, ShellMetrics.bottomBarMaxWidth);
-    expect(top.center.dx, 720);
-    expect(bottom.center.dx, 720);
+    expect(bottom.center.dx, 495);
+  });
+
+  for (final language in AppSettings.supportedLanguageCodes) {
+    testWidgets('[$language] on a laptop a sidebar at the left leads everywhere', (tester) async {
+      final l10n = stringsOf(language);
+      final harness = await openHarness(tester, language);
+      await pumpScreen(tester, harness, _shell, size: const Size(1280, 800));
+      expect(find.byType(GlassBottomBar), findsNothing);
+      expect(find.byType(GlassTopBar), findsNothing);
+      expect(tester.getTopLeft(find.byType(ShellSidebar)), Offset.zero);
+      expect(tester.getTopLeft(find.byType(TodayScreen)).dx, ShellMetrics.sidebarWidth);
+
+      Finder item(String label) =>
+          find.descendant(of: find.byType(ShellSidebar), matching: find.bySemanticsLabel(label));
+      await tester.tap(item(l10n.libraryTasks));
+      await settle(tester);
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(find.byType(TasksScreen), findsOneWidget);
+      await tester.tap(item(l10n.tabTrackers));
+      await settle(tester);
+      expect(find.byType(TrackersScreen), findsOneWidget);
+      await tester.tap(item(l10n.tabSettings));
+      await settle(tester);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('a live timer shows on every tab but Today', (tester) async {
+    final l10n = stringsOf('en');
+    final harness = await openHarness(tester, 'en');
+    await tester.runAsync(() async {
+      final task = await harness.services.tasks.tasks.save(
+        harness.services.tasks.tasks.draft(title: 'Essay'),
+      );
+      await harness.services.tasks.timers.start(task.id);
+      await harness.services.tasks.timers.pause();
+    });
+    await pumpScreen(tester, harness, _shell);
+    expect(find.byType(LiveTimerPill), findsNothing);
+    await tester.tap(_tab(l10n.shellTabLibrary));
+    await settle(tester);
+    expect(find.bySemanticsLabel(l10n.shellOpenTimer('Essay')), findsOneWidget);
   });
 }
