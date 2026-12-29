@@ -52,6 +52,8 @@ class TimelineDragController extends ChangeNotifier {
   late DateTime _target;
   double _fingerX = 0;
   double _grabOffset = 0;
+  double _pickedX = 0;
+  bool _mayPull = false;
   Duration _lastEdge = Duration.zero;
   bool _isHeld = false;
 
@@ -86,6 +88,8 @@ class TimelineDragController extends ChangeNotifier {
     _target = point.start;
     _isHeld = true;
     _fingerX = fingerX;
+    _pickedX = fingerX;
+    _mayPull = false;
     _grabOffset = grabsOffset ? itemX - fingerX : 0;
     // The mark of an overdue task is at now, not at its date.
     _slide.jumpTo(itemX - camera.viewport.xOf(_msOfTarget));
@@ -101,6 +105,11 @@ class TimelineDragController extends ChangeNotifier {
   void moveTo(double x) {
     if (!_isHeld) return;
     _fingerX = x;
+    // A task picked up near an edge must not run off with the view: the finger
+    // has to head for the edge, or come from elsewhere.
+    final width = camera.viewport.width;
+    final pull = DragSnap.edgeSpeed(x, width);
+    if (pull == 0 || (x - _pickedX) * pull.sign > 8) _mayPull = true;
     _retarget();
   }
 
@@ -154,7 +163,7 @@ class TimelineDragController extends ChangeNotifier {
     final seconds = (elapsed - _lastEdge).inMicroseconds / 1e6;
     _lastEdge = elapsed;
     final speed = DragSnap.edgeSpeed(_fingerX, camera.viewport.width);
-    if (speed == 0) return;
+    if (speed == 0 || !_mayPull) return;
     camera.panBy(-speed * seconds);
     _retarget();
   }
