@@ -1,15 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
-/// The notes. **Plug in here**: fill in the parts that exist, for example
-/// `const NotesSlot(library: _buildNotes, today: _buildQuickNote, create: _createNote)`,
-/// with top-level functions.
-const NotesSlot notesSlot = NotesSlot();
+import '../notes/library/notes_section.dart';
+import '../notes/open_note.dart';
+import '../notes/today/quick_note_tile.dart';
+
+/// The notes.
+const NotesSlot notesSlot = NotesSlot(
+  library: _buildNotes,
+  today: _buildQuickNote,
+  create: _createNote,
+  draw: _createDrawing,
+);
+
+Widget _buildNotes(BuildContext context) => const NotesSection();
+
+Widget _buildQuickNote(BuildContext context) => const QuickNoteTile();
+
+void _createNote(BuildContext context) => unawaited(createNote(context));
+
+void _createDrawing(BuildContext context) => unawaited(createNote(context, draws: true));
 
 /// What the notes add to the app.
 @immutable
 class NotesSlot {
   /// Creates the slot; a part left out is not shown.
-  const NotesSlot({this.library, this.today, this.create});
+  const NotesSlot({this.library, this.today, this.create, this.draw});
 
   /// Builds the Notes part of the Library: a scroll view padded with
   /// `ShellMetrics.scrollPadding`, whose first child is a `LibraryTabs`.
@@ -22,4 +39,7 @@ class NotesSlot {
   /// Begins a new note, from the add sheet. The sheet has closed by then and
   /// `context` is that of the shell.
   final void Function(BuildContext context)? create;
+
+  /// Begins a new note with the pen in hand, as [create] does.
+  final void Function(BuildContext context)? draw;
 }
