@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/app_metrics.dart';
 import '../../ui/glass/glass.dart';
+import 'shell_scope.dart';
 
 /// Where content goes between the two floating bars, for the tab screens.
 abstract final class ShellMetrics {
@@ -13,6 +14,12 @@ abstract final class ShellMetrics {
 
   /// The widest the bottom bar grows.
   static const double bottomBarMaxWidth = 440;
+
+  /// The window width from which the sidebar takes the place of the bars.
+  static const double sidebarFrom = 1000;
+
+  /// The width of the sidebar.
+  static const double sidebarWidth = 232;
 
   /// The space between a bar and the first or last tile.
   static const double barGap = AppSpacing.lg;
@@ -25,14 +32,20 @@ abstract final class ShellMetrics {
   /// starts clear of the top bar, ends clear of the bottom bar, and is
   /// centred when the screen is wide. The scroll view itself stays as wide as
   /// the screen, so that the mouse wheel works anywhere on it.
+  ///
+  /// Beside the sidebar there are no bars, and the content only keeps clear of
+  /// the edges.
   static EdgeInsets scrollPadding(BuildContext context, double width) {
     final safe = MediaQuery.viewPaddingOf(context);
     final centred = (width - contentMaxWidth) / 2;
+    final bars = !(ShellScope.maybeOf(context)?.hasSidebar ?? false);
     return EdgeInsets.fromLTRB(
       math.max(safe.left, centred) + AppSpacing.screenMargin,
-      GlassTopBar.heightOf(context) + barGap,
+      bars ? GlassTopBar.heightOf(context) + barGap : safe.top + AppSpacing.xl,
       math.max(safe.right, centred) + AppSpacing.screenMargin,
-      bottomBarOffset(context) + GlassBottomBarShape.height + barGap,
+      bars
+          ? bottomBarOffset(context) + GlassBottomBarShape.height + barGap
+          : safe.bottom + AppSpacing.xl,
     );
   }
 }
