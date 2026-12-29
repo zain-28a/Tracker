@@ -113,7 +113,8 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   surface with the same painted rim). Default is **refractive** wherever the shader filter is
   supported (owner's choice; the research recommends frosted by default, the owner accepted the
   cost). Fall back automatically when unsupported, when the platform reports reduced
-  transparency or high contrast, or when the runtime governor sees sustained missed frames.
+  transparency or high contrast, or when the runtime governor sees that the device truly cannot cope
+  (owner decision 50).
   While nothing is scrolled under a bar, disable its backdrop filter (pure black shows the same).
 - **Line chart** in Waffr's manner (read `/home/user/zain-28a/waffr/lib/screens/offline/report/report_chart.dart`):
   a smooth white line, a soft white area fill fading to nothing, the last point marked, drawn in

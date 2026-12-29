@@ -69,6 +69,31 @@ void main() {
       expect(framesUntilTrip(_governor(), (i) => i < 25 ? _slow : _fast, 500), -1);
     });
 
+    test('judges against real slowness, not the budget of a fast display', () {
+      const hertz120 = Duration(microseconds: 8333);
+      bool miss(int milliseconds, Duration budget) =>
+          GlassGovernor.isMiss(raster: Duration(milliseconds: milliseconds), budget: budget);
+      // 60 to 90 frames a second on a 120 Hz phone.
+      expect(miss(11, hertz120), isFalse);
+      expect(miss(17, hertz120), isFalse);
+      expect(miss(20, hertz120), isFalse);
+      expect(miss(21, hertz120), isTrue);
+      // At 60 Hz the floor is one and a half frames.
+      expect(miss(24, _budget), isFalse);
+      expect(miss(26, _budget), isTrue);
+    });
+
+    test('by default it takes five bad windows in a row after a long warm-up', () {
+      expect(framesUntilTrip(GlassGovernor(), (_) => _slow, 5000), 240 + 5 * 180);
+      // Half of the frames slow is still not enough.
+      expect(framesUntilTrip(GlassGovernor(), (i) => i.isEven ? _slow : _fast, 5000), -1);
+      // A good window starts the count over.
+      expect(
+        framesUntilTrip(GlassGovernor(), (i) => (i - 240) ~/ 180 % 5 == 4 ? _fast : _slow, 20000),
+        -1,
+      );
+    });
+
     test('measures afresh after it trips', () {
       final governor = _governor();
       expect(framesUntilTrip(governor, (_) => _slow, 500), 45);
