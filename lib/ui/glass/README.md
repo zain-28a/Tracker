@@ -11,7 +11,7 @@ Import `glass.dart`; the APIs are described in `docs/contracts.md`, section 3.
 | `glass_panels.dart` | `GlassSheetSurface`, `GlassToastSurface` |
 | `glass_floating_surface.dart` | `glassFloatingSurface`, the material the app root gives sheets and toasts |
 | `glass_quality.dart` | `GlassQualityController`, `GlassQualityScope` |
-| `glass_governor.dart` | Decides from frame times when to step down a tier |
+| `glass_governor.dart` | Steps down a tier when most frames are truly slow (over 20 ms) for a long stretch |
 | `glass_geometry.dart` | Outlines and their signed distance field |
 | `glass_optics.dart` | `GlassMaterial`, Snell refraction and bezel light, `GlassLamp`, touch light |
 | `glass_shader.dart` | Loads and probes `shaders/liquid_glass.frag`, writes its uniforms |

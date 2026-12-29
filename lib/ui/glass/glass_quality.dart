@@ -14,9 +14,10 @@ import 'render_glass.dart';
 ///
 /// The tier is the cheapest of: what the user chose, what the renderer can
 /// do, what accessibility asks for (high contrast means solid), and what the
-/// governor allows. The governor steps down one tier at a time when frames
-/// are missed for a sustained period and never steps up on its own; choosing
-/// a glass setting again starts the measurement over.
+/// governor allows. The governor steps down one tier at a time, only when most
+/// frames are truly slow for a long stretch, and never steps up on its own.
+/// What it decided lasts for the session and is not stored: the next start, or
+/// choosing a glass setting again, begins at the user's tier.
 class GlassQualityController extends ChangeNotifier
     with WidgetsBindingObserver
     implements ValueListenable<GlassQuality> {
