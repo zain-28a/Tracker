@@ -19,7 +19,8 @@ import 'rows_sliver.dart';
 ///
 /// Whoever is moved leads: the thread takes the list along, so that it begins
 /// with what is at the left edge, and a scrolled list carries the thread to
-/// what it shows. What is not on the thread at the moment steps back.
+/// what it shows. Days light as a whole: the days the thread shows any of,
+/// and the day at the top of a list that leads. The rest step back.
 class AgendaList extends StatefulWidget {
   /// Creates the list.
   const AgendaList({
@@ -62,8 +63,8 @@ class AgendaListState extends State<AgendaList> {
   bool _leads = false;
   double _target = 0;
 
-  /// The first row on the thread and the first past its right edge.
-  (int, int) _visible = (0, 0);
+  /// The first row of the lit days and the first past them.
+  (int, int) _lit = (0, 0);
 
   /// The selected item the list has shown last.
   String? _selected;
@@ -156,11 +157,18 @@ class AgendaListState extends State<AgendaList> {
 
   void _mark() {
     final range = widget.controller.visibleRange;
-    if (range == null) return;
-    int at(DateTime instant) =>
-        lowerBound(_rows.rows.length, (i) => _rows.rows[i].ms, msOf(instant));
-    final visible = (at(range.$1), at(range.$2));
-    if (visible != _visible) setState(() => _visible = visible);
+    final leading = widget.controller.leading;
+    if (range == null || leading == null || _rows.rows.isEmpty) return;
+    var first = _rows.rule.dateOf(leading);
+    // A row part way out at the top is still on screen, and stays lit though
+    // the thread has passed into an empty day after it.
+    if (_leads && _scroll.hasClients) {
+      final top = _rows.rows[_rows.indexAt(_scroll.offset)].date;
+      if (top.isBefore(first)) first = top;
+    }
+    final last = _rows.rule.dateOf(range.$2.subtract(const Duration(milliseconds: 1)));
+    final lit = _rows.daysBetween(first, last);
+    if (lit != _lit) setState(() => _lit = lit);
   }
 
   bool _onScroll(ScrollNotification notification) {
@@ -172,6 +180,7 @@ class AgendaListState extends State<AgendaList> {
         final metrics = notification.metrics;
         final offset = metrics.pixels.clamp(0.0, metrics.maxScrollExtent);
         widget.controller.lead(DateTime.fromMillisecondsSinceEpoch(_rows.msAt(offset).round()));
+        _mark();
       case ScrollEndNotification():
         _leads = false;
         _target = _scroll.offset;
@@ -240,8 +249,10 @@ class AgendaListState extends State<AgendaList> {
     if (id == null) return _buildDay(row, i);
     final item = widget.model[id];
     if (item == null) return const SizedBox.shrink();
-    return Opacity(
-      opacity: i >= _visible.$1 && i < _visible.$2 ? 1 : 0.42,
+    return AnimatedOpacity(
+      opacity: _isLit(i) ? 1 : 0.42,
+      duration: _fade,
+      curve: AppCurves.standard,
       child: ItemRow(
         key: ValueKey<(AgendaRowKind, String)>((row.kind, id)),
         item: item,
@@ -254,19 +265,22 @@ class AgendaListState extends State<AgendaList> {
     );
   }
 
+  bool _isLit(int i) => i >= _lit.$1 && i < _lit.$2;
+
+  /// How long a day takes to light or to step back.
+  Duration get _fade => MotionPolicy.of(context).animates ? AppDurations.base : Duration.zero;
+
   Widget _buildDay(AgendaRow row, int i) => Align(
     alignment: AlignmentDirectional.bottomStart,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xs),
       child: Semantics(
         header: true,
-        child: Text(
-          widget.words.day(row.date),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppText.tileTitle.copyWith(
-            color: i + 1 >= _visible.$1 && i < _visible.$2 ? AppColors.soft : AppColors.faint,
-          ),
+        child: AnimatedDefaultTextStyle(
+          style: AppText.tileTitle.copyWith(color: _isLit(i) ? AppColors.soft : AppColors.faint),
+          duration: _fade,
+          curve: AppCurves.standard,
+          child: Text(widget.words.day(row.date), maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
     ),
