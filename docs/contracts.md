@@ -681,6 +681,7 @@ TimeOfDayInput({required TimeOfDay value, required onChanged, required bool use2
 
 EmptyState({required message, String? actionLabel, VoidCallback? onAction})
 UndoToastHost.of(context).show(UndoToastData(message:, undoLabel:, onUndo:, onExpired:, duration: 6 s));
+UndoToastHost.of(context).show(UndoToastData.notice(message:, closeLabel:));             // nothing to undo: 4 s
 UndoToastHost.of(context).dismiss();
 RejectShake({required Listenable signal, required child}); RejectSignal().reject();
 ```
@@ -694,6 +695,8 @@ RejectShake({required Listenable signal, required child}); RejectSignal().reject
   else too (a menu or the editor); on a laptop a swipe is hard to find.
 - `GroupedRow.value` may hold Arabic units, so it follows the reading direction: wrap pure figures
   such as `90 / 120` in `AppFormat.ltr`.
+- A toast always leaves by itself (decision 60): after its time, or 10 s while an accessibility
+  service is on. Only a finger on it stops the clock. A swipe down or sideways sends it away.
 - `UndoToastData.onExpired` runs once when the toast ends without an undo.
 
 ### Sheets: `ui/sheets/`
