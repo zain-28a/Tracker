@@ -253,7 +253,9 @@ void main() {
         page: const NotePage(paper: NotePaper.light, template: NoteTemplate.grid),
       ),
     );
-    final bytes = await tester.runAsync(() => NoteImage.png(note, reading: TextDirection.ltr));
+    final bytes = await tester.runAsync(
+      () => NoteImage.png(note, reading: TextDirection.ltr, images: harness.services.noteImages),
+    );
     expect(bytes!.sublist(1, 4), 'PNG'.codeUnits);
   });
 

@@ -1141,6 +1141,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesSavePicture => 'Save as a picture';
 
   @override
+  String get notesSavePdf => 'Save as PDF';
+
+  @override
+  String get notesSaveFailed => 'The file could not be saved';
+
+  @override
+  String get notesTryAgain => 'Try again';
+
+  @override
   String get notesLinkedHere => 'Linked notes';
 
   @override
