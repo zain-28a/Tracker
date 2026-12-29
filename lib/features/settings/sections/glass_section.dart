@@ -13,6 +13,43 @@ import '../../../ui/glass/glass_quality.dart';
 import '../widgets/fading_text.dart';
 import '../widgets/glass_swatch.dart';
 
+/// What marks the open tab on the bottom bar: the bubble or the pill, side by
+/// side for as long as the owner compares them.
+class BarIndicatorSection extends StatelessWidget {
+  /// Creates the section.
+  const BarIndicatorSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final settings = AppScope.of(context).settings;
+    final chosen = AppScope.settingsOf(context).barIndicator;
+    final hidden =
+        chosen == BarIndicator.bubble &&
+        (GlassQualityScope.of(context) == GlassQuality.solid ||
+            !MotionPolicy.of(context).allowsSpatial);
+    return GroupedList(
+      header: l10n.settingsBarIndicator,
+      footer: hidden ? l10n.settingsBarIndicatorUnavailable : null,
+      children: <Widget>[
+        for (final indicator in BarIndicator.values)
+          _ChoiceRow(
+            title: switch (indicator) {
+              BarIndicator.bubble => l10n.settingsBarIndicatorBubble,
+              BarIndicator.pill => l10n.settingsBarIndicatorPill,
+            },
+            hint: switch (indicator) {
+              BarIndicator.bubble => l10n.settingsBarIndicatorBubbleHint,
+              BarIndicator.pill => l10n.settingsBarIndicatorPillHint,
+            },
+            selected: indicator == chosen,
+            onPressed: () => settings.update((s) => s.copyWith(barIndicator: indicator)),
+          ),
+      ],
+    );
+  }
+}
+
 /// How the glass is drawn: first what is on the screen right now, and why if
 /// that is not what was chosen, then the choices.
 ///
@@ -130,6 +167,25 @@ class _Choice extends StatelessWidget {
       GlassChoice.frosted => (l10n.settingsGlassFrosted, l10n.settingsGlassFrostedHint),
       GlassChoice.solid => (l10n.settingsGlassSolid, l10n.settingsGlassSolidHint),
     };
+    return _ChoiceRow(title: title, hint: hint, selected: selected, onPressed: onPressed);
+  }
+}
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String hint;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
     return GroupedRow(
       title: title,
       subtitle: hint,

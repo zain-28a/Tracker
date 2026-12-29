@@ -12,6 +12,8 @@
 - `widgets/shell_tab_layout.dart`: how much room each tab takes at a live position, plain arithmetic.
 - `widgets/shell_tab_pill.dart`: the lit mark of the open tab, fed by position and speed alone so that
   another one can take its place (owner decision 57).
+- `widgets/shell_bubble.dart`: that other mark, a bubble of liquid glass (`LiquidLens`) over the tabs, which
+  a finger can take hold of. The setting `BarIndicator` chooses between the two.
 - `widgets/shell_sidebar.dart`: the laptop's navigation, from `ShellMetrics.sidebarFrom` up.
 - `widgets/live_timer_pill.dart`: the live timers in the top bar, on every tab but Today.
 - `widgets/add_button.dart`, `widgets/wordmark.dart`: what sits on the bars. The settings button is

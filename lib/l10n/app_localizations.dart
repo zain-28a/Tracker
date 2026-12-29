@@ -2679,6 +2679,42 @@ abstract class AppLocalizations {
   /// **'Return to refractive'**
   String get settingsGlassReturn;
 
+  /// No description provided for @settingsBarIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar indicator'**
+  String get settingsBarIndicator;
+
+  /// No description provided for @settingsBarIndicatorBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get settingsBarIndicatorBubble;
+
+  /// No description provided for @settingsBarIndicatorPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get settingsBarIndicatorPill;
+
+  /// No description provided for @settingsBarIndicatorBubbleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A drop of liquid glass that slides over the tabs. Hold it to drag it.'**
+  String get settingsBarIndicatorBubbleHint;
+
+  /// No description provided for @settingsBarIndicatorPillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A lit pill behind the open tab'**
+  String get settingsBarIndicatorPillHint;
+
+  /// No description provided for @settingsBarIndicatorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'With solid glass or reduced motion, the pill is shown instead of the bubble.'**
+  String get settingsBarIndicatorUnavailable;
+
   /// No description provided for @settingsMotion.
   ///
   /// In en, this message translates to:
@@ -4371,11 +4407,83 @@ abstract class AppLocalizations {
   /// **'Change the icon'**
   String get editorIconChange;
 
-  /// Names of the icons, for screen readers.
+  /// Tab of the icon sheet: drawn icons.
   ///
   /// In en, this message translates to:
-  /// **'{icon, select, book{Book} study{School} write{Pencil} work{Work} laptop{Laptop} code{Code} science{Science} language{Language} run{Running} walk{Walking} gym{Weights} bike{Cycling} swim{Swimming} ball{Football} heart{Heart} weight{Scale} food{Food} protein{Egg} water{Water} coffee{Coffee} medicine{Medicine} smoke{Smoking} sleep{Moon} wake{Sun} mind{Meditation} mood{Mood} pray{Mosque} phone{Phone} screen{Television} game{Games} music{Music} art{Art} camera{Camera} money{Money} home{Home} clean{Cleaning} people{People} pet{Pets} plant{Plant} car{Car} travel{Travel} timer{Timer} chart{Chart} star{Star} check{Check mark} other{Icon}}'**
-  String editorIconName(String icon);
+  /// **'Icons'**
+  String get editorIconTabIcons;
+
+  /// Tab of the icon sheet: an emoji as the icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get editorIconTabEmoji;
+
+  /// Tab of the icon sheet: one or two letters as the icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get editorIconTabLetters;
+
+  /// Hint of the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for an icon'**
+  String get editorIconSearch;
+
+  /// Chip that switches the icons from filled to outlined drawings.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get editorIconOutline;
+
+  /// Shown when the search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No icon matches this search'**
+  String get editorIconNoResults;
+
+  /// Second line when the search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or use an emoji or letters.'**
+  String get editorIconNoResultsHint;
+
+  /// Heading over the icons that fit the tracker's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get editorIconSuggested;
+
+  /// What a screen reader says for a suggested icon under the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested icon: {name}'**
+  String editorIconSuggestion(String name);
+
+  /// Heading over the icons chosen lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get editorIconRecent;
+
+  /// Hint of the field that takes an emoji from the keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an emoji'**
+  String get editorIconEmojiHint;
+
+  /// Hint of the field that takes letters.
+  ///
+  /// In en, this message translates to:
+  /// **'One or two letters'**
+  String get editorIconLettersHint;
+
+  /// Headings of the groups of icons.
+  ///
+  /// In en, this message translates to:
+  /// **'{group, select, study{Study} work{Work} health{Health} sleep{Sleep} fitness{Sport} food{Food} drink{Drinks} faith{Faith} money{Money} home{Home} family{Family} hobbies{Hobbies} travel{Travel} technology{Technology} quit{Quitting} mood{Mood} nature{Nature} animals{Animals} vehicles{Vehicles} other{Signs}}'**
+  String editorIconGroup(String group);
 
   /// Heading of the field list.
   ///

@@ -2,4 +2,4 @@
 ///
 /// Kept equal to `version` in `pubspec.yaml` (without the build number); a
 /// test fails when the two differ.
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.1.0';

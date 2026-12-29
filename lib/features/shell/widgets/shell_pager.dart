@@ -196,6 +196,21 @@ class ShellPagerController extends ChangeNotifier {
     _scroll.jumpTo(scroll + (outward ? delta * 0.45 * room * room : delta));
   }
 
+  /// The finger put [position] itself somewhere, by dragging the mark on the
+  /// bar instead of the pages.
+  void dragTo(double position) {
+    if (!_dragging) return;
+    final leap = _leap;
+    final (first, last) = _ends;
+    final scroll = leap == null
+        ? position
+        : leap.scroll +
+              (position - leap.position) /
+                  (leap.toPosition - leap.position) *
+                  (leap.toScroll - leap.scroll);
+    _scroll.jumpTo(scroll.clamp(first, last));
+  }
+
   /// The finger let go at [velocity] pages per second. Returns whether another
   /// page is being settled on.
   bool endDrag(double velocity, {required MotionPolicy policy}) {
