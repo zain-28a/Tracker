@@ -218,7 +218,7 @@ class _Hours extends StatelessWidget {
               ],
               semanticLabel: peak == null
                   ? l10n.insightsNoHour
-                  : l10n.insightsPeak(text.hours(peak), text.percent(peak.share)),
+                  : l10n.insightsPeak(text.percent(peak.share), text.hours(peak)),
               color: history == null ? AppColors.ink : Color(history.tracker.color),
               showAxis: true,
             ),
@@ -226,7 +226,7 @@ class _Hours extends StatelessWidget {
             InsightNote(
               peak == null
                   ? l10n.insightsNoHour
-                  : l10n.insightsPeak(text.hours(peak), text.percent(peak.share)),
+                  : l10n.insightsPeak(text.percent(peak.share), text.hours(peak)),
             ),
             if (!isSession) InsightNote(l10n.insightsLoggedNote, quiet: true),
           ],

@@ -68,6 +68,13 @@ void main() {
           await settle(tester);
           expect(find.byType(page), findsOneWidget, reason: name);
           expect(tester.takeException(), isNull, reason: name);
+          if (name == 'Rhythm') {
+            // The share comes first, then the hours it falls in.
+            final peak = language == 'en'
+                ? RegExp(r'^\W*\d+%\W* falls in ')
+                : RegExp(r'^يقع \W*\d+%');
+            expect(find.textContaining(peak), findsOneWidget);
+          }
 
           await tester.tap(find.bySemanticsLabel(w['back']!).last);
           await settle(tester);
