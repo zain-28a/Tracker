@@ -13,7 +13,6 @@ import 'package:disciline/app/app_scope.dart';
 import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
-import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/notes/picture_store.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/notes/note.dart';
@@ -25,14 +24,7 @@ import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:disciline/ui/ink/ink.dart';
 import 'package:flutter/widgets.dart';
 
-/// A clock that starts on a chosen afternoon and really runs.
-class _PreviewClock implements Clock {
-  final Stopwatch _watch = Stopwatch()..start();
-  DateTime base = DateTime(2026, 12, 28, 15, 20);
-
-  @override
-  DateTime now() => base.add(_watch.elapsed);
-}
+import '../../support/preview_clock.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +33,7 @@ Future<void> main() async {
     MemorySettingsStore(),
     initial: AppSettings(languageCode: query['lang'] == 'ar' ? 'ar' : 'en'),
   );
-  final clock = _PreviewClock();
+  final clock = PreviewClock();
   final glassQuality = GlassQualityController(settings: settings);
   final services = AppServices(
     clock: clock,
@@ -53,7 +45,7 @@ Future<void> main() async {
   );
   await glassQuality.start();
   if (query['empty'] == null) {
-    await _seed(services, clock, arabic: query['lang'] == 'ar', heavy: query['heavy'] != null);
+    await seedNotes(services, clock, arabic: query['lang'] == 'ar', heavy: query['heavy'] != null);
   }
   runApp(DiscilineApp(services: services));
 }
@@ -120,9 +112,10 @@ InkDocument _fullPage() {
   );
 }
 
-Future<void> _seed(
+/// Fills the app with what this preview shows.
+Future<void> seedNotes(
   AppServices app,
-  _PreviewClock clock, {
+  PreviewClock clock, {
   required bool arabic,
   required bool heavy,
 }) async {
