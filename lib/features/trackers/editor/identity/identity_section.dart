@@ -10,7 +10,8 @@ import '../editor_controller.dart';
 import '../widgets/editor_section.dart';
 import 'color_grid.dart';
 import 'color_sheet.dart';
-import 'icon_sheet.dart';
+import 'icon_picker/icon_sheet.dart';
+import 'icon_picker/icon_suggestions.dart';
 
 /// Who the tracker is: its icon, its name and its colour.
 class IdentitySection extends StatelessWidget {
@@ -30,12 +31,6 @@ class IdentitySection extends StatelessWidget {
 
   /// The focus of the name field.
   final FocusNode nameFocus;
-
-  Future<void> _pickIcon(BuildContext context) async {
-    final tracker = controller.tracker;
-    final key = await showIconSheet(context, selected: tracker.icon, color: Color(tracker.color));
-    if (key != null) controller.edit((t) => t.copyWith(icon: key));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +53,7 @@ class IdentitySection extends StatelessWidget {
             Row(
               children: <Widget>[
                 Pressable(
-                  onPressed: () => _pickIcon(context),
+                  onPressed: () => showIconSheet(context, controller),
                   semanticLabel: l10n.editorIconChange,
                   excludeSemantics: true,
                   pressedScale: 0.93,
@@ -83,6 +78,12 @@ class IdentitySection extends StatelessWidget {
             ErrorLine(
               (controller.shownIssues?.nameMissing ?? false) ? l10n.editorNameMissing : null,
               inset: 0,
+            ),
+            IconSuggestions(
+              name: tracker.name,
+              iconKey: tracker.icon,
+              color: color,
+              onChosen: (key) => controller.edit((t) => t.copyWith(icon: key)),
             ),
             const SizedBox(height: AppSpacing.sm),
             Semantics(

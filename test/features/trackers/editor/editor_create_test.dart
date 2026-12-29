@@ -209,6 +209,7 @@ void main() {
     await editor.addFirst(FieldType.duration);
     await editor.tap(find.bySemanticsLabel(l10n.editorIconChange));
     await editor.tap(find.byKey(const ValueKey<String>('icon-book')));
+    await editor.done();
     await editor.tap(find.byKey(const ValueKey<String>('color-green')));
     await editor.segment(l10n.editorEntryOnce);
     await editor.tapText(l10n.editorCategory);
