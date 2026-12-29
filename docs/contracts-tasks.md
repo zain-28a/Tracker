@@ -64,7 +64,8 @@ Rules worth knowing:
 - **Editing a series**: `save` with a new time on the occurrence's own date changes the time of the
   later ones; a new date moves this one only, unless `moveSeries` is set. Moving the series or
   changing its pattern starts it anew, and a `count` left as it was is lowered by the dates that
-  went by, so read the rule back from the task `save` returns.
+  went by, so read the rule back from the task `save` returns. The task a series begins with is one
+  of its `count`, also when its date is not one of the rule's weekdays.
 
 ## Services
 
