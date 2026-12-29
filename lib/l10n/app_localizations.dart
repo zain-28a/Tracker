@@ -1281,17 +1281,65 @@ abstract class AppLocalizations {
   /// **'Solid'**
   String get settingsGlassSolid;
 
-  /// No description provided for @settingsGlassHint.
+  /// No description provided for @settingsGlassAutomatic.
   ///
   /// In en, this message translates to:
-  /// **'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.'**
-  String get settingsGlassHint;
+  /// **'Automatic'**
+  String get settingsGlassAutomatic;
 
-  /// No description provided for @settingsGlassShowing.
+  /// No description provided for @settingsGlassAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Showing now: {tier}'**
-  String settingsGlassShowing(String tier);
+  /// **'The best look this device can keep up with'**
+  String get settingsGlassAutomaticHint;
+
+  /// No description provided for @settingsGlassRefractiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends what is behind it and uses the most battery'**
+  String get settingsGlassRefractiveHint;
+
+  /// No description provided for @settingsGlassFrostedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blurs what is behind it'**
+  String get settingsGlassFrostedHint;
+
+  /// No description provided for @settingsGlassSolidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A plain dark surface that uses the least battery'**
+  String get settingsGlassSolidHint;
+
+  /// No description provided for @settingsGlassNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing now'**
+  String get settingsGlassNow;
+
+  /// No description provided for @settingsGlassSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The app went down a level because this device was drawing the glass too slowly.'**
+  String get settingsGlassSlow;
+
+  /// No description provided for @settingsGlassUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw refractive glass.'**
+  String get settingsGlassUnsupported;
+
+  /// No description provided for @settingsGlassContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast is on in your device settings, so the glass is solid.'**
+  String get settingsGlassContrast;
+
+  /// No description provided for @settingsGlassReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to refractive'**
+  String get settingsGlassReturn;
 
   /// No description provided for @settingsMotion.
   ///

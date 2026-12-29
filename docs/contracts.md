@@ -509,12 +509,13 @@ class GlassQualityController extends ChangeNotifier implements ValueListenable<G
 
 - The tier is the cheapest of the user's setting, what the renderer supports, high contrast (solid)
   and the governor. On the web refractive is never supported, so it draws as frosted.
-- The governor lowers the tier by one only when the device truly cannot cope: more than half of the
-  frames took over 20 ms (and over one and a half display frames) to raster in five windows of 180
-  running, after a warm-up of 240. It never raises it. Nothing is stored: changing the glass setting
-  or starting the app again begins at the user's tier.
-- The settings screen can compare `AppScope.settingsOf(context).glassQuality` with
-  `GlassQualityScope.of(context)` to say that the device is showing a lower tier.
+- `AppSettings.glassChoice` is a `GlassChoice`: automatic (the default), refractive, frosted, solid.
+  Only automatic lets the governor lower the tier; the others are final.
+- The governor goes down one tier when the device truly cannot cope: in eight windows of 180 frames
+  running, more than 60% took over 32 ms to raster and also came over 32 ms after the frame before.
+  Frames after a transition, after a resume and over 250 ms are left out. Nothing is stored.
+- `GlassQualityController.limit` says why the glass is not drawn as chosen: slow, unsupported or high
+  contrast. The settings screen shows it beside the tier being drawn.
 - Flutter 3.47 reports no "reduce transparency" flag; high contrast is the nearest signal.
 
 ### Bars: `glass_bars.dart`
