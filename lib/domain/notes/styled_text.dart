@@ -77,9 +77,10 @@ class StyledRun {
 /// Positions are UTF-16 offsets. One that would cut a character in two (an
 /// emoji is two units) is moved to that character's edge.
 class StyledText {
-  /// Creates a text; [marks] may come in any order and overlap.
+  /// Creates a text; [marks] may come in any order and overlap, and reach
+  /// outside the text.
   factory StyledText(String text, [Iterable<TextMark> marks = const <TextMark>[]]) =>
-      StyledText._(text, _normalize(marks, text.length));
+      StyledText._(text, _normalize(marks, text));
 
   /// A text that is all of one style.
   factory StyledText.styled(String text, Set<TextMarkType> marks) =>
@@ -114,8 +115,8 @@ class StyledText {
 
   /// The part from [start] to [end], by default to the end.
   StyledText slice(int start, [int? end]) {
-    final from = _characterStart(start);
-    final to = _characterStart(end ?? length);
+    final from = _characterStart(text, start);
+    final to = _characterStart(text, end ?? length);
     if (from == 0 && to == length) return this;
     if (to <= from) return empty;
     return StyledText(text.substring(from, to), <TextMark>[
@@ -147,14 +148,14 @@ class StyledText {
 
   /// The text without the part from [start] to [end].
   StyledText delete(int start, int end) =>
-      end <= start ? this : slice(0, start).followedBy(slice(_characterEnd(end)));
+      end <= start ? this : slice(0, start).followedBy(slice(_characterEnd(text, end)));
 
   /// The part from [start] to [end] replaced with [replacement]. It takes
   /// [marks], or those of the first character it replaces.
   StyledText replace(int start, int end, String replacement, {Set<TextMarkType>? marks}) {
     if (end <= start) return insert(start, replacement, marks: marks);
     final style = marks ?? marksOn(start);
-    return delete(start, end).insert(_characterStart(start), replacement, marks: style);
+    return delete(start, end).insert(_characterStart(text, start), replacement, marks: style);
   }
 
   /// This text after a text field changed it to [newText].
@@ -190,18 +191,14 @@ class StyledText {
   }
 
   /// [type] put over the part from [start] to [end].
-  StyledText mark(TextMarkType type, int start, int end) => end <= start
-      ? this
-      : StyledText(text, <TextMark>[
-          ...marks,
-          TextMark(type, _characterStart(start), _characterEnd(end)),
-        ]);
+  StyledText mark(TextMarkType type, int start, int end) =>
+      end <= start ? this : StyledText(text, <TextMark>[...marks, TextMark(type, start, end)]);
 
   /// [type] taken off the part from [start] to [end].
   StyledText unmark(TextMarkType type, int start, int end) {
     if (end <= start) return this;
-    final from = _characterStart(start);
-    final to = _characterEnd(end);
+    final from = _characterStart(text, start);
+    final to = _characterEnd(text, end);
     return StyledText(text, <TextMark>[
       for (final mark in marks)
         if (mark.type != type)
@@ -258,16 +255,13 @@ class StyledText {
       ],
   };
 
-  static List<TextMark> _normalize(Iterable<TextMark> marks, int length) {
+  static List<TextMark> _normalize(Iterable<TextMark> marks, String text) {
+    final length = text.length;
     final sorted =
         <TextMark>[
           for (final mark in marks)
             if (mark.start < length && mark.end > 0 && mark.start < mark.end)
-              TextMark(
-                mark.type,
-                mark.start < 0 ? 0 : mark.start,
-                mark.end > length ? length : mark.end,
-              ),
+              TextMark(mark.type, _characterStart(text, mark.start), _characterEnd(text, mark.end)),
         ]..sort((a, b) {
           final byType = a.type.index.compareTo(b.type.index);
           return byType != 0 ? byType : a.start.compareTo(b.start);
@@ -288,22 +282,22 @@ class StyledText {
 
   static bool _isLow(int unit) => unit & 0xFC00 == 0xDC00;
 
-  bool _cutsCharacter(int offset) =>
+  static bool _cutsCharacter(String text, int offset) =>
       offset > 0 &&
-      offset < length &&
+      offset < text.length &&
       _isLow(text.codeUnitAt(offset)) &&
       _isHigh(text.codeUnitAt(offset - 1));
 
   /// [offset] inside the text, moved back out of a two-unit character.
-  int _characterStart(int offset) {
-    final inside = offset.clamp(0, length);
-    return _cutsCharacter(inside) ? inside - 1 : inside;
+  static int _characterStart(String text, int offset) {
+    final inside = offset.clamp(0, text.length);
+    return _cutsCharacter(text, inside) ? inside - 1 : inside;
   }
 
   /// [offset] inside the text, moved on past a two-unit character.
-  int _characterEnd(int offset) {
-    final inside = offset.clamp(0, length);
-    return _cutsCharacter(inside) ? inside + 1 : inside;
+  static int _characterEnd(String text, int offset) {
+    final inside = offset.clamp(0, text.length);
+    return _cutsCharacter(text, inside) ? inside + 1 : inside;
   }
 
   @override

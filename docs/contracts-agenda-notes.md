@@ -75,8 +75,8 @@ await service.restore(seriesId);          // from watchDeleted()
   `occurrence.series.recurrence`; `null` stops repeating and leaves the edited occurrence. A new
   rule with `thisOne` throws `ArgumentError`.
 - `AppointmentValidationException(issues)`: `missingTitle`, `endsBeforeStart`, `invalidReminder`,
-  `neverHappens` (the rule ends before it begins).
-- `RecordNotFoundException`: the occurrence was removed meanwhile.
+  `neverHappens` (the rule ends before it begins, or leaves only cancelled occurrences).
+- `RecordNotFoundException`: the occurrence was removed or cancelled meanwhile.
 
 What an edit does:
 
@@ -84,8 +84,10 @@ What an edit does:
 2. Only changed values spread. A value changed for several occurrences replaces what single ones
    had set for themselves; untouched values keep their exceptions. Cancelled ones stay cancelled.
 3. Moving to another date with a wider scope moves the pattern: daily rules shift, weekly ones move
-   that weekday and leave the others, monthly and yearly ones take the new day of the month.
-4. "This and following" splits the series; the later half has a new series id. A count is that of
+   that weekday and leave the others (one dropped on another chosen weekday merges with it),
+   monthly and yearly ones take the new day of the month.
+4. "This and following" splits the series; the later half has a new series id, unless every
+   earlier occurrence was cancelled: then the series goes on under its own id. A count is that of
    the whole series and is shared out between the halves. When the series had no count and one is
    set, it counts from the edited occurrence.
 5. A series left without any occurrence is deleted.

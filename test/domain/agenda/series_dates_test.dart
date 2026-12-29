@@ -87,6 +87,16 @@ void main() {
       expect(take(moved), [d(1, 7), d(1, 9), d(1, 14), d(1, 16), d(1, 21), d(1, 23)]);
     });
 
+    test('every second week, dragged past the end, is not lost', () {
+      // Thursday 26 February, Monday 9 March; the Thursday goes two weeks on.
+      final dates = SeriesDates(
+        first: d(2, 26),
+        recurrence: weekly({DateTime.monday, DateTime.thursday}, interval: 2, until: d(3, 11)),
+      );
+      final moved = dates.moved(d(2, 26), d(3, 11)).dates;
+      expect(moved.between(d(1, 1), d(12, 31)), [d(3, 9), d(3, 11)]);
+    });
+
     test('every second week follows into the next week', () {
       final dates = SeriesDates(first: d(1, 5), recurrence: weekly({}, interval: 2));
       expect(take(dates.moved(d(1, 19), d(1, 27)).dates, 30), [d(1, 13), d(1, 27), d(2, 10)]);

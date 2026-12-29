@@ -192,7 +192,51 @@ void main() {
     });
   });
 
+  group('this and following, when the earlier ones are cancelled,', () {
+    test('goes on as the same series and leaves no empty one behind', () {
+      final store = everyDay(4, [exceptionOn(d(1, 1)), exceptionOn(d(1, 2), id: 'y')]);
+      final plan = store.editor().edit(
+        d(1, 3),
+        store.shown(d(1, 3)).copyWith(title: 'Exam'),
+        scope: EditScope.thisAndFollowing,
+      )!;
+      expect(plan.series.single.id, 's');
+      expect(plan.series.single.createdAt, created);
+      store.apply(plan);
+      expect(store.list(), ['3 Exam 9', '4 Exam 9']);
+      expect(store.exceptions.values.every((e) => e.deletedAt != null), isTrue);
+    });
+  });
+
   group('all', () {
+    test('a weekday dragged onto another chosen one keeps what was dragged', () {
+      // 5 January 2026 is a Monday; the Wednesday after it is cancelled.
+      for (final change in [null, AppointmentChange(title: 'Exam')]) {
+        final store = Store(seriesAt(at(d(1, 5), 9), recurrence: weekly({mon, wed}, count: 4)), [
+          exceptionOn(d(1, 7), change: change),
+        ]);
+        store.apply(
+          store.editor().edit(
+            d(1, 5),
+            store.shown(d(1, 5)).copyWith(time: at(d(1, 7), 11)),
+            scope: EditScope.all,
+          )!,
+        );
+        expect(store.list(), ['7 Lecture 11', '14 Lecture 11']);
+      }
+    });
+
+    test('an end that leaves only cancelled ones never happens', () {
+      final store = everyDay(5, [exceptionOn(d(1, 1)), exceptionOn(d(1, 2), id: 'y')]);
+      final plan = store.editor().edit(
+        d(1, 3),
+        store.shown(d(1, 3)),
+        scope: EditScope.all,
+        recurrence: daily.copyWith(until: d(1, 2)),
+      );
+      expect(plan, isNull);
+    });
+
     test('a changed value replaces what single ones had set', () {
       final store = everyDay(4, [
         exceptionOn(d(1, 1)),

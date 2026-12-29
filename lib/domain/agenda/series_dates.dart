@@ -154,11 +154,14 @@ class SeriesDates {
               if (day != from.weekday) day,
             to.weekday,
           };
-    final newFirst = between(first, first.addDays(6)).map(map).fold(map(first), _earlier);
+    // Weekdays can move past each other, so the new ends are looked for among
+    // one full round of the pattern, which holds every chosen weekday once.
+    final round = rule.interval * DateTime.daysPerWeek - 1;
+    final newFirst = between(first, first.addDays(round)).map(map).fold(map(first), _earlier);
     final end = last;
     final newLast = end == null
         ? newFirst
-        : between(end.addDays(-6), end).map(map).fold(map(end), _later);
+        : between(end.addDays(-round), end).map(map).fold(map(end), _later);
     final open = rule.copyWith(weekdays: weekdays, until: null, count: null);
     return SeriesMove(
       SeriesDates(
