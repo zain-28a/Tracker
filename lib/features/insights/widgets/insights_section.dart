@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../app/app_scope.dart';
 import '../../../app/push_page.dart';
 import '../../../core/direction.dart';
 import '../../../core/l10n/l10n.dart';
@@ -24,32 +23,23 @@ import '../trend_screen.dart';
 /// What Analytics shows beyond its one period: the reports, and a tile for
 /// each kind of insight that opens its page. Nothing is shown before the
 /// first entry.
-class InsightsSection extends StatefulWidget {
-  /// Creates the section.
-  const InsightsSection({super.key});
+class InsightsSection extends StatelessWidget {
+  /// Creates the section. [controller] has to outlive the pages opened from
+  /// here, which read it too.
+  const InsightsSection({super.key, required this.controller});
 
-  @override
-  State<InsightsSection> createState() => _InsightsSectionState();
-}
+  /// The records behind it all.
+  final InsightsController controller;
 
-class _InsightsSectionState extends State<InsightsSection> {
-  late final InsightsController _controller = InsightsController(AppScope.of(context));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _open(Widget Function(InsightsController controller) page) =>
-      pushPage<void>(Navigator.of(context), (_) => page(_controller));
+  void _open(BuildContext context, Widget Function(InsightsController controller) page) =>
+      pushPage<void>(Navigator.of(context), (_) => page(controller));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _controller,
+    listenable: controller,
     builder: (context, _) {
       final l10n = context.l10n;
-      final data = _controller.data;
+      final data = controller.data;
       if (data == null || (!data.hasEntries && data.recentTasks.isEmpty)) {
         return const SizedBox.shrink();
       }
@@ -69,7 +59,7 @@ class _InsightsSectionState extends State<InsightsSection> {
                   title: l10n.insightsTrend,
                   line: text.direction(data.trend.direction),
                   visual: _Trend(trend: data.trend),
-                  onPressed: () => _open((c) => TrendScreen(controller: c)),
+                  onPressed: () => _open(context, (c) => TrendScreen(controller: c)),
                 ),
               ),
               BentoItem.half(
@@ -80,14 +70,14 @@ class _InsightsSectionState extends State<InsightsSection> {
                     values: <double?>[for (final b in data.weekdays.buckets) b.mean],
                     lit: _litWeekday(data.weekdays),
                   ),
-                  onPressed: () => _open((c) => RhythmScreen(controller: c)),
+                  onPressed: () => _open(context, (c) => RhythmScreen(controller: c)),
                 ),
               ),
               BentoItem.half(
                 child: _Tile(
                   title: l10n.insightsRecords,
                   line: _record(text, data),
-                  onPressed: () => _open((c) => RecordsScreen(controller: c)),
+                  onPressed: () => _open(context, (c) => RecordsScreen(controller: c)),
                 ),
               ),
               BentoItem.half(
@@ -99,14 +89,14 @@ class _InsightsSectionState extends State<InsightsSection> {
                           data.history(data.relations.first.firstId)!.tracker.name,
                           data.history(data.relations.first.secondId)!.tracker.name,
                         ),
-                  onPressed: () => _open((c) => RelationsScreen(controller: c)),
+                  onPressed: () => _open(context, (c) => RelationsScreen(controller: c)),
                 ),
               ),
               BentoItem.full(
                 child: _Tile(
                   title: l10n.insightsCompare,
                   line: l10n.insightsCompareLine,
-                  onPressed: () => _open((c) => CompareScreen(controller: c)),
+                  onPressed: () => _open(context, (c) => CompareScreen(controller: c)),
                 ),
               ),
             ],
@@ -150,37 +140,27 @@ class _InsightsSectionState extends State<InsightsSection> {
 /// The tasks of the period, for the end of the breakdown in Analytics: what
 /// was planned and finished on its day (owner decision 24). Nothing when no
 /// task was planned.
-class TasksAdherenceRow extends StatefulWidget {
-  /// Creates the row for [period].
-  const TasksAdherenceRow({super.key, required this.period});
+class TasksAdherenceRow extends StatelessWidget {
+  /// Creates the row for [period], from the records of [controller].
+  const TasksAdherenceRow({super.key, required this.controller, required this.period});
+
+  /// The records.
+  final InsightsController controller;
 
   /// The period Analytics shows.
   final AnalyticsPeriod period;
 
   @override
-  State<TasksAdherenceRow> createState() => _TasksAdherenceRowState();
-}
-
-class _TasksAdherenceRowState extends State<TasksAdherenceRow> {
-  late final InsightsController _controller = InsightsController(AppScope.of(context));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _controller,
+    listenable: controller,
     builder: (context, _) {
-      final data = _controller.data;
+      final data = controller.data;
       final insight = data == null
           ? null
           : TaskInsight.of(
               data.tasks,
               data.sessions,
-              DateSpan(widget.period.first, widget.period.last),
+              DateSpan(period.first, period.last),
               now: data.now,
               rule: data.rule,
             );
@@ -201,7 +181,7 @@ class _TasksAdherenceRowState extends State<TasksAdherenceRow> {
               showChevron: true,
               onPressed: () => pushPage<void>(
                 Navigator.of(context),
-                (_) => TaskInsightsScreen(kind: widget.period.kind),
+                (_) => TaskInsightsScreen(kind: period.kind),
               ),
             ),
           ],
