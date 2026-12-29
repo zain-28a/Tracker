@@ -1,0 +1,15 @@
+{
+  "introDayTitle": "يومك على خط واحد",
+  "introDayBody": "ما أنجزته وما خططت له، جنبًا إلى جنب، من الصباح إلى الليل.",
+  "introTrackTitle": "تابع ما تختاره",
+  "introTrackBody": "لا شيء مُعدّ مسبقًا. أنشئ متتبعاتك بحقولها وأهدافها.",
+  "introOwnTitle": "بياناتك تبقى معك",
+  "introOwnBody": "كل شيء محفوظ على هذا الجهاز، ويمكنك تصدير نسخة منه في أي وقت.",
+  "introExampleStudy": "الدراسة",
+  "introExampleWater": "الماء",
+  "introExampleSport": "الرياضة",
+  "introSkip": "تخطّي",
+  "introNext": "التالي",
+  "introStart": "ابدأ",
+  "introPage": "الصفحة {page} من {count}"
+}
