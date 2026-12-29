@@ -162,16 +162,16 @@ void main() {
     });
 
     test('the start, the end and several crossings are cut', () {
-      final zigzag = strokeOf(const <InkPoint>[
-        InkPoint(0, 0),
-        InkPoint(100, 0),
-        InkPoint(100, 20),
-        InkPoint(0, 20),
+      // Points as close as a hand leaves them: with only the corners given,
+      // the drawn curve would swing 12 units clear of the straight way.
+      final zigzag = strokeOf(<InkPoint>[
+        for (var x = 0.0; x <= 100; x += 10) InkPoint(x, 0),
+        for (var x = 100.0; x >= 0; x -= 10) InkPoint(x, 20),
       ]);
       expect(at(50, 0, toY: 20).cut(zigzag), hasLength(3));
       final start = at(0, 0).cut(zigzag)!.single;
       expect(start.pointAt(0).x, greaterThan(5));
-      expect(start.pointAt(start.length - 1), zigzag.pointAt(3));
+      expect(start.pointAt(start.length - 1), zigzag.pointAt(zigzag.length - 1));
     });
   });
 }
