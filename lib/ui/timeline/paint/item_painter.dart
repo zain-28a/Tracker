@@ -123,12 +123,8 @@ class ItemPainter {
     );
   }
 
-  static double _blockOf(TimelineFrame frame, String? id) {
-    for (final block in frame.blocks) {
-      if (block.id == id) return 1;
-    }
-    return 0;
-  }
+  static bool _hasSleeve(TimelineFrame frame, String? id) =>
+      frame.blocks.any((block) => block.id == id);
 
   /// Beads on the thread and tips of branches.
   void paintBeads(Canvas canvas, TimelineFrame frame, double opacity) {
@@ -142,7 +138,9 @@ class ItemPainter {
         ..strokeWidth = width
         ..color = color.withValues(alpha: color.a * alpha);
 
-      if (bead.isSelected) Light.halo(canvas, center, 30, bead.color, 0.55 * alpha);
+      if (bead.isSelected && !_hasSleeve(frame, bead.id)) {
+        Light.halo(canvas, center, 30, bead.color, 0.55 * alpha);
+      }
       switch (bead.kind) {
         case BeadKind.group:
           final lit = bead.isPast;
@@ -177,8 +175,7 @@ class ItemPainter {
         case BeadKind.deadline:
           paintDiamond(canvas, center, bead.color, alpha, reach: 8);
         case BeadKind.appointment:
-          final block = _blockOf(frame, bead.id);
-          if (block > 0.99) break;
+          if (_hasSleeve(frame, bead.id)) break;
           RRect capsule(double w, double h) => RRect.fromRectAndRadius(
             Rect.fromCenter(center: center, width: w, height: h),
             Radius.circular(w / 2),
@@ -187,7 +184,7 @@ class ItemPainter {
             ..drawRRect(capsule(9, 20), fill(TimelineColors.ground))
             ..drawRRect(capsule(4.5, 15), fill(bead.color));
       }
-      if (bead.isSelected && _blockOf(frame, bead.id) == 0) {
+      if (bead.isSelected && !_hasSleeve(frame, bead.id)) {
         final radius = bead.kind == BeadKind.group ? 14.5 : 11.0;
         canvas.drawCircle(center, radius, ring(TimelineColors.neutral, 1.5));
       }
