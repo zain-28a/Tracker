@@ -150,6 +150,26 @@ class EntryService {
     await entries.restore(<String>[entryId], _context.now());
   });
 
+  /// Puts an entry back exactly as it was in [before]: values, instant, day
+  /// and snapshot, whatever the tracker's rules are now. This undoes a log
+  /// that replaced the entry of a "once a day" tracker, which gave it the
+  /// rules of the moment. Only `updatedAt` moves on, so that a sync sees the
+  /// change. In such a tracker the day keeps this entry alone.
+  Future<void> revert(Entry before) => _context.inLane(ServiceLane.entries, () async {
+    final entries = _context.repositories.entries;
+    final now = _context.now();
+    final tracker = await _context.repositories.trackers.get(before.trackerId);
+    if (!before.isSkip && tracker?.entryMode == EntryMode.once) {
+      final sameDay = await entries.inRange(before.day, before.day, trackerId: before.trackerId);
+      final others = <String>[
+        for (final other in sameDay)
+          if (!other.isSkip && other.id != before.id) other.id,
+      ];
+      if (others.isNotEmpty) await entries.softDelete(others, now);
+    }
+    await entries.save(before.copyWith(updatedAt: now));
+  });
+
   /// Marks [day] skipped for the tracker: the day leaves every average and
   /// a streak passes over it. Anything logged that day is kept but not
   /// scored while the mark stands. Returns the marker (the existing one if
