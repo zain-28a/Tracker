@@ -1,13 +1,13 @@
 import 'package:disciline/core/motion/motion_policy.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/theme/app_metrics.dart';
-import 'package:disciline/ui/glass/debug/glass_gallery.dart';
 import 'package:disciline/ui/glass/glass.dart';
 import 'package:disciline/ui/glass/render_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
+import 'glass_gallery.dart';
 
 const Key _child = Key('child');
 
