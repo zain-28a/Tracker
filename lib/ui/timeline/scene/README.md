@@ -5,7 +5,7 @@ labels from the most to the least important; one that finds no clear place is le
 
 - `timeline_scene.dart`: `TimelineScene`, what lives between frames, and hit testing.
 - `frame_builder.dart`: `FrameBuilder`, the order of things, the deadline thread and the drag.
-- `frame_context.dart`: `FrameContext`, what the builders share; `TimelineDrag`.
+- `frame_context.dart`: `FrameContext`, what the builders share; `TimelineDrag`, `TimelineOpening`.
 - `axis_builder.dart`, `thread_builder.dart`, `branch_builder.dart`, `pendant_builder.dart`: one part
   of the picture each.
 - `label_memory.dart`: `LabelMemory`. Labels keep their place and fade in; a new label needs more

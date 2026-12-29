@@ -13,6 +13,7 @@ import '../timeline_model.dart';
 import '../timeline_rows.dart';
 import '../timeline_words.dart';
 import 'item_row.dart';
+import 'rows_sliver.dart';
 
 /// Everything on the timeline as a list by day, tied to the thread.
 ///
@@ -225,11 +226,7 @@ class AgendaListState extends State<AgendaList> {
                     double.infinity,
                   ),
                 ),
-                sliver: SliverVariedExtentList.builder(
-                  itemCount: rows.length,
-                  itemExtentBuilder: (i, _) => i < rows.length ? _rows.extentOf(i) : null,
-                  itemBuilder: (context, i) => _buildRow(rows[i], i),
-                ),
+                sliver: RowsSliver(rows: _rows, itemBuilder: (context, i) => _buildRow(rows[i], i)),
               ),
             ],
           ),
