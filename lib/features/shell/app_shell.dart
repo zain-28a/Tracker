@@ -97,6 +97,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
       controller.dispose();
     }
     _library.dispose();
+    _places.dispose();
     _timers.dispose();
     super.dispose();
   }
@@ -190,17 +191,17 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
       hasSidebar: hasSidebar,
       openLibrary: _openLibrary,
       places: _places,
-      child: ValueListenableBuilder<int>(
-        valueListenable: _pager.page,
+      child: ListenableBuilder(
+        listenable: Listenable.merge(<Listenable>[_pager.page, _places]),
         child: Scaffold(
           backgroundColor: AppColors.black,
           resizeToAvoidBottomInset: false,
           body: hasSidebar ? _withSidebar(context, width) : _withBars(context),
         ),
-        builder: (context, _, child) => PopScope(
+        builder: (context, child) => PopScope(
           // Back closes what is open in the tab, returns to Today, and leaves
           // the app from there.
-          canPop: _tab == ShellTab.today,
+          canPop: _tab == ShellTab.today && !_places.canStepBack(_place),
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && !_places.stepBack(_place)) _select(ShellTab.today);
           },

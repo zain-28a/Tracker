@@ -6,16 +6,21 @@ import '../../app/app_scope.dart';
 import '../../app/push_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/motion/motion_policy.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../domain/models/models.dart';
 import '../../ui/charts/charts.dart';
 import '../../ui/controls/controls.dart';
+import '../arrange/arrange_list.dart';
+import '../arrange/arrange_trigger.dart';
 import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
 import '../reports/widgets/week_review_tile.dart';
+import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
+import '../shell/shell_scope.dart';
 import '../slots/notes_slot.dart';
 import '../trackers/editor/editor_templates.dart';
 import '../trackers/editor/widgets/template_tiles.dart';
@@ -33,7 +38,11 @@ import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
 import 'widgets/welcome_tile.dart';
 
-/// The Today tab, in the order the owner decided (62): the day strip, the
+/// The sections of the Today screen, in their default order (owner decision
+/// 62). The user may reorder and hide them.
+enum TodaySection { strip, adherence, timers, plan, trackers, appointments, note }
+
+/// The Today tab, by default in the order the owner decided (62): the day strip, the
 /// overall adherence, the live timers, the plan of the day, today's trackers,
 /// the appointments and the quick note. A part with nothing in it is not
 /// shown.
@@ -61,6 +70,13 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     vsync: this,
     duration: BoardEntrance.duration,
   );
+
+  bool _arranging = false;
+
+  void _arrange(bool on) {
+    if (on) UndoToastHost.maybeOf(context)?.dismiss();
+    setState(() => _arranging = on);
+  }
 
   /// The narrowest content that puts the figures and the list side by side.
   static const double _twoColumnWidth = 760;
@@ -113,86 +129,169 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
   void _startTimer(Tracker tracker) => unawaited(startTrackerTimer(context, trackerId: tracker.id));
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.black,
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final padding = ShellMetrics.scrollPadding(context, constraints.maxWidth);
-        final width = constraints.maxWidth - padding.horizontal;
-        return ListenableBuilder(
-          listenable: _all,
-          builder: (context, _) => SingleChildScrollView(
-            padding: padding,
-            child: switch (_controller.snapshot) {
-              // Both at once, so that nothing moves aside for a late part.
-              final snapshot? when _planning.isReady => _board(
-                context,
-                snapshot,
-                wide: width >= _twoColumnWidth,
-              ),
-              _ => const SizedBox(width: double.infinity),
-            },
-          ),
-        );
-      },
+  Widget build(BuildContext context) => ShellPlace(
+    name: ShellTab.today,
+    onBack: _arranging ? () => _arrange(false) : null,
+    child: ColoredBox(
+      color: AppColors.black,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final padding = ShellMetrics.scrollPadding(context, constraints.maxWidth);
+          final width = constraints.maxWidth - padding.horizontal;
+          final layout = AppScope.settingsOf(context).todayLayout;
+          return ListenableBuilder(
+            listenable: _all,
+            builder: (context, _) => SingleChildScrollView(
+              padding: padding,
+              child: _arranging
+                  ? _editor(context, layout)
+                  : switch (_controller.snapshot) {
+                      // Both at once, so that nothing moves aside for a late
+                      // part.
+                      final snapshot? when _planning.isReady => _board(
+                        context,
+                        snapshot,
+                        layout,
+                        wide: width >= _twoColumnWidth,
+                      ),
+                      _ => const SizedBox(width: double.infinity),
+                    },
+            ),
+          );
+        },
+      ),
     ),
   );
 
-  Widget _board(BuildContext context, TodaySnapshot snapshot, {required bool wide}) {
-    const gap = SizedBox(width: AppSpacing.tileGap, height: AppSpacing.tileGap);
-    final strip = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[_entering(0, _strip(context, snapshot)), const WeekReviewTile()],
+  Widget _editor(BuildContext context, SectionLayout layout) {
+    final l10n = context.l10n;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.compactMaxWidth),
+        child: ArrangeList<TodaySection>(
+          sections: TodaySection.values,
+          layout: layout,
+          label: (section) => switch (section) {
+            TodaySection.strip => l10n.arrangeDayStrip,
+            TodaySection.adherence => l10n.arrangeAdherence,
+            TodaySection.timers => l10n.arrangeTimers,
+            TodaySection.plan => l10n.arrangePlan,
+            TodaySection.trackers => l10n.arrangeTrackers,
+            TodaySection.appointments => l10n.arrangeAppointments,
+            TodaySection.note => l10n.arrangeQuickNote,
+          },
+          onChanged: (next) =>
+              unawaited(_app.settings.update((s) => s.copyWith(todayLayout: next))),
+          onDone: () => _arrange(false),
+        ),
+      ),
     );
+  }
+
+  Widget _board(
+    BuildContext context,
+    TodaySnapshot snapshot,
+    SectionLayout layout, {
+    required bool wide,
+  }) {
+    const gap = SizedBox(width: AppSpacing.tileGap, height: AppSpacing.tileGap);
     final hasPlanning = _planning.hasPlan || _planning.appointments.isNotEmpty;
+    final live = _planning.timers.value;
+    final order = layout.arrange(TodaySection.values);
+
+    Widget? contentOf(TodaySection section) {
+      if (layout.hidden.contains(section.name)) return null;
+      return switch (section) {
+        // The offer of a review goes with the day line it follows.
+        TodaySection.strip => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[_strip(context, snapshot), const WeekReviewTile()],
+        ),
+        TodaySection.adherence =>
+          snapshot.hasAdherence
+              ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70)
+              : null,
+        TodaySection.timers => live.isEmpty ? null : TimerStack(timers: live),
+        TodaySection.plan => _planning.hasPlan ? PlanSection(planning: _planning) : null,
+        TodaySection.trackers => _trackerPart(context, snapshot, hasPlanning: hasPlanning),
+        TodaySection.appointments =>
+          _planning.appointments.isEmpty ? null : AppointmentsSection(planning: _planning),
+        TodaySection.note => notesSlot.today?.call(context),
+      };
+    }
+
+    final contents = <TodaySection, Widget?>{
+      for (final section in order) section: contentOf(section),
+    };
+    final first = order.where((section) => contents[section] != null).firstOrNull;
 
     // Each part brings the gap above it, so that it closes with the part.
-    Widget part(int index, Widget? child) => SpringReveal(
-      child: child == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.tileGap),
-              child: _entering(index, child),
-            ),
-    );
-    final live = _planning.timers.value;
-    final hero = part(
-      1,
-      snapshot.hasAdherence ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70) : null,
-    );
-    final timers = part(2, live.isEmpty ? null : TimerStack(timers: live));
-    final plan = part(3, _planning.hasPlan ? PlanSection(planning: _planning) : null);
-    final trackers = part(3, _trackerPart(context, snapshot, hasPlanning: hasPlanning));
-    final appointments = part(
-      4,
-      _planning.appointments.isEmpty ? null : AppointmentsSection(planning: _planning),
-    );
-    final note = part(5, notesSlot.today?.call(context));
-
-    // Two columns only when there is something for both. They read in the same
-    // order, down the first and then the second.
-    if (wide && (snapshot.hasAdherence || live.isNotEmpty || _planning.hasPlan)) {
-      Widget column(List<Widget> children) => Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    Widget part(TodaySection section) {
+      final child = contents[section];
+      return SpringReveal(
+        key: ValueKey<TodaySection>(section),
+        child: child == null
+            ? null
+            : Padding(
+                padding: EdgeInsets.only(top: section == first ? 0 : AppSpacing.tileGap),
+                child: _entering(
+                  order.indexOf(section),
+                  ArrangeTrigger(onArrange: () => _arrange(true), child: child),
+                ),
+              ),
       );
+    }
+
+    // With the day line hidden, the offer still comes, ahead of the rest.
+    final lead = contents[TodaySection.strip] == null
+        ? const WeekReviewTile(leads: true)
+        : const SizedBox.shrink();
+    final foot = <Widget>[
+      if (first == null && layout.hidden.isNotEmpty)
+        DepthTile(child: EmptyState(message: context.l10n.arrangeAllHidden)),
+      if (snapshot.hasTrackers || hasPlanning || layout.hidden.isNotEmpty) ...<Widget>[
+        gap,
+        ArrangeButton(onPressed: () => _arrange(true)),
+      ],
+    ];
+
+    // Two columns only when there is something for both. The figures stand in
+    // the first and the lists in the second, each in the user's order; the day
+    // line spans both, where the user put it among them.
+    const figures = <TodaySection>{TodaySection.adherence, TodaySection.timers, TodaySection.plan};
+    if (wide && figures.any((section) => contents[section] != null)) {
+      Widget columns(Iterable<TodaySection> sections) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final left in <bool>[true, false]) ...<Widget>[
+            if (!left) gap,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final section in sections)
+                    if (figures.contains(section) == left) part(section),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+      final strip = order.indexOf(TodaySection.strip);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          strip,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              column(<Widget>[hero, timers, plan]),
-              gap,
-              column(<Widget>[trackers, appointments, note]),
-            ],
-          ),
+          lead,
+          if (strip > 0) columns(order.take(strip)),
+          part(TodaySection.strip),
+          columns(order.skip(strip + 1)),
+          ...foot,
         ],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[strip, hero, timers, plan, trackers, appointments, note],
+      children: <Widget>[lead, for (final section in order) part(section), ...foot],
     );
   }
 

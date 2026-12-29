@@ -6,8 +6,12 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
+import '../arrange/arrange_list.dart';
+import '../arrange/arrange_trigger.dart';
 import '../insights/widgets/insights_section.dart';
+import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
+import '../shell/shell_scope.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'logic/analytics_controller.dart';
 import 'logic/analytics_report.dart';
@@ -18,6 +22,10 @@ import 'widgets/adherence_hero.dart';
 import 'widgets/analytics_layout.dart';
 import 'widgets/breakdown.dart';
 import 'widgets/period_bar.dart';
+
+/// The sections of the overview, in their default order. The user may reorder
+/// and hide them.
+enum AnalyticsSection { adherence, summary, breakdown, insights }
 
 /// How the user is doing over a day, a week, a month or a year: overall
 /// adherence first, one sentence about it, then each category and tracker.
@@ -42,6 +50,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     Navigator.of(context),
     (_) => TrackerDetailScreen(trackerId: id, initialPeriod: _controller.period.kind),
   );
+
+  bool _arranging = false;
+
+  void _arrange(bool on) => setState(() => _arranging = on);
 
   void _createTracker() =>
       pushPage<void>(Navigator.of(context), (_) => const TrackerEditorScreen());
@@ -74,24 +86,98 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
         );
       }
-      return AnalyticsLayout(
-        // Nothing is drawn in place of data that is a few frames away.
-        top: PeriodBar(controller: _controller),
-        main: <Widget>[
-          if (report != null) ...<Widget>[
-            AdherenceHero(report: report),
-            if (Summary.of(report) case final summary?) _SummaryLine(summary, report),
-          ],
-        ],
-        side: <Widget>[
-          if (report != null && report.categories.isNotEmpty)
-            Breakdown(categories: report.categories, onTracker: _openTracker),
-          if (report != null) TasksAdherenceRow(period: report.period),
-          if (report != null) const InsightsSection(),
-        ],
+      return ShellPlace(
+        name: ShellTab.analytics,
+        onBack: _arranging ? () => _arrange(false) : null,
+        child: _overview(context, report),
       );
     },
   );
+
+  Widget _overview(BuildContext context, AnalyticsReport? report) {
+    final layout = AppScope.settingsOf(context).analyticsLayout;
+    if (_arranging) {
+      final l10n = context.l10n;
+      return AnalyticsLayout(
+        top: ArrangeList<AnalyticsSection>(
+          sections: AnalyticsSection.values,
+          layout: layout,
+          label: (section) => switch (section) {
+            AnalyticsSection.adherence => l10n.arrangeAdherence,
+            AnalyticsSection.summary => l10n.arrangeSummary,
+            AnalyticsSection.breakdown => l10n.arrangeBreakdown,
+            AnalyticsSection.insights => l10n.arrangeInsights,
+          },
+          onChanged: (next) =>
+              AppScope.of(context).settings.update((s) => s.copyWith(analyticsLayout: next)),
+          onDone: () => _arrange(false),
+        ),
+        main: const <Widget>[],
+      );
+    }
+    Widget? contentOf(AnalyticsSection section) => switch (section) {
+      AnalyticsSection.adherence => AdherenceHero(report: report!),
+      AnalyticsSection.summary => switch (Summary.of(report!)) {
+        final summary? => _SummaryLine(summary, report),
+        _ => null,
+      },
+      // Tasks stand under the trackers, counted apart (owner decision 24).
+      AnalyticsSection.breakdown => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (report!.categories.isNotEmpty)
+            Breakdown(categories: report.categories, onTracker: _openTracker),
+          TasksAdherenceRow(period: report.period),
+        ],
+      ),
+      AnalyticsSection.insights => const InsightsSection(),
+    };
+    // On a wide screen the breakdown stands beside the rest.
+    final main = <Widget>[], side = <Widget>[];
+    var breakdownFirst = false;
+    if (report != null) {
+      for (final section in layout.shown(AnalyticsSection.values)) {
+        final content = contentOf(section);
+        if (content == null) continue;
+        final block = ArrangeTrigger(
+          key: ValueKey<AnalyticsSection>(section),
+          onArrange: () => _arrange(true),
+          child: content,
+        );
+        if (section == AnalyticsSection.breakdown || section == AnalyticsSection.insights) {
+          if (side.isEmpty) breakdownFirst = main.isEmpty;
+          side.add(block);
+        } else {
+          main.add(block);
+        }
+      }
+    }
+    return AnalyticsLayout(
+      // Nothing is drawn in place of data that is a few frames away.
+      top: PeriodBar(controller: _controller),
+      main: main,
+      side: side,
+      sideFirst: breakdownFirst,
+      // Between the blocks on a phone, the breakdown keeps its place.
+      order: <Widget>[
+        for (final section in layout.shown(AnalyticsSection.values))
+          for (final block in <Widget>[...main, ...side])
+            if (block.key == ValueKey<AnalyticsSection>(section)) block,
+      ],
+      foot: report == null
+          ? null
+          : Column(
+              children: <Widget>[
+                if (main.isEmpty && side.isEmpty && layout.hidden.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.tileGap),
+                    child: DepthTile(child: EmptyState(message: context.l10n.arrangeAllHidden)),
+                  ),
+                ArrangeButton(onPressed: () => _arrange(true)),
+              ],
+            ),
+    );
+  }
 }
 
 /// One plain sentence about the period.

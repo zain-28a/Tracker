@@ -121,6 +121,15 @@
       }
     }
   },
+  "analyticsDayChart": "How adherence moved on {date}, from {first}% to {last}%.",
+  "@analyticsDayChart": {
+    "description": "Spoken summary of the day's line chart.",
+    "placeholders": {
+      "date": {"type": "String"},
+      "first": {"type": "String"},
+      "last": {"type": "String"}
+    }
+  },
   "analyticsNothingScheduled": "No goals were scheduled in this period.",
   "@analyticsNothingScheduled": {
     "description": "Hero tile when nothing was scheduled."
