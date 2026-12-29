@@ -18,7 +18,7 @@
   "planningEveryYears": "{count, plural, =1{كل سنة} =2{كل سنتين} few{كل {count} سنوات} many{كل {count} سنة} other{كل {count} سنة}}",
   "planningOnDays": "{rule}: {days}",
   "planningUntil": "{rule}، حتى {day}",
-  "planningTimes": "{count, plural, =1{{rule}، مرة واحدة} =2{{rule}، مرتين} few{{rule}، {count} مرات} many{{rule}، {count} مرة} other{{rule}، {count} مرة}}",
+  "planningTimes": "{count, plural, =1{{rule}، مرة واحدة فقط} =2{{rule}، مرتان في المجموع} few{{rule}، {count} مرات في المجموع} many{{rule}، {count} مرة في المجموع} other{{rule}، {count} مرة في المجموع}}",
   "planningRepeat": "التكرار",
   "planningRepeatNever": "بلا تكرار",
   "planningUnitNone": "بلا",

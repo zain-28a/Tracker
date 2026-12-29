@@ -1040,7 +1040,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesEmptyArchive => 'الأرشيف فارغ.';
 
   @override
-  String get notesEmptyDeleted => 'لم يُحذف شيء في آخر 30 يومًا.';
+  String get notesEmptyDeleted => 'لم يُحذف شيء خلال آخر 30 يومًا.';
 
   @override
   String get notesFolders => 'المجلدات';
@@ -1155,6 +1155,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notesSavePicture => 'حفظ كصورة';
+
+  @override
+  String get notesLinkedHere => 'الملاحظات المرتبطة';
 
   @override
   String get notesLink => 'الربط بـ';
@@ -1439,11 +1442,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$rule، $count مرة',
-      many: '$rule، $count مرة',
-      few: '$rule، $count مرات',
-      two: '$rule، مرتين',
-      one: '$rule، مرة واحدة',
+      other: '$rule، $count مرة في المجموع',
+      many: '$rule، $count مرة في المجموع',
+      few: '$rule، $count مرات في المجموع',
+      two: '$rule، مرتان في المجموع',
+      one: '$rule، مرة واحدة فقط',
     );
     return '$_temp0';
   }
@@ -2166,7 +2169,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tasksStepsDone(String ratio) {
-    return '$ratio خطوات';
+    return 'الخطوات $ratio';
   }
 
   @override
@@ -2574,6 +2577,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String tasksAddedOnToast(String day, String title) {
+    return 'أُضيفت ($day): $title';
+  }
+
+  @override
   String tasksSavedToast(String title) {
     return 'حُفظت: $title';
   }
@@ -2699,7 +2707,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String timelineLate(String duration) {
-    return 'متأخرة $duration';
+    return 'متأخرة بمقدار $duration';
   }
 
   @override

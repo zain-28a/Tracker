@@ -58,6 +58,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
   late final ShellPagerController _pager = ShellPagerController(vsync: this, count: _tabs.length);
 
   final LibraryState _library = LibraryState();
+  final ShellPlaces _places = ShellPlaces();
   late final LiveTimerWatcher _timer;
 
   /// Keeps the screens when a resize swaps the bars for the sidebar.
@@ -66,6 +67,9 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
   late final List<ShellTab> _tabs = ShellTab.available(widget.timeline);
 
   ShellTab get _tab => _tabs[_pager.page.value];
+
+  /// What is on screen: a tab, or the open part of the Library.
+  Enum get _place => _tab == ShellTab.library ? _library.section : _tab;
 
   /// What lies under the bars in each tab that has been laid out.
   final Map<ShellTab, _Beneath> _beneath = <ShellTab, _Beneath>{};
@@ -99,14 +103,14 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
 
   void _select(ShellTab tab) {
     if (tab == _tab) {
-      _scrollToTop(tab);
+      if (!_places.reselect(_place)) _scrollToTop(tab);
     } else {
       _pager.goTo(_tabs.indexOf(tab), policy: MotionPolicy.of(context));
     }
   }
 
   void _openLibrary(LibrarySection section) {
-    if (_tab == ShellTab.library && _library.section == section) return _scrollToTop(_tab);
+    if (_place == section) return _select(ShellTab.library);
     _library.section = section;
     if (_tab != ShellTab.library) _select(ShellTab.library);
   }
@@ -185,6 +189,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
     return ShellScope(
       hasSidebar: hasSidebar,
       openLibrary: _openLibrary,
+      places: _places,
       child: ValueListenableBuilder<int>(
         valueListenable: _pager.page,
         child: Scaffold(
@@ -193,10 +198,11 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
           body: hasSidebar ? _withSidebar(context, width) : _withBars(context),
         ),
         builder: (context, _, child) => PopScope(
-          // Back returns to Today first, and leaves the app from there.
+          // Back closes what is open in the tab, returns to Today, and leaves
+          // the app from there.
           canPop: _tab == ShellTab.today,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _select(ShellTab.today);
+            if (!didPop && !_places.stepBack(_place)) _select(ShellTab.today);
           },
           child: child!,
         ),

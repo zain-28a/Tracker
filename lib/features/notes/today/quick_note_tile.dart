@@ -128,8 +128,9 @@ class _QuickNoteTileState extends State<QuickNoteTile> {
           ),
           if (last != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),
-            LastNoteRow(
+            LinkedNoteRow(
               note: last,
+              isLast: true,
               onOpen: (place) => unawaited(openNote(context, last, from: place)),
             ),
           ],

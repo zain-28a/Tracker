@@ -1,5 +1,7 @@
 // The open note without its screen: typing, undo over text and ink, saving.
 
+import 'package:disciline/data/notes/sembast_note_repositories.dart';
+import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/notes/note.dart';
 import 'package:disciline/domain/notes/note_block.dart';
 import 'package:disciline/domain/notes/note_document.dart';
@@ -14,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/data_harness.dart';
+import '../../support/test_app.dart';
 import 'support.dart' show inkBlock, para;
 
 void main() {
@@ -244,4 +247,39 @@ void main() {
     type('a', 'xy');
     expect((await note.flush()).document.blocks.last, block);
   });
+
+  test('what could not be stored is stored on the next try', () async {
+    final repositories = _FullDisk(harness.repositories.database);
+    final services = testServices(clock: harness.clock, repositories: repositories);
+    final stored = await services.notes.save(
+      services.notes.draft().copyWith(document: NoteDocument(<NoteBlock>[para('a', 'one')])),
+    );
+    note = NoteEditorController(services, stored, isStored: true);
+    addTearDown(note.dispose);
+    type('a', 'one two');
+    repositories.notes.isFull = true;
+    await expectLater(note.flush(), throwsStateError);
+    repositories.notes.isFull = false;
+    await note.flush();
+    expect((await repositories.notes.get(stored.id))!.document.plainText, 'one two');
+  });
+}
+
+/// A database that at times has no room for a note.
+class _FullDisk extends SembastRepositories {
+  _FullDisk(super.database);
+
+  late final _Notes _notes = _Notes(database);
+
+  @override
+  _Notes get notes => _notes;
+}
+
+class _Notes extends SembastNoteRepository {
+  _Notes(super.database);
+
+  bool isFull = false;
+
+  @override
+  Future<void> save(Note record) => isFull ? throw StateError('disk full') : super.save(record);
 }

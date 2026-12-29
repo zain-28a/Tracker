@@ -51,6 +51,8 @@ void main() {
       final task = await readTask(tester, harness, arabic ? 'قراءة' : 'Read');
       expect(task.workDate, TaskDate(dec(11), minutes: 6 * 60));
       expect(task.tags, hasLength(1));
+      // Today does not show it, so the toast says where it went.
+      expect(find.textContaining(l10n.planningTomorrowIn), findsOneWidget);
       await undo(tester, language);
       expect((await readTask(tester, harness, task.title)).deletedAt, isNotNull);
     });

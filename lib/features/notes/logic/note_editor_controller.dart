@@ -729,9 +729,20 @@ class NoteEditorController extends ChangeNotifier {
       if (_pads.values.any((pad) => pad.ink?.isInteracting ?? false)) {
         return _scheduleSave(_afterTyping);
       }
-      unawaited(flush());
+      _saveQuietly();
     });
   }
+
+  /// Stores in the background. A failure is reported and tried again later.
+  void _saveQuietly() => unawaited(
+    flush()
+        .then<void>((_) {})
+        .onError<Object>(
+          (error, stack) => FlutterError.reportError(
+            FlutterErrorDetails(exception: error, stack: stack, library: 'disciline notes'),
+          ),
+        ),
+  );
 
   /// The note as it would be stored: drawings as they are now, without those
   /// that hold nothing.
@@ -763,6 +774,10 @@ class NoteEditorController extends ChangeNotifier {
       } on RecordNotFoundException {
         _gone = true;
         return note;
+      } on Object {
+        // It is still unsaved: try again with the next change or in a moment.
+        if (isDirty) _scheduleSave(_longestWait);
+        rethrow;
       }
     });
     _saving = saved.then((_) {}, onError: (_) {});

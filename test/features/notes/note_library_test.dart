@@ -133,7 +133,7 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await settle(tester);
         expect((await storedNotes(tester, harness)).single.heading, 'remember this');
-        expect(find.byType(LastNoteRow), findsOneWidget);
+        expect(find.byType(LinkedNoteRow), findsOneWidget);
       });
     });
   }

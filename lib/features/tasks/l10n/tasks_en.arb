@@ -150,6 +150,8 @@
   "@tasksRestoredToast": {"placeholders": {"title": {"type": "String"}}},
   "tasksAddedToast": "Added: {title}",
   "@tasksAddedToast": {"placeholders": {"title": {"type": "String"}}},
+  "tasksAddedOnToast": "Added for {day}: {title}",
+  "@tasksAddedOnToast": {"description": "The day the task is planned for, as inside a sentence: today, tomorrow, Sunday, Monday 28 December.", "placeholders": {"day": {"type": "String"}, "title": {"type": "String"}}},
   "tasksSavedToast": "Saved: {title}",
   "@tasksSavedToast": {"placeholders": {"title": {"type": "String"}}},
   "tasksTriageTitle": "From earlier days",

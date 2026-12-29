@@ -892,7 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notesInkColor(String number) {
-    return 'Colour $number';
+    return 'Color $number';
   }
 
   @override
@@ -1085,16 +1085,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesUnarchive => 'Take out of the archive';
 
   @override
-  String get notesColor => 'Colour';
+  String get notesColor => 'Color';
 
   @override
-  String get notesColorNone => 'No colour';
+  String get notesColorNone => 'No color';
 
   @override
   String get notesTags => 'Tags';
 
   @override
   String get notesSavePicture => 'Save as a picture';
+
+  @override
+  String get notesLinkedHere => 'Linked notes';
 
   @override
   String get notesLink => 'Link to';
@@ -1182,8 +1185,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Colour of $count notes changed',
-      one: 'Colour changed: $title',
+      other: 'Color of $count notes changed',
+      one: 'Color changed: $title',
     );
     return '$_temp0';
   }
@@ -1340,8 +1343,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$rule, $count times',
-      one: '$rule, once',
+      other: '$rule, $count times in all',
+      one: '$rule, only once',
     );
     return '$_temp0';
   }
@@ -2421,6 +2424,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tasksAddedToast(String title) {
     return 'Added: $title';
+  }
+
+  @override
+  String tasksAddedOnToast(String day, String title) {
+    return 'Added for $day: $title';
   }
 
   @override
