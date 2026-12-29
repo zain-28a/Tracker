@@ -6,7 +6,7 @@ import '../time/logical_day.dart';
 
 /// How the floating chrome (bars, sheets, toasts) is drawn.
 enum GlassQuality {
-  /// Real refraction through the shader. The default where it is supported.
+  /// Real refraction through the shader.
   refractive,
 
   /// A blurred backdrop with a painted rim and sheen.
@@ -14,6 +14,31 @@ enum GlassQuality {
 
   /// An opaque dark surface with the same painted rim.
   solid,
+}
+
+/// The user's setting for the glass.
+///
+/// Only [automatic] lets the app choose a cheaper look when the device cannot
+/// keep up. The others are final (owner decision 50).
+enum GlassChoice {
+  /// The best look the device can keep up with, judged while the app runs.
+  automatic,
+
+  /// Always [GlassQuality.refractive].
+  refractive,
+
+  /// Always [GlassQuality.frosted].
+  frosted,
+
+  /// Always [GlassQuality.solid].
+  solid;
+
+  /// The tier the choice asks for; [automatic] starts at the best.
+  GlassQuality get quality => switch (this) {
+    automatic || refractive => GlassQuality.refractive,
+    frosted => GlassQuality.frosted,
+    solid => GlassQuality.solid,
+  };
 }
 
 /// The user's settings. Immutable; change it through `SettingsController`.
@@ -25,7 +50,7 @@ class AppSettings {
     this.dayStartHour = LogicalDay.defaultStartHour,
     this.haptics = HapticsLevel.full,
     this.soundsEnabled = false,
-    this.glassQuality = GlassQuality.refractive,
+    this.glassChoice = GlassChoice.automatic,
     this.motion = MotionPreference.system,
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
@@ -43,7 +68,7 @@ class AppSettings {
       dayStartHour: hour is int && hour >= 0 && hour < 24 ? hour : defaults.dayStartHour,
       haptics: _byName(HapticsLevel.values, map['haptics'], defaults.haptics),
       soundsEnabled: sounds is bool ? sounds : defaults.soundsEnabled,
-      glassQuality: _byName(GlassQuality.values, map['glassQuality'], defaults.glassQuality),
+      glassChoice: _byName(GlassChoice.values, map['glassQuality'], defaults.glassChoice),
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
     );
   }
@@ -63,9 +88,9 @@ class AppSettings {
   /// Whether interface sounds play. Off by default.
   final bool soundsEnabled;
 
-  /// The glass tier the user asked for. The glass widget may still fall back
-  /// to a lower tier on a device that cannot keep up.
-  final GlassQuality glassQuality;
+  /// How the user wants the glass. Stored under `glassQuality`, its name in
+  /// earlier versions.
+  final GlassChoice glassChoice;
 
   /// The user's motion setting.
   final MotionPreference motion;
@@ -81,14 +106,14 @@ class AppSettings {
     int? dayStartHour,
     HapticsLevel? haptics,
     bool? soundsEnabled,
-    GlassQuality? glassQuality,
+    GlassChoice? glassChoice,
     MotionPreference? motion,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
     haptics: haptics ?? this.haptics,
     soundsEnabled: soundsEnabled ?? this.soundsEnabled,
-    glassQuality: glassQuality ?? this.glassQuality,
+    glassChoice: glassChoice ?? this.glassChoice,
     motion: motion ?? this.motion,
   );
 
@@ -98,7 +123,7 @@ class AppSettings {
     'dayStartHour': dayStartHour,
     'haptics': haptics.name,
     'soundsEnabled': soundsEnabled,
-    'glassQuality': glassQuality.name,
+    'glassQuality': glassChoice.name,
     'motion': motion.name,
   };
 
@@ -116,10 +141,10 @@ class AppSettings {
       other.dayStartHour == dayStartHour &&
       other.haptics == haptics &&
       other.soundsEnabled == soundsEnabled &&
-      other.glassQuality == glassQuality &&
+      other.glassChoice == glassChoice &&
       other.motion == motion;
 
   @override
   int get hashCode =>
-      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassQuality, motion);
+      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassChoice, motion);
 }

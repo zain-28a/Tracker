@@ -3,7 +3,8 @@
 - `settings_screen.dart`: `SettingsScreen`, the Settings tab. One column on a phone, two when wide.
 - `day_start_sheet.dart`: the sheet that sets the hour at which a day starts.
 - `app_version.dart`: the version in the About row; a test keeps it equal to `pubspec.yaml`.
-- `sections/`: the groups of the screen (general, look and feel, data).
+- `sections/`: the groups of the screen (general, look and feel, glass, data). The glass group
+  leads with the tier being drawn now and why, followed by the four choices.
 - `backup/`: export and import. `BackupController` runs the tasks, `BackupFiles` is the system's
   file dialogs behind an interface, `ImportPreview` works out what a merge would change without
   writing, `import_sheet.dart` shows it and asks.

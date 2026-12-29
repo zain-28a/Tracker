@@ -24,7 +24,7 @@ void main() {
     expect(settings.dayStartHour, 5);
     expect(settings.haptics, HapticsLevel.full);
     expect(settings.soundsEnabled, isFalse);
-    expect(settings.glassQuality, GlassQuality.refractive);
+    expect(settings.glassChoice, GlassChoice.automatic);
     expect(settings.motion, MotionPreference.system);
     expect(settings.logicalDay, const LogicalDay());
   });
@@ -35,7 +35,7 @@ void main() {
       dayStartHour: 3,
       haptics: HapticsLevel.light,
       soundsEnabled: true,
-      glassQuality: GlassQuality.frosted,
+      glassChoice: GlassChoice.frosted,
       motion: MotionPreference.reduced,
     );
     expect(AppSettings.fromMap(settings.toMap()), settings);
@@ -52,6 +52,18 @@ void main() {
       'somethingNew': true,
     });
     expect(settings, const AppSettings());
+  });
+
+  test('the glass choice keeps what was stored and is automatic when unknown', () {
+    GlassChoice read(Object? stored) =>
+        AppSettings.fromMap(<String, Object?>{'glassQuality': stored}).glassChoice;
+    // What earlier versions wrote stays an explicit choice.
+    expect(read('refractive'), GlassChoice.refractive);
+    expect(read('frosted'), GlassChoice.frosted);
+    expect(read('solid'), GlassChoice.solid);
+    expect(read('automatic'), GlassChoice.automatic);
+    expect(read('crystal'), GlassChoice.automatic);
+    expect(read(null), GlassChoice.automatic);
   });
 
   test('copyWith can return to the device language', () {
