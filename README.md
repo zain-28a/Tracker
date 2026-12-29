@@ -17,17 +17,21 @@ flutter build web --release    # the laptop version, in build/web
 ```
 flutter analyze
 flutter test
+flutter test --enable-impeller test/ui/glass/glass_render_test.dart   # the real glass shader
 ```
 
 ## Where things are
 
-- `docs/build-spec.md`: what is being built in this stage.
+- `ARCHITECTURE.md`: the layers, how data flows and the rules that shape the code.
+- `docs/build-spec.md`, `docs/stage2-spec.md`: what each stage builds.
+- `docs/screenshots`: how it looks.
 - `docs/decisions.md`: the owner's decisions. They override everything else.
 - `docs/contracts.md`: the public Dart APIs, layer by layer.
 - `lib/app`: the root widget and the scope that carries the services.
 - `lib/core`: theme tokens, motion, haptic feedback, time, settings, shared strings.
-- `lib/ui`: shared widgets: glass, depth, controls, sheets, charts.
-- `lib/data`: repositories.
+- `lib/ui`: shared widgets: glass, depth, controls, sheets, charts, navigation.
+- `lib/domain`: models, scoring, timer, export formats. Pure Dart.
+- `lib/data`: repositories and the services that change them.
 - `lib/features`: one folder per screen.
 - `lib/l10n`: generated strings. Edit the fragments instead; see `lib/l10n/README.md`.
 - `shaders`: the liquid glass shader.

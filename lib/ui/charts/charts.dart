@@ -13,3 +13,4 @@ export 'day_strip_layout.dart' show DayStripRange;
 export 'ring_progress.dart';
 export 'rolling_number.dart';
 export 'sparkline.dart';
+export 'week_rings.dart';

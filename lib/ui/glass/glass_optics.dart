@@ -19,12 +19,15 @@ class GlassMaterial {
     required this.tint,
     this.saturation = 1.4,
     this.chroma = 0.06,
-    this.specular = 0.85,
-    this.shade = 0.3,
+    this.rim = 0.56,
+    this.rimSide = 0.08,
+    this.haze = 0.1,
+    this.shade = 0.18,
     this.frostedBlur = 14,
     this.frostedTint = const Color(0x99121214),
     this.solidFace = AppColors.glassSolid,
-    this.lightAngle = -3 * math.pi / 4,
+    this.clearWhenIdle = false,
+    this.lightAngle = -2 * math.pi / 3,
   });
 
   /// The top bar: a deep bezel along its bottom edge, almost no blur.
@@ -33,6 +36,9 @@ class GlassMaterial {
     bezel: 30,
     blur: 0.8,
     tint: Color(0x0DFFFFFF),
+    rim: 0.44,
+    rimSide: 0.06,
+    haze: 0.06,
   );
 
   /// The bottom bar: the same glass, a little thinner.
@@ -48,10 +54,13 @@ class GlassMaterial {
     refraction: 26,
     bezel: 30,
     blur: 3,
-    tint: Color(0x6B08080A),
+    tint: Color(0x80121215),
     frostedBlur: 20,
-    frostedTint: Color(0xB80E0E10),
+    frostedTint: Color(0xC2141417),
     solidFace: <Color>[AppColors.sheet, AppColors.sheet],
+    rim: 0.42,
+    rimSide: 0.05,
+    haze: 0.04,
   );
 
   /// Toasts: small, and dark enough to read over any tile.
@@ -61,6 +70,27 @@ class GlassMaterial {
     blur: 3,
     tint: Color(0x8008080A),
     frostedTint: Color(0xB8121214),
+    rim: 0.5,
+    rimSide: 0.07,
+    haze: 0.06,
+  );
+
+  /// The lens over the chosen row of a wheel, stirred up by [energy], 0 to 1.
+  ///
+  /// Clear and sharp in the middle, where the value is read; the bend and a
+  /// trace of colour are at the edges. It lies in a dark well with nothing but
+  /// digits below, so where no backdrop can be read it stays clear.
+  factory GlassMaterial.wheelLens(double energy) => GlassMaterial(
+    refraction: 12 + 6 * energy,
+    bezel: 15,
+    blur: 0,
+    tint: const Color(0x0DFFFFFF),
+    saturation: 1,
+    chroma: 0.12,
+    rim: 0.4 + 0.14 * energy,
+    rimSide: 0.06,
+    haze: 0.07,
+    clearWhenIdle: true,
   );
 
   /// The largest distance the backdrop is displaced, at the outline.
@@ -81,8 +111,20 @@ class GlassMaterial {
   /// How much further red bends than green, and green than blue.
   final double chroma;
 
-  /// Strength of the specular and the rim.
-  final double specular;
+  /// How bright the hairline along the outline gets where it faces the light
+  /// and something bright lies behind the glass.
+  ///
+  /// The rim is a reflection, not an outline (owner decision 54): it is at its
+  /// best on a short arc toward the light, comes back weaker on the far side
+  /// and all but goes out in between.
+  final double rim;
+
+  /// What is left of the hairline along the sides.
+  final double rimSide;
+
+  /// The faint gain of light over the curve of the bezel, which tells the
+  /// thickness of the glass. Less on large surfaces.
+  final double haze;
 
   /// Shade gathered along the edge facing away from the light.
   final double shade;
@@ -96,7 +138,13 @@ class GlassMaterial {
   /// Face of the solid tier, top to bottom.
   final List<Color> solidFace;
 
-  /// Where the light comes from, on screen: the top left by default. It is a
+  /// Whether the glass stays clear where its backdrop cannot be read, inside a
+  /// fade for example, instead of showing the plain dark face. For a lens over
+  /// something that must stay readable.
+  final bool clearWhenIdle;
+
+  /// Where the light comes from, on screen: from above and a little
+  /// to the left by default. It is a
   /// physical direction, so it does not mirror in right-to-left languages.
   final double lightAngle;
 
@@ -117,11 +165,14 @@ class GlassMaterial {
       tint: Color.lerp(tint, solidFace.last.withValues(alpha: 1), t)!,
       saturation: saturation,
       chroma: chroma,
-      specular: specular,
+      rim: rim,
+      rimSide: rimSide,
+      haze: haze,
       shade: shade,
       frostedBlur: frostedBlur,
       frostedTint: Color.lerp(frostedTint, solidFace.last.withValues(alpha: 1), t)!,
       solidFace: solidFace,
+      clearWhenIdle: clearWhenIdle,
       lightAngle: lightAngle,
     );
   }
@@ -135,11 +186,14 @@ class GlassMaterial {
       other.tint == tint &&
       other.saturation == saturation &&
       other.chroma == chroma &&
-      other.specular == specular &&
+      other.rim == rim &&
+      other.rimSide == rimSide &&
+      other.haze == haze &&
       other.shade == shade &&
       other.frostedBlur == frostedBlur &&
       other.frostedTint == frostedTint &&
       other.solidFace == solidFace &&
+      other.clearWhenIdle == clearWhenIdle &&
       other.lightAngle == lightAngle;
 
   @override
@@ -150,11 +204,14 @@ class GlassMaterial {
     tint,
     saturation,
     chroma,
-    specular,
+    rim,
+    rimSide,
+    haze,
     shade,
     frostedBlur,
     frostedTint,
     solidFace,
+    clearWhenIdle,
     lightAngle,
   );
 }
@@ -172,7 +229,13 @@ abstract final class GlassOptics {
   /// The largest value of the refraction curve before it is normalised.
   static const double shiftPeak = 0.7477;
 
-  static const double _lightZ = 0.9;
+  /// What is left of the light over plain black. Glass shines with what is
+  /// around it; in the dark there is little to reflect. The painted tiers
+  /// cannot see their backdrop and stay at this.
+  static const double inTheDark = 0.78;
+
+  /// How much of the light returns on the side away from it.
+  static const double counterLight = 0.3;
 
   /// Height of the bezel: a squircle, steep at the outline, level at the end.
   static double height(double t) {
@@ -194,47 +257,40 @@ abstract final class GlassOptics {
     return math.tan(incoming - refracted) * (base + height(x)) / shiftPeak;
   }
 
-  /// The light at a point [inside] pixels in from an outline that faces
-  /// [normal]: how much white is added and how much shade, each 0 to 1.
+  /// The light over a dark backdrop at a point [inside] pixels in from an
+  /// outline that faces [normal]: how much white is added and how much shade,
+  /// each 0 to 1.
   static ({double white, double shade}) light({
     required double inside,
     required double bezel,
     required Offset normal,
     required Offset toLight,
-    required double specular,
+    required double rim,
+    required double rimSide,
+    required double haze,
     required double shade,
   }) {
-    final t = (inside / bezel).clamp(0.0, 1.0);
-    final edge = 1 - t;
+    final edge = 1 - (inside / bezel).clamp(0.0, 1.0);
     final facing = normal.dx * toLight.dx + normal.dy * toLight.dy;
-    final s = math.min(slope(math.max(t, 0.001)) * 0.6, 6.0);
-    final rim = rimLine(inside);
-    final white =
-        _highlight(s, facing) * 0.68 +
-        _highlight(s, -facing) * 0.29 +
-        edge * edge * edge * 0.16 +
-        edge * edge * 0.05 +
-        rim * (0.12 + 0.6 * math.max(facing, 0) + 0.3 * math.max(-facing, 0));
+    final line = rimLine(inside) * (rimSide + (rim - rimSide) * reflection(facing));
+    final thickness = haze * edge * edge * edge * (0.4 + 0.6 * math.max(facing, 0));
     return (
-      white: (white * specular).clamp(0.0, 1.0),
+      white: ((line + thickness) * inTheDark).clamp(0.0, 1.0),
       shade: (shade * edge * edge * math.max(-facing, 0)).clamp(0.0, 1.0),
     );
   }
 
-  /// The hairline along the outline: whole at the edge, gone 1.5 px in.
-  static double rimLine(double inside) =>
-      math.max(1 - math.max(inside - 0.4, 0) / 1.1, 0).toDouble();
-
-  /// Highlight of a light over a surface of slope [s] turned [facing] the
-  /// light, less what the flat top already returns.
-  static double _highlight(double s, double facing) {
-    final along =
-        (s * facing + _lightZ) / (math.sqrt(s * s + 1) * math.sqrt(1 + _lightZ * _lightZ));
-    final flat = _lightZ / math.sqrt(1 + _lightZ * _lightZ);
-    return math.max(_pow6(math.max(along, 0)) - _pow6(flat), 0);
+  /// How much of the light an edge turned [facing] it (1 toward, -1 away)
+  /// sends back: all of it on a short arc, a weaker answer opposite, and
+  /// nothing at right angles, with no hard end between them.
+  static double reflection(double facing) {
+    final toward = math.max(facing, 0), away = math.max(-facing, 0);
+    return toward * toward * toward + counterLight * away * away * away;
   }
 
-  static double _pow6(double x) => x * x * x * x * x * x;
+  /// The hairline along the outline: whole at the edge, gone about 1 px in.
+  static double rimLine(double inside) =>
+      math.max(1 - math.max(inside - 0.3, 0) / 0.8, 0).toDouble();
 }
 
 /// A small lamp near the glass: it lights the surface around [center] and
@@ -245,9 +301,9 @@ class GlassLamp {
   const GlassLamp({
     required this.center,
     this.radius = 78,
-    this.strength = 0.13,
+    this.strength = 0.1,
     this.rimRadius = 86,
-    this.rimStrength = 0.6,
+    this.rimStrength = 0.34,
   });
 
   /// Where the lamp is, measured from the middle of the top edge.
@@ -294,7 +350,7 @@ class GlassTouch {
   static const double surfaceGain = 0.16;
 
   /// White added to the rim under the finger.
-  static const double rimGain = 0.5;
+  static const double rimGain = 0.3;
 
   /// Where it is, in the local pixels of the surface.
   final Offset position;

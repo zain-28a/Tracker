@@ -143,9 +143,25 @@ class _TodayHeroState extends State<TodayHero> with SingleTickerProviderStateMix
                   ],
                 ],
               ),
-              // One lone day is a dot, not a line: nothing to read yet.
-              if (values.length > 1) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm),
+              // A few days do not make a line: until there are enough, the week
+              // stands as rings that wait to be filled.
+              if (values.length < WeekRings.daysForLine)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: WeekRings(
+                    semanticLabel: l10n.todayChart,
+                    days: <RingDay>[
+                      for (final day in week)
+                        RingDay(
+                          label: format.weekday(day.day),
+                          value: day.value,
+                          isCurrent: day.day == _today,
+                        ),
+                    ],
+                  ),
+                )
+              else
                 AreaLineChart(
                   height: widget.chartHeight,
                   showAxis: false,
@@ -165,7 +181,6 @@ class _TodayHeroState extends State<TodayHero> with SingleTickerProviderStateMix
                       ),
                   ],
                 ),
-              ],
             ],
           ),
         ),

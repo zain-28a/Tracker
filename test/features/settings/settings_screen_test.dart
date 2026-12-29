@@ -8,6 +8,7 @@ import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/features/settings/app_version.dart';
 import 'package:disciline/features/settings/settings_screen.dart';
+import 'package:disciline/features/settings/widgets/glass_swatch.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/ui/controls/controls.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
@@ -74,7 +75,7 @@ void main() {
         AppSettings(
           languageCode: language,
           haptics: HapticsLevel.light,
-          glassQuality: GlassQuality.solid,
+          glassChoice: GlassChoice.solid,
           motion: MotionPreference.reduced,
         ),
       );
@@ -142,18 +143,46 @@ void main() {
     expect(find.byType(SegmentedControl<HapticsLevel>), findsNothing);
   });
 
-  testWidgets('names the glass that is drawn when it is not the chosen one', (tester) async {
-    final services = testServices(settings: const AppSettings(languageCode: 'en'));
-    final l10n = await pumpSettings(tester, services);
-    final drawn = GlassQualityScope.of(tester.element(find.byType(SettingsScreen)));
-    expect(drawn, isNot(GlassQuality.refractive), reason: 'tests have no shader filter');
-    expect(
-      find.textContaining(l10n.settingsGlassShowing(l10n.settingsGlassFrosted)),
-      findsOneWidget,
-    );
-    await tapText(tester, l10n.settingsGlassSolid);
-    expect(find.textContaining('Showing now'), findsNothing);
-  });
+  for (final language in languages) {
+    testWidgets('the glass row tells what is drawn and why ($language)', (tester) async {
+      final services = testServices(settings: AppSettings(languageCode: language));
+      final l10n = await pumpSettings(tester, services, size: const Size(360, 780));
+      GlassQuality shown() => tester.widget<GlassSwatch>(find.byType(GlassSwatch)).quality;
+
+      // Tests have no shader filter, and the setting says so plainly.
+      expect(shown(), GlassQuality.frosted);
+      expect(find.text(l10n.settingsGlassUnsupported), findsOneWidget);
+      expect(find.text(l10n.settingsGlassReturn), findsNothing);
+
+      await tapText(tester, l10n.settingsGlassSolid);
+      expect(services.settings.value.glassChoice, GlassChoice.solid);
+      expect(shown(), GlassQuality.solid);
+      expect(find.text(l10n.settingsGlassUnsupported), findsNothing);
+    });
+
+    testWidgets('a step down shows at once, with a way back ($language)', (tester) async {
+      final services = testServices(settings: AppSettings(languageCode: language));
+      final l10n = await pumpSettings(tester, services);
+      final glass = services.glassQuality as GlassQualityController;
+      for (var i = 0; i < 3000 && glass.value != GlassQuality.solid; i++) {
+        glass.reportFrame(
+          raster: const Duration(milliseconds: 60),
+          interval: const Duration(milliseconds: 60),
+          budget: const Duration(microseconds: 16667),
+        );
+      }
+      // The screen was open all along.
+      await settle(tester);
+      expect(tester.widget<GlassSwatch>(find.byType(GlassSwatch)).quality, GlassQuality.solid);
+      expect(services.settings.value.glassChoice, GlassChoice.automatic);
+      expect(find.text(l10n.settingsGlassSlow), findsOneWidget);
+
+      await tapText(tester, l10n.settingsGlassReturn);
+      expect(services.settings.value.glassChoice, GlassChoice.refractive);
+      expect(find.text(l10n.settingsGlassSlow), findsNothing);
+      expect(glass.governed, GlassQuality.refractive);
+    });
+  }
 
   testWidgets('stands in two columns on a laptop', (tester) async {
     final l10n = await pumpSettings(tester, testServices(), size: const Size(1280, 800));

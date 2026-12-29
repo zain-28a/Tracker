@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/motion/motion_policy.dart';
 import '../../../core/theme/app_metrics.dart';
 import '../../shell/shell_metrics.dart';
 
@@ -113,20 +112,4 @@ class AnalyticsLayout extends StatelessWidget {
       },
     );
   }
-}
-
-/// A page push that only cross-fades when motion is reduced.
-class AnalyticsPageRoute<T> extends MaterialPageRoute<T> {
-  /// Creates the route.
-  AnalyticsPageRoute({required super.builder});
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => MotionPolicy.of(context).allowsSpatial
-      ? super.buildTransitions(context, animation, secondaryAnimation, child)
-      : FadeTransition(opacity: animation, child: child);
 }

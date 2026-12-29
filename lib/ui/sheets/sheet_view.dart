@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Material, MaterialType;
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:flutter/widgets.dart';
 
 import '../../core/feedback/feedback_service.dart';
@@ -30,7 +31,7 @@ class SheetView extends StatefulWidget {
 }
 
 class _SheetViewState extends State<SheetView>
-    with TickerProviderStateMixin
+    with TickerProviderStateMixin, WidgetsBindingObserver
     implements AppSheetController, SheetDragTarget {
   /// How many pixels of the sheet show, keyboard aside.
   late final SpringController _extent = SpringController(
@@ -143,6 +144,52 @@ class _SheetViewState extends State<SheetView>
     _settle(AppSprings.gesture);
   }
 
+  // Android's back gesture: the sheet gives way downward with the finger, and
+  // carries on from there.
+
+  /// How much of the sheet's height the whole gesture takes.
+  static const double _backShare = 0.45;
+
+  /// The height the back gesture started from, while there is one.
+  double? _backFrom;
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
+    final route = widget.route;
+    final free =
+        route.isCurrent && route.popDisposition != RoutePopDisposition.doNotPop && !_reduced;
+    if (backEvent.isButtonEvent || !free || !_opened || _closing || _dragging) return false;
+    _dragging = true;
+    _snapPending = false;
+    _extent.stop();
+    _backFrom = _extent.value;
+    return true;
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
+    final from = _backFrom;
+    if (from != null && !_closing) _extent.jumpTo(from * (1 - _backShare * backEvent.progress));
+  }
+
+  @override
+  void handleCommitBackGesture() {
+    if (!_endBack()) return;
+    _requestClose(0);
+  }
+
+  @override
+  void handleCancelBackGesture() {
+    if (_endBack() && !_closing) _settle(AppSprings.gesture);
+  }
+
+  bool _endBack() {
+    if (_backFrom == null || !mounted) return false;
+    _backFrom = null;
+    _dragging = false;
+    return true;
+  }
+
   // Movement.
 
   void _settle(SpringDescription spring, {double? velocity}) {
@@ -240,6 +287,7 @@ class _SheetViewState extends State<SheetView>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.route.page.addListener(_handlePage);
   }
 
@@ -264,6 +312,7 @@ class _SheetViewState extends State<SheetView>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.route.page.removeListener(_handlePage);
     _routeAnimation?.removeStatusListener(_handleRouteStatus);
     _presence.dispose();

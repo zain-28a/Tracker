@@ -1,13 +1,13 @@
 import 'package:disciline/core/motion/motion_policy.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/theme/app_metrics.dart';
-import 'package:disciline/ui/glass/debug/glass_gallery.dart';
 import 'package:disciline/ui/glass/glass.dart';
 import 'package:disciline/ui/glass/render_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
+import 'glass_gallery.dart';
 
 const Key _child = Key('child');
 
@@ -78,7 +78,7 @@ void main() {
     final services = await pumpApp(tester, _surface());
     await tester.pump();
     expect(_filters(tester), 1);
-    await services.settings.update((s) => s.copyWith(glassQuality: GlassQuality.solid));
+    await services.settings.update((s) => s.copyWith(glassChoice: GlassChoice.solid));
     await tester.pump();
     expect(_filters(tester), 0);
   });
