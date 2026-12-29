@@ -35,6 +35,12 @@ String _measureText(FieldDefinition field, AppLocalizations l10n, {required bool
   };
 }
 
+/// The goal of [tracker] in a few words, or `null` when it has none to change.
+String? goalSummary(Tracker tracker, AppLocalizations l10n, {required bool use24Hour}) {
+  final field = tracker.primaryField;
+  return field == null ? null : _goalText(tracker.goal, field, l10n, use24Hour: use24Hour);
+}
+
 String? _goalText(
   Goal goal,
   FieldDefinition field,

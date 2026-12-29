@@ -848,6 +848,456 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get insightsTitle => 'أبعد من هذه الفترة';
+
+  @override
+  String get insightsTrend => 'الاتجاه';
+
+  @override
+  String get insightsRhythm => 'الإيقاع';
+
+  @override
+  String get insightsRecords => 'الأرقام القياسية';
+
+  @override
+  String get insightsRelations => 'العلاقات';
+
+  @override
+  String get insightsRelation => 'علاقة';
+
+  @override
+  String get insightsCompare => 'المقارنة';
+
+  @override
+  String get insightsCompareLine => 'أي فترتين جنبًا إلى جنب';
+
+  @override
+  String get insightsTasks => 'المهام';
+
+  @override
+  String get insightsLater => 'يحتاج إلى أسابيع أخرى';
+
+  @override
+  String get insightsRising => 'صاعد';
+
+  @override
+  String get insightsFalling => 'نازل';
+
+  @override
+  String get insightsSteady => 'مستقر';
+
+  @override
+  String get insightsEven => 'الأيام متقاربة';
+
+  @override
+  String insightsHardest(String day) {
+    return 'الأصعب: $day';
+  }
+
+  @override
+  String insightsStrongest(String day) {
+    return 'الأقوى: $day';
+  }
+
+  @override
+  String insightsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: 'لا أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsShareOfDays(String percent) {
+    return '$percent من الأيام';
+  }
+
+  @override
+  String insightsLastWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آخر $count أسبوع',
+      many: 'آخر $count أسبوعًا',
+      few: 'آخر $count أسابيع',
+      two: 'آخر أسبوعين',
+      one: 'آخر أسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsSlight => 'طفيف';
+
+  @override
+  String get insightsClear => 'واضح';
+
+  @override
+  String get insightsStrong => 'قوي';
+
+  @override
+  String get insightsNoRecords =>
+      'تظهر الأرقام القياسية حين يصبح هناك ما تُقارن به، أي بعد نحو أسبوع من التسجيل.';
+
+  @override
+  String get insightsRecordsNote =>
+      'عند التساوي يبقى الرقم لليوم الأسبق. ولا تدخل المقادير المسجلة بوحدة سابقة.';
+
+  @override
+  String get insightsBestDay => 'أفضل يوم';
+
+  @override
+  String get insightsLowestDay => 'أقل يوم';
+
+  @override
+  String get insightsBestWeek => 'أفضل أسبوع';
+
+  @override
+  String get insightsLongestRun => 'أطول سلسلة';
+
+  @override
+  String get insightsLongestSession => 'أطول جلسة';
+
+  @override
+  String insightsTimesInARow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة متتالية',
+      many: '$count مرة متتالية',
+      few: '$count مرات متتالية',
+      two: 'مرتان متتاليتان',
+      one: 'مرة واحدة',
+      zero: 'ولا مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsEverything => 'الكل';
+
+  @override
+  String get insightsWeekdays => 'أيام الأسبوع';
+
+  @override
+  String get insightsWeekdaysLater => 'بعد ثلاثة أسابيع يمكن مقارنة أيام الأسبوع هنا.';
+
+  @override
+  String get insightsNoWeekday => 'لا يوم في الأسبوع يختلف عن غيره اختلافًا حقيقيًا.';
+
+  @override
+  String insightsWeekdayWeak(String day, String value, String rest) {
+    return 'أقل الأيام بوضوح يوم $day: $value، ومتوسط غيره $rest.';
+  }
+
+  @override
+  String insightsWeekdayStrong(String day, String value, String rest) {
+    return 'أعلى الأيام بوضوح يوم $day: $value، ومتوسط غيره $rest.';
+  }
+
+  @override
+  String get insightsHoursOf => 'ساعات اليوم';
+
+  @override
+  String get insightsHoursLogged => 'أوقات التسجيل';
+
+  @override
+  String get insightsHoursLater => 'تكفي عشرة تسجيلات خلال أسبوع لتظهر الساعات هنا.';
+
+  @override
+  String get insightsNoHour => 'موزع على اليوم، ولا ساعات تبرز فيه.';
+
+  @override
+  String insightsPeak(String percent, String hours) {
+    return 'يقع $percent منه في $hours.';
+  }
+
+  @override
+  String get insightsLoggedNote => 'هذه أوقات التسجيل، وليست دائمًا أوقات الفعل نفسه.';
+
+  @override
+  String insightsNoRelations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لا شيء مؤكد بعد. يُقارن متتبعان حين يجتمعان في $count يوم، ولا يظهر إلا ما يُستبعد أن يكون مصادفة.',
+      many:
+          'لا شيء مؤكد بعد. يُقارن متتبعان حين يجتمعان في $count يومًا، ولا يظهر إلا ما يُستبعد أن يكون مصادفة.',
+      few:
+          'لا شيء مؤكد بعد. يُقارن متتبعان حين يجتمعان في $count أيام، ولا يظهر إلا ما يُستبعد أن يكون مصادفة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsNotACause =>
+      'تحرّك أمرين معًا لا يثبت أن أحدهما سبب للآخر، فقد يكون وراءهما أمر ثالث.';
+
+  @override
+  String insightsPair(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String insightsPairNext(String first, String second) {
+    return '$first، ثم $second في اليوم التالي';
+  }
+
+  @override
+  String insightsLink(int count, String strength) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ارتباط $strength خلال $count يوم',
+      many: 'ارتباط $strength خلال $count يومًا',
+      few: 'ارتباط $strength خلال $count أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsOtherDays => 'في بقية الأيام';
+
+  @override
+  String insightsWithMore(String name) {
+    return 'في الأيام التي زاد فيها مقدار «$name»';
+  }
+
+  @override
+  String insightsWithDone(String name) {
+    return 'في الأيام التي أُنجز فيها هدف «$name»';
+  }
+
+  @override
+  String insightsWithLater(String name) {
+    return 'في الأيام التي تأخر فيها وقت «$name»';
+  }
+
+  @override
+  String insightsAfterMore(String name) {
+    return 'بعد الأيام التي زاد فيها مقدار «$name»';
+  }
+
+  @override
+  String insightsAfterDone(String name) {
+    return 'بعد الأيام التي أُنجز فيها هدف «$name»';
+  }
+
+  @override
+  String insightsAfterLater(String name) {
+    return 'بعد الأيام التي تأخر فيها وقت «$name»';
+  }
+
+  @override
+  String get insightsDaysBehind => 'الأيام وراء ذلك';
+
+  @override
+  String get insightsRelationGone => 'لم تعد التسجيلات الأخيرة تدعم هذه العلاقة.';
+
+  @override
+  String insightsRelationHow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'من آخر $count يوم. تُستبعد الأيام التي لم يُسجَّل فيها شيء، وكذلك أثر الصعود أو النزول العام عبر الأشهر.',
+      many:
+          'من آخر $count يومًا. تُستبعد الأيام التي لم يُسجَّل فيها شيء، وكذلك أثر الصعود أو النزول العام عبر الأشهر.',
+      few:
+          'من آخر $count أيام. تُستبعد الأيام التي لم يُسجَّل فيها شيء، وكذلك أثر الصعود أو النزول العام عبر الأشهر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsWeekByWeek => 'الالتزام أسبوعًا بأسبوع';
+
+  @override
+  String insightsTrendLater(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُحدَّد الاتجاه بعد $count أسبوع.',
+      many: 'يُحدَّد الاتجاه بعد $count أسبوعًا.',
+      few: 'يُحدَّد الاتجاه بعد $count أسابيع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsTrendUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في صعود بنحو $count نقطة خلال هذه الأسابيع.',
+      many: 'في صعود بنحو $count نقطة خلال هذه الأسابيع.',
+      few: 'في صعود بنحو $count نقاط خلال هذه الأسابيع.',
+      two: 'في صعود بنحو نقطتين خلال هذه الأسابيع.',
+      one: 'في صعود بنحو نقطة واحدة خلال هذه الأسابيع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsTrendDown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في نزول بنحو $count نقطة خلال هذه الأسابيع.',
+      many: 'في نزول بنحو $count نقطة خلال هذه الأسابيع.',
+      few: 'في نزول بنحو $count نقاط خلال هذه الأسابيع.',
+      two: 'في نزول بنحو نقطتين خلال هذه الأسابيع.',
+      one: 'في نزول بنحو نقطة واحدة خلال هذه الأسابيع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsTrendSteady => 'ترتفع الأسابيع وتنخفض، ولا اتجاه واضحًا.';
+
+  @override
+  String get insightsRunning => 'مستمر الآن';
+
+  @override
+  String insightsSince(String day) {
+    return 'منذ $day';
+  }
+
+  @override
+  String get insightsReturning => 'العودة بعد يوم فائت';
+
+  @override
+  String get insightsReturningNote => 'كم مرة تحقق الهدف من جديد في أول فرصة.';
+
+  @override
+  String insightsReturned(int part, int whole) {
+    return '$part من $whole في أول فرصة';
+  }
+
+  @override
+  String get insightsReturnDays => 'الأيام التي عدت فيها';
+
+  @override
+  String get insightsFirstPeriod => 'الفترة الأولى';
+
+  @override
+  String get insightsSecondPeriod => 'الفترة الثانية';
+
+  @override
+  String get insightsAnyDays => 'أيام محددة';
+
+  @override
+  String get insightsPickStart => 'اختر اليوم الأول';
+
+  @override
+  String get insightsPickEnd => 'اختر اليوم الأخير';
+
+  @override
+  String get insightsOtherLength => 'الفترتان غير متساويتين في الطول، فالمتوسطات أصدق من المجاميع.';
+
+  @override
+  String get insightsGoalChanged => '* تغيّر الهدف أو أيامه بين الفترتين.';
+
+  @override
+  String insightsPoints(int count, String change) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$change نقطة',
+      many: '$change نقطة',
+      few: '$change نقاط',
+      two: '$change نقطة',
+      one: '$change نقطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsNoChange => 'لا تغيّر';
+
+  @override
+  String get insightsGoalsMet => 'أهداف تحققت';
+
+  @override
+  String get insightsTasksOnDay => 'مهام في يومها';
+
+  @override
+  String get insightsPerDay => 'في اليوم المسجَّل';
+
+  @override
+  String get insightsTasksApart => 'تُحسب المهام وحدها ولا تدخل في الالتزام العام.';
+
+  @override
+  String get insightsOnTheDay => 'ما أُنجز في يومه المخطط';
+
+  @override
+  String insightsOfPlanned(int part, int whole) {
+    return '$part من $whole';
+  }
+
+  @override
+  String insightsOfCount(int whole) {
+    return 'من $whole';
+  }
+
+  @override
+  String get insightsNoPlan => 'لا مهام مخططة في هذه الفترة.';
+
+  @override
+  String get insightsDeadlinesKept => 'مواعيد نهائية في وقتها';
+
+  @override
+  String get insightsDeadlinesMissed => 'مواعيد نهائية فائتة';
+
+  @override
+  String get insightsTimesEstimate => 'الفعلي مقابل التقدير';
+
+  @override
+  String get insightsEstimatesFit => 'تأخذ المهمة المعتادة نحو ما تتوقعه من وقت.';
+
+  @override
+  String insightsEstimatesShort(String percent) {
+    return 'تأخذ المهمة المعتادة وقتًا أطول من توقعك بنسبة $percent%.';
+  }
+
+  @override
+  String insightsEstimatesLong(String percent) {
+    return 'تأخذ المهمة المعتادة وقتًا أقل من توقعك بنسبة $percent%.';
+  }
+
+  @override
+  String get insightsEstimated => 'الوقت الفعلي والتقدير';
+
+  @override
+  String insightsActualOf(String actual, String estimate) {
+    return '$actual / $estimate';
+  }
+
+  @override
+  String get insightsSlipped => 'لم تُنجز في يومها';
+
+  @override
+  String get insightsFinished => 'كل المهام المنجزة';
+
+  @override
+  String insightsTaskDone(String day) {
+    return 'أُنجزت $day';
+  }
+
+  @override
+  String insightsTaskDue(String day) {
+    return 'موعدها النهائي $day';
+  }
+
+  @override
   String get libraryTasks => 'المهام';
 
   @override
@@ -1671,6 +2121,211 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get remindersChannelDescription => 'المهام والمواعيد التي طلبت التذكير بها.';
+
+  @override
+  String get reportsTitle => 'التقارير';
+
+  @override
+  String get reportsWeekly => 'أسبوعية';
+
+  @override
+  String get reportsMonthly => 'شهرية';
+
+  @override
+  String get reportsWeekTitle => 'الأسبوع';
+
+  @override
+  String get reportsMonthTitle => 'الشهر';
+
+  @override
+  String get reportsFirstComes => 'يُكتب أول تقرير بعد أن ينتهي أسبوع فيه تسجيلات.';
+
+  @override
+  String get reportsNoWeeks => 'يُكتب تقرير لكل أسبوع انتهى وفيه تسجيلات.';
+
+  @override
+  String get reportsNoMonths => 'يُكتب تقرير لكل شهر انتهى وفيه تسجيلات.';
+
+  @override
+  String get reportsNothing => 'لا شيء يُذكر عن هذه الأيام.';
+
+  @override
+  String reportsNoneFor(String dates) {
+    return 'لا تقرير عن $dates.';
+  }
+
+  @override
+  String get reportsFind => 'الذهاب إلى تاريخ';
+
+  @override
+  String get reportsFindTitle => 'البحث عن تقرير يوم';
+
+  @override
+  String get reportsHasReflection => 'مع تأملك';
+
+  @override
+  String get reportsTapHint => 'اضغط على جملة لترى السجلات وراءها.';
+
+  @override
+  String get reportsBehind => 'وراء هذه الجملة';
+
+  @override
+  String get reportsActiveDays => 'أيام فيها تسجيلات';
+
+  @override
+  String get reportsCopy => 'نسخ النص';
+
+  @override
+  String get reportsCopied => 'نُسخ النص';
+
+  @override
+  String get reportsSaveImage => 'حفظ صورة';
+
+  @override
+  String get reportsImageSaved => 'حُفظت الصورة';
+
+  @override
+  String get reportsReflection => 'تأملك';
+
+  @override
+  String get reportsNoReflection => 'لم تكتب شيئًا عن هذا الأسبوع بعد.';
+
+  @override
+  String get reportsWrite => 'كتابة';
+
+  @override
+  String get reportsReflectionDeleted => 'حُذف التأمل';
+
+  @override
+  String get reviewTitle => 'مراجعة الأسبوع';
+
+  @override
+  String reviewStepOf(int part, int whole) {
+    return 'الخطوة $part من $whole';
+  }
+
+  @override
+  String get reviewNext => 'التالي';
+
+  @override
+  String get reviewFinish => 'إنهاء المراجعة';
+
+  @override
+  String get reviewReport => 'كيف كان الأسبوع';
+
+  @override
+  String get reviewWins => 'ما سار جيدًا';
+
+  @override
+  String get reviewWinsNote => 'من سجلات الأسبوع.';
+
+  @override
+  String get reviewNoWins =>
+      'لا شيء بارزًا في السجلات هذه المرة. ما سار جيدًا خارجها مكانه في تأملك.';
+
+  @override
+  String get reviewTasks => 'ما بقي';
+
+  @override
+  String get reviewTasksNote => 'مهام مخططة مضى يومها، وكل منها يحتاج إلى قرار.';
+
+  @override
+  String get reviewNoTasks => 'لا مهمة تنتظر قرارًا.';
+
+  @override
+  String reviewDecide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتخاذ قرار في $count مهمة',
+      many: 'اتخاذ قرار في $count مهمة',
+      few: 'اتخاذ قرار في $count مهام',
+      two: 'اتخاذ قرار في المهمتين',
+      one: 'اتخاذ قرار في هذه المهمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewGoals => 'الأهداف';
+
+  @override
+  String get reviewGoalsNote => 'يسري التغيير من الغد، وتحتفظ الأيام الماضية بهدفها.';
+
+  @override
+  String get reviewNoGoals => 'لا متتبع له هدف يمكن تعديله هنا.';
+
+  @override
+  String reviewFromTomorrow(String goal) {
+    return '$goal، من الغد';
+  }
+
+  @override
+  String reviewGoalChanged(String name) {
+    return 'هدف جديد لمتتبع «$name» من الغد';
+  }
+
+  @override
+  String reviewFrom(String name) {
+    return '$name: من';
+  }
+
+  @override
+  String reviewTo(String name) {
+    return '$name: إلى';
+  }
+
+  @override
+  String get reviewReflection => 'بكلماتك';
+
+  @override
+  String get reviewReflectionNote => 'يُحفظ مع تقرير هذا الأسبوع.';
+
+  @override
+  String get reviewReflectionHint => 'اكتب ما تشاء، قليلًا كان أو كثيرًا';
+
+  @override
+  String get reviewPromptA => 'ما الذي تريد أن تتذكره من هذا الأسبوع؟';
+
+  @override
+  String get reviewPromptB => 'ما الذي عطّلك، وما الذي ساعدك؟';
+
+  @override
+  String get reviewPromptC => 'ما الذي كنت ستغيّره لو بدأ الأسبوع من جديد؟';
+
+  @override
+  String get reviewSaved => 'يُحفظ أثناء الكتابة.';
+
+  @override
+  String get reviewPlan => 'الأسبوع المقبل';
+
+  @override
+  String get reviewPlanNote => 'أضف مهمة إلى يوم، أو اترك الأيام كما هي.';
+
+  @override
+  String get reviewNoDayYet => 'بلا يوم بعد';
+
+  @override
+  String get reviewPickDay => 'اختيار يوم';
+
+  @override
+  String reviewAddTask(String day) {
+    return 'إضافة مهمة يوم $day';
+  }
+
+  @override
+  String reviewOffer(String dates) {
+    return 'مراجعة الأسبوع، $dates';
+  }
+
+  @override
+  String get reviewStart => 'بدء المراجعة';
+
+  @override
+  String get reviewDismiss => 'تجاهل المراجعة';
+
+  @override
+  String get reviewDismissed => 'جرى تجاهل المراجعة';
 
   @override
   String get backupTasks => 'المهام';

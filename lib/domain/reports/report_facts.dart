@@ -739,7 +739,7 @@ class _Gatherer {
     final known = PersonalRecords.spanOf(histories, span.last);
     WeekdayFinding? strongest;
     if (known != null && known.length >= 56) {
-      final from = today.addDays(-182);
+      final from = today.addDays(-WeekdayProfile.windowDays);
       final profile = WeekdayProfile.ofAdherence(
         scorers,
         DateSpan(known.first.isAfter(from) ? known.first : from, span.last),
@@ -770,7 +770,7 @@ class _Gatherer {
       }
     }
 
-    final recent = DateSpan(today.addDays(-84), span.last);
+    final recent = DateSpan(today.addDays(-HourProfile.windowDays), span.last);
     final peaks = <String, HourWindow>{};
     for (final h in histories) {
       if (h.type != FieldType.timeRange || now.trackers[h.id]!.entryCount == 0) continue;

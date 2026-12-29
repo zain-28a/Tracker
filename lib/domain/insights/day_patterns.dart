@@ -87,6 +87,9 @@ class WeekdayProfile {
         for (final day in Adherence.series(scorers, span.first, span.last)) day.day: ?day.value,
       });
 
+  /// How many days back the habits of the week are read from: 26 weeks.
+  static const int windowDays = 182;
+
   /// Days a weekday needs before its mean is shown.
   static const int minDays = 3;
 
@@ -177,6 +180,9 @@ class HourProfile {
       at = next;
     }
   }
+
+  /// How many days back the habits of the day are read from: 12 weeks.
+  static const int windowDays = 84;
 
   /// Entries needed before the profile is shown.
   static const int minEntries = 10;
