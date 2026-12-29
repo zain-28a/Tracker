@@ -15,6 +15,7 @@
   "analyticsChange": "{period, select, day{{change} عن اليوم السابق} week{{change} عن الأسبوع السابق} month{{change} عن الشهر السابق} other{{change} عن السنة السابقة}}",
   "analyticsNoChange": "{period, select, day{مثل اليوم السابق} week{مثل الأسبوع السابق} month{مثل الشهر السابق} other{مثل السنة السابقة}}",
   "analyticsOverallChart": "الالتزام، {range}: {percent}% إجمالًا.",
+  "analyticsDayChart": "مسار الالتزام يوم {date}، من {first}% إلى {last}%.",
   "analyticsNothingScheduled": "لا أهداف مجدولة في هذه الفترة.",
   "analyticsNoGoals": "حدّد هدفًا لأحد المتتبعات ليظهر التزامك هنا.",
   "analyticsEmpty": "تبدأ التحليلات مع أول متتبع تنشئه.",

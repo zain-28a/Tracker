@@ -12,6 +12,7 @@ import '../../../ui/controls/controls.dart';
 import '../logic/analytics_period.dart';
 import '../logic/analytics_report.dart';
 import '../logic/analytics_text.dart';
+import 'day_curve_chart.dart';
 import 'figure.dart';
 
 /// Overall adherence: the figure, the difference from the period before and
@@ -36,7 +37,9 @@ class _AdherenceHeroState extends State<AdherenceHero> {
     final l10n = context.l10n;
     final report = widget.report;
     final overall = report.adherence;
-    if (overall == null && report.series.every((p) => p.value == null)) {
+    final isDay = report.period.kind == PeriodKind.day;
+    final curve = report.dayCurve;
+    if (overall == null && (isDay || report.series.every((p) => p.value == null))) {
       return DepthTile(
         hero: true,
         child: Column(
@@ -55,10 +58,14 @@ class _AdherenceHeroState extends State<AdherenceHero> {
 
     final text = AnalyticsText.of(context);
     final selected = _selected;
-    final point = selected == null || selected >= report.series.length
+    final point = isDay || selected == null || selected >= report.series.length
         ? null
         : report.series[selected];
-    final shown = point?.value ?? overall;
+    final moment = curve == null || selected == null || selected >= curve.length
+        ? null
+        : curve[selected];
+    final shown = moment?.value ?? point?.value ?? overall;
+    final inspecting = point != null || moment != null;
     final range = text.range(report.series.first.first, report.series.last.last);
     final percent = shown == null ? null : AppFormat.percent(shown);
     // Nothing scheduled is not the same as zero.
@@ -76,7 +83,9 @@ class _AdherenceHeroState extends State<AdherenceHero> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            point == null
+            moment != null
+                ? text.clock(moment.at.hour * 60 + moment.at.minute)
+                : point == null
                 ? l10n.analyticsOverall
                 : text.range(point.first, point.last, today: report.today),
             style: AppText.caption,
@@ -100,7 +109,7 @@ class _AdherenceHeroState extends State<AdherenceHero> {
                           semanticLabel: l10n.analyticsPercentValue(percent),
                           style: AppText.figureHero,
                           unitStyle: AppText.figureHeroUnit,
-                          scrubbing: point != null,
+                          scrubbing: inspecting,
                           rollIn: true,
                         ),
                       ),
@@ -110,7 +119,7 @@ class _AdherenceHeroState extends State<AdherenceHero> {
                           alignment: AlignmentDirectional.centerStart,
                           child: ChangeChip(
                             label: _changeLabel(report, l10n),
-                            visible: point == null,
+                            visible: !inspecting,
                           ),
                         ),
                       ),
@@ -118,7 +127,14 @@ class _AdherenceHeroState extends State<AdherenceHero> {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (hasLine)
+          if (curve != null)
+            DayCurveChart(
+              curve: curve,
+              report: report,
+              text: text,
+              onSelected: (index) => setState(() => _selected = index),
+            )
+          else if (hasLine)
             AreaLineChart(
               height: 84,
               showAxis: false,
@@ -139,7 +155,9 @@ class _AdherenceHeroState extends State<AdherenceHero> {
               semanticLabel: chartLabel,
               onSelected: (index) => setState(() => _selected = index),
             ),
-          if (hasLine)
+          if (isDay)
+            const SizedBox.shrink()
+          else if (hasLine)
             _Ends(report: report, text: text)
           else if (isWeek)
             Padding(

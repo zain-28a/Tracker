@@ -95,6 +95,10 @@ class AnalyticsText {
     );
   }
 
+  /// A whole hour under a chart: "5 AM".
+  String hour(int hour) =>
+      AppFormat.hourLabel(hour, use24Hour: _use24Hour, am: l10n.timeAm, pm: l10n.timePm);
+
   /// The marker after a clock time, or an empty string on a 24-hour clock.
   String dayHalf(num minutes) {
     if (_use24Hour) return '';
