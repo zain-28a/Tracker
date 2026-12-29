@@ -63,7 +63,7 @@ class _InsightsSectionState extends State<InsightsSection> {
           ),
           BentoGrid(
             children: <Widget>[
-              const BentoItem.full(child: ReportsTile()),
+              BentoItem.full(child: ReportsTile(records: data)),
               BentoItem.half(
                 child: _Tile(
                   title: l10n.insightsTrend,
