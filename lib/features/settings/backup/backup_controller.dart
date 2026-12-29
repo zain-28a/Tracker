@@ -148,7 +148,9 @@ class BackupController extends ChangeNotifier {
     try {
       if (preview.hasChanges) await services.backupService.importJson(preview.text);
       final settings = preview.settings;
-      if (withSettings && settings != null) await services.settings.update((_) => settings);
+      if (withSettings && settings != null) {
+        await services.settings.update(settings.takenOverFrom);
+      }
       _finish(BackupTask.importJson, BackupPhase.done);
     } on Object catch (error, stack) {
       _report(error, stack);
