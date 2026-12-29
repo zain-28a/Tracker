@@ -841,6 +841,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get introDayTitle => 'Your day on one line';
+
+  @override
+  String get introDayBody =>
+      'What you did and what you planned, side by side, from morning to night.';
+
+  @override
+  String get introTrackTitle => 'Track what you choose';
+
+  @override
+  String get introTrackBody =>
+      'Nothing is set up for you. Create your own trackers with their fields and goals.';
+
+  @override
+  String get introOwnTitle => 'It stays with you';
+
+  @override
+  String get introOwnBody =>
+      'Everything is kept on this device, and you can export a copy at any time.';
+
+  @override
+  String get introExampleStudy => 'Study';
+
+  @override
+  String get introExampleWater => 'Water';
+
+  @override
+  String get introExampleSport => 'Exercise';
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get introStart => 'Get started';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
   String get libraryTasks => 'Tasks';
 
   @override

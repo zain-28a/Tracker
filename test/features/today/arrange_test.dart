@@ -1,7 +1,6 @@
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/arrange/arrange_list.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../shell/shell_harness.dart';

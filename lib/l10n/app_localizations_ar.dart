@@ -895,6 +895,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get introDayTitle => 'يومك على خط واحد';
+
+  @override
+  String get introDayBody => 'ما أنجزته وما خططت له، جنبًا إلى جنب، من الصباح إلى الليل.';
+
+  @override
+  String get introTrackTitle => 'تابع ما تختاره';
+
+  @override
+  String get introTrackBody => 'لا شيء مُعدّ مسبقًا. أنشئ متتبعاتك بحقولها وأهدافها.';
+
+  @override
+  String get introOwnTitle => 'بياناتك تبقى معك';
+
+  @override
+  String get introOwnBody => 'كل شيء محفوظ على هذا الجهاز، ويمكنك تصدير نسخة منه في أي وقت.';
+
+  @override
+  String get introExampleStudy => 'الدراسة';
+
+  @override
+  String get introExampleWater => 'الماء';
+
+  @override
+  String get introExampleSport => 'الرياضة';
+
+  @override
+  String get introSkip => 'تخطّي';
+
+  @override
+  String get introNext => 'التالي';
+
+  @override
+  String get introStart => 'ابدأ';
+
+  @override
+  String introPage(int page, int count) {
+    return 'الصفحة $page من $count';
+  }
+
+  @override
   String get libraryTasks => 'المهام';
 
   @override
