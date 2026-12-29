@@ -4,11 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'app/app.dart';
 import 'app/bootstrap.dart';
 import 'core/theme/app_theme.dart';
+import 'features/intro/first_launch.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(AppTheme.overlayStyle);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final services = await bootstrap();
-  runApp(DiscilineApp(services: services));
+  runApp(DiscilineApp(services: services, showIntro: await needsIntro(services)));
 }
