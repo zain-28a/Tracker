@@ -14,7 +14,7 @@ import 'ink_viewport.dart';
 /// Keeps outlines of finished strokes, dropping those used longest ago.
 class InkOutlineCache {
   /// Creates a cache for outlines of up to [maxPoints] stroke points in all.
-  InkOutlineCache({this.maxPoints = 60000});
+  InkOutlineCache({this.maxPoints = 200000});
 
   /// The bound, counted in stroke points.
   final int maxPoints;
@@ -51,13 +51,33 @@ class InkOutlineCache {
 
 typedef _TileKey = (int level, int column, int row);
 
+/// What has changed on a tile since its picture was made: either strokes were
+/// only put on top, or an area has to be drawn again.
+class _Mend {
+  final List<InkStroke> added = <InkStroke>[];
+  Rect? area;
+
+  void addOnTop(InkStroke stroke) {
+    added.add(stroke);
+    if (area != null) _cover(stroke.paintBounds);
+  }
+
+  void redraw(Iterable<Rect> areas) {
+    if (area == null) added.map((stroke) => stroke.paintBounds).forEach(_cover);
+    areas.forEach(_cover);
+  }
+
+  void _cover(Rect rect) => area = area?.expandToInclude(rect) ?? rect;
+}
+
 /// Draws finished strokes from pictures of parts of the page.
 ///
 /// The page is cut into square tiles, each drawn once into a picture at the
 /// sharpness the zoom calls for and then only copied, so a full page costs a
 /// frame no more than an empty one. Pictures are made a few per frame; until
 /// a tile has its own, its strokes are drawn directly, so nothing is ever
-/// missing. Tiles used longest ago are dropped to stay under [maxBytes].
+/// missing. An edit mends the pictures it touches: a new stroke is drawn on
+/// top, and after an erasure only the area around it is drawn again. Tiles used longest ago are dropped to stay under [maxBytes].
 class InkTileCache {
   /// Creates an empty cache.
   InkTileCache({this.maxBytes = 64 << 20, this.buildsPerPaint = 4})
@@ -85,6 +105,7 @@ class InkTileCache {
 
   // Null marks a tile known to be empty, which costs nothing.
   final LinkedHashMap<_TileKey, ui.Image?> _tiles = LinkedHashMap<_TileKey, ui.Image?>();
+  final Map<_TileKey, _Mend> _mends = <_TileKey, _Mend>{};
   List<InkStroke> _strokes = const <InkStroke>[];
   double _baseScale = 0;
   int _level = 0;
@@ -97,21 +118,37 @@ class InkTileCache {
   @visibleForTesting
   int get outlineCount => _outlines.length;
 
-  /// Makes [strokes] the content, dropping only the tiles that change.
+  /// How many times a stroke has been drawn, into a picture or directly; for
+  /// tests of how much work an edit costs.
+  @visibleForTesting
+  int strokesDrawn = 0;
+
+  /// Makes [strokes] the content, and notes what has to be mended.
   void update(List<InkStroke> strokes) {
     if (identical(strokes, _strokes)) return;
-    final touched = InkEdit.between(_strokes, strokes).touched;
-    final kept = Set<InkStroke>.identity()..addAll(strokes);
-    final areas = <Rect>[];
-    for (final stroke in touched) {
-      areas.add(stroke.paintBounds);
-      if (!kept.contains(stroke)) _outlines.forget(stroke);
+    final edit = InkEdit.between(_strokes, strokes);
+    final touched = edit.touched.toList();
+    final onTop = edit.removed.isEmpty && edit.start == _strokes.length;
+    if (!onTop) {
+      final kept = Set<InkStroke>.identity()..addAll(strokes);
+      touched.where((stroke) => !kept.contains(stroke)).forEach(_outlines.forget);
     }
     _strokes = strokes;
-    if (areas.isEmpty) return;
+    if (touched.isEmpty) return;
     for (final key in _tiles.keys.toList()) {
-      final tile = _tileRect(key).inflate(_reach(key.$1));
-      if (areas.any(tile.overlaps)) _drop(key);
+      final tile = _tileArea(key);
+      final here = touched.where((stroke) => tile.overlaps(stroke.paintBounds));
+      if (here.isEmpty) continue;
+      if (_tiles[key] == null) {
+        _drop(key);
+        continue;
+      }
+      final mend = _mends[key] ??= _Mend();
+      if (onTop) {
+        here.forEach(mend.addOnTop);
+      } else {
+        mend.redraw(here.map((stroke) => stroke.paintBounds));
+      }
     }
   }
 
@@ -162,6 +199,10 @@ class InkTileCache {
           final picture = _build(key);
           if (picture != null) builds++;
           _store(key, picture);
+        } else if (_mends.remove(key) case final mend?) {
+          final picture = _mended(key, _tiles[key]!, mend);
+          _drop(key);
+          _store(key, picture);
         }
         final picture = _tiles.remove(key);
         _tiles[key] = picture;
@@ -177,6 +218,7 @@ class InkTileCache {
       picture?.dispose();
     }
     _tiles.clear();
+    _mends.clear();
     _pictures = 0;
   }
 
@@ -197,6 +239,11 @@ class InkTileCache {
     ..isAntiAlias = false
     ..filterQuality = FilterQuality.low;
 
+  static final Paint _replace = Paint()
+    ..isAntiAlias = false
+    ..filterQuality = FilterQuality.none
+    ..blendMode = BlendMode.src;
+
   /// Pictures come at sharpness levels a factor of the square root of two
   /// apart; level 0 is exact at zoom 1.
   double _scaleOf(int level) => _baseScale * math.pow(2, level / 2);
@@ -207,6 +254,9 @@ class InkTileCache {
     final side = tileSide / _scaleOf(key.$1);
     return Rect.fromLTWH(key.$2 * side, key.$3 * side, side, side);
   }
+
+  /// What a tile's picture shows: the tile and its border.
+  Rect _tileArea(_TileKey key) => _tileRect(key).inflate(_reach(key.$1));
 
   static int _last(double edge) => math.max(0, edge.ceil() - 1);
 
@@ -230,16 +280,70 @@ class InkTileCache {
     return columns * rows;
   }
 
+  Iterable<InkStroke> _strokesIn(Rect area) =>
+      _strokes.where((stroke) => area.overlaps(stroke.paintBounds));
+
   ui.Image? _build(_TileKey key) {
-    final area = _tileRect(key).inflate(_reach(key.$1));
-    final strokes = _strokes.where((stroke) => area.overlaps(stroke.paintBounds)).toList();
+    final strokes = _strokesIn(_tileArea(key)).toList();
     if (strokes.isEmpty) return null;
-    final scale = _scaleOf(key.$1);
+    return _record((canvas) {
+      _toPage(canvas, key);
+      _paintStrokes(canvas, strokes);
+    });
+  }
+
+  /// The picture of a tile after an edit, made from the [old] one.
+  ui.Image? _mended(_TileKey key, ui.Image old, _Mend mend) {
+    final area = mend.area;
+    if (area != null && _strokesIn(_tileArea(key)).isEmpty) return null;
+    return _record((canvas) {
+      if (area == null) {
+        canvas.drawImage(old, Offset.zero, _replace);
+        _toPage(canvas, key);
+        _paintStrokes(canvas, mend.added);
+        return;
+      }
+      // Whole pixels, with one to spare for soft edges.
+      final scale = _scaleOf(key.$1);
+      final corner = _cornerOf(key);
+      const picture = Rect.fromLTWH(0, 0, _pictureSide * 1.0, _pictureSide * 1.0);
+      final fresh = Rect.fromLTRB(
+        (area.left * scale + corner.dx).floorToDouble() - 1,
+        (area.top * scale + corner.dy).floorToDouble() - 1,
+        (area.right * scale + corner.dx).ceilToDouble() + 1,
+        (area.bottom * scale + corner.dy).ceilToDouble() + 1,
+      ).intersect(picture);
+      canvas.save();
+      _toPage(canvas, key);
+      _paintStrokes(canvas, _strokesIn((fresh.topLeft - corner) / scale & fresh.size / scale));
+      canvas.restore();
+      // The old picture then covers what lies around the area. Clipping the
+      // strokes to the area instead would alter their edges along its border.
+      for (final around in <Rect>[
+        Rect.fromLTRB(0, 0, picture.right, fresh.top),
+        Rect.fromLTRB(0, fresh.bottom, picture.right, picture.bottom),
+        Rect.fromLTRB(0, fresh.top, fresh.left, fresh.bottom),
+        Rect.fromLTRB(fresh.right, fresh.top, picture.right, fresh.bottom),
+      ]) {
+        if (!around.isEmpty) canvas.drawImageRect(old, around, around, _replace);
+      }
+    });
+  }
+
+  /// Where the page's corner lies on the picture of a tile.
+  static Offset _cornerOf(_TileKey key) =>
+      Offset(_border - key.$2 * tileSide.toDouble(), _border - key.$3 * tileSide.toDouble());
+
+  void _toPage(Canvas canvas, _TileKey key) {
+    final corner = _cornerOf(key);
+    canvas
+      ..translate(corner.dx, corner.dy)
+      ..scale(_scaleOf(key.$1));
+  }
+
+  static ui.Image _record(void Function(Canvas canvas) paint) {
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)
-      ..translate(_border - key.$2 * tileSide.toDouble(), _border - key.$3 * tileSide.toDouble())
-      ..scale(scale);
-    _paintStrokes(canvas, strokes);
+    paint(Canvas(recorder));
     final recording = recorder.endRecording();
     final picture = recording.toImageSync(_pictureSide, _pictureSide);
     recording.dispose();
@@ -253,12 +357,13 @@ class InkTileCache {
       ..clipRect(target, doAntiAlias: false)
       ..translate(offset.dx, offset.dy)
       ..scale(scale);
-    _paintStrokes(canvas, _strokes.where((stroke) => area.overlaps(stroke.paintBounds)));
+    _paintStrokes(canvas, _strokesIn(area));
     canvas.restore();
   }
 
   void _paintStrokes(Canvas canvas, Iterable<InkStroke> strokes) {
     for (final stroke in strokes) {
+      strokesDrawn++;
       canvas.drawPath(_outlines.of(stroke), InkStyle.paintOf(stroke.brush, stroke.color));
     }
   }
@@ -276,6 +381,7 @@ class InkTileCache {
   }
 
   void _drop(_TileKey key) {
+    _mends.remove(key);
     final picture = _tiles.remove(key);
     if (picture == null) return;
     picture.dispose();

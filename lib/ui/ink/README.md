@@ -17,6 +17,7 @@ Shape
   the device has none.
 - `ink_outline.dart`: `InkOutlineBuilder` turns points into the filled outline of a line of varying
   width; `InkWidths` maps pressure and tilt to width.
+- `ink_curve.dart`: `InkCurve`, the curve between two points, shared by the outline and the eraser.
 - `ink_eraser.dart`: `InkEraserSweep`, whole-stroke and partial erasing.
 - `ink_style.dart`: `InkStyle`, palettes, widths and the paint of each brush.
 
@@ -38,14 +39,16 @@ How it stays quick
 
 - A moving pen repaints the live layer only, and only the last piece of its outline is rebuilt.
 - Finished strokes are drawn once into pictures of 512 by 512 device pixels, then copied. An edit
-  drops only the pictures it touches. At most four are made per frame; a tile still waiting is
-  drawn directly, so nothing is ever missing.
+  mends the pictures it touches: a new stroke is drawn on top, and after an erasure or an undo only
+  the area of the strokes concerned is drawn again. At most four are made afresh per frame; a tile
+  still waiting is drawn directly, so nothing is ever missing.
 - Pictures are dropped under memory pressure and when the app returns from the background.
 
 Rules
 
 - A line's width at a point depends on that point alone. Keep it so: it is what lets the partial
-  eraser cut a stroke without changing the rest.
+  eraser cut a stroke without changing the rest. The curve between points depends on their
+  neighbours, so beside a cut the eraser adds points of the old curve to hold its shape.
 - An outline is one path whose parts all wind the same way. That is what keeps a highlighter even
   where it crosses itself.
 - The highlighter adds light (`BlendMode.plus`), so white ink stays white under it. This relies on

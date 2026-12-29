@@ -90,6 +90,8 @@ class InkInput {
           event,
         );
         if (draws) {
+          // The page must rest under the stroke.
+          _ignoreOthers(contact);
           _beginDrawing(event, contact);
         } else {
           _regrip();
@@ -140,11 +142,11 @@ class InkInput {
   }
 
   /// Forgets every pointer, for a canvas that is going away or was disabled.
+  /// What they had begun is for [InkController.release] to end.
   void reset() {
-    if (_drawing != null) controller.cancelStroke();
     _drawing = null;
+    _holding = false;
     _contacts.clear();
-    _regrip();
   }
 
   void _stylusDown(PointerDownEvent event) {
@@ -159,12 +161,17 @@ class InkInput {
       controller.cancelStroke();
       _drawing = null;
     }
-    for (final contact in _contacts.values) {
-      contact.role = _Role.ignored;
+    final contact = _contacts[event.pointer] = _Contact(_Role.draw, event.kind, event);
+    _ignoreOthers(contact);
+    _beginDrawing(event, contact);
+  }
+
+  /// Drops whatever the pointers other than [contact] were doing.
+  void _ignoreOthers(_Contact contact) {
+    for (final other in _contacts.values) {
+      if (other != contact) other.role = _Role.ignored;
     }
     _regrip();
-    final contact = _contacts[event.pointer] = _Contact(_Role.draw, event.kind, event);
-    _beginDrawing(event, contact);
   }
 
   void _touchDown(PointerDownEvent event) {
@@ -262,7 +269,8 @@ class InkInput {
     }
     _velocity = VelocityTracker.withKind(fingers.first.kind);
     // One finger must travel first, or a resting hand would shift the page.
-    if (fingers.length > 1 || _holding) _hold(fingers);
+    // But laid on a page still in motion, it stops it.
+    if (fingers.length > 1 || _holding || controller.viewport.isMoving) _hold(fingers);
   }
 
   void _hold(List<_Contact> fingers) {
