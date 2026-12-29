@@ -264,6 +264,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String analyticsDayChart(String date, String first, String last) {
+    return 'How adherence moved on $date, from $first% to $last%.';
+  }
+
+  @override
   String get analyticsNothingScheduled => 'No goals were scheduled in this period.';
 
   @override

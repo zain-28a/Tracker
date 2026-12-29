@@ -1,5 +1,6 @@
 import '../../../domain/models/models.dart';
 import '../../../domain/scoring/scoring.dart';
+import '../../../domain/scoring/scoring.dart' as scoring show dayCurve;
 import 'analytics_period.dart';
 
 /// One point of the adherence chart: a day, or a week in the year view.
@@ -80,6 +81,7 @@ class AnalyticsReport {
     required this.adherence,
     required this.previousAdherence,
     required this.series,
+    required this.dayCurve,
     required this.categories,
     required this.hasTrackers,
     required this.hasGoals,
@@ -93,6 +95,8 @@ class AnalyticsReport {
     required List<Tracker> trackers,
     required List<Category> categories,
     required List<Entry> entries,
+    LogicalDay logicalDay = const LogicalDay(),
+    DateTime? now,
   }) {
     final byTracker = <String, List<Entry>>{};
     for (final entry in entries) {
@@ -151,6 +155,14 @@ class AnalyticsReport {
       adherence: Adherence.ofPeriod(scorers, period.first, end),
       previousAdherence: Adherence.ofPeriod(scorers, before.first, before.last),
       series: _series(scorers, period, today),
+      dayCurve: period.kind != PeriodKind.day || period.first.isAfter(today)
+          ? null
+          : scoring.dayCurve(
+              scorers,
+              period.first,
+              logicalDay: logicalDay,
+              now: now ?? logicalDay.endOf(period.first),
+            ),
       categories: <CategorySlice>[
         for (final category in categories) ?groupOf(category),
         ?groupOf(null),
@@ -218,6 +230,10 @@ class AnalyticsReport {
 
   /// The chart, oldest first. Days still to come are there without a value.
   final List<AdherencePoint> series;
+
+  /// For a single day, how its adherence built up over the hours; `null` for
+  /// longer periods and for a day with nothing scheduled.
+  final List<DayCurvePoint>? dayCurve;
 
   /// The breakdown: categories in the user's order, then the trackers
   /// without one.
