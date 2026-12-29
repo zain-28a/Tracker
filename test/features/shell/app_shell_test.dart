@@ -62,15 +62,13 @@ void main() {
       ];
       expect(xs, <double>[...xs]..sort());
       expect(xs[2], 195);
-      // The wordmark stands alone at the left of the top bar.
+      // The name of the app at the left, the settings in the right corner.
       expect(tester.getTopLeft(find.byType(Wordmark)).dx, lessThan(40));
-      expect(
-        find.descendant(
-          of: find.byType(GlassTopBar),
-          matching: find.bySemanticsLabel(l10n.shellOpenSettings),
-        ),
-        findsNothing,
+      final settings = find.descendant(
+        of: find.byType(GlassTopBar),
+        matching: find.bySemanticsLabel(l10n.shellOpenSettings),
       );
+      expect(tester.getTopRight(settings).dx, greaterThan(390 - 30));
     });
   }
 
@@ -226,5 +224,34 @@ void main() {
     await settle(tester);
     expect(find.bySemanticsLabel(l10n.shellOpenTimer('Essay')), findsOneWidget);
     expect(find.bySemanticsLabel(l10n.shellOpenTimer('Reading')), findsNothing);
+  });
+
+  testWidgets('the top bar holds two timers and the settings on a narrow phone', (tester) async {
+    final l10n = stringsOf('ar');
+    final harness = await openHarness(tester, 'ar');
+    await tester.runAsync(() async {
+      final service = harness.services.tasks;
+      for (final title in <String>['Essay', 'Reading']) {
+        final task = await service.tasks.save(service.tasks.draft(title: title));
+        await service.timers.start(task.id);
+      }
+      harness.clock.advance(const Duration(hours: 11, minutes: 22, seconds: 33));
+      for (final timer in await harness.repositories.tasks.timers.all()) {
+        await service.timers.pause(timer.taskId);
+      }
+    });
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpScreen(tester, harness, shell, size: const Size(320, 640));
+    await tester.tap(tabNamed(l10n.shellTabLibrary));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    final name = tester.getRect(find.byType(Wordmark));
+    final pill = tester.getRect(find.byType(LiveTimerPill));
+    final settings = tester.getRect(find.bySemanticsLabel(l10n.shellOpenSettings));
+    expect(name.width, greaterThan(100));
+    expect(pill.left, greaterThanOrEqualTo(name.right));
+    expect(settings.left, greaterThanOrEqualTo(pill.right));
+    expect(settings.right, lessThanOrEqualTo(320));
   });
 }

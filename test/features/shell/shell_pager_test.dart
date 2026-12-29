@@ -24,7 +24,7 @@ double _left(WidgetTester tester, Type page) =>
     tester.getTopLeft(find.byType(page, skipOffstage: false)).dx;
 
 ShellPagerController _pager(WidgetTester tester) =>
-    tester.widget<ShellPager>(find.byType(ShellPager)).controller;
+    tester.widget<ShellPager>(find.byType(ShellPager).first).controller;
 
 /// A spot on Today with nothing on it.
 const Offset _empty = Offset(250, 620);
