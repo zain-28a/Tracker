@@ -65,4 +65,2002 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unitSecondShort => 'ث';
+
+  @override
+  String get analyticsPeriodDay => 'يوم';
+
+  @override
+  String get analyticsPeriodWeek => 'أسبوع';
+
+  @override
+  String get analyticsPeriodMonth => 'شهر';
+
+  @override
+  String get analyticsPeriodYear => 'سنة';
+
+  @override
+  String analyticsCurrentPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'اليوم',
+      'week': 'هذا الأسبوع',
+      'month': 'هذا الشهر',
+      'other': 'هذه السنة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsBackToCurrent(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'العودة إلى اليوم',
+      'week': 'العودة إلى هذا الأسبوع',
+      'month': 'العودة إلى هذا الشهر',
+      'other': 'العودة إلى هذه السنة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsPreviousPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'اليوم السابق',
+      'week': 'الأسبوع السابق',
+      'month': 'الشهر السابق',
+      'other': 'السنة السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsNextPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'اليوم التالي',
+      'week': 'الأسبوع التالي',
+      'month': 'الشهر التالي',
+      'other': 'السنة التالية',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsDateRange(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String analyticsFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
+  String get analyticsOverall => 'الالتزام العام';
+
+  @override
+  String analyticsPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get analyticsPercentSign => '%';
+
+  @override
+  String analyticsChange(String period, String change) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': '$change عن اليوم السابق',
+      'week': '$change عن الأسبوع السابق',
+      'month': '$change عن الشهر السابق',
+      'other': '$change عن السنة السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsNoChange(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'مثل اليوم السابق',
+      'week': 'مثل الأسبوع السابق',
+      'month': 'مثل الشهر السابق',
+      'other': 'مثل السنة السابقة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsOverallChart(String range, String percent) {
+    return 'الالتزام، $range: $percent% إجمالًا.';
+  }
+
+  @override
+  String get analyticsNothingScheduled => 'لا أهداف مجدولة في هذه الفترة.';
+
+  @override
+  String get analyticsNoGoals => 'حدّد هدفًا لأحد المتتبعات ليظهر التزامك هنا.';
+
+  @override
+  String get analyticsEmpty => 'تبدأ التحليلات مع أول متتبع تنشئه.';
+
+  @override
+  String get analyticsCreateTracker => 'إنشاء متتبع';
+
+  @override
+  String get analyticsBreakdown => 'حسب التصنيف';
+
+  @override
+  String get analyticsBreakdownTrackers => 'حسب المتتبع';
+
+  @override
+  String get analyticsNoCategory => 'بلا تصنيف';
+
+  @override
+  String get analyticsListSeparator => '، ';
+
+  @override
+  String get analyticsArchived => 'مؤرشف';
+
+  @override
+  String analyticsTrackerDays(int met, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total يوم',
+      many: '$total يومًا',
+      few: '$total أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'تحقق في $met من أصل $_temp0';
+  }
+
+  @override
+  String analyticsNoGoal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل',
+      many: '$count تسجيلًا',
+      few: '$count تسجيلات',
+      two: 'تسجيلان',
+      one: 'تسجيل واحد',
+      zero: 'لا تسجيلات',
+    );
+    return 'بلا هدف، $_temp0';
+  }
+
+  @override
+  String get analyticsNoScheduledDays => 'لا أيام مجدولة';
+
+  @override
+  String get analyticsExpandHint => 'عرض المتتبعات';
+
+  @override
+  String get analyticsCollapseHint => 'إخفاء المتتبعات';
+
+  @override
+  String analyticsSummaryAllMetInDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حققت الأهداف كلها، وعددها $count.',
+      few: 'حققت الأهداف الـ$count كلها.',
+      two: 'حققت الهدفين معًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsSummaryAllMet => 'حققت كل أهدافك في كل يوم مجدول.';
+
+  @override
+  String analyticsSummaryMoreTime(String period, String name, String amount) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'سجّلت في «$name» $amount أكثر من الأسبوع السابق.',
+      'month': 'سجّلت في «$name» $amount أكثر من الشهر السابق.',
+      'other': 'سجّلت في «$name» $amount أكثر من السنة السابقة.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsSummaryImproved(String period, String name, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points نقطة',
+      many: '$points نقطة',
+      few: '$points نقاط',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points نقطة',
+      many: '$points نقطة',
+      few: '$points نقاط',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points نقطة',
+      many: '$points نقطة',
+      few: '$points نقاط',
+    );
+    String _temp3 = intl.Intl.selectLogic(period, {
+      'week': 'ارتفع الالتزام في «$name» $_temp0 عن الأسبوع السابق.',
+      'month': 'ارتفع الالتزام في «$name» $_temp1 عن الشهر السابق.',
+      'other': 'ارتفع الالتزام في «$name» $_temp2 عن السنة السابقة.',
+    });
+    return '$_temp3';
+  }
+
+  @override
+  String analyticsSummaryWithinLimit(String name, int met, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total يوم',
+      many: '$total يومًا',
+      few: '$total أيام',
+    );
+    return 'التزمت بحد «$name» في $met من أصل $_temp0.';
+  }
+
+  @override
+  String analyticsSummaryBestDay(String day, int percent) {
+    return 'كان أفضل أيامك يوم $day بنسبة $percent%.';
+  }
+
+  @override
+  String analyticsSummaryStrongest(String name, int percent) {
+    return 'أعلى نسبة التزام كانت في «$name»: $percent%.';
+  }
+
+  @override
+  String get analyticsTotalTime => 'الوقت الكلي';
+
+  @override
+  String get analyticsTotal => 'المجموع';
+
+  @override
+  String get analyticsAverage => 'المتوسط';
+
+  @override
+  String get analyticsAverageTime => 'متوسط الوقت';
+
+  @override
+  String get analyticsDaysDone => 'الأيام المنجزة';
+
+  @override
+  String get analyticsEntryCount => 'التسجيلات';
+
+  @override
+  String get analyticsDailyAverage => 'متوسط اليوم المسجَّل';
+
+  @override
+  String get analyticsAverageStart => 'متوسط وقت البدء';
+
+  @override
+  String get analyticsAverageEnd => 'متوسط وقت الانتهاء';
+
+  @override
+  String get analyticsStartSpread => 'تفاوت وقت البدء';
+
+  @override
+  String get analyticsEndSpread => 'تفاوت وقت الانتهاء';
+
+  @override
+  String get analyticsTimeSpread => 'تفاوت الوقت';
+
+  @override
+  String get analyticsRateCaption => 'آخر 30 يومًا';
+
+  @override
+  String analyticsRateOf(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total يوم',
+      many: '$total يومًا',
+      few: '$total أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'من $_temp0';
+  }
+
+  @override
+  String get analyticsCurrentStreak => 'السلسلة الحالية';
+
+  @override
+  String get analyticsLongestStreak => 'أطول سلسلة';
+
+  @override
+  String analyticsDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+      many: 'يومًا',
+      few: 'أيام',
+      two: 'يومان',
+      one: 'يوم',
+      zero: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsOutOf(int max) {
+    return '/ $max';
+  }
+
+  @override
+  String get analyticsNothingLogged => 'لا تسجيلات في هذه الفترة.';
+
+  @override
+  String get analyticsDone => 'تم';
+
+  @override
+  String get analyticsNotDone => 'لم يتم';
+
+  @override
+  String get analyticsSkipped => 'يوم متخطّى';
+
+  @override
+  String get analyticsOptions => 'الخيارات';
+
+  @override
+  String analyticsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+      zero: 'ولا مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsHeatmap(String year) {
+    return 'سنة $year';
+  }
+
+  @override
+  String analyticsHeatmapLabel(String year, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم مسجل',
+      many: '$count يومًا مسجلًا',
+      few: '$count أيام مسجلة',
+      two: 'يومان مسجلان',
+      one: 'يوم واحد مسجل',
+      zero: 'لا أيام مسجلة',
+    );
+    return 'تقويم سنة $year: $_temp0.';
+  }
+
+  @override
+  String get analyticsLess => 'أقل';
+
+  @override
+  String get analyticsMore => 'أكثر';
+
+  @override
+  String analyticsEntriesOf(String date) {
+    return 'تسجيلات $date';
+  }
+
+  @override
+  String get analyticsNoEntriesHere => 'لا تسجيلات هنا.';
+
+  @override
+  String get analyticsShowAll => 'عرض الكل';
+
+  @override
+  String get analyticsShowMore => 'عرض المزيد';
+
+  @override
+  String analyticsTrackerChart(String name, String range, String value) {
+    return '$name، $range: $value.';
+  }
+
+  @override
+  String get analyticsTrackerGone => 'لم يعد هذا المتتبع موجودًا.';
+
+  @override
+  String get entryPreviousDay => 'اليوم السابق';
+
+  @override
+  String get entryNextDay => 'اليوم التالي';
+
+  @override
+  String get entryPickDay => 'اختيار يوم';
+
+  @override
+  String get entryToday => 'اليوم';
+
+  @override
+  String get entryYesterday => 'أمس';
+
+  @override
+  String get entryPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get entryNextMonth => 'الشهر التالي';
+
+  @override
+  String entryDayLogged(String day) {
+    return '$day، فيه تسجيلات';
+  }
+
+  @override
+  String entryDaySkipped(String day) {
+    return '$day، يوم متخطّى';
+  }
+
+  @override
+  String get entryTotal => 'المجموع';
+
+  @override
+  String get entryAverage => 'المتوسط';
+
+  @override
+  String get entryLatestTime => 'الوقت';
+
+  @override
+  String get entryCount => 'التسجيلات';
+
+  @override
+  String get entryStatus => 'الحالة';
+
+  @override
+  String get entryDone => 'تم';
+
+  @override
+  String get entryNotDone => 'لم يتم';
+
+  @override
+  String get entryNothingYet => 'لا شيء بعد';
+
+  @override
+  String entryGoalAtLeast(String value) {
+    return 'الهدف: $value';
+  }
+
+  @override
+  String entryGoalAtMost(String value) {
+    return 'الحد: $value';
+  }
+
+  @override
+  String entryGoalBetween(String lower, String upper) {
+    return 'الهدف: من $lower إلى $upper';
+  }
+
+  @override
+  String entryGoalAfter(String time) {
+    return 'الهدف: $time أو بعدها';
+  }
+
+  @override
+  String entryGoalBefore(String time) {
+    return 'الهدف: $time أو قبلها';
+  }
+
+  @override
+  String get entryListTitle => 'التسجيلات';
+
+  @override
+  String get entryEditing => 'تعديل تسجيل';
+
+  @override
+  String entryEditRow(String value) {
+    return 'تعديل التسجيل: $value';
+  }
+
+  @override
+  String get entrySaveChanges => 'حفظ التعديل';
+
+  @override
+  String get entryDeleted => 'حُذف التسجيل';
+
+  @override
+  String get entrySkipDay => 'تخطي هذا اليوم';
+
+  @override
+  String get entrySkippedNote => 'هذا اليوم متخطّى ولا يدخل في الحساب.';
+
+  @override
+  String get entryUndoSkip => 'إلغاء التخطي';
+
+  @override
+  String get entryAddValue => 'إضافة';
+
+  @override
+  String entryClearValue(String field) {
+    return 'مسح $field';
+  }
+
+  @override
+  String get entryYes => 'نعم';
+
+  @override
+  String get entryNo => 'لا';
+
+  @override
+  String get entryStart => 'البداية';
+
+  @override
+  String get entryEnd => 'النهاية';
+
+  @override
+  String get entryHours => 'الساعات';
+
+  @override
+  String get entryMinutes => 'الدقائق';
+
+  @override
+  String get entryPeriod => 'صباحًا أو مساءً';
+
+  @override
+  String get entryWheels => 'العجلات';
+
+  @override
+  String get entryKeypad => 'لوحة الأرقام';
+
+  @override
+  String get entryPadDelete => 'حذف رقم';
+
+  @override
+  String get entryPadPoint => 'الفاصلة العشرية';
+
+  @override
+  String entryIncrease(String field) {
+    return 'زيادة $field';
+  }
+
+  @override
+  String entryDecrease(String field) {
+    return 'إنقاص $field';
+  }
+
+  @override
+  String entryTypeNumber(String field) {
+    return 'كتابة $field';
+  }
+
+  @override
+  String get entryRangeAhead => 'لم يحن هذا الوقت بعد. اختر وقتًا أو يومًا أسبق.';
+
+  @override
+  String get entryRangeEmpty => 'البداية والنهاية متطابقتان.';
+
+  @override
+  String entryRatingOf(int value, int max) {
+    return '$value من $max';
+  }
+
+  @override
+  String get entryTextHint => 'اكتب هنا';
+
+  @override
+  String get entryTimerStart => 'بدء المؤقت';
+
+  @override
+  String get entryTimerRunning => 'المؤقت يعمل';
+
+  @override
+  String get entryTimerPaused => 'المؤقت متوقف مؤقتًا';
+
+  @override
+  String entryTimerStartedAt(String time) {
+    return 'بدأ الساعة $time';
+  }
+
+  @override
+  String entryTimerPausedAt(String time) {
+    return 'توقف الساعة $time';
+  }
+
+  @override
+  String get entryTimerPause => 'إيقاف مؤقت';
+
+  @override
+  String get entryTimerResume => 'استئناف';
+
+  @override
+  String get entryTimerFinish => 'اضغط مطولًا للإنهاء';
+
+  @override
+  String get entryTimerKeepHolding => 'استمر في الضغط للإنهاء';
+
+  @override
+  String get entryTimerFinishAction => 'إنهاء المؤقت';
+
+  @override
+  String get entryTimerDiscard => 'تجاهل';
+
+  @override
+  String get entryTimerDiscarded => 'تم تجاهل المؤقت';
+
+  @override
+  String entryTimerLogged(String duration, String tracker) {
+    return 'سُجّلت مدة $duration في $tracker';
+  }
+
+  @override
+  String get entryTimerBusyTitle => 'يوجد مؤقت آخر';
+
+  @override
+  String entryTimerBusyNote(String tracker) {
+    return 'يعمل مؤقت واحد فقط في كل مرة. أنهِ هذا المؤقت أو تجاهله لبدء $tracker.';
+  }
+
+  @override
+  String get entryTimerFinishAndStart => 'إنهاء وبدء';
+
+  @override
+  String get entryTimerDiscardAndStart => 'تجاهل وبدء';
+
+  @override
+  String get entryTimerReplaceTitle => 'لهذا اليوم تسجيل سابق';
+
+  @override
+  String entryTimerReplaceNote(String tracker, String value) {
+    return 'يحفظ $tracker تسجيلًا واحدًا في اليوم، وهو الآن $value. عند إنهاء المؤقت تحل المدة الجديدة محله.';
+  }
+
+  @override
+  String entryTimerWillReplace(String value) {
+    return 'لهذا اليوم تسجيل مدته $value. إنهاء المؤقت يستبدله.';
+  }
+
+  @override
+  String get entryTimerStartAnyway => 'بدء على أي حال';
+
+  @override
+  String get entryAddTitle => 'إضافة سريعة';
+
+  @override
+  String get entryAddCaption => 'سجّل في متتبع';
+
+  @override
+  String get entryAddSearch => 'البحث في المتتبعات';
+
+  @override
+  String get entryAddNoMatch => 'لا يوجد متتبع بهذا الاسم.';
+
+  @override
+  String get entryAddEmpty => 'أنشئ متتبعًا لتبدأ التسجيل.';
+
+  @override
+  String get entryAddNewTracker => 'متتبع جديد';
+
+  @override
+  String entryAddLogTo(String tracker) {
+    return 'التسجيل في $tracker';
+  }
+
+  @override
+  String entryAddLogToDone(String tracker) {
+    return 'التسجيل في $tracker، تم اليوم';
+  }
+
+  @override
+  String entryAddLogToTiming(String tracker) {
+    return 'التسجيل في $tracker، المؤقت قائم';
+  }
+
+  @override
+  String get settingsSectionGeneral => 'عام';
+
+  @override
+  String get settingsSectionFeel => 'المظهر والإحساس';
+
+  @override
+  String get settingsSectionData => 'بياناتك';
+
+  @override
+  String get settingsSectionAbout => 'حول التطبيق';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsFollowDevice => 'حسب الجهاز';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsDayStart => 'بداية اليوم';
+
+  @override
+  String get settingsDayStartHint => 'ما تسجّله قبلها يُحسب لليوم السابق';
+
+  @override
+  String settingsDayStartExample(String time) {
+    return 'ما تسجّله الساعة $time يُحسب لليوم السابق.';
+  }
+
+  @override
+  String get settingsDayStartKept => 'التسجيلات السابقة تبقى في أيامها.';
+
+  @override
+  String get settingsDayStartWheel => 'ساعة بداية اليوم';
+
+  @override
+  String get settingsHaptics => 'الاهتزاز';
+
+  @override
+  String get settingsHapticsOff => 'مطفأ';
+
+  @override
+  String get settingsHapticsLight => 'خفيف';
+
+  @override
+  String get settingsHapticsFull => 'كامل';
+
+  @override
+  String get settingsHapticsLightHint => 'يُبقي الخفيف على اللحظات المهمة: الحفظ والمؤقت والأخطاء.';
+
+  @override
+  String get settingsHapticsRich => 'محرّك الاهتزاز في هذا الجهاز دقيق، فلكل إجراء إحساسه الخاص.';
+
+  @override
+  String get settingsHapticsClear => 'يستخدم هذا الجهاز تأثيرات اللمس القياسية في Android.';
+
+  @override
+  String get settingsHapticsReduced =>
+      'محرّك الاهتزاز في هذا الجهاز بسيط، فلا تشعر إلا بالحفظ والأخطاء والضغط المطوّل.';
+
+  @override
+  String get settingsHapticsSystem => 'يستخدم هذا الجهاز تأثيرات اللمس القياسية في iOS.';
+
+  @override
+  String get settingsHapticsBlocked => 'اهتزاز اللمس مطفأ في إعدادات جهازك، فلن تشعر بشيء.';
+
+  @override
+  String get settingsHapticsNone => 'غير متاح على هذا الجهاز';
+
+  @override
+  String get settingsGlass => 'الزجاج';
+
+  @override
+  String get settingsGlassRefractive => 'كاسر للضوء';
+
+  @override
+  String get settingsGlassFrosted => 'مصقول';
+
+  @override
+  String get settingsGlassSolid => 'صلب';
+
+  @override
+  String get settingsGlassHint =>
+      'الزجاج الكاسر للضوء يستهلك البطارية أكثر، وقد يخفّض التطبيق المستوى تلقائيًا إن لم يواكبه الجهاز.';
+
+  @override
+  String settingsGlassShowing(String tier) {
+    return 'المعروض الآن: $tier';
+  }
+
+  @override
+  String get settingsMotion => 'الحركة';
+
+  @override
+  String get settingsMotionReduced => 'مخفّفة';
+
+  @override
+  String get settingsMotionSystemHint => 'تتبع إعداد الحركة في جهازك.';
+
+  @override
+  String get settingsMotionSystemReducedHint => 'جهازك يطلب حركة أقل، والتطبيق يلتزم بذلك.';
+
+  @override
+  String get settingsMotionReducedHint => 'تحلّ تلاشيات قصيرة محلّ الحركة.';
+
+  @override
+  String get settingsExportJson => 'نسخة احتياطية كاملة';
+
+  @override
+  String get settingsExportJsonHint => 'ملف JSON يمكن استيراده لاحقًا';
+
+  @override
+  String get settingsExportCsv => 'تصدير التسجيلات';
+
+  @override
+  String get settingsExportCsvHint => 'ملف CSV لبرامج الجداول';
+
+  @override
+  String get settingsImport => 'استيراد نسخة احتياطية';
+
+  @override
+  String get settingsImportHint => 'ترى ما سيتغيّر قبل دمج أي شيء';
+
+  @override
+  String get settingsWorking => 'جارٍ التنفيذ';
+
+  @override
+  String settingsExportSaved(String name) {
+    return 'حُفظ الملف: $name';
+  }
+
+  @override
+  String settingsExportDownloaded(String name) {
+    return 'بدأ التنزيل: $name';
+  }
+
+  @override
+  String get settingsExportFailed => 'تعذّر حفظ الملف. حاول مرة أخرى.';
+
+  @override
+  String get settingsExportEmpty => 'لا توجد تسجيلات لتصديرها بعد.';
+
+  @override
+  String get settingsImportDone => 'دُمجت النسخة الاحتياطية.';
+
+  @override
+  String get settingsImportUnreadable => 'تعذّر فتح الملف. حاول مرة أخرى.';
+
+  @override
+  String get settingsImportNotExport => 'هذا الملف ليس نسخة احتياطية من Disciline.';
+
+  @override
+  String get settingsImportNewer => 'هذه النسخة من إصدار أحدث. حدّث التطبيق ثم حاول مرة أخرى.';
+
+  @override
+  String get settingsImportDamaged => 'هذه النسخة تالفة. لم يتغيّر شيء.';
+
+  @override
+  String get settingsImportFailed => 'لم يكتمل الدمج. استورد الملف مرة أخرى لإكماله.';
+
+  @override
+  String get settingsImportTitle => 'هل تريد دمج هذه النسخة؟';
+
+  @override
+  String settingsImportDate(String date) {
+    return 'صُدّرت في $date';
+  }
+
+  @override
+  String get settingsImportTrackers => 'المتتبعات';
+
+  @override
+  String get settingsImportCategories => 'التصنيفات';
+
+  @override
+  String get settingsImportEntries => 'التسجيلات';
+
+  @override
+  String settingsImportNew(int count) {
+    return 'الجديد: $count';
+  }
+
+  @override
+  String settingsImportUpdated(int count) {
+    return 'المحدّث: $count';
+  }
+
+  @override
+  String settingsImportDeleted(int count) {
+    return 'يُحذف هنا: $count';
+  }
+
+  @override
+  String get settingsImportDeletedHint => 'ما يُحذف هنا ينتقل إلى المحذوفة مؤخرًا.';
+
+  @override
+  String get settingsImportArchive => 'المحذوفة مؤخرًا';
+
+  @override
+  String settingsImportArchiveCount(int count) {
+    return 'يُضاف إلى القائمة: $count';
+  }
+
+  @override
+  String get settingsImportTimer => 'المؤقت الجاري';
+
+  @override
+  String get settingsImportTimerHint => 'يستمر على هذا الجهاز';
+
+  @override
+  String settingsImportKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل محدّث هنا وتبقى كما هي.',
+      many: '$count سجلًا محدّثًا هنا وتبقى كما هي.',
+      few: '$count سجلات محدّثة هنا وتبقى كما هي.',
+      two: 'سجلان محدّثان هنا ويبقيان كما هما.',
+      one: 'سجل واحد محدّث هنا ويبقى كما هو.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsImportOrphans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُستبعد $count تسجيل لأن متتبعها غير موجود.',
+      many: 'يُستبعد $count تسجيلًا لأن متتبعها غير موجود.',
+      few: 'تُستبعد $count تسجيلات لأن متتبعها غير موجود.',
+      two: 'يُستبعد تسجيلان لأن متتبعهما غير موجود.',
+      one: 'يُستبعد تسجيل واحد لأن متتبعه غير موجود.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsImportNothing => 'كل ما في هذه النسخة موجود على هذا الجهاز.';
+
+  @override
+  String get settingsImportSettings => 'استخدام إعداداتها أيضًا';
+
+  @override
+  String get settingsImportSettingsHint => 'اللغة وبداية اليوم والاهتزاز والزجاج والحركة';
+
+  @override
+  String get settingsImportAction => 'دمج';
+
+  @override
+  String get settingsDeleted => 'المحذوفة مؤخرًا';
+
+  @override
+  String get settingsDeletedHint => 'تبقى 30 يومًا';
+
+  @override
+  String get settingsDeletedEmpty => 'لم يُحذف شيء خلال آخر 30 يومًا.';
+
+  @override
+  String get settingsDeletedTracker => 'متتبع';
+
+  @override
+  String get settingsDeletedCategory => 'تصنيف';
+
+  @override
+  String settingsDeletedDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الحذف النهائي خلال $count يوم',
+      many: 'الحذف النهائي خلال $count يومًا',
+      few: 'الحذف النهائي خلال $count أيام',
+      two: 'الحذف النهائي خلال يومين',
+      one: 'الحذف النهائي خلال يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsDeletedHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يظهر هنا $count تسجيل محذوف بعد استعادة متتبعها.',
+      many: 'يظهر هنا $count تسجيلًا محذوفًا بعد استعادة متتبعها.',
+      few: 'تظهر هنا $count تسجيلات محذوفة بعد استعادة متتبعها.',
+      two: 'يظهر هنا تسجيلان محذوفان بعد استعادة متتبعهما.',
+      one: 'يظهر هنا تسجيل محذوف واحد بعد استعادة متتبعه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeletedRestore => 'استعادة';
+
+  @override
+  String settingsDeletedRestored(String name) {
+    return 'تمت استعادة: $name';
+  }
+
+  @override
+  String get settingsDeletedMore => 'عرض المزيد';
+
+  @override
+  String get settingsValueYes => 'نعم';
+
+  @override
+  String get settingsValueNo => 'لا';
+
+  @override
+  String get settingsVersion => 'الإصدار';
+
+  @override
+  String get shellOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get todayAdherence => 'التزام اليوم';
+
+  @override
+  String todayDelta(String delta) {
+    return '$delta عن أمس';
+  }
+
+  @override
+  String get todaySameAsYesterday => 'مثل أمس';
+
+  @override
+  String todayDayLabel(String weekday, String day, String month) {
+    return '$weekday $day $month';
+  }
+
+  @override
+  String get todayChart => 'الالتزام في آخر 7 أيام';
+
+  @override
+  String todayNow(String time) {
+    return 'الآن $time';
+  }
+
+  @override
+  String todayStrip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'خط اليوم، وعليه $count جلسة',
+      many: 'خط اليوم، وعليه $count جلسة',
+      few: 'خط اليوم، وعليه $count جلسات',
+      two: 'خط اليوم، وعليه جلستان',
+      one: 'خط اليوم، وعليه جلسة واحدة',
+      zero: 'خط اليوم، بلا جلسات بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayEmptyMessage => 'تتبّع ما يهمك، بالحقول التي تختارها.';
+
+  @override
+  String get todayCreateFirst => 'أنشئ متتبعك الأول';
+
+  @override
+  String get todayNothingScheduled => 'لا شيء مجدول لهذا اليوم.';
+
+  @override
+  String get todayLogEntry => 'إضافة تسجيل';
+
+  @override
+  String todayLimit(String value) {
+    return 'الحد $value';
+  }
+
+  @override
+  String todayAtLeast(String value) {
+    return '$value على الأقل';
+  }
+
+  @override
+  String todayBetween(String from, String to) {
+    return 'بين $from و$to';
+  }
+
+  @override
+  String todayUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String todayFrom(String time) {
+    return 'من $time';
+  }
+
+  @override
+  String todayWeekProgress(String done, String target) {
+    return '$done من $target هذا الأسبوع';
+  }
+
+  @override
+  String get todaySkipped => 'متخطّى اليوم';
+
+  @override
+  String get todayLogged => 'مسجَّل';
+
+  @override
+  String get todayTimerRunning => 'المؤقت يعمل';
+
+  @override
+  String get todayTimerPaused => 'متوقف مؤقتًا';
+
+  @override
+  String get todayPause => 'إيقاف مؤقت';
+
+  @override
+  String get todayResume => 'استئناف';
+
+  @override
+  String get todayFinish => 'إنهاء';
+
+  @override
+  String todayStartTimer(String name) {
+    return 'بدء المؤقت: $name';
+  }
+
+  @override
+  String todayAddOne(String name) {
+    return 'إضافة واحد إلى $name';
+  }
+
+  @override
+  String todayMarkDone(String name) {
+    return 'وضع علامة الإنجاز على $name';
+  }
+
+  @override
+  String todayOneAdded(String name) {
+    return 'أُضيف واحد إلى $name';
+  }
+
+  @override
+  String get editorTitleNew => 'متتبع جديد';
+
+  @override
+  String get editorTitleEdit => 'تعديل المتتبع';
+
+  @override
+  String get editorMissing => 'لم يعد هذا المتتبع موجودًا.';
+
+  @override
+  String get editorSaveFailed => 'لم يُحفظ المتتبع. حاول مرة أخرى.';
+
+  @override
+  String get editorDiscarded => 'أُهملت التعديلات';
+
+  @override
+  String get editorTemplatesTitle => 'ابدأ من مثال، أو املأ الحقول بنفسك';
+
+  @override
+  String editorTemplateApplied(String name) {
+    return 'حلّ مثال «$name» محل ما أدخلته';
+  }
+
+  @override
+  String get editorTemplateSleep => 'النوم';
+
+  @override
+  String get editorTemplateStudy => 'وقت الدراسة';
+
+  @override
+  String get editorTemplateWater => 'الماء';
+
+  @override
+  String get editorTemplateProtein => 'البروتين';
+
+  @override
+  String get editorTemplatePhone => 'وقت الهاتف';
+
+  @override
+  String get editorTemplateFieldAsleep => 'فترة النوم';
+
+  @override
+  String get editorTemplateFieldQuality => 'الجودة';
+
+  @override
+  String get editorTemplateFieldTime => 'الوقت المستغرق';
+
+  @override
+  String get editorTemplateFieldTopic => 'الموضوع';
+
+  @override
+  String get editorTemplateFieldAmount => 'الكمية';
+
+  @override
+  String get editorTemplateUnitCups => 'أكواب';
+
+  @override
+  String get editorTemplateUnitGrams => 'غ';
+
+  @override
+  String get editorNameLabel => 'اسم المتتبع';
+
+  @override
+  String get editorNameMissing => 'اكتب اسمًا للمتتبع.';
+
+  @override
+  String get editorColorLabel => 'اللون';
+
+  @override
+  String editorColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': 'أزرق',
+      'green': 'أخضر',
+      'pink': 'وردي',
+      'cyan': 'سماوي',
+      'amber': 'كهرماني',
+      'violet': 'بنفسجي',
+      'orange': 'برتقالي',
+      'lime': 'ليموني',
+      'red': 'أحمر',
+      'orchid': 'أرجواني',
+      'silver': 'فضي',
+      'other': 'لون',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorColorCustom => 'لون مخصص';
+
+  @override
+  String get editorColorHue => 'درجة اللون';
+
+  @override
+  String get editorColorStrength => 'قوة اللون';
+
+  @override
+  String get editorColorBrightness => 'السطوع';
+
+  @override
+  String get editorIconTitle => 'الأيقونة';
+
+  @override
+  String get editorIconChange => 'تغيير الأيقونة';
+
+  @override
+  String editorIconName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(icon, {
+      'book': 'كتاب',
+      'study': 'دراسة',
+      'write': 'قلم',
+      'work': 'عمل',
+      'laptop': 'حاسوب محمول',
+      'code': 'برمجة',
+      'science': 'علوم',
+      'language': 'لغة',
+      'run': 'جري',
+      'walk': 'مشي',
+      'gym': 'أثقال',
+      'bike': 'دراجة',
+      'swim': 'سباحة',
+      'ball': 'كرة قدم',
+      'heart': 'قلب',
+      'weight': 'ميزان',
+      'food': 'طعام',
+      'protein': 'بيضة',
+      'water': 'ماء',
+      'coffee': 'قهوة',
+      'medicine': 'دواء',
+      'smoke': 'تدخين',
+      'sleep': 'قمر',
+      'wake': 'شمس',
+      'mind': 'تأمل',
+      'mood': 'مزاج',
+      'pray': 'مسجد',
+      'phone': 'هاتف',
+      'screen': 'تلفاز',
+      'game': 'ألعاب',
+      'music': 'موسيقى',
+      'art': 'فن',
+      'camera': 'كاميرا',
+      'money': 'مال',
+      'home': 'منزل',
+      'clean': 'تنظيف',
+      'people': 'أشخاص',
+      'pet': 'حيوان أليف',
+      'plant': 'نبتة',
+      'car': 'سيارة',
+      'travel': 'سفر',
+      'timer': 'مؤقت',
+      'chart': 'رسم بياني',
+      'star': 'نجمة',
+      'check': 'علامة صح',
+      'other': 'أيقونة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorFieldsTitle => 'ما تسجّله';
+
+  @override
+  String get editorFieldsEmpty => 'اختر أول ما تريد تسجيله.';
+
+  @override
+  String get editorFieldsMissing => 'أضف حقلًا واحدًا على الأقل.';
+
+  @override
+  String get editorFieldAdd => 'إضافة حقل';
+
+  @override
+  String get editorFieldPickType => 'ما نوع الحقل؟';
+
+  @override
+  String get editorFieldTitle => 'الحقل';
+
+  @override
+  String editorFieldType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'timeRange': 'فترة زمنية',
+      'timeOfDay': 'وقت من اليوم',
+      'duration': 'مدة',
+      'number': 'رقم',
+      'yesNo': 'تم أو لم يتم',
+      'rating': 'تقييم',
+      'singleSelect': 'خيار واحد',
+      'multiSelect': 'عدة خيارات',
+      'text': 'نص',
+      'other': 'حقل',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String editorFieldTypeHint(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'timeRange': 'بداية ونهاية، ويمكن للمؤقت تعبئتها.',
+      'timeOfDay': 'لحظة من اليوم، مثل وقت الاستيقاظ.',
+      'duration': 'المدة المستغرقة، ويمكن للمؤقت تعبئتها.',
+      'number': 'كمية، مع وحدة إن أردت.',
+      'yesNo': 'لمسة واحدة عند الإنجاز.',
+      'rating': 'درجة على مقياس تحدده.',
+      'singleSelect': 'عنصر واحد من قائمتك.',
+      'multiSelect': 'أي عدد من عناصر قائمتك.',
+      'text': 'ملاحظة قصيرة.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorFieldChangeType => 'تغيير النوع';
+
+  @override
+  String get editorFieldTypeFixed => 'يبقى النوع كما هو لأن التسجيلات السابقة تعتمد عليه.';
+
+  @override
+  String get editorFieldName => 'اسم الحقل';
+
+  @override
+  String get editorFieldNameMissing => 'اكتب اسمًا للحقل.';
+
+  @override
+  String get editorFieldNameTaken => 'يوجد حقل آخر بهذا الاسم.';
+
+  @override
+  String get editorFieldRemove => 'إزالة الحقل';
+
+  @override
+  String editorFieldRemoved(String name) {
+    return 'أُزيل حقل «$name»';
+  }
+
+  @override
+  String get editorFieldMain => 'رئيسي';
+
+  @override
+  String get editorUnitLabel => 'الوحدة';
+
+  @override
+  String get editorUnitHint => 'اختيارية، مثل: صفحات أو كم';
+
+  @override
+  String get editorRatingMax => 'أعلى تقييم';
+
+  @override
+  String editorRatingRange(int max) {
+    return 'من 1 إلى $max';
+  }
+
+  @override
+  String get editorOptionsLabel => 'الخيارات';
+
+  @override
+  String editorOptionHint(int number) {
+    return 'الخيار $number';
+  }
+
+  @override
+  String get editorOptionAdd => 'إضافة خيار';
+
+  @override
+  String get editorOptionRemove => 'إزالة الخيار';
+
+  @override
+  String get editorOptionsMissing => 'أضف خيارًا واحدًا على الأقل.';
+
+  @override
+  String get editorOptionBlank => 'اكتب اسم كل خيار أو أزله.';
+
+  @override
+  String get editorGoalTitle => 'الهدف';
+
+  @override
+  String get editorGoalMainField => 'الحقل الرئيسي الذي يُقاس به الهدف';
+
+  @override
+  String get editorGoalNone => 'بلا هدف';
+
+  @override
+  String get editorGoalAtLeast => 'على الأقل';
+
+  @override
+  String get editorGoalAtMost => 'على الأكثر';
+
+  @override
+  String get editorGoalBetween => 'بين حدين';
+
+  @override
+  String get editorGoalAfter => 'بعد';
+
+  @override
+  String get editorGoalBefore => 'قبل';
+
+  @override
+  String get editorGoalTarget => 'المستهدف';
+
+  @override
+  String get editorGoalLimit => 'الحد';
+
+  @override
+  String get editorGoalLowest => 'الحد الأدنى';
+
+  @override
+  String get editorGoalHighest => 'الحد الأعلى';
+
+  @override
+  String get editorGoalEarliest => 'أبكر وقت';
+
+  @override
+  String get editorGoalLatest => 'آخر وقت';
+
+  @override
+  String get editorGoalSet => 'أدخل';
+
+  @override
+  String get editorGoalValueMissing => 'أدخل قيمة للهدف.';
+
+  @override
+  String get editorGoalValueZero => 'يجب أن تكون القيمة أكبر من صفر.';
+
+  @override
+  String get editorGoalOrder => 'الحد الأدنى أكبر من الحد الأعلى.';
+
+  @override
+  String get editorGoalPreviewNone => 'تُحفظ التسجيلات دون احتساب نتيجة.';
+
+  @override
+  String get editorGoalPreviewDone => 'يُحتسب اليوم عند تسجيل الإنجاز.';
+
+  @override
+  String get editorGoalPreviewUnmeasured =>
+      'لا يمكن تحديد هدف لهذا النوع من الحقول. لتحديد هدف، أضف رقمًا أو مدة أو تقييمًا أو وقتًا.';
+
+  @override
+  String editorGoalPreviewAtLeast(String value) {
+    return 'الهدف بلوغ $value على الأقل في اليوم.';
+  }
+
+  @override
+  String editorGoalPreviewAtLeastPart(String value, String percent) {
+    return 'وما دون ذلك يُحتسب بنسبته، فعند تسجيل $value تكون النتيجة $percent.';
+  }
+
+  @override
+  String editorGoalPreviewAtMost(String value) {
+    return 'الهدف ألا تتجاوز $value في اليوم.';
+  }
+
+  @override
+  String editorGoalPreviewAtMostPart(String value, String percent) {
+    return 'ضمن الحد يُحتسب اليوم كاملًا، وفوقه تنخفض النتيجة، فعند تسجيل $value تصبح $percent.';
+  }
+
+  @override
+  String editorGoalPreviewZero(String percent) {
+    return 'الهدف أن يبقى اليوم عند الصفر، وأي مقدار فوقه نتيجته $percent.';
+  }
+
+  @override
+  String get editorGoalPreviewLogZero =>
+      'اليوم الذي لا تسجيل فيه لا يُحتسب، فسجّل 0 إن لم يكن هناك شيء.';
+
+  @override
+  String editorGoalPreviewBetween(String lower, String upper) {
+    return 'الهدف أن يكون مجموع اليوم بين $lower و$upper. وكلما ابتعدت عن هذا النطاق انخفضت النتيجة.';
+  }
+
+  @override
+  String editorGoalPreviewRatingAtLeast(String value, String max) {
+    return 'الهدف أن يكون متوسط تقييم اليوم $value من $max أو أعلى.';
+  }
+
+  @override
+  String editorGoalPreviewRatingAtMost(String value, String max) {
+    return 'الهدف أن يكون متوسط تقييم اليوم $value من $max أو أقل.';
+  }
+
+  @override
+  String editorGoalPreviewRatingBetween(String lower, String upper, String max) {
+    return 'الهدف أن يكون متوسط تقييم اليوم بين $lower و$upper من $max.';
+  }
+
+  @override
+  String editorGoalPreviewTimeAfter(String time) {
+    return 'الهدف أن يكون الوقت $time أو بعده.';
+  }
+
+  @override
+  String editorGoalPreviewTimeBefore(String time) {
+    return 'الهدف أن يكون الوقت $time أو قبله.';
+  }
+
+  @override
+  String editorGoalPreviewTimeBetween(String lower, String upper) {
+    return 'الهدف أن يقع الوقت بين $lower و$upper.';
+  }
+
+  @override
+  String get editorGoalHistory => 'تحتفظ الأيام السابقة بالهدف الذي سُجّلت به.';
+
+  @override
+  String editorHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة واحدة',
+      zero: '0 ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+      zero: '0 دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorPairJoin(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String editorListSeparator(String first, String second) {
+    return '$first، $second';
+  }
+
+  @override
+  String editorListMiddle(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String get editorScheduleTitle => 'الجدول';
+
+  @override
+  String get editorScheduleDaily => 'كل يوم';
+
+  @override
+  String get editorScheduleWeekdays => 'أيام محددة';
+
+  @override
+  String get editorScheduleWeekly => 'مرات في الأسبوع';
+
+  @override
+  String get editorScheduleInterval => 'كل عدة أيام';
+
+  @override
+  String get editorScheduleNeedsGoal => 'حدّد هدفًا أولًا، ثم اختر أيامه.';
+
+  @override
+  String get editorScheduleTimesLabel => 'عدد المرات';
+
+  @override
+  String editorScheduleTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتين',
+      one: 'مرة',
+      zero: '0 مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorScheduleGap => 'التكرار كل';
+
+  @override
+  String editorScheduleDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+      zero: '0 يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorScheduleStart => 'أول يوم';
+
+  @override
+  String editorScheduleToday(String date) {
+    return 'اليوم، $date';
+  }
+
+  @override
+  String get editorSchedulePreviewDaily => 'الهدف مطلوب كل يوم.';
+
+  @override
+  String editorSchedulePreviewWeekdays(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الهدف مطلوب أيام $days.',
+      two: 'الهدف مطلوب يومي $days.',
+      one: 'الهدف مطلوب يوم $days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorSchedulePreviewWeekly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الهدف مطلوب $count مرة في الأسبوع، في أي أيام.',
+      many: 'الهدف مطلوب $count مرة في الأسبوع، في أي أيام.',
+      few: 'الهدف مطلوب $count مرات في الأسبوع، في أي أيام.',
+      two: 'الهدف مطلوب مرتين في الأسبوع، في أي يومين.',
+      one: 'الهدف مطلوب مرة في الأسبوع، في أي يوم.',
+      zero: 'الهدف غير مطلوب.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorSchedulePreviewInterval(String dates) {
+    return 'الأيام التالية: $dates.';
+  }
+
+  @override
+  String get editorScheduleNoDays => 'اختر يومًا واحدًا على الأقل.';
+
+  @override
+  String get editorDetailsTitle => 'المزيد';
+
+  @override
+  String get editorCategory => 'التصنيف';
+
+  @override
+  String get editorCategoryNone => 'بلا تصنيف';
+
+  @override
+  String get editorCategoryNew => 'تصنيف جديد';
+
+  @override
+  String get editorEntryMode => 'التسجيل في اليوم';
+
+  @override
+  String get editorEntryOnce => 'مرة واحدة';
+
+  @override
+  String get editorEntryMany => 'عدة مرات';
+
+  @override
+  String get editorEntryOnceHint => 'التسجيل مجددًا في اليوم نفسه يحل محل السابق.';
+
+  @override
+  String get editorEntryManyHint => 'يُحفظ كل تسجيل في اليوم.';
+
+  @override
+  String get editorTimeline => 'الإظهار على الخط الزمني';
+
+  @override
+  String get editorTimelineHint => 'تظهر فتراته وجلسات المؤقت على خط اليوم.';
+
+  @override
+  String get editorIncrease => 'زيادة';
+
+  @override
+  String get editorDecrease => 'إنقاص';
+
+  @override
+  String get editorPadDelete => 'حذف رقم';
+
+  @override
+  String get editorPadPoint => 'الفاصلة العشرية';
+
+  @override
+  String get editorWheelHours => 'الساعات';
+
+  @override
+  String get editorWheelMinutes => 'الدقائق';
+
+  @override
+  String get editorWheelPeriod => 'صباحًا أو مساءً';
+
+  @override
+  String get trackersNew => 'متتبع جديد';
+
+  @override
+  String get trackersFilterActive => 'النشطة';
+
+  @override
+  String get trackersFilterArchived => 'المؤرشفة';
+
+  @override
+  String get trackersFilterDeleted => 'المحذوفة';
+
+  @override
+  String get trackersEmptyActive => 'لا توجد متتبعات بعد. أنشئ متتبعًا لأي شيء تريد متابعته.';
+
+  @override
+  String get trackersEmptyArchived =>
+      'لا توجد متتبعات مؤرشفة. أرشف متتبعًا لتضعه جانبًا مع الاحتفاظ بسجله.';
+
+  @override
+  String get trackersEmptyDeleted => 'لم يُحذف شيء خلال آخر 30 يومًا.';
+
+  @override
+  String get trackersDeletedFooter => 'تبقى العناصر المحذوفة هنا 30 يومًا، ثم تُزال نهائيًا.';
+
+  @override
+  String trackersDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يُزال نهائيًا بعد $days يوم',
+      many: 'يُزال نهائيًا بعد $days يومًا',
+      few: 'يُزال نهائيًا بعد $days أيام',
+      two: 'يُزال نهائيًا بعد يومين',
+      one: 'يُزال نهائيًا غدًا',
+      zero: 'يُزال نهائيًا اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackersNoCategory => 'بلا تصنيف';
+
+  @override
+  String get trackersCategoryEmpty => 'لا توجد متتبعات هنا بعد';
+
+  @override
+  String trackersMore(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String get trackersStatistics => 'الإحصاءات';
+
+  @override
+  String get trackersDuplicate => 'إنشاء نسخة';
+
+  @override
+  String trackersCopyName(String name) {
+    return '$name (نسخة)';
+  }
+
+  @override
+  String trackersCopyNameNumbered(String name, int number) {
+    return '$name (نسخة $number)';
+  }
+
+  @override
+  String get trackersCategory => 'التصنيف';
+
+  @override
+  String get trackersArchive => 'أرشفة';
+
+  @override
+  String get trackersUnarchive => 'إعادة إلى النشطة';
+
+  @override
+  String get trackersRestore => 'استعادة';
+
+  @override
+  String get trackersMoveUp => 'نقل إلى أعلى';
+
+  @override
+  String get trackersMoveDown => 'نقل إلى أسفل';
+
+  @override
+  String trackersArchivedToast(String name) {
+    return 'أُرشف «$name»';
+  }
+
+  @override
+  String trackersUnarchivedToast(String name) {
+    return 'عاد «$name» إلى النشطة';
+  }
+
+  @override
+  String trackersDeletedToast(String name) {
+    return 'حُذف «$name»';
+  }
+
+  @override
+  String get trackersCategories => 'التصنيفات';
+
+  @override
+  String get trackersCategoriesHint => 'اضغط مطولًا على التصنيف واسحبه لتغيير الترتيب.';
+
+  @override
+  String get trackersCategoriesEmpty => 'تجمع التصنيفات متتبعاتك، مثل الدراسة أو الصحة.';
+
+  @override
+  String get trackersCategoryNew => 'تصنيف جديد';
+
+  @override
+  String get trackersCategoryRename => 'تعديل التصنيف';
+
+  @override
+  String get trackersCategoryName => 'الاسم';
+
+  @override
+  String get trackersCategoryNameTaken => 'يوجد تصنيف بهذا الاسم.';
+
+  @override
+  String get trackersCategoryNameEmpty => 'اكتب اسمًا أولًا.';
+
+  @override
+  String get trackersCategoryDelete => 'حذف التصنيف';
+
+  @override
+  String trackersCategoryDeletedToast(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أصبحت متتبعاته بلا تصنيف.',
+      two: 'أصبح متتبعاه بلا تصنيف.',
+      one: 'أصبح متتبعه بلا تصنيف.',
+      zero: 'لم يكن يضم أي متتبع.',
+    );
+    return 'حُذف «$name». $_temp0';
+  }
+
+  @override
+  String trackersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متتبع',
+      many: '$count متتبعًا',
+      few: '$count متتبعات',
+      two: 'متتبعان',
+      one: 'متتبع واحد',
+      zero: 'لا متتبعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackersMeasureTimeRange => 'فترة زمنية';
+
+  @override
+  String get trackersMeasureTimeOfDay => 'وقت من اليوم';
+
+  @override
+  String get trackersMeasureDuration => 'مدة';
+
+  @override
+  String get trackersMeasureNumber => 'رقم';
+
+  @override
+  String trackersMeasureNumberUnit(String unit) {
+    return 'رقم ($unit)';
+  }
+
+  @override
+  String get trackersMeasureYesNo => 'تم أو لم يتم';
+
+  @override
+  String trackersMeasureRating(int max) {
+    return 'تقييم من $max';
+  }
+
+  @override
+  String get trackersMeasureSingle => 'خيار واحد';
+
+  @override
+  String get trackersMeasureMulti => 'عدة خيارات';
+
+  @override
+  String get trackersMeasureText => 'نص';
+
+  @override
+  String trackersGoalAtLeast(String value) {
+    return '$value على الأقل';
+  }
+
+  @override
+  String trackersGoalAtMost(String value) {
+    return '$value على الأكثر';
+  }
+
+  @override
+  String trackersGoalBetween(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String trackersGoalFromTime(String time) {
+    return 'في $time أو بعدها';
+  }
+
+  @override
+  String trackersGoalByTime(String time) {
+    return 'بحلول $time';
+  }
+
+  @override
+  String get trackersScheduleDaily => 'كل يوم';
+
+  @override
+  String trackersScheduleWeekly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة في الأسبوع',
+      many: '$count مرة في الأسبوع',
+      few: '$count مرات في الأسبوع',
+      two: 'مرتان في الأسبوع',
+      one: 'مرة في الأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackersScheduleEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كل $count يوم',
+      many: 'كل $count يومًا',
+      few: 'كل $count أيام',
+      two: 'كل يومين',
+      one: 'كل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackersWeekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'الإثنين',
+      'd2': 'الثلاثاء',
+      'd3': 'الأربعاء',
+      'd4': 'الخميس',
+      'd5': 'الجمعة',
+      'd6': 'السبت',
+      'other': 'الأحد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String trackersWeekdayRange(String from, String to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String get trackersListComma => '، ';
 }

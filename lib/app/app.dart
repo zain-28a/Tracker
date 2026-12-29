@@ -5,16 +5,21 @@ import '../core/l10n/l10n.dart';
 import '../core/motion/motion_policy.dart';
 import '../core/settings/app_settings.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_metrics.dart';
 import '../core/theme/app_theme.dart';
 import '../features/shell/app_shell.dart';
+import '../ui/controls/undo_toast.dart';
+import '../ui/depth/floating_surface.dart';
+import '../ui/glass/glass.dart';
 import 'app_scope.dart';
 import 'app_scroll_behavior.dart';
 
 /// The root widget.
 ///
 /// It provides the [AppScope], follows the language setting (or the device
-/// when none is chosen), applies the dark theme, resolves the motion policy
-/// and shows the [AppShell].
+/// when none is chosen), applies the dark theme, resolves the motion policy,
+/// gives sheets and toasts their glass, hosts the undo toast and shows the
+/// [AppShell].
 class DiscilineApp extends StatelessWidget {
   /// Creates the app over [services]. [home] replaces the shell, for tests
   /// that mount a single screen.
@@ -25,6 +30,10 @@ class DiscilineApp extends StatelessWidget {
 
   /// The first screen; the [AppShell] when `null`.
   final Widget? home;
+
+  /// Keeps toasts clear of the bottom bar and its add button.
+  static const double _toastInset =
+      AppSizes.bottomBarFloat + GlassBottomBarShape.height + AppSpacing.sm;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +62,15 @@ class DiscilineApp extends StatelessWidget {
               preference: settings.motion,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: AppTheme.overlayStyle,
-                child: ColoredBox(color: AppColors.black, child: child),
+                child: ColoredBox(
+                  color: AppColors.black,
+                  // Above the navigator: every route finds them, and a toast
+                  // outlives the screen that caused it.
+                  child: FloatingSurfaceScope(
+                    builder: glassFloatingSurface,
+                    child: UndoToastHost(bottomInset: _toastInset, child: child!),
+                  ),
+                ),
               ),
             ),
             home: home ?? const AppShell(),

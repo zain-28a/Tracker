@@ -1,0 +1,185 @@
+{
+  "@@locale": "en",
+  "settingsSectionGeneral": "General",
+  "settingsSectionFeel": "Look and feel",
+  "settingsSectionData": "Your data",
+  "settingsSectionAbout": "About",
+  "settingsLanguage": "Language",
+  "settingsFollowDevice": "Device",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageArabic": "العربية",
+  "settingsDayStart": "Day starts at",
+  "settingsDayStartHint": "Late nights count for the day before",
+  "settingsDayStartExample": "An entry logged at {time} counts for the day before.",
+  "@settingsDayStartExample": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDayStartKept": "Entries you have already logged keep their day.",
+  "settingsDayStartWheel": "Hour at which the day starts",
+  "settingsHaptics": "Vibration",
+  "settingsHapticsOff": "Off",
+  "settingsHapticsLight": "Light",
+  "settingsHapticsFull": "Full",
+  "settingsHapticsLightHint": "Light keeps the moments that matter: saving, timers and errors.",
+  "settingsHapticsRich": "This device has a precise motor, so each action has its own feel.",
+  "settingsHapticsClear": "This device plays the standard Android touch effects.",
+  "settingsHapticsReduced": "This device has a simple motor, so only saving, errors and long presses are felt.",
+  "settingsHapticsSystem": "This device plays the standard iOS touch effects.",
+  "settingsHapticsBlocked": "Touch feedback is off in your device settings, so nothing plays.",
+  "settingsHapticsNone": "Not available on this device",
+  "settingsGlass": "Glass",
+  "settingsGlassRefractive": "Refractive",
+  "settingsGlassFrosted": "Frosted",
+  "settingsGlassSolid": "Solid",
+  "settingsGlassHint": "Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.",
+  "settingsGlassShowing": "Showing now: {tier}",
+  "@settingsGlassShowing": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMotion": "Motion",
+  "settingsMotionReduced": "Reduced",
+  "settingsMotionSystemHint": "Follows the motion setting of your device.",
+  "settingsMotionSystemReducedHint": "Your device asks for less motion, and the app follows it.",
+  "settingsMotionReducedHint": "Short fades replace movement.",
+  "settingsExportJson": "Full backup",
+  "settingsExportJsonHint": "A JSON file that can be imported again",
+  "settingsExportCsv": "Export entries",
+  "settingsExportCsvHint": "A CSV file for spreadsheets",
+  "settingsImport": "Import a backup",
+  "settingsImportHint": "You see what changes before anything is merged",
+  "settingsWorking": "Working",
+  "settingsExportSaved": "Saved: {name}",
+  "@settingsExportSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportDownloaded": "Download started: {name}",
+  "@settingsExportDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportFailed": "The file could not be saved. Try again.",
+  "settingsExportEmpty": "There are no entries to export yet.",
+  "settingsImportDone": "The backup has been merged.",
+  "settingsImportUnreadable": "The file could not be opened. Try again.",
+  "settingsImportNotExport": "This file is not a Disciline backup.",
+  "settingsImportNewer": "This backup comes from a newer version. Update the app, then try again.",
+  "settingsImportDamaged": "This backup is damaged. Nothing has been changed.",
+  "settingsImportFailed": "The merge did not finish. Import the file again to complete it.",
+  "settingsImportTitle": "Merge this backup?",
+  "settingsImportDate": "Exported on {date}",
+  "@settingsImportDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsImportTrackers": "Trackers",
+  "settingsImportCategories": "Categories",
+  "settingsImportEntries": "Entries",
+  "settingsImportNew": "New: {count}",
+  "@settingsImportNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportUpdated": "Updated: {count}",
+  "@settingsImportUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportDeleted": "Deleted here: {count}",
+  "@settingsImportDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportDeletedHint": "What is deleted here moves to Recently deleted.",
+  "settingsImportArchive": "Recently deleted",
+  "settingsImportArchiveCount": "Added to the list: {count}",
+  "@settingsImportArchiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportTimer": "Running timer",
+  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
+  "@settingsImportKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportOrphans": "{count, plural, one{1 entry is left out because its tracker is missing.} other{{count} entries are left out because their tracker is missing.}}",
+  "@settingsImportOrphans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportNothing": "Everything in this backup is already on this device.",
+  "settingsImportSettings": "Use its settings too",
+  "settingsImportSettingsHint": "Language, day start, vibration, glass and motion",
+  "settingsImportAction": "Merge",
+  "settingsDeleted": "Recently deleted",
+  "settingsDeletedHint": "Kept for 30 days",
+  "settingsDeletedEmpty": "Nothing has been deleted in the last 30 days.",
+  "settingsDeletedTracker": "Tracker",
+  "settingsDeletedCategory": "Category",
+  "settingsDeletedDaysLeft": "{count, plural, one{Removed for good in 1 day} other{Removed for good in {count} days}}",
+  "@settingsDeletedDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletedHidden": "{count, plural, one{1 deleted entry will appear here once its tracker is restored.} other{{count} deleted entries will appear here once their tracker is restored.}}",
+  "@settingsDeletedHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletedRestore": "Restore",
+  "settingsDeletedRestored": "Restored: {name}",
+  "@settingsDeletedRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeletedMore": "Show more",
+  "settingsValueYes": "Yes",
+  "settingsValueNo": "No",
+  "settingsVersion": "Version"
+}

@@ -1,0 +1,39 @@
+# ui/glass
+
+Liquid glass for floating chrome: bars, sheets, toasts. Never for tiles, never glass on glass.
+Import `glass.dart`; the APIs are described in `docs/contracts.md`, section 3.
+
+| File | What it holds |
+| --- | --- |
+| `glass.dart` | The one import for the rest of the app |
+| `glass_surface.dart` | `GlassSurface`: any outline, sharp child on top, touch light, springy press |
+| `glass_bars.dart` | `GlassTopBar`, `GlassBottomBar`, `GlassBottomBarShape`, `glassTextShadows` |
+| `glass_panels.dart` | `GlassSheetSurface`, `GlassToastSurface` |
+| `glass_floating_surface.dart` | `glassFloatingSurface`, the material the app root gives sheets and toasts |
+| `glass_quality.dart` | `GlassQualityController`, `GlassQualityScope` |
+| `glass_governor.dart` | Decides from frame times when to step down a tier |
+| `glass_geometry.dart` | Outlines and their signed distance field |
+| `glass_optics.dart` | `GlassMaterial`, Snell refraction and bezel light, `GlassLamp`, touch light |
+| `glass_shader.dart` | Loads and probes `shaders/liquid_glass.frag`, writes its uniforms |
+| `glass_painter.dart` | Paints face, bezel light, lamp and touch light without a shader |
+| `render_glass.dart` | The render object and backdrop layer behind every surface |
+| `debug/` | A gallery for checking by eye |
+
+## How the tiers stay one object
+
+There is one signed distance field and one light model, written twice: in GLSL for the refractive
+tier, in Dart for everything else. The painter walks the outline and evaluates the Dart light at each
+vertex of a mesh, so the rim follows corners and cradle as it does in the shader. A test renders both
+over black and compares the pixels.
+
+## Things worth knowing
+
+- The shader works in screen pixels. `GlassFilterLayer` works out where the glass is each time the
+  scene is built, so a sliding or dragged surface needs no repaint.
+- Under a partial `Opacity`, a colour filter or a page snapshot there is no backdrop to read. The
+  surface draws its plain dark face for as long as that lasts. To fade a surface use its `presence`:
+  the filtered backdrop turns partly transparent over the bare one, at full blur and bend.
+- `ImageFilter.shader` samples nearest neighbour by default. `GlassLens` sets linear sampling
+  through a one-pixel stand-in image that the engine replaces with the backdrop.
+- A blur above 1 px (sheets, toasts) runs after the lens. Tint and light are then painted on top,
+  because the blur would smear them.
