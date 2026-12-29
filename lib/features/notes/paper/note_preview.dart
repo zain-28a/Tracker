@@ -5,6 +5,7 @@ import '../../../domain/notes/note.dart';
 import '../../../domain/notes/note_block.dart';
 import '../../../domain/notes/note_document.dart';
 import '../../../domain/notes/styled_text.dart';
+import '../images/stored_image.dart';
 import '../pictures/ink_thumbnail.dart';
 import 'line_mark.dart';
 import 'paper_look.dart';
@@ -131,7 +132,19 @@ class NotePreview extends StatelessWidget {
           final width = block.drawing['w'], units = block.drawing['h'];
           if (width is num && units is num) filled += sheetWidth * units / width;
         case ImageBlock():
-          continue;
+          final width = (sheetWidth - _margin * 2) * block.share;
+          lines.add(
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: SizedBox(
+                  width: width,
+                  child: NoteImageView(block: block, look: look, missing: '', cacheWidth: 400),
+                ),
+              ),
+            ),
+          );
+          filled += 16 + width / block.aspectRatio;
       }
     }
     return Padding(

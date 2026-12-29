@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../agenda/appointment.dart';
 import '../models/category.dart';
 import '../models/entry.dart';
@@ -25,6 +27,7 @@ class ExportBundle {
     this.appointmentExceptions = const <AppointmentException>[],
     this.noteFolders = const <NoteFolder>[],
     this.notes = const <Note>[],
+    this.noteImages = const <String, Uint8List>{},
     this.timer,
     this.taskTimer,
     this.settings,
@@ -63,6 +66,9 @@ class ExportBundle {
   /// Every note, deleted ones included.
   final List<Note> notes;
 
+  /// The pictures in the notes, by their ids.
+  final Map<String, Uint8List> noteImages;
+
   /// The live timer of a tracker, if one was running or paused.
   final TimerState? timer;
 
@@ -87,6 +93,7 @@ class ExportBundle {
       sameItems(other.appointmentExceptions, appointmentExceptions) &&
       sameItems(other.noteFolders, noteFolders) &&
       sameItems(other.notes, notes) &&
+      _sameImages(other.noteImages, noteImages) &&
       other.timer == timer &&
       other.taskTimer == taskTimer &&
       _sameMap(other.settings, settings);
@@ -99,6 +106,10 @@ class ExportBundle {
     tasks.length,
     notes.length,
   );
+
+  static bool _sameImages(Map<String, Uint8List> a, Map<String, Uint8List> b) =>
+      a.length == b.length &&
+      a.entries.every((e) => b.containsKey(e.key) && sameItems(e.value, b[e.key]!));
 
   static bool _sameMap(JsonMap? a, JsonMap? b) {
     if (a == null || b == null) return a == b;

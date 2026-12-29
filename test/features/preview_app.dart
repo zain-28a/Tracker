@@ -15,6 +15,7 @@ import 'package:disciline/app/app_scope.dart';
 import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
+import 'package:disciline/data/notes/note_image_store.dart';
 import 'package:disciline/data/notes/picture_store.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
     glassQuality: glassQuality,
     repositories: await SembastRepositories.inMemory(),
     notePictures: PictureStore.platform(),
+    noteImages: NoteImageStore.platform(),
   );
   await glassQuality.start();
   if (query['empty'] == null) {

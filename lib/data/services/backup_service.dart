@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../core/time/logical_day.dart';
 import '../../domain/agenda/appointment.dart';
 import '../../domain/export/csv_export.dart';
@@ -13,6 +15,7 @@ import '../../domain/notes/note_folder.dart';
 import '../../domain/tasks/tasks.dart';
 import '../../domain/timer/timer_state.dart';
 import '../agenda/serial_queue.dart';
+import '../notes/note_image_store.dart';
 import '../repositories.dart';
 import '../tasks/task_lane.dart';
 import 'service_context.dart';
@@ -54,14 +57,16 @@ class ImportSummary {
 /// Export and import of the user's data.
 class BackupService {
   /// Creates the service.
-  const BackupService(this._context);
+  const BackupService(this._context, this._images);
 
   final ServiceContext _context;
+  final NoteImageStore _images;
 
   /// Everything stored, deleted records included. Pass the current
   /// [settings] map (`AppSettings.toMap`) to include it.
   Future<ExportBundle> bundle({JsonMap? settings}) async {
     final repositories = _context.repositories;
+    final notes = await repositories.notes.all(includeDeleted: true);
     return ExportBundle(
       exportedAt: _context.now(),
       categories: await repositories.categories.all(includeDeleted: true),
@@ -73,11 +78,32 @@ class BackupService {
       appointments: await repositories.agenda.series.all(includeDeleted: true),
       appointmentExceptions: await repositories.agenda.exceptions.all(includeDeleted: true),
       noteFolders: await repositories.noteFolders.all(includeDeleted: true),
-      notes: await repositories.notes.all(includeDeleted: true),
+      notes: notes,
+      noteImages: await _imagesIn(notes),
       timer: await repositories.timer.get(),
       taskTimer: await repositories.tasks.timer.get(),
       settings: settings,
     );
+  }
+
+  Future<Map<String, Uint8List>> _imagesIn(List<Note> notes) async {
+    final images = <String, Uint8List>{};
+    for (final id in <String>{for (final note in notes) ...note.document.imageIds}) {
+      if (await _images.read(id) case final bytes?) images[id] = bytes;
+    }
+    return images;
+  }
+
+  /// Keeps the pictures of an import that are not here yet. They come before
+  /// the notes that show them.
+  Future<void> _takeImages(ExportBundle incoming) async {
+    if (incoming.noteImages.isEmpty) return;
+    final here = await _images.ids();
+    final named = <String>{for (final note in incoming.notes) ...note.document.imageIds};
+    for (final MapEntry(key: id, value: bytes) in incoming.noteImages.entries) {
+      if (here.contains(id) || !named.contains(id) || !NoteImageStore.isValidId(id)) continue;
+      await _images.write(id, bytes);
+    }
   }
 
   /// The full export as JSON text. Importing it on an empty device restores
@@ -134,6 +160,7 @@ class BackupService {
 
   Future<ImportSummary> _mergeAll(ExportBundle incoming) async {
     final repositories = _context.repositories;
+    await _takeImages(incoming);
 
     final categories = await _merge(repositories.categories, incoming.categories);
     final trackers = await _merge(repositories.trackers, incoming.trackers);

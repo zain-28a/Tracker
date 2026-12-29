@@ -34,6 +34,7 @@ class NoteToolBar extends StatelessWidget {
     required this.onType,
     required this.onMakeTask,
     required this.onPasteInk,
+    required this.onAddPictures,
   });
 
   /// The open note.
@@ -50,6 +51,9 @@ class NoteToolBar extends StatelessWidget {
 
   /// Makes a task of the line with the caret.
   final VoidCallback onMakeTask;
+
+  /// Lets the user choose pictures to put into the note.
+  final VoidCallback onAddPictures;
 
   /// Pastes ink where the user is looking.
   final VoidCallback onPasteInk;
@@ -68,7 +72,13 @@ class NoteToolBar extends StatelessWidget {
       contentUnderneath: contentUnderneath,
       shadow: true,
       child: ListenableBuilder(
-        listenable: Listenable.merge(<Listenable>[note, note.caret, note.tools, note.chosenInk]),
+        listenable: Listenable.merge(<Listenable>[
+          note,
+          note.caret,
+          note.tools,
+          note.chosenInk,
+          note.chosenPicture,
+        ]),
         builder: (context, _) => note.tools.isDrawing ? _pens(context) : _text(context),
       ),
     ),
@@ -81,6 +91,19 @@ class NoteToolBar extends StatelessWidget {
     final block = note.currentBlock;
     final style = block is TextBlock ? block.style : null;
     final marks = note.activeMarks;
+    final picture = note.chosenPicture.value;
+    Widget act(IconData icon, String label, VoidCallback? onPressed) => BarButton(
+      width: 52,
+      icon: Icon(
+        icon,
+        size: 22,
+        color: AppColors.ink.withValues(alpha: onPressed == null ? 0.35 : 1),
+      ),
+      label: label,
+      onPressed: onPressed,
+    );
+    VoidCallback? move({required bool up}) =>
+        note.canMovePicture(picture!, up: up) ? () => note.movePicture(picture, up: up) : null;
     Widget mark(TextMarkType type, IconData icon, String label) => BarButton(
       icon: Icon(icon, size: 21, color: AppColors.ink),
       label: label,
@@ -98,32 +121,62 @@ class NoteToolBar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: _Sideways(
-              children: <Widget>[
-                BarButton(
-                  icon: const Icon(Icons.checklist_rounded, size: 21, color: AppColors.ink),
-                  label: l10n.notesChecklist,
-                  selected: block is ChecklistBlock,
-                  onPressed: note.toggleChecklist,
-                ),
-                line(TextBlockStyle.heading, Icons.title_rounded, l10n.notesHeading),
-                mark(TextMarkType.bold, Icons.format_bold_rounded, l10n.notesBold),
-                mark(TextMarkType.highlight, Icons.border_color_rounded, l10n.notesHighlight),
-                line(TextBlockStyle.bullet, Icons.format_list_bulleted_rounded, l10n.notesBullets),
-                line(
-                  TextBlockStyle.numbered,
-                  Icons.format_list_numbered_rounded,
-                  l10n.notesNumbers,
-                ),
-                mark(TextMarkType.italic, Icons.format_italic_rounded, l10n.notesItalic),
-                mark(TextMarkType.underline, Icons.format_underlined_rounded, l10n.notesUnderline),
-                BarButton(
-                  icon: const Icon(Icons.add_task_rounded, size: 21, color: AppColors.ink),
-                  label: l10n.notesMakeTask,
-                  onPressed: onMakeTask,
-                ),
-              ],
-            ),
+            child: picture != null
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      act(Icons.arrow_upward_rounded, l10n.notesPictureUp, move(up: true)),
+                      act(Icons.arrow_downward_rounded, l10n.notesPictureDown, move(up: false)),
+                      act(
+                        Icons.delete_outline_rounded,
+                        l10n.actionDelete,
+                        () => note.removePicture(picture),
+                      ),
+                    ],
+                  )
+                : _Sideways(
+                    children: <Widget>[
+                      BarButton(
+                        icon: const Icon(Icons.checklist_rounded, size: 21, color: AppColors.ink),
+                        label: l10n.notesChecklist,
+                        selected: block is ChecklistBlock,
+                        onPressed: note.toggleChecklist,
+                      ),
+                      line(TextBlockStyle.heading, Icons.title_rounded, l10n.notesHeading),
+                      mark(TextMarkType.bold, Icons.format_bold_rounded, l10n.notesBold),
+                      BarButton(
+                        icon: const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 21,
+                          color: AppColors.ink,
+                        ),
+                        label: l10n.notesPictureInsert,
+                        onPressed: onAddPictures,
+                      ),
+                      mark(TextMarkType.highlight, Icons.border_color_rounded, l10n.notesHighlight),
+                      line(
+                        TextBlockStyle.bullet,
+                        Icons.format_list_bulleted_rounded,
+                        l10n.notesBullets,
+                      ),
+                      line(
+                        TextBlockStyle.numbered,
+                        Icons.format_list_numbered_rounded,
+                        l10n.notesNumbers,
+                      ),
+                      mark(TextMarkType.italic, Icons.format_italic_rounded, l10n.notesItalic),
+                      mark(
+                        TextMarkType.underline,
+                        Icons.format_underlined_rounded,
+                        l10n.notesUnderline,
+                      ),
+                      BarButton(
+                        icon: const Icon(Icons.add_task_rounded, size: 21, color: AppColors.ink),
+                        label: l10n.notesMakeTask,
+                        onPressed: onMakeTask,
+                      ),
+                    ],
+                  ),
           ),
           const _Divider(),
           Padding(

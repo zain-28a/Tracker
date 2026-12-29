@@ -927,7 +927,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'This drawing was made with a newer version of the app. It is kept as it is.';
 
   @override
-  String get notesPictureMissing => 'Picture';
+  String get notesPicture => 'Picture';
+
+  @override
+  String get notesPictureMissing => 'This picture is not on this device';
+
+  @override
+  String get notesPictureInsert => 'Add pictures';
+
+  @override
+  String get notesPictureRetry => 'Choose again';
+
+  @override
+  String get notesPictureUp => 'Move up';
+
+  @override
+  String get notesPictureDown => 'Move down';
+
+  @override
+  String notesPictureFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures could not be added',
+      one: 'One picture could not be added',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get notesWholePage => 'Whole page';
