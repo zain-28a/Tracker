@@ -25,6 +25,7 @@ import 'package:disciline/features/reminders/reminder_gateway.dart';
 import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/slots/timeline_slot.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
+import 'package:disciline/ui/glass/liquid/liquid_lens.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../support/fake_reminders.dart';
@@ -61,6 +62,7 @@ Future<void> main() async {
     },
   );
   await glassQuality.start();
+  await LiquidLens.load();
   if (query['empty'] == null) {
     await _seed(services, clock, arabic: query['lang'] == 'ar', timer: query['timer'] != null);
   }

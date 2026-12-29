@@ -300,6 +300,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
                 destinations: <ShellDestination>[for (final tab in _tabs) tab.destination(l10n)],
                 leading: _tabs.indexOf(ShellTab.analytics),
                 pager: _pager,
+                indicator: AppScope.settingsOf(context).barIndicator,
                 onSelected: (index) => _select(_tabs[index]),
               ),
             ),

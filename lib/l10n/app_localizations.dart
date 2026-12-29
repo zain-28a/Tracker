@@ -2037,6 +2037,42 @@ abstract class AppLocalizations {
   /// **'Return to refractive'**
   String get settingsGlassReturn;
 
+  /// No description provided for @settingsBarIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar indicator'**
+  String get settingsBarIndicator;
+
+  /// No description provided for @settingsBarIndicatorBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get settingsBarIndicatorBubble;
+
+  /// No description provided for @settingsBarIndicatorPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get settingsBarIndicatorPill;
+
+  /// No description provided for @settingsBarIndicatorBubbleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A drop of liquid glass that slides over the tabs. Hold it to drag it.'**
+  String get settingsBarIndicatorBubbleHint;
+
+  /// No description provided for @settingsBarIndicatorPillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A lit pill behind the open tab'**
+  String get settingsBarIndicatorPillHint;
+
+  /// No description provided for @settingsBarIndicatorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'With solid glass or reduced motion, the pill is shown instead of the bubble.'**
+  String get settingsBarIndicatorUnavailable;
+
   /// No description provided for @settingsMotion.
   ///
   /// In en, this message translates to:
