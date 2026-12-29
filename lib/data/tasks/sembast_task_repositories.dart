@@ -2,6 +2,7 @@ import 'package:sembast/sembast.dart';
 
 import '../../core/time/logical_day.dart';
 import '../../domain/tasks/tasks.dart';
+import '../sembast/live_timers.dart';
 import '../sembast/sembast_records.dart';
 import 'task_repositories.dart';
 
@@ -13,7 +14,7 @@ class SembastTaskRepositories implements TaskRepositories {
     : tasks = _Tasks(database),
       lists = _Lists(database),
       sessions = _Sessions(database),
-      timer = _Timer(database);
+      timers = _Timers(database);
 
   @override
   final TaskRepository tasks;
@@ -25,7 +26,7 @@ class SembastTaskRepositories implements TaskRepositories {
   final TaskSessionRepository sessions;
 
   @override
-  final TaskTimerRepository timer;
+  final TaskTimerRepository timers;
 }
 
 int _byCreation(Task a, Task b) {
@@ -147,32 +148,15 @@ class _Sessions extends SembastRecords<TaskSession> implements TaskSessionReposi
   }
 }
 
-class _Timer implements TaskTimerRepository {
-  _Timer(this._db);
-
-  final Database _db;
-  final RecordRef<String, Map<String, Object?>> _record = stringMapStoreFactory
-      .store('taskTimer')
-      .record('live');
-
-  TaskTimer? _decode(Map<String, Object?>? value) {
-    if (value == null) return null;
-    try {
-      return TaskTimer.fromJson(value, 'taskTimer.live');
-    } on FormatException {
-      return null;
-    }
-  }
+class _Timers extends SembastLiveTimers<TaskTimer> implements TaskTimerRepository {
+  _Timers(Database db) : super(db, 'taskTimer', TaskTimer.fromJson);
 
   @override
-  Stream<TaskTimer?> watch() => _record.onSnapshot(_db).map((snapshot) => _decode(snapshot?.value));
+  String subjectOf(TaskTimer timer) => timer.taskId;
 
   @override
-  Future<TaskTimer?> get() async => _decode(await _record.get(_db));
+  DateTime startOf(TaskTimer timer) => timer.startedAt;
 
   @override
-  Future<void> save(TaskTimer timer) => _record.put(_db, timer.toJson());
-
-  @override
-  Future<void> clear() => _record.delete(_db);
+  Map<String, Object?> encode(TaskTimer timer) => timer.toJson();
 }

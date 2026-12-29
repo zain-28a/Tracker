@@ -57,7 +57,7 @@ void main() {
     expect(find.byType(TimerTile), findsOneWidget, reason: 'the timer goes on');
   });
 
-  testWidgets('a tracker and a task never run together, whichever comes first', (tester) async {
+  testWidgets('a tracker and a task run together, each with its own view', (tester) async {
     final harness = await openHarness(tester, 'en');
     await addNamed(tester, harness, 'Run', _time, goal: const Goal.atLeast(3600));
     await addTask(tester, harness, 'Essay', day: 10);
@@ -66,19 +66,20 @@ void main() {
     await tapLabel(tester, l10n.tasksStartTimer('Essay'));
     harness.clock.advance(const Duration(minutes: 5));
     await tapLabel(tester, l10n.todayStartTimer('Run'));
-    expect(find.text(l10n.entryTimerBusyTitle), findsOneWidget);
-    await tapText(tester, l10n.entryTimerFinishAndStart);
-    expect((await sessions(tester, harness)).single.elapsed.inMinutes, 5);
-    expect(await db(tester, harness.repositories.timer.get), isNotNull);
-    expect(await db(tester, harness.repositories.tasks.timer.get), isNull);
+    expect(find.byType(HoldButton), findsNothing);
+    expect(await db(tester, harness.repositories.timers.all), hasLength(1));
+    expect(await db(tester, harness.repositories.tasks.timers.all), hasLength(1));
 
-    await tester.binding.handlePopRoute();
-    await settle(tester);
-    await tapLabel(tester, l10n.tasksStartTimer('Essay'));
-    await tapText(tester, l10n.entryTimerDiscardAndStart);
-    expect(await db(tester, harness.repositories.timer.get), isNull);
-    expect(await db(tester, harness.repositories.tasks.timer.get), isNotNull);
-    expect(await entries(tester, harness), isEmpty);
+    harness.clock.advance(const Duration(minutes: 5));
+    await tapText(tester, l10n.todayFinish);
+    expect(
+      (await entries(tester, harness)).single.values['f'],
+      const DurationValue(Duration(minutes: 5)),
+    );
+    expect(await sessions(tester, harness), isEmpty);
+    await tapText(tester, l10n.todayFinish);
+    expect((await sessions(tester, harness)).single.elapsed.inMinutes, 10);
+    expect(find.byType(TimerTile), findsNothing);
   });
 
   testWidgets('the timer view finishes the task with its time', (tester) async {

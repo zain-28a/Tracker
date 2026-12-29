@@ -53,10 +53,11 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
   needs to be scored later (goal type and values, unit, primary field id) at the time of logging.
   Changing a goal from 8 to 10 does not rescore old days.
 - **Timer**: a running timer is a stored start timestamp, not a counting process. Any duration or
-  time-range field can be filled by a timer (start, pause, resume, finish) or by hand. One timer
-  may run at a time in stage 1. It survives app restarts.
+  time-range field can be filled by a timer (start, pause, resume, finish) or by hand. Any
+  number run at the same time, at most one for each tracker or task; time that two share counts in
+  full for each (owner decision 61). They survive app restarts.
 - **Data management**: create, edit, duplicate, archive, restore, reorder, delete. Deletes are
-  soft (a `deletedAt` stamp) with an undo toast of about 6 seconds and a "recently deleted" list
+  soft (a `deletedAt` stamp) with an undo toast of 6 seconds, which always leaves by itself (owner decision 60), and a "recently deleted" list
   kept 30 days. No arbitrary limits on counts.
 - **Sync readiness**: every record has a UUID id, `createdAt`, `updatedAt`, `deletedAt`.
 - **Export**: full JSON (round-trips through import) and CSV of entries.

@@ -731,20 +731,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get entryTimerBusyTitle => 'Another timer is live';
-
-  @override
-  String entryTimerBusyNote(String tracker) {
-    return 'Only one timer runs at a time. Finish or discard this one to start $tracker.';
-  }
-
-  @override
-  String get entryTimerFinishAndStart => 'Finish and start';
-
-  @override
-  String get entryTimerDiscardAndStart => 'Discard and start';
-
-  @override
   String get entryTimerReplaceTitle => 'This day has an entry';
 
   @override
@@ -1837,10 +1823,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsImportTimer => 'Running timer';
+  String settingsImportTimer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count running timers',
+      one: '1 running timer',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get settingsImportTimerHint => 'Continues on this device';
+  String settingsImportTimerHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue on this device',
+      one: 'Continues on this device',
+    );
+    return '$_temp0';
+  }
 
   @override
   String settingsImportKept(int count) {
@@ -2769,6 +2771,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String todayOneAdded(String name) {
     return 'Added one to $name';
+  }
+
+  @override
+  String todayTimerPlace(int place, int count) {
+    return '$place of $count';
   }
 
   @override

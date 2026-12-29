@@ -110,7 +110,7 @@ class PlanSection extends StatelessWidget {
                     semanticLabel: l10n.planRate(task.title),
                     onPressed: () => unawaited(showRatingSheet(actions, task)),
                   )
-          : planning.taskTimer?.task.id == task.id
+          : planning.timers.isTimingTask(task.id)
           ? null
           : StartTimerButton(
               task: task,

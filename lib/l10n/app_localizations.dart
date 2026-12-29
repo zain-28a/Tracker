@@ -1173,30 +1173,6 @@ abstract class AppLocalizations {
   /// **'Logged {duration} to {tracker}'**
   String entryTimerLogged(String duration, String tracker);
 
-  /// No description provided for @entryTimerBusyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Another timer is live'**
-  String get entryTimerBusyTitle;
-
-  /// No description provided for @entryTimerBusyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only one timer runs at a time. Finish or discard this one to start {tracker}.'**
-  String entryTimerBusyNote(String tracker);
-
-  /// No description provided for @entryTimerFinishAndStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish and start'**
-  String get entryTimerFinishAndStart;
-
-  /// No description provided for @entryTimerDiscardAndStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard and start'**
-  String get entryTimerDiscardAndStart;
-
   /// No description provided for @entryTimerReplaceTitle.
   ///
   /// In en, this message translates to:
@@ -2904,14 +2880,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsImportTimer.
   ///
   /// In en, this message translates to:
-  /// **'Running timer'**
-  String get settingsImportTimer;
+  /// **'{count, plural, one{1 running timer} other{{count} running timers}}'**
+  String settingsImportTimer(int count);
 
   /// No description provided for @settingsImportTimerHint.
   ///
   /// In en, this message translates to:
-  /// **'Continues on this device'**
-  String get settingsImportTimerHint;
+  /// **'{count, plural, one{Continues on this device} other{Continue on this device}}'**
+  String settingsImportTimerHint(int count);
 
   /// No description provided for @settingsImportKept.
   ///
@@ -4208,6 +4184,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added one to {name}'**
   String todayOneAdded(String name);
+
+  /// Which of the live timers is in front.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} of {count}'**
+  String todayTimerPlace(int place, int count);
 
   /// Editor title when creating.
   ///

@@ -200,20 +200,31 @@ void main() {
     });
   }
 
-  testWidgets('a live timer shows on every tab but Today', (tester) async {
+  testWidgets('the live timers show on every tab but Today, and turn with a swipe', (tester) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
     await tester.runAsync(() async {
-      final task = await harness.services.tasks.tasks.save(
-        harness.services.tasks.tasks.draft(title: 'Essay'),
-      );
-      await harness.services.tasks.timers.start(task.id);
-      await harness.services.tasks.timers.pause();
+      final service = harness.services.tasks;
+      for (final title in <String>['Essay', 'Reading']) {
+        final task = await service.tasks.save(service.tasks.draft(title: title));
+        await service.timers.start(task.id);
+        harness.clock.advance(const Duration(minutes: 1));
+        await service.timers.pause(task.id);
+      }
     });
     await pumpScreen(tester, harness, shell);
     expect(find.byType(LiveTimerPill), findsNothing);
     await tester.tap(tabNamed(l10n.shellTabLibrary));
     await settle(tester);
+    expect(find.bySemanticsLabel(l10n.shellOpenTimer('Reading')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(LiveTimerPill), matching: find.text('2')),
+      findsOneWidget,
+    );
+
+    await tester.fling(find.byType(LiveTimerPill), const Offset(0, -70), 800);
+    await settle(tester);
     expect(find.bySemanticsLabel(l10n.shellOpenTimer('Essay')), findsOneWidget);
+    expect(find.bySemanticsLabel(l10n.shellOpenTimer('Reading')), findsNothing);
   });
 }

@@ -45,9 +45,9 @@ final actions = TaskActions(context);             // complete, reopen, planFor, 
 showTaskMenu(actions, tasks, onEdit: ...)         // everything, for one task or many
 deleteTasks(actions, tasks)                       // asks when one repeats
 showTriageSheet(actions)                          // what to do with tasks left over
-startTaskTimer(context, taskId: id)               // asks when any other timer is live
-finishTaskTimer(context)  discardTaskTimer(context)  showTaskTimerSheet(context)
-LiveTimerWatcher(repositories)                    // ValueListenable<LiveTimer?>, tracker or task
+startTaskTimer(context, taskId: id)               // at once, beside any other timer
+finishTaskTimer(context, id)  discardTaskTimer(context, id)  showTaskTimerSheet(context, id)
+LiveTimers(repositories)                          // ValueListenable<List<LiveTimer>>, trackers and tasks
 ```
 
 `TaskActions` shows the undo toast itself. Give it the context of a screen, not of a sheet.

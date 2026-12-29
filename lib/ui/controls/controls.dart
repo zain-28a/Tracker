@@ -4,6 +4,7 @@ export '../depth/depth.dart';
 export 'app_chip.dart';
 export 'app_toggle.dart';
 export 'buttons.dart';
+export 'card_deck.dart';
 export 'color_dot.dart';
 export 'empty_state.dart';
 export 'glow_line.dart';

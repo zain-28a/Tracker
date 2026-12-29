@@ -59,7 +59,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
 
   final LibraryState _library = LibraryState();
   final ShellPlaces _places = ShellPlaces();
-  late final LiveTimerWatcher _timer;
+  late final LiveTimers _timers;
 
   /// Keeps the screens when a resize swaps the bars for the sidebar.
   final GlobalKey _views = GlobalKey();
@@ -86,7 +86,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
   void initState() {
     super.initState();
     _pager.addListener(_readBars);
-    _timer = LiveTimerWatcher(AppScope.of(context).repositories);
+    _timers = LiveTimers(AppScope.of(context).repositories);
   }
 
   @override
@@ -97,7 +97,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
       controller.dispose();
     }
     _library.dispose();
-    _timer.dispose();
+    _timers.dispose();
     super.dispose();
   }
 
@@ -222,7 +222,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
             child: ListenableBuilder(
               listenable: Listenable.merge(<Listenable>[_library, _pager.page]),
               builder: (context, _) => ShellSidebar(
-                timer: _timer,
+                timers: _timers,
                 onAdd: _add,
                 items: <SidebarItem>[
                   for (final tab in _tabs) ...<SidebarItem>[
@@ -315,15 +315,11 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
     );
   }
 
-  /// The live timer, where no tile shows it.
-  Widget _trailing() => ListenableBuilder(
-    listenable: Listenable.merge(<Listenable>[_pager.page, _timer]),
-    builder: (context, _) {
-      final timer = _timer.value;
-      return _tab == ShellTab.today || timer == null
-          ? const SizedBox.shrink()
-          : LiveTimerPill(timer: timer);
-    },
+  /// The live timers, where no tile shows them.
+  Widget _trailing() => ValueListenableBuilder<int>(
+    valueListenable: _pager.page,
+    builder: (context, _, _) =>
+        _tab == ShellTab.today ? const SizedBox.shrink() : LiveTimerPill(timers: _timers),
   );
 }
 

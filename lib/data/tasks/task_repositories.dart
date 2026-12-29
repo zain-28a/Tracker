@@ -58,19 +58,23 @@ abstract interface class TaskSessionRepository implements RecordRepository<TaskS
   Future<void> purgeForTasks(Iterable<String> taskIds);
 }
 
-/// The one live task timer.
+/// The live timers of tasks: at most one for each task, and any number at a
+/// time (owner decision 61).
 abstract interface class TaskTimerRepository {
-  /// The live timer, or `null` when none is running or paused.
-  Stream<TaskTimer?> watch();
+  /// Every timer that is running or paused, the one started first in front.
+  Stream<List<TaskTimer>> watchAll();
 
-  /// One-off read of the live timer.
-  Future<TaskTimer?> get();
+  /// One-off read of [watchAll].
+  Future<List<TaskTimer>> all();
 
-  /// Stores [timer] as the live one.
+  /// The live timer of the task with [taskId], or `null`.
+  Future<TaskTimer?> of(String taskId);
+
+  /// Stores [timer] as the live one of its task.
   Future<void> save(TaskTimer timer);
 
-  /// Removes the live timer.
-  Future<void> clear();
+  /// Removes the live timer of the task with [taskId].
+  Future<void> clear(String taskId);
 }
 
 /// Everything stored about tasks. It sits beside `Repositories` and shares
@@ -85,6 +89,6 @@ abstract interface class TaskRepositories {
   /// The sessions.
   TaskSessionRepository get sessions;
 
-  /// The live timer.
-  TaskTimerRepository get timer;
+  /// The live timers.
+  TaskTimerRepository get timers;
 }

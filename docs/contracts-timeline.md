@@ -99,7 +99,7 @@ left or right steps through items, Escape lets go. The wheel pans; with Ctrl or 
 
 `TimelineScreen()` fills `features/slots/timeline_slot.dart`.
 
-- `TimelineSource(app)` follows trackers, entries, sessions, lists, tasks, the agenda and the live timer
+- `TimelineSource(app)` follows trackers, entries, sessions, lists, tasks, the agenda and the live timers
   and gives a `TimelineModel`: `data` for the widget, `model[id]` for the record behind an id
   (`LoggedItem`, `SessionItem`, `LiveItem`, `TaskItem`, `AppointmentItem`). Entries, sessions and
   occurrences are read for whole years around the view; `cover(first, last)` widens that.

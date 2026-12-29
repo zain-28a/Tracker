@@ -20,5 +20,5 @@ are described in `docs/contracts.md`, section 9.
 - `timer/`: `timer_controller.dart` (state for any screen), `timer_flow.dart` (start, finish and
   discard, with the questions they may ask), `timer_sheet.dart` (the full view), `hold_button.dart`,
   `breathing_glow.dart`, `timer_question.dart` (the parts of those questions). Tasks have their own flow
-  in `features/tasks/timer/`; only one timer of either kind runs.
+  in `features/tasks/timer/`; timers of both kinds run side by side.
 - `l10n/`: the strings.

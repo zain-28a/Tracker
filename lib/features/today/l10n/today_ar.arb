@@ -27,5 +27,6 @@
   "todayStartTimer": "بدء المؤقت: {name}",
   "todayAddOne": "إضافة واحد إلى {name}",
   "todayMarkDone": "وضع علامة الإنجاز على {name}",
-  "todayOneAdded": "أُضيف واحد إلى {name}"
+  "todayOneAdded": "أُضيف واحد إلى {name}",
+  "todayTimerPlace": "{place} من {count}"
 }

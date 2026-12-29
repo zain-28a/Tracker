@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../ui/charts/charts.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/sheets/app_sheet.dart';
+import '../../tasks/timer/live_timer.dart';
 import '../entry_text.dart';
 import '../sheet_flow.dart';
 import 'breathing_glow.dart';
@@ -20,16 +21,17 @@ import 'hold_button.dart';
 import 'timer_controller.dart';
 import 'timer_flow.dart';
 
-/// Opens the full view of the live timer: the running clock, pause and
-/// resume, finish (a half-second hold) and discard. Does nothing when no
-/// timer is live. The future completes when the sheet has closed.
-Future<void> showTimerSheet(BuildContext context) async {
+/// Opens the full view of the timer of the tracker with [trackerId]: the
+/// running clock, pause and resume, finish (a half-second hold) and discard.
+/// Does nothing when the tracker is not being timed. The future completes when
+/// the sheet has closed.
+Future<void> showTimerSheet(BuildContext context, String trackerId) async {
   final services = AppScope.of(context);
-  final state = await services.repositories.timer.get();
-  if (state == null) return;
-  final tracker = await services.repositories.trackers.get(state.trackerId);
+  if (await services.repositories.timers.of(trackerId) == null) return;
+  final tracker = await services.repositories.trackers.get(trackerId);
   if (tracker == null || !context.mounted) return;
-  final controller = TimerController(services);
+  services.frontTimer.show(LiveTrackerTimer.idOf(trackerId));
+  final controller = TimerController(services, trackerId);
   // The first read arrives within a frame; wait for it so the sheet opens
   // with the clock in place.
   if (!controller.isReady) {
@@ -195,7 +197,8 @@ class _TimerFooterState extends State<_TimerFooter> {
             flex: 2,
             child: GhostButton(
               label: l10n.entryTimerDiscard,
-              onPressed: () => _end(discardLiveTimer),
+              onPressed: () =>
+                  _end((context) => discardLiveTimer(context, widget.controller.trackerId)),
             ),
           ),
           const SizedBox(width: AppSpacing.tileGap),
@@ -206,7 +209,9 @@ class _TimerFooterState extends State<_TimerFooter> {
               hintLabel: l10n.entryTimerKeepHolding,
               semanticLabel: l10n.entryTimerFinishAction,
               color: Color(widget.controller.tracker?.color ?? AppColors.ink.toARGB32()),
-              onHeld: () => _end((context) => finishLiveTimer(context, warned: true)),
+              onHeld: () => _end(
+                (context) => finishLiveTimer(context, widget.controller.trackerId, warned: true),
+              ),
             ),
           ),
         ],

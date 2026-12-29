@@ -802,17 +802,6 @@
       }
     }
   },
-  "entryTimerBusyTitle": "Another timer is live",
-  "entryTimerBusyNote": "Only one timer runs at a time. Finish or discard this one to start {tracker}.",
-  "@entryTimerBusyNote": {
-    "placeholders": {
-      "tracker": {
-        "type": "String"
-      }
-    }
-  },
-  "entryTimerFinishAndStart": "Finish and start",
-  "entryTimerDiscardAndStart": "Discard and start",
   "entryTimerReplaceTitle": "This day has an entry",
   "entryTimerReplaceNote": "{tracker} keeps one entry per day, now {value}. A finished timer replaces it.",
   "@entryTimerReplaceNote": {
@@ -1613,8 +1602,22 @@
       }
     }
   },
-  "settingsImportTimer": "Running timer",
-  "settingsImportTimerHint": "Continues on this device",
+  "settingsImportTimer": "{count, plural, one{1 running timer} other{{count} running timers}}",
+  "@settingsImportTimer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportTimerHint": "{count, plural, one{Continues on this device} other{Continue on this device}}",
+  "@settingsImportTimerHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsImportKept": "{count, plural, one{1 record is already up to date here and stays as it is.} other{{count} records are already up to date here and stay as they are.}}",
   "@settingsImportKept": {
     "placeholders": {
@@ -2493,6 +2496,18 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "todayTimerPlace": "{place} of {count}",
+  "@todayTimerPlace": {
+    "description": "Which of the live timers is in front.",
+    "placeholders": {
+      "place": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
       }
     }
   },
