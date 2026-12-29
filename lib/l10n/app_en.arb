@@ -1740,6 +1740,135 @@
       }
     }
   },
+  "timelineView": "Timeline",
+  "timelineDay": "Day",
+  "timelineWeek": "Week",
+  "timelineMonth": "Month",
+  "timelineYear": "Year",
+  "timelineGoTo": "Go to a date",
+  "timelineEmpty": "Nothing here yet. Tap the line to add something at that moment.",
+  "timelineAnyTime": "Any time",
+  "timelineRunning": "The timer is running",
+  "timelinePaused": "The timer is paused",
+  "timelineSince": "Since {time}",
+  "@timelineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineOverdue": "{count, plural, =1{1 overdue} other{{count} overdue}}",
+  "@timelineOverdue": {
+    "description": "Several overdue tasks drawn as one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineDue": "Due: {title}",
+  "@timelineDue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineDueRow": "Deadline",
+  "timelineDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@timelineDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineDaysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@timelineDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineLeft": "{duration} left",
+  "@timelineLeft": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineLate": "{duration} late",
+  "@timelineLate": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineSummary": "{kind}: {title}, {when}",
+  "@timelineSummary": {
+    "description": "One item, for screen readers.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineKindLogged": "Logged",
+  "timelineKindTimer": "Timer",
+  "timelineKindTask": "Task",
+  "timelineKindDone": "Finished task",
+  "timelineKindOverdue": "Overdue task",
+  "timelineKindAppointment": "Appointment",
+  "timelineAddAt": "Add here",
+  "timelineAddTask": "Task",
+  "timelineAddAppointment": "Appointment",
+  "timelineStartTimer": "Start timer",
+  "timelineOpenTimer": "Open timer",
+  "timelineBringBack": "Bring back to today",
+  "timelinePostpone": "Postpone",
+  "timelineMore": "More",
+  "timelineOpenTask": "Open task",
+  "timelineGroup": "{count, plural, =1{1 item} other{{count} items at this moment}}",
+  "@timelineGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineEstimateToast": "{title}: estimate {duration}",
+  "@timelineEstimateToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineLoggedToast": "{title}: {hours}",
+  "@timelineLoggedToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineChangeFailed": "The change could not be saved.",
   "planTitle": "Plan for today",
   "planProgress": "{done} of {count} done",
   "@planProgress": {

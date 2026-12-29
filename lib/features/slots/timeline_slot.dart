@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// The Timeline tab. **Plug in here**: `const TimelineSlot(tab: _buildTimeline)`,
-/// with a top-level `Widget _buildTimeline(BuildContext context)`.
-const TimelineSlot timelineSlot = TimelineSlot();
+import '../timeline/timeline_screen.dart';
+
+/// The Timeline tab.
+const TimelineSlot timelineSlot = TimelineSlot(tab: _buildTimeline);
+
+Widget _buildTimeline(BuildContext context) => const TimelineScreen();
 
 /// What the timeline adds to the app.
 @immutable

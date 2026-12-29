@@ -2017,6 +2017,178 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get timelineView => 'الخط الزمني';
+
+  @override
+  String get timelineDay => 'يوم';
+
+  @override
+  String get timelineWeek => 'أسبوع';
+
+  @override
+  String get timelineMonth => 'شهر';
+
+  @override
+  String get timelineYear => 'سنة';
+
+  @override
+  String get timelineGoTo => 'الانتقال إلى تاريخ';
+
+  @override
+  String get timelineEmpty => 'لا شيء هنا بعد. اضغط على الخط لتضيف شيئًا في تلك اللحظة.';
+
+  @override
+  String get timelineAnyTime => 'في أي وقت';
+
+  @override
+  String get timelineRunning => 'المؤقت يعمل';
+
+  @override
+  String get timelinePaused => 'المؤقت متوقف';
+
+  @override
+  String timelineSince(String time) {
+    return 'منذ $time';
+  }
+
+  @override
+  String timelineOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة متأخرة',
+      many: '$count مهمة متأخرة',
+      few: '$count مهام متأخرة',
+      two: 'مهمتان متأخرتان',
+      one: 'مهمة متأخرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineDue(String title) {
+    return 'موعد نهائي: $title';
+  }
+
+  @override
+  String get timelineDueRow => 'موعد نهائي';
+
+  @override
+  String timelineDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count يوم',
+      many: 'بقي $count يومًا',
+      few: 'بقيت $count أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineDaysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متأخرة $count يوم',
+      many: 'متأخرة $count يومًا',
+      few: 'متأخرة $count أيام',
+      two: 'متأخرة يومين',
+      one: 'متأخرة يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineLeft(String duration) {
+    return 'بقي $duration';
+  }
+
+  @override
+  String timelineLate(String duration) {
+    return 'متأخرة $duration';
+  }
+
+  @override
+  String timelineSummary(String kind, String title, String when) {
+    return '$kind: $title، $when';
+  }
+
+  @override
+  String get timelineKindLogged => 'تسجيل';
+
+  @override
+  String get timelineKindTimer => 'مؤقت';
+
+  @override
+  String get timelineKindTask => 'مهمة';
+
+  @override
+  String get timelineKindDone => 'مهمة منجزة';
+
+  @override
+  String get timelineKindOverdue => 'مهمة متأخرة';
+
+  @override
+  String get timelineKindAppointment => 'موعد';
+
+  @override
+  String get timelineAddAt => 'أضف هنا';
+
+  @override
+  String get timelineAddTask => 'مهمة';
+
+  @override
+  String get timelineAddAppointment => 'موعد';
+
+  @override
+  String get timelineStartTimer => 'بدء المؤقت';
+
+  @override
+  String get timelineOpenTimer => 'فتح المؤقت';
+
+  @override
+  String get timelineBringBack => 'إعادة إلى اليوم';
+
+  @override
+  String get timelinePostpone => 'تأجيل';
+
+  @override
+  String get timelineMore => 'المزيد';
+
+  @override
+  String get timelineOpenTask => 'فتح المهمة';
+
+  @override
+  String timelineGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر في هذه اللحظة',
+      many: '$count عنصرًا في هذه اللحظة',
+      few: '$count عناصر في هذه اللحظة',
+      two: 'عنصران في هذه اللحظة',
+      one: 'عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEstimateToast(String title, String duration) {
+    return '$title: التقدير $duration';
+  }
+
+  @override
+  String timelineLoggedToast(String title, String hours) {
+    return '$title: $hours';
+  }
+
+  @override
+  String get timelineChangeFailed => 'تعذّر حفظ التغيير.';
+
+  @override
   String get planTitle => 'خطة اليوم';
 
   @override
