@@ -116,7 +116,7 @@ void main() {
   testWidgets('a finished task is rated in place', (tester) async {
     final harness = await openHarness(tester, 'en');
     final task = await addTask(tester, harness, 'Essay', day: 10);
-    await tester.runAsync(() => harness.services.tasks.tasks.complete(<String>[task.id]));
+    await db(tester, () => harness.services.tasks.tasks.complete(<String>[task.id]));
     await pumpScreen(tester, harness, const TasksScreen());
     await tapText(tester, l10n.tasksViewDone);
     await tapText(tester, 'Essay');

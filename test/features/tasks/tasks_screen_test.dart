@@ -198,7 +198,7 @@ void main() {
     await settle(tester);
     expect(find.text(l10n.tasksDeleteRepeating), findsOneWidget);
     await tapText(tester, l10n.planningScopeAll);
-    final left = await tester.runAsync(harness.repositories.tasks.tasks.all);
+    final left = await db(tester, harness.repositories.tasks.tasks.all);
     expect(left, isEmpty);
   });
 

@@ -87,7 +87,7 @@ void main() {
     expect(find.text(l10n.quickAddNeedsDay), findsOneWidget);
     await write(tester, 'Meeting every week at 10am');
     await tapText(tester, l10n.actionAdd);
-    final series = (await tester.runAsync(harness.repositories.agenda.series.all))!.single;
+    final series = (await db(tester, harness.repositories.agenda.series.all)).single;
     expect(series, isA<AppointmentSeries>());
     expect(series.details.time, isA<TimedSpan>());
     expect(series.recurrence!.weekdays, <int>{series.details.time.firstDate.weekday});
