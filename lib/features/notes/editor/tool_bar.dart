@@ -7,13 +7,16 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/motion/pressable.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../domain/notes/note_block.dart';
+import '../../../domain/notes/note_lines.dart';
 import '../../../domain/notes/styled_text.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/glass/glass.dart';
 import '../../../ui/ink/ink.dart';
 import '../../trackers/editor/widgets/reveal.dart';
 import '../../trackers/editor/widgets/select_mark.dart';
+import '../logic/ink_clipboard.dart';
 import '../logic/note_editor_controller.dart';
 import '../logic/pen_tools.dart';
 import '../paper/paper_look.dart';
@@ -31,6 +34,8 @@ class NoteToolBar extends StatelessWidget {
     required this.onDraw,
     required this.onType,
     required this.onMakeTask,
+    required this.onPasteInk,
+    required this.onAddPictures,
   });
 
   /// The open note.
@@ -48,6 +53,12 @@ class NoteToolBar extends StatelessWidget {
   /// Makes a task of the line with the caret.
   final VoidCallback onMakeTask;
 
+  /// Lets the user choose pictures to put into the note.
+  final VoidCallback onAddPictures;
+
+  /// Pastes ink where the user is looking.
+  final VoidCallback onPasteInk;
+
   /// The height of one row of the bar.
   static const double rowHeight = 56;
 
@@ -62,7 +73,13 @@ class NoteToolBar extends StatelessWidget {
       contentUnderneath: contentUnderneath,
       shadow: true,
       child: ListenableBuilder(
-        listenable: Listenable.merge(<Listenable>[note, note.caret, note.tools]),
+        listenable: Listenable.merge(<Listenable>[
+          note,
+          note.caret,
+          note.tools,
+          note.chosenInk,
+          note.chosenPicture,
+        ]),
         builder: (context, _) => note.tools.isDrawing ? _pens(context) : _text(context),
       ),
     ),
@@ -72,9 +89,21 @@ class NoteToolBar extends StatelessWidget {
 
   Widget _text(BuildContext context) {
     final l10n = context.l10n;
-    final block = note.currentBlock;
-    final style = block is TextBlock ? block.style : null;
+    final kind = note.activeKind;
     final marks = note.activeMarks;
+    final picture = note.chosenPicture.value;
+    Widget act(IconData icon, String label, VoidCallback? onPressed) => BarButton(
+      width: 52,
+      icon: Icon(
+        icon,
+        size: 22,
+        color: AppColors.ink.withValues(alpha: onPressed == null ? 0.35 : 1),
+      ),
+      label: label,
+      onPressed: onPressed,
+    );
+    VoidCallback? move({required bool up}) =>
+        note.canMovePicture(picture!, up: up) ? () => note.movePicture(picture, up: up) : null;
     Widget mark(TextMarkType type, IconData icon, String label) => BarButton(
       icon: Icon(icon, size: 21, color: AppColors.ink),
       label: label,
@@ -84,7 +113,7 @@ class NoteToolBar extends StatelessWidget {
     Widget line(TextBlockStyle type, IconData icon, String label) => BarButton(
       icon: Icon(icon, size: 21, color: AppColors.ink),
       label: label,
-      selected: style == type,
+      selected: kind?.name == type.name,
       onPressed: () => note.toggleStyle(type),
     );
     return SizedBox(
@@ -92,32 +121,62 @@ class NoteToolBar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: _Sideways(
-              children: <Widget>[
-                BarButton(
-                  icon: const Icon(Icons.checklist_rounded, size: 21, color: AppColors.ink),
-                  label: l10n.notesChecklist,
-                  selected: block is ChecklistBlock,
-                  onPressed: note.toggleChecklist,
-                ),
-                line(TextBlockStyle.heading, Icons.title_rounded, l10n.notesHeading),
-                mark(TextMarkType.bold, Icons.format_bold_rounded, l10n.notesBold),
-                mark(TextMarkType.highlight, Icons.border_color_rounded, l10n.notesHighlight),
-                line(TextBlockStyle.bullet, Icons.format_list_bulleted_rounded, l10n.notesBullets),
-                line(
-                  TextBlockStyle.numbered,
-                  Icons.format_list_numbered_rounded,
-                  l10n.notesNumbers,
-                ),
-                mark(TextMarkType.italic, Icons.format_italic_rounded, l10n.notesItalic),
-                mark(TextMarkType.underline, Icons.format_underlined_rounded, l10n.notesUnderline),
-                BarButton(
-                  icon: const Icon(Icons.add_task_rounded, size: 21, color: AppColors.ink),
-                  label: l10n.notesMakeTask,
-                  onPressed: onMakeTask,
-                ),
-              ],
-            ),
+            child: picture != null
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      act(Icons.arrow_upward_rounded, l10n.notesPictureUp, move(up: true)),
+                      act(Icons.arrow_downward_rounded, l10n.notesPictureDown, move(up: false)),
+                      act(
+                        Icons.delete_outline_rounded,
+                        l10n.actionDelete,
+                        () => note.removePicture(picture),
+                      ),
+                    ],
+                  )
+                : _Sideways(
+                    children: <Widget>[
+                      BarButton(
+                        icon: const Icon(Icons.checklist_rounded, size: 21, color: AppColors.ink),
+                        label: l10n.notesChecklist,
+                        selected: kind == LineKind.check,
+                        onPressed: note.toggleChecklist,
+                      ),
+                      line(TextBlockStyle.heading, Icons.title_rounded, l10n.notesHeading),
+                      mark(TextMarkType.bold, Icons.format_bold_rounded, l10n.notesBold),
+                      BarButton(
+                        icon: const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 21,
+                          color: AppColors.ink,
+                        ),
+                        label: l10n.notesPictureInsert,
+                        onPressed: onAddPictures,
+                      ),
+                      mark(TextMarkType.highlight, Icons.border_color_rounded, l10n.notesHighlight),
+                      line(
+                        TextBlockStyle.bullet,
+                        Icons.format_list_bulleted_rounded,
+                        l10n.notesBullets,
+                      ),
+                      line(
+                        TextBlockStyle.numbered,
+                        Icons.format_list_numbered_rounded,
+                        l10n.notesNumbers,
+                      ),
+                      mark(TextMarkType.italic, Icons.format_italic_rounded, l10n.notesItalic),
+                      mark(
+                        TextMarkType.underline,
+                        Icons.format_underlined_rounded,
+                        l10n.notesUnderline,
+                      ),
+                      BarButton(
+                        icon: const Icon(Icons.add_task_rounded, size: 21, color: AppColors.ink),
+                        label: l10n.notesMakeTask,
+                        onPressed: onMakeTask,
+                      ),
+                    ],
+                  ),
           ),
           const _Divider(),
           Padding(
@@ -156,7 +215,9 @@ class NoteToolBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Reveal(
-          child: _PenChoices(tools: tools, tone: tone),
+          child: tools.tool == InkTool.lasso
+              ? _InkActions(note: note, tone: tone, onPaste: onPasteInk)
+              : _PenChoices(tools: tools, tone: tone),
         ),
         SizedBox(
           height: rowHeight - 4,
@@ -166,6 +227,7 @@ class NoteToolBar extends StatelessWidget {
               tool(InkTool.pen, l10n.notesPen),
               tool(InkTool.highlighter, l10n.notesHighlighter),
               tool(InkTool.eraser, l10n.notesEraser),
+              tool(InkTool.lasso, l10n.notesLasso),
               const Spacer(),
               BarButton(
                 width: 48,
@@ -265,15 +327,7 @@ class _PenChoices extends StatelessWidget {
                         selected: tools.color == color,
                         rings: true,
                         onPressed: () => tools.color = color,
-                        child: SizedBox.square(
-                          dimension: 19,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: _seen(tools.tool, color, tone),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
+                        child: _Dot(color: _seen(tools.tool, color, tone)),
                       ),
                     ),
                 ],
@@ -283,6 +337,97 @@ class _PenChoices extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What can be done with the ink that the lasso has chosen. Before that, how to
+/// choose, and the way to paste.
+class _InkActions extends StatelessWidget {
+  const _InkActions({required this.note, required this.tone, required this.onPaste});
+
+  final NoteEditorController note;
+  final InkTone tone;
+  final VoidCallback onPaste;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ink = note.chosenInk.value;
+    Widget action(IconData icon, String label, VoidCallback act) => BarButton(
+      width: 40,
+      icon: Icon(icon, size: 20, color: AppColors.ink),
+      label: label,
+      onPressed: act,
+    );
+    return Container(
+      height: 50,
+      margin: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+      child: ink == null
+          ? ValueListenableBuilder<List<InkStroke>?>(
+              valueListenable: InkClipboard.strokes,
+              builder: (context, copied, _) => Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      child: ReadingDirection(
+                        child: Text(
+                          l10n.notesLassoHint,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: AppText.caption.copyWith(color: AppColors.muted),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (copied != null) ...<Widget>[
+                    const _Divider(),
+                    action(Icons.content_paste_rounded, l10n.notesPaste, onPaste),
+                  ],
+                ],
+              ),
+            )
+          : Row(
+              children: <Widget>[
+                action(Icons.content_copy_rounded, l10n.notesCopy, note.copyInk),
+                action(Icons.content_cut_rounded, l10n.notesCut, note.cutInk),
+                action(Icons.delete_outline_rounded, l10n.actionDelete, note.deleteInk),
+                const _Divider(),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      for (final (i, color) in note.tools.palette.indexed)
+                        Flexible(
+                          child: _Choice(
+                            label: l10n.notesInkColor('${i + 1}'),
+                            selected: ink.selectedStrokes.every((stroke) => stroke.color == color),
+                            rings: true,
+                            onPressed: () => ink.recolorSelection(color),
+                            child: _Dot(color: _seen(InkTool.pen, color, tone)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// A spot of one colour.
+class _Dot extends StatelessWidget {
+  const _Dot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 19,
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    ),
+  );
 }
 
 class _Choice extends StatelessWidget {

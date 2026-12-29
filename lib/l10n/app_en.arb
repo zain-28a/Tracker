@@ -1337,6 +1337,12 @@
   "notesPen": "Pen",
   "notesHighlighter": "Highlighter",
   "notesEraser": "Eraser",
+  "notesLasso": "Select ink",
+  "notesLassoHint": "Circle the ink to select it",
+  "notesCopy": "Copy",
+  "notesCut": "Cut",
+  "notesPaste": "Paste",
+  "notesSelectAllText": "Select all",
   "notesThin": "Thin",
   "notesMedium": "Medium",
   "notesThick": "Thick",
@@ -1353,7 +1359,20 @@
   "notesFingerDraws": "Draw with a finger",
   "notesDrawing": "Drawing area",
   "notesDrawingUnreadable": "This drawing was made with a newer version of the app. It is kept as it is.",
-  "notesPictureMissing": "Picture",
+  "notesPicture": "Picture",
+  "notesPictureMissing": "This picture is not on this device",
+  "notesPictureInsert": "Add pictures",
+  "notesPictureRetry": "Choose again",
+  "notesPictureUp": "Move up",
+  "notesPictureDown": "Move down",
+  "notesPictureFailed": "{count, plural, =1{One picture could not be added} other{{count} pictures could not be added}}",
+  "@notesPictureFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notesWholePage": "Whole page",
   "notesClearDrawing": "Clear the drawing",
   "notesPaper": "Paper",
@@ -1448,6 +1467,9 @@
   "notesColorNone": "No color",
   "notesTags": "Tags",
   "notesSavePicture": "Save as a picture",
+  "notesSavePdf": "Save as PDF",
+  "notesSaveFailed": "The file could not be saved",
+  "notesTryAgain": "Try again",
   "notesLinkedHere": "Linked notes",
   "notesLink": "Link to",
   "notesLinkDay": "A day",

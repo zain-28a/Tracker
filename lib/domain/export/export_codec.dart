@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import '../agenda/appointment.dart';
 import '../models/category.dart';
@@ -57,22 +58,26 @@ class ImportException implements Exception {
 /// The document is one object:
 ///
 /// ```json
-/// { "app": "disciline", "schemaVersion": 3, "exportedAt": "...Z",
+/// { "app": "disciline", "schemaVersion": 4, "exportedAt": "...Z",
 ///   "trackers": [...], "categories": [...], "entries": [...],
 ///   "taskLists": [...], "tasks": [...], "taskSessions": [...],
 ///   "appointments": [...], "appointmentExceptions": [...],
 ///   "noteFolders": [...], "notes": [...],
+///   "weekReviews": [...], "noteImages": [{ "id": "...", "data": "<base64>" }],
 ///   "timers": [...], "taskTimers": [...], "settings": {...} | null }
 /// ```
 ///
 /// Each record is written exactly as it is stored. A file with a higher
 /// `schemaVersion` than [schemaVersion] is refused, so an older app never
 /// drops what it does not know. Older files are read as they are: version 1
-/// had no tasks, appointments or notes, version 2 had one live timer at most, as
-/// `timer` or `taskTimer`, and a list that is absent is empty.
+/// had no tasks, appointments or notes; version 2 had one live timer at most, as
+/// `timer` or `taskTimer`. Two builds wrote a version 3: the released 1.1.0, with
+/// `timers`, `taskTimers` and `weekReviews`, and a trial of the notes, with
+/// `noteImages`, ink over text and the timers of version 2. Version 4 has all of
+/// it. A list that is absent is empty.
 abstract final class ExportCodec {
   /// The version this app writes.
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   /// The value of the `app` key, which marks the file as ours.
   static const String appId = 'disciline';
@@ -97,6 +102,10 @@ abstract final class ExportCodec {
     'weekReviews': <Object?>[for (final record in bundle.weekReviews) record.toJson()],
     'timers': <Object?>[for (final timer in bundle.timers) timer.toJson()],
     'taskTimers': <Object?>[for (final timer in bundle.taskTimers) timer.toJson()],
+    'noteImages': <Object?>[
+      for (final MapEntry(key: id, value: bytes) in bundle.noteImages.entries)
+        <String, Object?>{'id': id, 'data': base64Encode(bytes)},
+    ],
     'settings': bundle.settings,
   };
 
@@ -138,7 +147,7 @@ abstract final class ExportCodec {
     try {
       final json = JsonReader(document);
       final settings = json.optObject('settings') == null ? null : json.entries('settings');
-      // The only timer of version 2.
+      // The only timer up to version 2.
       final timer = document['timer'];
       final taskTimer = document['taskTimer'];
       return ExportBundle(
@@ -168,11 +177,26 @@ abstract final class ExportCodec {
           ...json.list('taskTimers', TaskTimer.fromJson),
           if (taskTimer != null) TaskTimer.fromJson(taskTimer, r'$.taskTimer'),
         ],
+        noteImages: _images(json),
         settings: settings,
       );
     } on ModelFormatException catch (error) {
       throw ImportException(ImportErrorCode.invalidRecord, error.message, path: error.path);
     }
+  }
+
+  static Map<String, Uint8List> _images(JsonReader json) {
+    final images = <String, Uint8List>{};
+    for (final (id, bytes) in json.objects('noteImages', (image) {
+      try {
+        return (image.string('id'), base64Decode(image.string('data')));
+      } on FormatException {
+        throw ModelFormatException('${image.path}.data', 'is not base64');
+      }
+    })) {
+      images[id] = bytes;
+    }
+    return images;
   }
 
   static List<T> _unique<T extends StoredRecord>(List<T> records, String key) {

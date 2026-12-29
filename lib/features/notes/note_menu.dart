@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' show Icons;
@@ -17,6 +18,7 @@ import '../../ui/sheets/app_sheet.dart';
 import '../planning/palette_row.dart';
 import '../tasks/task_menu.dart' show TagEditor;
 import '../trackers/library/tracker_row.dart' show actionIcon;
+import 'export/note_pdf.dart';
 import 'library/folder_sheets.dart';
 import 'link_sheet.dart';
 import 'logic/note_actions.dart';
@@ -165,6 +167,12 @@ class _NoteMenu extends StatelessWidget {
                 title: l10n.notesSavePicture,
                 onPressed: () => run(() => saveNotePicture(actions.context, one)),
               ),
+            if (one != null)
+              GroupedRow(
+                leading: actionIcon(Icons.picture_as_pdf_outlined),
+                title: l10n.notesSavePdf,
+                onPressed: () => run(() => saveNotePdf(actions.context, one)),
+              ),
             GroupedRow(
               leading: actionIcon(archived ? Icons.unarchive_outlined : Icons.archive_outlined),
               title: archived ? l10n.notesUnarchive : l10n.notesArchive,
@@ -254,15 +262,60 @@ Future<void> showNoteTags(NoteActions actions, List<Note> notes, {VoidCallback? 
 
 /// Offers [note] as a picture to keep or to send on, through the system's own
 /// dialog; the browser downloads it.
-Future<void> saveNotePicture(BuildContext context, Note note) async {
-  final app = AppScope.of(context);
-  final name = NoteText.of(context).heading(note).replaceAll(RegExp(r'[\\/:*?"<>|\n]'), ' ').trim();
-  final bytes = await NoteImage.png(note, reading: readingDirectionOf(context));
-  final short = name.length > 60 ? name.substring(0, 60).trim() : name;
-  final saved = await FilePicker.saveFile(
-    fileName: '$short.png',
-    bytes: bytes,
+Future<void> saveNotePicture(BuildContext context, Note note) {
+  final images = AppScope.of(context).noteImages, reading = readingDirectionOf(context);
+  return _save(
+    context,
+    note,
+    extension: 'png',
     mimeType: 'image/png',
+    build: (_) => NoteImage.png(note, reading: reading, images: images),
   );
-  if (saved != null) app.feedback.play(FeedbackToken.success);
+}
+
+/// Offers [note] as a PDF file, in the same way.
+Future<void> saveNotePdf(BuildContext context, Note note) {
+  final images = AppScope.of(context).noteImages, reading = readingDirectionOf(context);
+  return _save(
+    context,
+    note,
+    extension: 'pdf',
+    mimeType: 'application/pdf',
+    build: (title) => NotePdf.build(note, title: title, reading: reading, images: images),
+  );
+}
+
+Future<void> _save(
+  BuildContext context,
+  Note note, {
+  required String extension,
+  required String mimeType,
+  required Future<Uint8List> Function(String title) build,
+}) async {
+  final app = AppScope.of(context), l10n = context.l10n;
+  final toasts = UndoToastHost.maybeOf(context);
+  final title = NoteText.of(context).heading(note);
+  final name = title.replaceAll(RegExp(r'[\\/:*?"<>|\n]'), ' ').trim();
+  final short = name.length > 60 ? name.substring(0, 60).trim() : name;
+  try {
+    final saved = await FilePicker.saveFile(
+      fileName: '$short.$extension',
+      bytes: await build(title),
+      mimeType: mimeType,
+    );
+    if (saved != null) app.feedback.play(FeedbackToken.success);
+  } on Exception {
+    app.feedback.play(FeedbackToken.error);
+    toasts?.show(
+      UndoToastData(
+        message: l10n.notesSaveFailed,
+        undoLabel: l10n.notesTryAgain,
+        onUndo: () => context.mounted
+            ? unawaited(
+                _save(context, note, extension: extension, mimeType: mimeType, build: build),
+              )
+            : null,
+      ),
+    );
+  }
 }

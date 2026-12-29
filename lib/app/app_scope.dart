@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +10,7 @@ import '../core/time/clock.dart';
 import '../core/time/logical_day.dart';
 import '../data/agenda/appointment_service.dart';
 import '../data/notes/note_folder_service.dart';
+import '../data/notes/note_image_store.dart';
 import '../data/notes/note_service.dart';
 import '../data/notes/picture_store.dart';
 import '../data/reports/report_service.dart';
@@ -36,7 +39,9 @@ class AppServices {
     this.ids = const UuidGenerator(),
     this.reminders = const NoReminders(),
     PictureStore? notePictures,
-  }) : notePictures = notePictures ?? MemoryPictureStore();
+    NoteImageStore? noteImages,
+  }) : notePictures = notePictures ?? MemoryPictureStore(),
+       noteImages = noteImages ?? MemoryNoteImageStore();
 
   /// The source of "now". Never call `DateTime.now()` in app code.
   final Clock clock;
@@ -57,6 +62,9 @@ class AppServices {
 
   /// Pictures of the drawings in notes, which can always be made again.
   final PictureStore notePictures;
+
+  /// The pictures the user put into notes.
+  final NoteImageStore noteImages;
 
   /// Makes the ids of new records.
   final IdGenerator ids;
@@ -132,7 +140,7 @@ class AppServices {
   CategoryService get categoryService => CategoryService(_context);
 
   /// Export and import.
-  BackupService get backupService => BackupService(_context);
+  BackupService get backupService => BackupService(_context, noteImages);
 
   /// Removes for good everything deleted more than 30 days ago. Run once at
   /// start-up.
@@ -144,6 +152,8 @@ class AppServices {
     await notes.purgeDeletedBefore(cutoff);
     await noteFolders.purgeDeletedBefore(cutoff);
     await weekReviews.purgeDeletedBefore(cutoff);
+    // Not waited for: what is left over does no harm meanwhile.
+    unawaited(sweepNoteImages(noteImages, notes.usedImageIds).onError((_, _) {}));
   }
 
   /// The logical-day rule for the current day start hour.

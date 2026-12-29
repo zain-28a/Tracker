@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../agenda/appointment.dart';
 import '../models/category.dart';
 import '../models/entry.dart';
@@ -29,6 +31,7 @@ class ExportBundle {
     this.weekReviews = const <WeekReview>[],
     this.timers = const <TimerState>[],
     this.taskTimers = const <TaskTimer>[],
+    this.noteImages = const <String, Uint8List>{},
     this.settings,
   });
 
@@ -68,6 +71,9 @@ class ExportBundle {
   /// Every review of a week, deleted ones included.
   final List<WeekReview> weekReviews;
 
+  /// The pictures in the notes, by their ids.
+  final Map<String, Uint8List> noteImages;
+
   /// The live timers of trackers, running or paused.
   final List<TimerState> timers;
 
@@ -94,6 +100,7 @@ class ExportBundle {
       sameItems(other.weekReviews, weekReviews) &&
       sameItems(other.timers, timers) &&
       sameItems(other.taskTimers, taskTimers) &&
+      _sameImages(other.noteImages, noteImages) &&
       _sameMap(other.settings, settings);
 
   @override
@@ -104,6 +111,10 @@ class ExportBundle {
     tasks.length,
     notes.length,
   );
+
+  static bool _sameImages(Map<String, Uint8List> a, Map<String, Uint8List> b) =>
+      a.length == b.length &&
+      a.entries.every((e) => b.containsKey(e.key) && sameItems(e.value, b[e.key]!));
 
   static bool _sameMap(JsonMap? a, JsonMap? b) {
     if (a == null || b == null) return a == b;
