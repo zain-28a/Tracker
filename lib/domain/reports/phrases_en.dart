@@ -2,14 +2,16 @@ import 'fact.dart';
 
 /// The English sentences, written for English. Marks before a sentence:
 /// `c|` only in a calm report, `d|` only in a direct one, `u|` only when the
-/// fact is the only or the most extreme one of its kind. Slots: `{slot}` or `{slot.noun}`, which counts the noun.
+/// fact is the most extreme of its kind, `p|` only when it is part of a whole
+/// ("3 of 5", never "5 of 5"). Slots: `{slot}` or `{slot.noun}`, which counts
+/// the noun.
 const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
   FactKind.openFull: <String>[
     'Every goal was met, every day it was due.',
     'Nothing was missed: all goals met on all {days.days}.',
     'A full {period}. Each goal was reached on each day it was due.',
     'The {period} closed at 100%, with no day left short.',
-    'd|100%. No goal missed, no day short.',
+    'd|100% overall. No goal missed, no day short.',
     'c|All {days.days} came out complete, one after the other.',
     'There is no gap to report: whatever was due, you did.',
   ],
@@ -83,7 +85,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
     'Adherence went up by {points.points}, to {percent}%.',
     'Things moved up: {prev}% the {period} before, {percent}% now.',
     'c|This {period} went better than the last, at {percent}% against {prev}%.',
-    'd|{percent}%, up from {prev}%.',
+    'd|Overall: {percent}%, up from {prev}%.',
     'This {period} gained {points.points} on the one before it and ended at {percent}%.',
     'From {prev}% to {percent}%: the {period} went your way.',
     'Overall adherence climbed {points.points} and closed at {percent}%.',
@@ -93,7 +95,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
     'The {period} came in at {percent}%, down from {prev}%.',
     'Adherence fell by {points.points}, to {percent}%.',
     'c|The {period} was lighter than the last, at {percent}% after {prev}%.',
-    'd|{percent}%. That is {points.points} less than the {period} before.',
+    'd|Overall: {percent}%, {points.points} less than the {period} before.',
     'After {prev}% the {period} before, this one came to {percent}%.',
     'This {period} gave back {points.points} and closed at {percent}%.',
     'Less was reached than the {period} before: {percent}% against {prev}%.',
@@ -103,7 +105,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
     'Adherence held where it was, at {percent}%.',
     'Much like the {period} before, this one came to {percent}% overall.',
     'Little moved this {period}, and adherence stayed around {percent}%.',
-    'd|{percent}% again, give or take.',
+    'd|Overall: {percent}% again, give or take.',
     'c|The {period} kept the pace of the last one, at {percent}%.',
     'That makes two {period}s in a row near {percent}%.',
     'No real change overall: adherence was {percent}%.',
@@ -319,7 +321,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
   FactKind.trackerMissed: <String>[
     '{name} fell short of its goal on {missed} of {scheduled} days.',
     'u|What slipped most was {name}, short on {missed} of {scheduled} days.',
-    '{name} was due on {scheduled.days} and fell short on {missed}.',
+    'p|{name} was due on {scheduled.days} and fell short on {missed}.',
     'c|{name} did not find its place this {period}, falling short on {missed} of {scheduled} days.',
     'd|{name} fell short {missed} days out of {scheduled}.',
     'The goal for {name} stayed out of reach on {missed} of {scheduled} days.',
@@ -335,7 +337,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
   ],
   FactKind.limitOver: <String>[
     '{name} went over its limit on {over} of {days} logged days.',
-    'The limit on {name} gave way on {over} of the {days.days} you logged.',
+    'p|The limit on {name} gave way on {over} of the {days.days} you logged.',
     'You passed the line you drew for {name} on {over} of {days} logged days.',
     'c|{name} took more than its share on {over} of {days} logged days.',
     'd|{name}: over the limit {over} days out of {days}.',
@@ -352,9 +354,9 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
   FactKind.tasksSlipped: <String>[
     '{left} of {planned} planned tasks were not finished on their day.',
     'The task plan ran ahead of the days, and {left} of {planned} were left over.',
-    'You planned {planned.tasks} and finished {finished} on the day.',
+    'p|You planned {planned.tasks} and finished {finished} on the day.',
     'd|Tasks left over: {left} of {planned}.',
-    'c|The days held fewer tasks than the plan did: {finished} of {planned}.',
+    'c|p|The days held fewer tasks than the plan did: {finished} of {planned}.',
     'Of {planned.tasks} on the plan, {left} had to wait.',
   ],
   FactKind.deadlinesMissed: <String>[
@@ -514,7 +516,7 @@ const Map<FactKind, List<String>> phrasesEn = <FactKind, List<String>>{
   ],
   FactKind.closeFirst: <String>[
     'From the next {period} on, there will be something to compare with.',
-    'The next report can look back at this one.',
+    'The next report will have this one to look back on.',
     'It is too early for patterns. They need a few more weeks.',
     'd|Patterns come later, with more weeks.',
   ],

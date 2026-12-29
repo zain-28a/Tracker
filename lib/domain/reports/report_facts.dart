@@ -143,6 +143,7 @@ class _Gatherer {
     Iterable<LogicalDate> days = const <LogicalDate>[],
     Iterable<Task> tasks = const <Task>[],
     bool isUnique = true,
+    bool isWhole = false,
   }) => facts.add(
     Fact(
       kind,
@@ -153,6 +154,7 @@ class _Gatherer {
       days: days.toList(),
       taskIds: <String>[for (final task in tasks) task.id],
       isUnique: isUnique,
+      isWhole: isWhole,
     ),
   );
 
@@ -382,6 +384,7 @@ class _Gatherer {
         },
         trackerId: worst.id,
         days: _scheduledDays(worst, met: false),
+        isWhole: nowOf(worst).met == 0,
         isUnique: due.every(
           (h) => h == worst || (missed(h) < missed(worst) && missShare(h) < missShare(worst)),
         ),
@@ -440,6 +443,7 @@ class _Gatherer {
         },
         trackerId: h.id,
         days: over,
+        isWhole: over.length == loggedDays.length,
       );
     }
   }
@@ -674,6 +678,7 @@ class _Gatherer {
             'planned': count(planned.length),
           },
           tasks: left,
+          isWhole: done == 0,
         );
       }
     }
@@ -857,8 +862,8 @@ class _Gatherer {
   }
 
   static Map<String, FactValue> _window(HourWindow window) => <String, FactValue>{
-    'from': AmountValue(window.from * 60, AmountKind.clock),
-    'to': AmountValue(window.to * 60, AmountKind.clock),
+    'from': AmountValue(window.from * 60, AmountKind.hour),
+    'to': AmountValue(window.to * 60, AmountKind.hour),
   };
 
   AmountValue _relationAmount(TrackerHistory history, double value) =>
@@ -931,13 +936,17 @@ class _Gatherer {
     return target > rounded && target < full ? (typical, full, target) : null;
   }
 
+  /// About a fortieth of [goal], as 1, 2 or 5 of some power of ten.
   static double _niceStep(double goal) {
-    var step = 1.0;
-    while (goal / step > 40) {
-      step *= step.toString().startsWith('2') ? 2.5 : 2;
-      if (step.toString().startsWith('4')) step = step / 4 * 5;
-    }
-    return step;
+    if (goal <= 10) return 1;
+    final raw = goal / 40;
+    final power = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+    final step = raw / power <= 2
+        ? 2 * power
+        : raw / power <= 5
+        ? 5 * power
+        : 10 * power;
+    return math.max(step, 1);
   }
 
   // Endings
@@ -947,7 +956,8 @@ class _Gatherer {
       add(FactKind.logMore, 0.9, values: <String, FactValue>{'days': count(activeDays)});
     }
     final hasSlip = facts.any((fact) => fact.kind.role == ReportRole.slip);
-    if (!hasSlip && (now.adherence ?? 0) >= 0.8) add(FactKind.keep, 0.4);
+    final isFirst = facts.any((fact) => fact.kind == FactKind.openFirst);
+    if (!hasSlip && !isFirst && (now.adherence ?? 0) >= 0.8) add(FactKind.keep, 0.4);
     final next = ReportFacts.spanOf(kind, today);
     final ahead = <Task>[
       for (final task in tasks)
@@ -963,8 +973,7 @@ class _Gatherer {
         tasks: ahead,
       );
     }
-    if (facts.any((fact) => fact.kind == FactKind.openFirst) &&
-        !facts.any((fact) => fact.kind.role == ReportRole.pattern)) {
+    if (isFirst && !facts.any((fact) => fact.kind.role == ReportRole.pattern)) {
       add(FactKind.closeFirst, 0.7);
     }
     add(FactKind.closePlain, 0.3);

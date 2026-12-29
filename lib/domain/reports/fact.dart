@@ -245,6 +245,7 @@ class Fact {
     this.days = const <LogicalDate>[],
     this.taskIds = const <String>[],
     this.isUnique = true,
+    this.isWhole = false,
   }) : assert(
          values.length == kind.slots.length && values.keys.every(kind.slots.contains),
          '$kind needs ${kind.slots}, not ${values.keys}',
@@ -276,12 +277,15 @@ class Fact {
   /// call it the only one or the most.
   final bool isUnique;
 
+  /// Whether it holds for all of what it counts, "5 of 5".
+  final bool isWhole;
+
   /// Names it within a report: its kind and tracker.
   String get key => trackerId == null ? kind.name : '${kind.name}:$trackerId';
 
   /// Changes whenever anything a sentence could show does.
   String get signature =>
-      '$key $isUnique ${<String>[for (final e in values.entries) '${e.key}=${e.value.signature}'].join(' ')}';
+      '$key $isUnique $isWhole ${<String>[for (final e in values.entries) '${e.key}=${e.value.signature}'].join(' ')}';
 }
 
 /// A value inside a sentence, before it is put into words.
@@ -332,6 +336,9 @@ enum AmountKind {
 
   /// Minutes from midnight, told as a clock time.
   clock,
+
+  /// The same for a whole hour, told without its minutes.
+  hour,
 
   /// A share of days, 0 to 1.
   share,
