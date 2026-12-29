@@ -1,7 +1,9 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/notes/styled_text.dart';
 import '../paper/paper_look.dart';
+import 'sheet_lines.dart';
 
 /// The text of one line of a note, a paragraph or an item of a checklist, as
 /// its field holds it.
@@ -26,6 +28,9 @@ class LineTextController extends TextEditingController {
 
   /// The place of the caret in [styled], or `null` when it is nowhere.
   int? get caret => selection.isValid ? _inText(selection.extentOffset) : null;
+
+  /// Where the selection was begun, in [styled].
+  int get anchor => selection.isValid ? _inText(selection.baseOffset) : _styled.length;
 
   /// The chosen part of [styled].
   (int, int) get range => selection.isValid
@@ -121,6 +126,14 @@ class NoteLine {
 
   /// Holds the focus.
   final FocusNode focus;
+
+  /// The text as it is laid out, when its field is on screen or close by.
+  RenderEditable? get render {
+    final field = focus.context?.findAncestorStateOfType<EditableTextState>();
+    if (field == null) return null;
+    final render = field.renderEditable;
+    return RenderMeasured.isInList(render) ? render : null;
+  }
 
   /// Lets go of both.
   void dispose() {

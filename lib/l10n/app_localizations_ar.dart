@@ -951,6 +951,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesPaste => 'لصق';
 
   @override
+  String get notesSelectAllText => 'تحديد الكل';
+
+  @override
   String get notesThin => 'رفيع';
 
   @override

@@ -41,6 +41,7 @@ import 'line_field.dart';
 import 'note_facts.dart';
 import 'page_sheet.dart';
 import 'picture_area.dart';
+import 'span_layer.dart';
 import 'tool_bar.dart';
 
 /// What stands on the sheet, from the top.
@@ -679,7 +680,15 @@ class _NotePageViewState extends State<NotePageView> with WidgetsBindingObserver
           child: Builder(
             builder: (context) => Stack(
               children: <Widget>[
-                Positioned.fill(child: _sheet(context, size.width, _layoutWidth)),
+                Positioned.fill(
+                  child: SpanLayer(
+                    note: _note,
+                    look: PaperLook.of(_note.page),
+                    scroll: _scroll,
+                    inset: EdgeInsets.only(top: _topPadding, bottom: 110) / _scale,
+                    child: _sheet(context, size.width, _layoutWidth),
+                  ),
+                ),
                 if (!_note.over.isUnreadable)
                   Positioned(
                     key: _overKey,

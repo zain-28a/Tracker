@@ -1473,6 +1473,12 @@ abstract class AppLocalizations {
   /// **'Paste'**
   String get notesPaste;
 
+  /// No description provided for @notesSelectAllText.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get notesSelectAllText;
+
   /// No description provided for @notesThin.
   ///
   /// In en, this message translates to:

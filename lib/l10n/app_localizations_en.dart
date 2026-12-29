@@ -897,6 +897,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesPaste => 'Paste';
 
   @override
+  String get notesSelectAllText => 'Select all';
+
+  @override
   String get notesThin => 'Thin';
 
   @override
