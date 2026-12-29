@@ -351,6 +351,12 @@ abstract class AppLocalizations {
   /// **'Added: {title}'**
   String agendaAddedToast(String title);
 
+  /// The appointment is not today. The day is one inside a sentence: tomorrow, Sunday, Monday 28 December.
+  ///
+  /// In en, this message translates to:
+  /// **'Added for {day}: {title}'**
+  String agendaAddedOnToast(String day, String title);
+
   /// No description provided for @agendaSavedToast.
   ///
   /// In en, this message translates to:
