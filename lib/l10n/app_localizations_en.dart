@@ -2137,7 +2137,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineOpenTimer => 'Open timer';
 
   @override
-  String get timelineBringBack => 'Bring back to today';
+  String get timelineBringBack => 'Bring back';
 
   @override
   String get timelinePostpone => 'Postpone';
