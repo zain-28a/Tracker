@@ -860,6 +860,305 @@
   "@libraryNotes": {
     "description": "Name of the notes part of the Library."
   },
+  "notesNew": "New note",
+  "notesNewDrawing": "New drawing",
+  "notesUntitled": "Untitled note",
+  "notesUntitledDrawing": "Drawing",
+  "notesGone": "This note no longer exists.",
+  "notesTitle": "Title",
+  "notesText": "Text",
+  "notesTextHint": "Write a note",
+  "notesMore": "More",
+  "notesRedo": "Redo",
+  "notesTick": "Mark as done: {text}",
+  "@notesTick": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "notesChecklist": "Checklist",
+  "notesHeading": "Heading",
+  "notesBold": "Bold",
+  "notesItalic": "Italic",
+  "notesUnderline": "Underline",
+  "notesHighlight": "Highlight",
+  "notesBullets": "Bulleted list",
+  "notesNumbers": "Numbered list",
+  "notesMakeTask": "Make a task of this line",
+  "notesTaskMade": "Added to tasks: {title}",
+  "@notesTaskMade": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDraw": "Draw",
+  "notesType": "Type",
+  "notesPen": "Pen",
+  "notesHighlighter": "Highlighter",
+  "notesEraser": "Eraser",
+  "notesThin": "Thin",
+  "notesMedium": "Medium",
+  "notesThick": "Thick",
+  "notesInkColor": "Colour {number}",
+  "@notesInkColor": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "notesEraseParts": "Part",
+  "notesEraseStrokes": "Whole line",
+  "notesFingerDraws": "Draw with a finger",
+  "notesDrawing": "Drawing area",
+  "notesDrawingUnreadable": "This drawing was made with a newer version of the app. It is kept as it is.",
+  "notesPictureMissing": "Picture",
+  "notesWholePage": "Whole page",
+  "notesClearDrawing": "Clear the drawing",
+  "notesPaper": "Paper",
+  "notesPaperDark": "Black",
+  "notesPaperLight": "White",
+  "notesPaperBlank": "Blank",
+  "notesPaperRuled": "Lines",
+  "notesPaperGrid": "Squares",
+  "notesPaperDotted": "Dots",
+  "notesSearch": "Search",
+  "notesSearchClear": "Clear the search",
+  "notesView": "View",
+  "notesViewSheets": "Sheets",
+  "notesViewRows": "List",
+  "notesSort": "Sort by",
+  "notesSortEdited": "Edited",
+  "notesSortCreated": "Created",
+  "notesSortTitle": "Title",
+  "notesShelfArchive": "Archive",
+  "notesShelfDeleted": "Recently deleted",
+  "notesEmpty": "No notes yet. Write or draw the first one.",
+  "notesEmptyFolder": "This folder is empty.",
+  "notesEmptySearch": "No note matches the search.",
+  "notesEmptyArchive": "The archive is empty.",
+  "notesEmptyDeleted": "Nothing was deleted in the last 30 days.",
+  "notesFolders": "Folders",
+  "notesFoldersEmpty": "No folders yet.",
+  "notesFolderAll": "All",
+  "notesFolderNone": "No folder",
+  "notesFolderNew": "New folder",
+  "notesFolderName": "Folder name",
+  "notesFolderNameMissing": "Write a name.",
+  "notesFolderRename": "Rename folder",
+  "notesFolderEditNamed": "Edit the folder {name}",
+  "@notesFolderEditNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesFolderDelete": "Delete folder, keep its notes",
+  "notesFolderDeletedToast": "Deleted the folder {name}",
+  "@notesFolderDeletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesFolderCount": "{name}, {count, plural, =1{1 note} other{{count} notes}}",
+  "@notesFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMoveToFolder": "Move to folder",
+  "notesActions": "Actions",
+  "notesSelect": "Select",
+  "notesSelectSeveral": "Select several",
+  "notesSelectAll": "All",
+  "notesSelected": "{count, plural, =0{None selected} =1{1 selected} other{{count} selected}}",
+  "@notesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesSelectionClose": "End the selection",
+  "notesPin": "Pin to the top",
+  "notesUnpin": "Unpin",
+  "notesTilePinned": "{title}, pinned, {when}",
+  "@notesTilePinned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notesArchive": "Archive",
+  "notesUnarchive": "Take out of the archive",
+  "notesColor": "Colour",
+  "notesColorNone": "No colour",
+  "notesTags": "Tags",
+  "notesSavePicture": "Save as a picture",
+  "notesLink": "Link to",
+  "notesLinkDay": "A day",
+  "notesUnlinkDay": "Remove the link to the day",
+  "notesLinkSearch": "Search tasks and trackers",
+  "notesLinkNothing": "Nothing matches the search.",
+  "notesPinnedToast": "{count, plural, =1{Pinned: {title}} other{{count} notes pinned}}",
+  "@notesPinnedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesUnpinnedToast": "{count, plural, =1{Unpinned: {title}} other{{count} notes unpinned}}",
+  "@notesUnpinnedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesArchivedToast": "{count, plural, =1{Archived: {title}} other{{count} notes archived}}",
+  "@notesArchivedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesUnarchivedToast": "{count, plural, =1{Out of the archive: {title}} other{{count} notes taken out of the archive}}",
+  "@notesUnarchivedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMovedToast": "{count, plural, =1{Moved {title} to {folder}} other{{count} notes moved to {folder}}}",
+  "@notesMovedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMovedOutToast": "{count, plural, =1{Moved {title} out of its folder} other{{count} notes moved out of their folders}}",
+  "@notesMovedOutToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesColoredToast": "{count, plural, =1{Colour changed: {title}} other{Colour of {count} notes changed}}",
+  "@notesColoredToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesTaggedToast": "{count, plural, =1{Tags changed: {title}} other{Tags of {count} notes changed}}",
+  "@notesTaggedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeletedToast": "{count, plural, =1{Deleted: {title}} other{{count} notes deleted}}",
+  "@notesDeletedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesLinkedToast": "Linked: {title}",
+  "@notesLinkedToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesUnlinkedToast": "Link removed: {title}",
+  "@notesUnlinkedToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRestoredToast": "Restored: {title}",
+  "@notesRestoredToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesQuick": "Quick note",
+  "notesQuickSaved": "Saved: {title}",
+  "@notesQuickSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesLastEdited": "Last note, {when}",
+  "@notesLastEdited": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "planningToday": "Today",
   "planningTomorrow": "Tomorrow",
   "planningYesterday": "Yesterday",
@@ -1005,6 +1304,7 @@
   "quickAddTask": "New task",
   "quickAddAppointment": "New appointment",
   "quickAddNote": "New note",
+  "quickAddDrawing": "New drawing",
   "quickAddKindTask": "Task",
   "quickAddKindAppointment": "Appointment",
   "quickAddNoTitle": "Write what it is about",

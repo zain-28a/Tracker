@@ -1281,6 +1281,660 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get libraryNotes;
 
+  /// No description provided for @notesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNew;
+
+  /// No description provided for @notesNewDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'New drawing'**
+  String get notesNewDrawing;
+
+  /// No description provided for @notesUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled note'**
+  String get notesUntitled;
+
+  /// No description provided for @notesUntitledDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing'**
+  String get notesUntitledDrawing;
+
+  /// No description provided for @notesGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This note no longer exists.'**
+  String get notesGone;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesTitle;
+
+  /// No description provided for @notesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get notesText;
+
+  /// No description provided for @notesTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note'**
+  String get notesTextHint;
+
+  /// No description provided for @notesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get notesMore;
+
+  /// No description provided for @notesRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get notesRedo;
+
+  /// No description provided for @notesTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done: {text}'**
+  String notesTick(String text);
+
+  /// No description provided for @notesChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get notesChecklist;
+
+  /// No description provided for @notesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get notesHeading;
+
+  /// No description provided for @notesBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get notesBold;
+
+  /// No description provided for @notesItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get notesItalic;
+
+  /// No description provided for @notesUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get notesUnderline;
+
+  /// No description provided for @notesHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get notesHighlight;
+
+  /// No description provided for @notesBullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get notesBullets;
+
+  /// No description provided for @notesNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get notesNumbers;
+
+  /// No description provided for @notesMakeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a task of this line'**
+  String get notesMakeTask;
+
+  /// No description provided for @notesTaskMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to tasks: {title}'**
+  String notesTaskMade(String title);
+
+  /// No description provided for @notesDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get notesDraw;
+
+  /// No description provided for @notesType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get notesType;
+
+  /// No description provided for @notesPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get notesPen;
+
+  /// No description provided for @notesHighlighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get notesHighlighter;
+
+  /// No description provided for @notesEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get notesEraser;
+
+  /// No description provided for @notesThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get notesThin;
+
+  /// No description provided for @notesMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get notesMedium;
+
+  /// No description provided for @notesThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Thick'**
+  String get notesThick;
+
+  /// No description provided for @notesInkColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {number}'**
+  String notesInkColor(String number);
+
+  /// No description provided for @notesEraseParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get notesEraseParts;
+
+  /// No description provided for @notesEraseStrokes.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole line'**
+  String get notesEraseStrokes;
+
+  /// No description provided for @notesFingerDraws.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw with a finger'**
+  String get notesFingerDraws;
+
+  /// No description provided for @notesDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing area'**
+  String get notesDrawing;
+
+  /// No description provided for @notesDrawingUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing was made with a newer version of the app. It is kept as it is.'**
+  String get notesDrawingUnreadable;
+
+  /// No description provided for @notesPictureMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get notesPictureMissing;
+
+  /// No description provided for @notesWholePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole page'**
+  String get notesWholePage;
+
+  /// No description provided for @notesClearDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the drawing'**
+  String get notesClearDrawing;
+
+  /// No description provided for @notesPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get notesPaper;
+
+  /// No description provided for @notesPaperDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get notesPaperDark;
+
+  /// No description provided for @notesPaperLight.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get notesPaperLight;
+
+  /// No description provided for @notesPaperBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank'**
+  String get notesPaperBlank;
+
+  /// No description provided for @notesPaperRuled.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get notesPaperRuled;
+
+  /// No description provided for @notesPaperGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Squares'**
+  String get notesPaperGrid;
+
+  /// No description provided for @notesPaperDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dots'**
+  String get notesPaperDotted;
+
+  /// No description provided for @notesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get notesSearch;
+
+  /// No description provided for @notesSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the search'**
+  String get notesSearchClear;
+
+  /// No description provided for @notesView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get notesView;
+
+  /// No description provided for @notesViewSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheets'**
+  String get notesViewSheets;
+
+  /// No description provided for @notesViewRows.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get notesViewRows;
+
+  /// No description provided for @notesSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get notesSort;
+
+  /// No description provided for @notesSortEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get notesSortEdited;
+
+  /// No description provided for @notesSortCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get notesSortCreated;
+
+  /// No description provided for @notesSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesSortTitle;
+
+  /// No description provided for @notesShelfArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get notesShelfArchive;
+
+  /// No description provided for @notesShelfDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get notesShelfDeleted;
+
+  /// No description provided for @notesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Write or draw the first one.'**
+  String get notesEmpty;
+
+  /// No description provided for @notesEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
+  String get notesEmptyFolder;
+
+  /// No description provided for @notesEmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No note matches the search.'**
+  String get notesEmptySearch;
+
+  /// No description provided for @notesEmptyArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is empty.'**
+  String get notesEmptyArchive;
+
+  /// No description provided for @notesEmptyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted in the last 30 days.'**
+  String get notesEmptyDeleted;
+
+  /// No description provided for @notesFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get notesFolders;
+
+  /// No description provided for @notesFoldersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet.'**
+  String get notesFoldersEmpty;
+
+  /// No description provided for @notesFolderAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notesFolderAll;
+
+  /// No description provided for @notesFolderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get notesFolderNone;
+
+  /// No description provided for @notesFolderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get notesFolderNew;
+
+  /// No description provided for @notesFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get notesFolderName;
+
+  /// No description provided for @notesFolderNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name.'**
+  String get notesFolderNameMissing;
+
+  /// No description provided for @notesFolderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get notesFolderRename;
+
+  /// No description provided for @notesFolderEditNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the folder {name}'**
+  String notesFolderEditNamed(String name);
+
+  /// No description provided for @notesFolderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder, keep its notes'**
+  String get notesFolderDelete;
+
+  /// No description provided for @notesFolderDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted the folder {name}'**
+  String notesFolderDeletedToast(String name);
+
+  /// No description provided for @notesFolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 note} other{{count} notes}}'**
+  String notesFolderCount(int count, String name);
+
+  /// No description provided for @notesMoveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get notesMoveToFolder;
+
+  /// No description provided for @notesActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get notesActions;
+
+  /// No description provided for @notesSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get notesSelect;
+
+  /// No description provided for @notesSelectSeveral.
+  ///
+  /// In en, this message translates to:
+  /// **'Select several'**
+  String get notesSelectSeveral;
+
+  /// No description provided for @notesSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notesSelectAll;
+
+  /// No description provided for @notesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None selected} =1{1 selected} other{{count} selected}}'**
+  String notesSelected(int count);
+
+  /// No description provided for @notesSelectionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'End the selection'**
+  String get notesSelectionClose;
+
+  /// No description provided for @notesPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the top'**
+  String get notesPin;
+
+  /// No description provided for @notesUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get notesUnpin;
+
+  /// No description provided for @notesTilePinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, pinned, {when}'**
+  String notesTilePinned(String title, String when);
+
+  /// No description provided for @notesArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get notesArchive;
+
+  /// No description provided for @notesUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the archive'**
+  String get notesUnarchive;
+
+  /// No description provided for @notesColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get notesColor;
+
+  /// No description provided for @notesColorNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get notesColorNone;
+
+  /// No description provided for @notesTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get notesTags;
+
+  /// No description provided for @notesSavePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a picture'**
+  String get notesSavePicture;
+
+  /// No description provided for @notesLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to'**
+  String get notesLink;
+
+  /// No description provided for @notesLinkDay.
+  ///
+  /// In en, this message translates to:
+  /// **'A day'**
+  String get notesLinkDay;
+
+  /// No description provided for @notesUnlinkDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the link to the day'**
+  String get notesUnlinkDay;
+
+  /// No description provided for @notesLinkSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks and trackers'**
+  String get notesLinkSearch;
+
+  /// No description provided for @notesLinkNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches the search.'**
+  String get notesLinkNothing;
+
+  /// No description provided for @notesPinnedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pinned: {title}} other{{count} notes pinned}}'**
+  String notesPinnedToast(int count, String title);
+
+  /// No description provided for @notesUnpinnedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Unpinned: {title}} other{{count} notes unpinned}}'**
+  String notesUnpinnedToast(int count, String title);
+
+  /// No description provided for @notesArchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Archived: {title}} other{{count} notes archived}}'**
+  String notesArchivedToast(int count, String title);
+
+  /// No description provided for @notesUnarchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of the archive: {title}} other{{count} notes taken out of the archive}}'**
+  String notesUnarchivedToast(int count, String title);
+
+  /// No description provided for @notesMovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved {title} to {folder}} other{{count} notes moved to {folder}}}'**
+  String notesMovedToast(int count, String title, String folder);
+
+  /// No description provided for @notesMovedOutToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved {title} out of its folder} other{{count} notes moved out of their folders}}'**
+  String notesMovedOutToast(int count, String title);
+
+  /// No description provided for @notesColoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Colour changed: {title}} other{Colour of {count} notes changed}}'**
+  String notesColoredToast(int count, String title);
+
+  /// No description provided for @notesTaggedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tags changed: {title}} other{Tags of {count} notes changed}}'**
+  String notesTaggedToast(int count, String title);
+
+  /// No description provided for @notesDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Deleted: {title}} other{{count} notes deleted}}'**
+  String notesDeletedToast(int count, String title);
+
+  /// No description provided for @notesLinkedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked: {title}'**
+  String notesLinkedToast(String title);
+
+  /// No description provided for @notesUnlinkedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Link removed: {title}'**
+  String notesUnlinkedToast(String title);
+
+  /// No description provided for @notesRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {title}'**
+  String notesRestoredToast(String title);
+
+  /// No description provided for @notesQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick note'**
+  String get notesQuick;
+
+  /// No description provided for @notesQuickSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {title}'**
+  String notesQuickSaved(String title);
+
+  /// No description provided for @notesLastEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Last note, {when}'**
+  String notesLastEdited(String when);
+
   /// No description provided for @planningToday.
   ///
   /// In en, this message translates to:
@@ -1556,6 +2210,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New note'**
   String get quickAddNote;
+
+  /// No description provided for @quickAddDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'New drawing'**
+  String get quickAddDrawing;
 
   /// No description provided for @quickAddKindTask.
   ///

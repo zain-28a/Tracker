@@ -849,6 +849,478 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryNotes => 'الملاحظات';
 
   @override
+  String get notesNew => 'ملاحظة جديدة';
+
+  @override
+  String get notesNewDrawing => 'رسم جديد';
+
+  @override
+  String get notesUntitled => 'ملاحظة بلا عنوان';
+
+  @override
+  String get notesUntitledDrawing => 'رسم';
+
+  @override
+  String get notesGone => 'هذه الملاحظة لم تعد موجودة.';
+
+  @override
+  String get notesTitle => 'العنوان';
+
+  @override
+  String get notesText => 'النص';
+
+  @override
+  String get notesTextHint => 'اكتب ملاحظة';
+
+  @override
+  String get notesMore => 'المزيد';
+
+  @override
+  String get notesRedo => 'إعادة';
+
+  @override
+  String notesTick(String text) {
+    return 'إنجاز: $text';
+  }
+
+  @override
+  String get notesChecklist => 'قائمة تحقق';
+
+  @override
+  String get notesHeading => 'عنوان فرعي';
+
+  @override
+  String get notesBold => 'عريض';
+
+  @override
+  String get notesItalic => 'مائل';
+
+  @override
+  String get notesUnderline => 'تحته خط';
+
+  @override
+  String get notesHighlight => 'تظليل';
+
+  @override
+  String get notesBullets => 'قائمة نقطية';
+
+  @override
+  String get notesNumbers => 'قائمة مرقمة';
+
+  @override
+  String get notesMakeTask => 'تحويل السطر إلى مهمة';
+
+  @override
+  String notesTaskMade(String title) {
+    return 'أُضيفت إلى المهام: $title';
+  }
+
+  @override
+  String get notesDraw => 'الرسم بالقلم';
+
+  @override
+  String get notesType => 'الكتابة بلوحة المفاتيح';
+
+  @override
+  String get notesPen => 'قلم';
+
+  @override
+  String get notesHighlighter => 'قلم تظليل';
+
+  @override
+  String get notesEraser => 'ممحاة';
+
+  @override
+  String get notesThin => 'رفيع';
+
+  @override
+  String get notesMedium => 'متوسط';
+
+  @override
+  String get notesThick => 'سميك';
+
+  @override
+  String notesInkColor(String number) {
+    return 'اللون $number';
+  }
+
+  @override
+  String get notesEraseParts => 'جزء';
+
+  @override
+  String get notesEraseStrokes => 'خط كامل';
+
+  @override
+  String get notesFingerDraws => 'الرسم بالإصبع';
+
+  @override
+  String get notesDrawing => 'مساحة الرسم';
+
+  @override
+  String get notesDrawingUnreadable => 'أُنشئ هذا الرسم بإصدار أحدث من التطبيق، وهو محفوظ كما هو.';
+
+  @override
+  String get notesPictureMissing => 'صورة';
+
+  @override
+  String get notesWholePage => 'الصفحة كاملة';
+
+  @override
+  String get notesClearDrawing => 'مسح الرسم';
+
+  @override
+  String get notesPaper => 'الورق';
+
+  @override
+  String get notesPaperDark => 'أسود';
+
+  @override
+  String get notesPaperLight => 'أبيض';
+
+  @override
+  String get notesPaperBlank => 'فارغ';
+
+  @override
+  String get notesPaperRuled => 'أسطر';
+
+  @override
+  String get notesPaperGrid => 'مربعات';
+
+  @override
+  String get notesPaperDotted => 'نقاط';
+
+  @override
+  String get notesSearch => 'بحث';
+
+  @override
+  String get notesSearchClear => 'مسح البحث';
+
+  @override
+  String get notesView => 'العرض';
+
+  @override
+  String get notesViewSheets => 'أوراق';
+
+  @override
+  String get notesViewRows => 'قائمة';
+
+  @override
+  String get notesSort => 'الترتيب حسب';
+
+  @override
+  String get notesSortEdited => 'التعديل';
+
+  @override
+  String get notesSortCreated => 'الإنشاء';
+
+  @override
+  String get notesSortTitle => 'العنوان';
+
+  @override
+  String get notesShelfArchive => 'الأرشيف';
+
+  @override
+  String get notesShelfDeleted => 'المحذوفة مؤخرًا';
+
+  @override
+  String get notesEmpty => 'لا ملاحظات بعد. اكتب أو ارسم أولاها.';
+
+  @override
+  String get notesEmptyFolder => 'هذا المجلد فارغ.';
+
+  @override
+  String get notesEmptySearch => 'لا ملاحظة تطابق البحث.';
+
+  @override
+  String get notesEmptyArchive => 'الأرشيف فارغ.';
+
+  @override
+  String get notesEmptyDeleted => 'لم يُحذف شيء في آخر 30 يومًا.';
+
+  @override
+  String get notesFolders => 'المجلدات';
+
+  @override
+  String get notesFoldersEmpty => 'لا مجلدات بعد.';
+
+  @override
+  String get notesFolderAll => 'الكل';
+
+  @override
+  String get notesFolderNone => 'بلا مجلد';
+
+  @override
+  String get notesFolderNew => 'مجلد جديد';
+
+  @override
+  String get notesFolderName => 'اسم المجلد';
+
+  @override
+  String get notesFolderNameMissing => 'اكتب اسمًا.';
+
+  @override
+  String get notesFolderRename => 'تسمية المجلد';
+
+  @override
+  String notesFolderEditNamed(String name) {
+    return 'تعديل المجلد $name';
+  }
+
+  @override
+  String get notesFolderDelete => 'حذف المجلد مع إبقاء ملاحظاته';
+
+  @override
+  String notesFolderDeletedToast(String name) {
+    return 'حُذف المجلد $name';
+  }
+
+  @override
+  String notesFolderCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتان',
+      one: 'ملاحظة واحدة',
+      zero: 'لا ملاحظات',
+    );
+    return '$name، $_temp0';
+  }
+
+  @override
+  String get notesMoveToFolder => 'النقل إلى مجلد';
+
+  @override
+  String get notesActions => 'إجراءات';
+
+  @override
+  String get notesSelect => 'تحديد';
+
+  @override
+  String get notesSelectSeveral => 'تحديد عدة ملاحظات';
+
+  @override
+  String get notesSelectAll => 'الكل';
+
+  @override
+  String notesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة محددة',
+      many: '$count ملاحظة محددة',
+      few: '$count ملاحظات محددة',
+      two: 'ملاحظتان محددتان',
+      one: 'ملاحظة واحدة محددة',
+      zero: 'لا ملاحظة محددة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesSelectionClose => 'إنهاء التحديد';
+
+  @override
+  String get notesPin => 'تثبيت في الأعلى';
+
+  @override
+  String get notesUnpin => 'إلغاء التثبيت';
+
+  @override
+  String notesTilePinned(String title, String when) {
+    return '$title، مثبتة، $when';
+  }
+
+  @override
+  String get notesArchive => 'أرشفة';
+
+  @override
+  String get notesUnarchive => 'إخراج من الأرشيف';
+
+  @override
+  String get notesColor => 'اللون';
+
+  @override
+  String get notesColorNone => 'بلا لون';
+
+  @override
+  String get notesTags => 'الوسوم';
+
+  @override
+  String get notesSavePicture => 'حفظ كصورة';
+
+  @override
+  String get notesLink => 'الربط بـ';
+
+  @override
+  String get notesLinkDay => 'يوم';
+
+  @override
+  String get notesUnlinkDay => 'إزالة الربط باليوم';
+
+  @override
+  String get notesLinkSearch => 'ابحث في المهام والمتتبعات';
+
+  @override
+  String get notesLinkNothing => 'لا شيء يطابق البحث.';
+
+  @override
+  String notesPinnedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ثُبّتت $count ملاحظة',
+      many: 'ثُبّتت $count ملاحظة',
+      few: 'ثُبّتت $count ملاحظات',
+      two: 'ثُبّتت ملاحظتان',
+      one: 'ثُبّتت: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesUnpinnedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُلغي تثبيت $count ملاحظة',
+      many: 'أُلغي تثبيت $count ملاحظة',
+      few: 'أُلغي تثبيت $count ملاحظات',
+      two: 'أُلغي تثبيت ملاحظتين',
+      one: 'أُلغي تثبيت $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesArchivedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُرشفت $count ملاحظة',
+      many: 'أُرشفت $count ملاحظة',
+      few: 'أُرشفت $count ملاحظات',
+      two: 'أُرشفت ملاحظتان',
+      one: 'أُرشفت: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesUnarchivedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُخرجت $count ملاحظة من الأرشيف',
+      many: 'أُخرجت $count ملاحظة من الأرشيف',
+      few: 'أُخرجت $count ملاحظات من الأرشيف',
+      two: 'أُخرجت ملاحظتان من الأرشيف',
+      one: 'أُخرجت من الأرشيف: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesMovedToast(int count, String title, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُقلت $count ملاحظة إلى $folder',
+      many: 'نُقلت $count ملاحظة إلى $folder',
+      few: 'نُقلت $count ملاحظات إلى $folder',
+      two: 'نُقلت ملاحظتان إلى $folder',
+      one: 'نُقلت $title إلى $folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesMovedOutToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُخرجت $count ملاحظة من المجلدات',
+      many: 'أُخرجت $count ملاحظة من المجلدات',
+      few: 'أُخرجت $count ملاحظات من المجلدات',
+      two: 'أُخرجت ملاحظتان من المجلدات',
+      one: 'أُخرجت $title من مجلدها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesColoredToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيّر لون $count ملاحظة',
+      many: 'تغيّر لون $count ملاحظة',
+      few: 'تغيّر لون $count ملاحظات',
+      two: 'تغيّر لون ملاحظتين',
+      one: 'تغيّر لون $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesTaggedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عُدّلت وسوم $count ملاحظة',
+      many: 'عُدّلت وسوم $count ملاحظة',
+      few: 'عُدّلت وسوم $count ملاحظات',
+      two: 'عُدّلت وسوم ملاحظتين',
+      one: 'عُدّلت وسوم $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDeletedToast(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُذفت $count ملاحظة',
+      many: 'حُذفت $count ملاحظة',
+      few: 'حُذفت $count ملاحظات',
+      two: 'حُذفت ملاحظتان',
+      one: 'حُذفت: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesLinkedToast(String title) {
+    return 'رُبطت: $title';
+  }
+
+  @override
+  String notesUnlinkedToast(String title) {
+    return 'أُزيل الربط: $title';
+  }
+
+  @override
+  String notesRestoredToast(String title) {
+    return 'استُعيدت: $title';
+  }
+
+  @override
+  String get notesQuick => 'ملاحظة سريعة';
+
+  @override
+  String notesQuickSaved(String title) {
+    return 'حُفظت: $title';
+  }
+
+  @override
+  String notesLastEdited(String when) {
+    return 'آخر ملاحظة، $when';
+  }
+
+  @override
   String get planningToday => 'اليوم';
 
   @override
@@ -1048,6 +1520,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickAddNote => 'ملاحظة جديدة';
+
+  @override
+  String get quickAddDrawing => 'رسم جديد';
 
   @override
   String get quickAddKindTask => 'مهمة';
