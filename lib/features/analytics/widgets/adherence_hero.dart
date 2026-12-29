@@ -65,12 +65,11 @@ class _AdherenceHeroState extends State<AdherenceHero> {
     final chartLabel = overall == null
         ? l10n.analyticsNothingScheduled
         : l10n.analyticsOverallChart(range, AppFormat.percent(overall));
-    // One mark is not a line, and two in a week are only a slope: until there
-    // are three, a week shows its days as rings, as Today does. A month or a
-    // year is told by the figure alone until it has two.
+    // One mark is not a line. A week with few of them shows its days as rings,
+    // as Today does; a month or a year is told by the figure until it has two.
     final known = report.series.where((p) => p.value != null).length;
     final isWeek = report.series.length == DateTime.daysPerWeek;
-    final hasLine = known > (isWeek ? 2 : 1);
+    final hasLine = known >= (isWeek ? WeekRings.daysForLine : 2);
     return DepthTile(
       hero: true,
       child: Column(

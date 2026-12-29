@@ -284,4 +284,20 @@ void main() {
     await settle(tester);
     expect(find.text(l10n.todayOneAdded('Water')), findsNothing);
   });
+
+  testWidgets('a week with few days stands as rings, a fuller one as a line', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await tester.runAsync(() => harness.addTracker());
+    await tester.runAsync(() => harness.logHours(6));
+    harness.goTo(11);
+    await pumpScreen(tester, harness, const TodayScreen());
+    expect(find.byType(WeekRings), findsOneWidget);
+    expect(find.byType(AreaLineChart), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    harness.goTo(14);
+    await pumpScreen(tester, harness, const TodayScreen());
+    expect(find.byType(WeekRings), findsNothing);
+    expect(find.byType(AreaLineChart), findsOneWidget);
+  });
 }
