@@ -24,6 +24,7 @@ import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/timeline/timeline_screen.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
+import 'package:disciline/ui/glass/liquid/liquid_lens.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../support/preview_clock.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
     repositories: await SembastRepositories.inMemory(),
   );
   await glassQuality.start();
+  await LiquidLens.load();
   if (query['empty'] == null) {
     await seedTimeline(services, clock, arabic: arabic, timer: query['timer'] != null);
   }

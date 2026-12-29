@@ -183,24 +183,37 @@ void main() {
     expect(find.text(l10n.todayOneAdded('Water')), findsNothing);
   });
 
-  testWidgets('starting a second timer asks first, then logs the first', (tester) async {
+  testWidgets('timers run side by side as a stack that a swipe turns', (tester) async {
     final l10n = stringsOf('en');
     final harness = await openHarness(tester, 'en');
-    await addNamed(tester, harness, 'Study', _time, goal: const Goal.atLeast(3600));
-    await addNamed(tester, harness, 'Run', _time, goal: const Goal.atLeast(3600));
+    for (final name in <String>['Study', 'Run', 'Walk']) {
+      await addNamed(tester, harness, name, _time, goal: const Goal.atLeast(3600));
+    }
     await pumpScreen(tester, harness, const TodayScreen());
-    await tester.tap(find.bySemanticsLabel(l10n.todayStartTimer('Study')));
-    await settle(tester);
-    harness.clock.advance(const Duration(minutes: 15));
-    await tester.tap(find.bySemanticsLabel(l10n.todayStartTimer('Run')));
-    await settle(tester);
-    expect(find.text(l10n.entryTimerBusyTitle), findsOneWidget);
-    expect(tester.widget<TimerTile>(find.byType(TimerTile)).timer.name, 'Study');
+    String front() => tester.widget<TimerTile>(find.byType(TimerTile)).timer.name;
+    for (final name in <String>['Study', 'Run', 'Walk']) {
+      await tester.tap(find.bySemanticsLabel(l10n.todayStartTimer(name)));
+      await settle(tester);
+      expect(front(), name, reason: 'the newest comes in front, with no question');
+      harness.clock.advance(const Duration(minutes: 5));
+    }
 
-    await tester.tap(find.text(l10n.entryTimerFinishAndStart));
+    await tester.fling(find.byType(TimerTile), const Offset(0, -60), 800);
     await settle(tester);
-    expect(tester.widget<TimerTile>(find.byType(TimerTile)).timer.name, 'Run');
-    expect(_figure('0:15 / 1:00'), findsOneWidget);
+    expect(front(), 'Run');
+    await tester.fling(find.byType(TimerTile), const Offset(0, 60), 800);
+    await settle(tester);
+    expect(front(), 'Walk');
+
+    // Finishing the front one logs it and brings the next one forward.
+    await tester.tap(find.text(l10n.todayFinish));
+    await settle(tester);
+    expect(front(), 'Run');
+    expect(await _entries(tester, harness), hasLength(1));
+    expect(await tester.runAsync(harness.repositories.timers.all), hasLength(2));
+    await tester.tap(find.text(l10n.actionUndo));
+    await settle(tester);
+    expect(front(), 'Walk');
   });
 
   testWidgets('tapping the running clock opens the timer view, with its discard', (tester) async {

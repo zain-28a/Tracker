@@ -34,7 +34,7 @@ class NotesSlot {
   const NotesSlot({this.library, this.today, this.create, this.draw, this.linked});
 
   /// Builds the Notes part of the Library: a scroll view padded with
-  /// `ShellMetrics.scrollPadding`, whose first child is a `LibraryTabs`.
+  /// `ShellMetrics.scrollPadding`, whose first child is a `LibraryTitle`.
   final WidgetBuilder? library;
 
   /// Builds the quick note, the last section of Today: one tile, as wide as

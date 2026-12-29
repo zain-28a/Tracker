@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../domain/models/tracker.dart';
 import '../../ui/depth/surface_painting.dart';
-import 'tracker_icons.dart';
+import 'icons/tracker_glyph.dart';
 
 /// A tracker's mark: its icon in its own colour, on a small raised disc.
 ///
@@ -23,7 +23,7 @@ class TrackerBadge extends StatelessWidget {
     : iconKey = tracker.icon,
       color = Color(tracker.color);
 
-  /// A key of [TrackerIcons.all].
+  /// What the tracker stores as its icon (see `TrackerMark`).
   final String iconKey;
 
   /// The tracker's colour.
@@ -38,7 +38,7 @@ class TrackerBadge extends StatelessWidget {
       dimension: size,
       child: CustomPaint(
         painter: const _DiscPainter(),
-        child: Icon(TrackerIcons.of(iconKey), size: size * 0.53, color: color),
+        child: TrackerGlyph(iconKey: iconKey, size: size * 0.53, color: color),
       ),
     ),
   );

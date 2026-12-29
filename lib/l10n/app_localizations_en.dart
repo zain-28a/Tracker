@@ -731,20 +731,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get entryTimerBusyTitle => 'Another timer is live';
-
-  @override
-  String entryTimerBusyNote(String tracker) {
-    return 'Only one timer runs at a time. Finish or discard this one to start $tracker.';
-  }
-
-  @override
-  String get entryTimerFinishAndStart => 'Finish and start';
-
-  @override
-  String get entryTimerDiscardAndStart => 'Discard and start';
-
-  @override
   String get entryTimerReplaceTitle => 'This day has an entry';
 
   @override
@@ -2354,6 +2340,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassReturn => 'Return to refractive';
 
   @override
+  String get settingsBarIndicator => 'Bottom bar indicator';
+
+  @override
+  String get settingsBarIndicatorBubble => 'Bubble';
+
+  @override
+  String get settingsBarIndicatorPill => 'Pill';
+
+  @override
+  String get settingsBarIndicatorBubbleHint =>
+      'A drop of liquid glass that slides over the tabs. Hold it to drag it.';
+
+  @override
+  String get settingsBarIndicatorPillHint => 'A lit pill behind the open tab';
+
+  @override
+  String get settingsBarIndicatorUnavailable =>
+      'With solid glass or reduced motion, the pill is shown instead of the bubble.';
+
+  @override
   String get settingsMotion => 'Motion';
 
   @override
@@ -2470,10 +2476,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsImportTimer => 'Running timer';
+  String settingsImportTimer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count running timers',
+      one: '1 running timer',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get settingsImportTimerHint => 'Continues on this device';
+  String settingsImportTimerHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue on this device',
+      one: 'Continues on this device',
+    );
+    return '$_temp0';
+  }
 
   @override
   String settingsImportKept(int count) {
@@ -3405,6 +3427,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String todayTimerPlace(int place, int count) {
+    return '$place of $count';
+  }
+
+  @override
   String get editorTitleNew => 'New tracker';
 
   @override
@@ -3513,54 +3540,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorIconChange => 'Change the icon';
 
   @override
-  String editorIconName(String icon) {
-    String _temp0 = intl.Intl.selectLogic(icon, {
-      'book': 'Book',
-      'study': 'School',
-      'write': 'Pencil',
+  String get editorIconTabIcons => 'Icons';
+
+  @override
+  String get editorIconTabEmoji => 'Emoji';
+
+  @override
+  String get editorIconTabLetters => 'Letters';
+
+  @override
+  String get editorIconSearch => 'Search for an icon';
+
+  @override
+  String get editorIconOutline => 'Outline';
+
+  @override
+  String get editorIconNoResults => 'No icon matches this search';
+
+  @override
+  String get editorIconNoResultsHint => 'Try another word, or use an emoji or letters.';
+
+  @override
+  String get editorIconSuggested => 'Suggested';
+
+  @override
+  String editorIconSuggestion(String name) {
+    return 'Suggested icon: $name';
+  }
+
+  @override
+  String get editorIconRecent => 'Recently used';
+
+  @override
+  String get editorIconEmojiHint => 'Type an emoji';
+
+  @override
+  String get editorIconLettersHint => 'One or two letters';
+
+  @override
+  String editorIconGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'study': 'Study',
       'work': 'Work',
-      'laptop': 'Laptop',
-      'code': 'Code',
-      'science': 'Science',
-      'language': 'Language',
-      'run': 'Running',
-      'walk': 'Walking',
-      'gym': 'Weights',
-      'bike': 'Cycling',
-      'swim': 'Swimming',
-      'ball': 'Football',
-      'heart': 'Heart',
-      'weight': 'Scale',
+      'health': 'Health',
+      'sleep': 'Sleep',
+      'fitness': 'Sport',
       'food': 'Food',
-      'protein': 'Egg',
-      'water': 'Water',
-      'coffee': 'Coffee',
-      'medicine': 'Medicine',
-      'smoke': 'Smoking',
-      'sleep': 'Moon',
-      'wake': 'Sun',
-      'mind': 'Meditation',
-      'mood': 'Mood',
-      'pray': 'Mosque',
-      'phone': 'Phone',
-      'screen': 'Television',
-      'game': 'Games',
-      'music': 'Music',
-      'art': 'Art',
-      'camera': 'Camera',
+      'drink': 'Drinks',
+      'faith': 'Faith',
       'money': 'Money',
       'home': 'Home',
-      'clean': 'Cleaning',
-      'people': 'People',
-      'pet': 'Pets',
-      'plant': 'Plant',
-      'car': 'Car',
+      'family': 'Family',
+      'hobbies': 'Hobbies',
       'travel': 'Travel',
-      'timer': 'Timer',
-      'chart': 'Chart',
-      'star': 'Star',
-      'check': 'Check mark',
-      'other': 'Icon',
+      'technology': 'Technology',
+      'quit': 'Quitting',
+      'mood': 'Mood',
+      'nature': 'Nature',
+      'animals': 'Animals',
+      'vehicles': 'Vehicles',
+      'other': 'Signs',
     });
     return '$_temp0';
   }

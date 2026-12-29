@@ -103,19 +103,24 @@ abstract interface class CategoryRepository implements RecordRepository<Category
   Future<void> reorder(List<String> orderedIds, DateTime at);
 }
 
-/// The one live timer.
+/// The live timers of trackers: at most one for each tracker, and any number
+/// at a time (owner decision 61).
 abstract interface class TimerRepository {
-  /// The live timer, or `null` when none is running or paused.
-  Stream<TimerState?> watch();
+  /// Every timer that is running or paused, the one started first in front.
+  Stream<List<TimerState>> watchAll();
 
-  /// One-off read of the live timer.
-  Future<TimerState?> get();
+  /// One-off read of [watchAll].
+  Future<List<TimerState>> all();
 
-  /// Stores [state] as the live timer.
+  /// The live timer of the tracker with [trackerId], or `null`.
+  Future<TimerState?> of(String trackerId);
+
+  /// Stores [state] as the live timer of its tracker.
   Future<void> save(TimerState state);
 
-  /// Removes the live timer: this is what discarding does.
-  Future<void> clear();
+  /// Removes the live timer of the tracker with [trackerId]: this is what
+  /// discarding does.
+  Future<void> clear(String trackerId);
 }
 
 /// The stored settings. It is the `SettingsStore` that `SettingsController`
@@ -138,10 +143,10 @@ abstract interface class Repositories {
   /// The categories.
   CategoryRepository get categories;
 
-  /// The live timer.
-  TimerRepository get timer;
+  /// The live timers of trackers.
+  TimerRepository get timers;
 
-  /// The tasks, their lists, sessions and live timer.
+  /// The tasks, their lists, sessions and live timers.
   TaskRepositories get tasks;
 
   /// The appointments.

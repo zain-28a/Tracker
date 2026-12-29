@@ -199,7 +199,7 @@ class _OpenerState extends State<_Opener> {
         case 'add':
           showAddSheet(context);
         case 'timer' || 'replace':
-          showTimerSheet(context);
+          showTimerSheet(context, 'study');
         case 'busy':
           startTrackerTimer(context, trackerId: 'phone');
         case final id:

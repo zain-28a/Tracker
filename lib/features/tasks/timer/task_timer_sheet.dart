@@ -20,17 +20,19 @@ import '../logic/task_actions.dart';
 import 'live_timer.dart';
 import 'task_timer_flow.dart';
 
-/// Opens the full view of the live task timer: the clock beside the estimate,
-/// pause and resume, finish (a half-second hold), discard, and finishing the
-/// task along with it. Does nothing when no task is timed. The future
-/// completes when the sheet has closed.
-Future<void> showTaskTimerSheet(BuildContext context) async {
-  final repositories = AppScope.of(context).repositories;
-  final live = await readLiveTaskTimer(repositories);
+/// Opens the full view of the timer of the task with [taskId]: the clock beside
+/// the estimate, pause and resume, finish (a half-second hold), discard, and
+/// finishing the task along with it. Does nothing when the task is not being
+/// timed. The future completes when the sheet has closed.
+Future<void> showTaskTimerSheet(BuildContext context, String taskId) async {
+  final services = AppScope.of(context);
+  final repositories = services.repositories;
+  final live = await readLiveTaskTimer(repositories, taskId);
   if (live == null) return;
-  final sessions = await repositories.tasks.sessions.watchTask(live.task.id).first;
+  final sessions = await repositories.tasks.sessions.watchTask(taskId).first;
   if (!context.mounted) return;
-  final view = _TimerView(LiveTimerWatcher(repositories), live);
+  services.frontTimer.show(live.id);
+  final view = _TimerView(LiveTimers(repositories), live);
   final earlier = sessions.fold(Duration.zero, (sum, session) => sum + session.elapsed);
   await openFlowPage(
     context,
@@ -50,18 +52,15 @@ class _TimerView extends ChangeNotifier {
     _watcher.addListener(_follow);
   }
 
-  final LiveTimerWatcher _watcher;
+  final LiveTimers _watcher;
   LiveTaskTimer live;
   bool isOver = false;
 
   void _follow() {
-    final next = _watcher.value;
-    if (next is LiveTaskTimer && next.task.id == live.task.id) {
-      live = next;
-      isOver = false;
-    } else {
-      isOver = true;
-    }
+    final next = _watcher.value.where((timer) => timer.id == live.id).firstOrNull;
+    if (next == live && !isOver) return;
+    if (next is LiveTaskTimer) live = next;
+    isOver = next == null;
     notifyListeners();
   }
 
@@ -94,8 +93,9 @@ class _BodyState extends State<_Body> {
   void _toggle() {
     final app = AppScope.of(context);
     final running = widget.view.live.isRunning;
+    final taskId = widget.view.live.task.id;
     app.feedback.play(running ? FeedbackToken.timerStop : FeedbackToken.timerStart);
-    unawaited(running ? app.tasks.timers.pause() : app.tasks.timers.resume());
+    unawaited(running ? app.tasks.timers.pause(taskId) : app.tasks.timers.resume(taskId));
   }
 
   String _note(EntryText text) {
@@ -211,7 +211,8 @@ class _FooterState extends State<_Footer> {
               flex: 2,
               child: GhostButton(
                 label: l10n.entryTimerDiscard,
-                onPressed: () => _end(discardTaskTimer),
+                onPressed: () =>
+                    _end((context) => discardTaskTimer(context, widget.view.live.task.id)),
               ),
             ),
             const SizedBox(width: AppSpacing.tileGap),
@@ -222,7 +223,7 @@ class _FooterState extends State<_Footer> {
                 hintLabel: l10n.entryTimerKeepHolding,
                 semanticLabel: l10n.entryTimerFinishAction,
                 color: widget.view.live.color,
-                onHeld: () => _end(finishTaskTimer),
+                onHeld: () => _end((context) => finishTaskTimer(context, widget.view.live.task.id)),
               ),
             ),
           ],

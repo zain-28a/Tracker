@@ -10,7 +10,7 @@ import 'today_snapshot.dart';
 
 /// Keeps a [TodaySnapshot] of the current logical day up to date.
 ///
-/// It follows the trackers, the entries and the timer, and moves on to the
+/// It follows the trackers, the entries and the timers, and moves on to the
 /// new day by itself: when the day ends while the app is open, when the app
 /// comes back after the end, and when the day start hour changes.
 class TodayController extends ChangeNotifier {
@@ -20,9 +20,8 @@ class TodayController extends ChangeNotifier {
       _trackers = trackers;
       _update();
     });
-    _timerSub = _repositories.timer.watch().listen((timer) {
-      _timer = timer;
-      _timerKnown = true;
+    _timerSub = _repositories.timers.watchAll().listen((timers) {
+      _timers = timers;
       _update();
     });
     _settings.addListener(_checkDay);
@@ -36,13 +35,12 @@ class TodayController extends ChangeNotifier {
 
   late final AppLifecycleListener _lifecycle;
   late final StreamSubscription<List<Tracker>> _trackersSub;
-  late final StreamSubscription<TimerState?> _timerSub;
+  late final StreamSubscription<List<TimerState>> _timerSub;
   StreamSubscription<List<Entry>>? _entriesSub;
 
   List<Tracker>? _trackers;
   List<Entry>? _entries;
-  TimerState? _timer;
-  bool _timerKnown = false;
+  List<TimerState>? _timers;
   LogicalDate? _date;
   LogicalDay? _day;
   Timer? _wake;
@@ -79,13 +77,14 @@ class TodayController extends ChangeNotifier {
   void _update() {
     final trackers = _trackers;
     final entries = _entries;
-    if (trackers == null || entries == null || !_timerKnown) return;
+    final timers = _timers;
+    if (trackers == null || entries == null || timers == null) return;
     _snapshot = TodaySnapshot.of(
       date: _date!,
       day: _day!,
       trackers: trackers,
       entries: entries,
-      timer: _timer,
+      timers: timers,
     );
     notifyListeners();
   }

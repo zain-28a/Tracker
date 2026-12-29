@@ -70,7 +70,7 @@ class SessionItem extends TimelineItem {
   String get title => task.title;
 }
 
-/// The live timer.
+/// A live timer.
 class LiveItem extends TimelineItem {
   /// Creates the item.
   const LiveItem(this.timer);
@@ -78,11 +78,8 @@ class LiveItem extends TimelineItem {
   /// The timer.
   final LiveTimer timer;
 
-  /// The id there is one of.
-  static const String liveId = 'live';
-
   @override
-  String get id => liveId;
+  String get id => 'live:${timer.id}';
 
   @override
   String get title => timer.name;
@@ -155,7 +152,7 @@ class TimelineModel {
     required List<TaskList> lists,
     required List<Task> tasks,
     required List<AppointmentOccurrence> appointments,
-    LiveTimer? live,
+    List<LiveTimer> live = const <LiveTimer>[],
     TimelinePreview? preview,
   }) {
     final items = <String, TimelineItem>{};
@@ -216,12 +213,9 @@ class TimelineModel {
       if (task == null) continue;
       addSpan(SessionItem(session, task, colorOf(task)), session.startedAt, session.endedAt);
     }
-    switch (live) {
-      case LiveTrackerTimer(:final state, :final tracker) when tracker.showOnTimeline:
-        addSpan(LiveItem(live), state.startedAt, state.pausedAt);
-      case LiveTaskTimer(:final timer):
-        addSpan(LiveItem(live), timer.startedAt, timer.pausedAt);
-      case _:
+    for (final timer in live) {
+      if (timer is LiveTrackerTimer && !timer.tracker.showOnTimeline) continue;
+      addSpan(LiveItem(timer), timer.startedAt, timer.pausedAt);
     }
 
     for (final task in tasks) {

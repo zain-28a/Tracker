@@ -23,8 +23,8 @@ const NotesSlot notesSlot = NotesSlot(
 - A tab or a part of the Library fills its frame on black, in one vertical scroll view without a
   controller of its own (it takes the `PrimaryScrollController`), padded with
   `ShellMetrics.scrollPadding(context, width)`. That accounts for the bars and for the sidebar.
-- The first child of a part of the Library is `const LibraryTabs(only: LibrarySection.notes)`: the
-  title, the way to the other parts, and the settings button.
+- The first child of a part of the Library is `const LibraryTitle(LibrarySection.notes)`: a
+  title where the part stands alone, nothing under the slab that names the parts.
 - Beside the sidebar `MediaQuery.sizeOf(context)` is the room of the screen, not of the window.
 - Sideways gestures only on a clear target such as a row: a swipe elsewhere changes the tab.
 
@@ -32,7 +32,7 @@ const NotesSlot notesSlot = NotesSlot(
 
 ```dart
 pushPage<T>(NavigatorState navigator, WidgetBuilder builder)     // app/push_page.dart: every full page
-openSettings(context)                                            // features/library/library_tabs.dart
+openSettings(context)                                            // features/library/library_title.dart
 ShellScope.maybeOf(context)?.openLibrary(LibrarySection.tasks)   // from a screen inside the shell
 ShellPlace(name: ShellTab.timeline, onBack: ..., onReselect: ..., child: ...)
 enum ShellTab { today, timeline, analytics, library }            // .icon, .selectedIcon, .label(l10n)
@@ -51,9 +51,9 @@ final actions = TaskActions(context);             // complete, reopen, planFor, 
 showTaskMenu(actions, tasks, onEdit: ...)         // everything, for one task or many
 deleteTasks(actions, tasks)                       // asks when one repeats
 showTriageSheet(actions)                          // what to do with tasks left over
-startTaskTimer(context, taskId: id)               // asks when any other timer is live
-finishTaskTimer(context)  discardTaskTimer(context)  showTaskTimerSheet(context)
-LiveTimerWatcher(repositories)                    // ValueListenable<LiveTimer?>, tracker or task
+startTaskTimer(context, taskId: id)               // at once, beside any other timer
+finishTaskTimer(context, id)  discardTaskTimer(context, id)  showTaskTimerSheet(context, id)
+LiveTimers(repositories)                          // ValueListenable<List<LiveTimer>>, trackers and tasks
 ```
 
 `TaskActions` shows the undo toast itself. Give it the context of a screen, not of a sheet.

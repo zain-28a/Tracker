@@ -19,7 +19,7 @@ class TimelineSource extends ChangeNotifier {
   /// Starts following the data behind [app].
   TimelineSource(this.app)
     : day = DayWatcher(app.clock, app.settings),
-      _live = LiveTimerWatcher(app.repositories) {
+      _live = LiveTimers(app.repositories) {
     final today = day.date;
     _window = TimelineModel.windowFor(today.addDays(-365), today.addDays(240));
     final tasks = app.repositories.tasks;
@@ -39,7 +39,7 @@ class TimelineSource extends ChangeNotifier {
   /// The current logical day and its rule.
   final DayWatcher day;
 
-  final LiveTimerWatcher _live;
+  final LiveTimers _live;
   late final List<StreamSubscription<void>> _steady;
   final List<StreamSubscription<void>> _windowed = <StreamSubscription<void>>[];
 

@@ -9,7 +9,7 @@ import '../../ui/controls/controls.dart';
 import 'editor/editor_controller.dart';
 import 'editor/editor_page.dart';
 import 'editor/editor_templates.dart';
-import 'tracker_icons.dart';
+import 'icons/tracker_mark.dart';
 
 /// Creates a tracker, or edits the one with [trackerId].
 ///
@@ -51,7 +51,7 @@ class _TrackerEditorScreenState extends State<TrackerEditorScreen> {
       original: original,
       fixedFieldIds: fixed,
       blank: app.trackerService.draft(
-        icon: TrackerIcons.fallbackKey,
+        icon: TrackerMark.fallbackKey,
         color: AppColors.trackerPalette.first.toARGB32(),
       ),
     );

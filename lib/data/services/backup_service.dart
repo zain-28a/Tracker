@@ -12,7 +12,6 @@ import '../../domain/notes/note.dart';
 import '../../domain/notes/note_folder.dart';
 import '../../domain/reports/week_review.dart';
 import '../../domain/tasks/tasks.dart';
-import '../../domain/timer/timer_state.dart';
 import '../agenda/serial_queue.dart';
 import '../repositories.dart';
 import '../tasks/task_lane.dart';
@@ -76,8 +75,8 @@ class BackupService {
       noteFolders: await repositories.noteFolders.all(includeDeleted: true),
       notes: await repositories.notes.all(includeDeleted: true),
       weekReviews: await repositories.weekReviews.all(includeDeleted: true),
-      timer: await repositories.timer.get(),
-      taskTimer: await repositories.tasks.timer.get(),
+      timers: await repositories.timers.all(),
+      taskTimers: await repositories.tasks.timers.all(),
       settings: settings,
     );
   }
@@ -100,9 +99,10 @@ class BackupService {
 
   /// Reads a JSON export and merges it into storage by id, newest
   /// `updatedAt` winning (see `mergeById`). The file is checked in full
-  /// first: on an [ImportException] nothing has been written. The file's
-  /// live timer is taken only when this device has none and its tracker is
-  /// in use here, or its task open, after the merge.
+  /// first: on an [ImportException] nothing has been written. A live timer in
+  /// the file goes on here when its tracker is in use, or its task open, after
+  /// the merge, unless that is being timed here already or the timer has been
+  /// finished meanwhile.
   ///
   /// A record that belongs to another one is left out when that one is
   /// neither in the file nor here: an entry without its tracker, a session
@@ -166,7 +166,7 @@ class BackupService {
       await _merge<WeekReview>(repositories.weekReviews, incoming.weekReviews),
     ];
     await _keepOnePerDay(stored: storedEntries, incoming: placeable);
-    await _takeTimer(incoming.timer, incoming.taskTimer);
+    await _takeTimers(incoming);
 
     int sum(int Function(MergeResult<StoredRecord> result) count) =>
         results.fold(0, (total, result) => total + count(result));
@@ -225,23 +225,21 @@ class BackupService {
     ];
   }
 
-  /// One timer runs at a time, whether of a tracker or of a task.
-  Future<void> _takeTimer(TimerState? timer, TaskTimer? taskTimer) async {
+  Future<void> _takeTimers(ExportBundle incoming) async {
     final repositories = _context.repositories;
-    if (await repositories.timer.get() != null) return;
-    if (await repositories.tasks.timer.get() != null) return;
-    if (timer != null) {
+    for (final timer in incoming.timers) {
+      if (await repositories.timers.of(timer.trackerId) != null) continue;
+      final finished = await repositories.entries.get(timer.id);
+      if (finished != null && !finished.isDeleted) continue;
       final tracker = await repositories.trackers.get(timer.trackerId);
-      final usable =
-          tracker != null &&
-          !tracker.isDeleted &&
-          !tracker.isArchived &&
-          (tracker.field(timer.fieldId)?.type.isTimed ?? false);
-      if (usable) return repositories.timer.save(timer);
+      if (tracker != null && timer.canGoOnIn(tracker)) await repositories.timers.save(timer);
     }
-    if (taskTimer != null) {
-      final task = await repositories.tasks.tasks.get(taskTimer.taskId);
-      if (task != null && task.isOpen) await repositories.tasks.timer.save(taskTimer);
+    for (final timer in incoming.taskTimers) {
+      if (await repositories.tasks.timers.of(timer.taskId) != null) continue;
+      final finished = await repositories.tasks.sessions.get(timer.id);
+      if (finished != null && !finished.isDeleted) continue;
+      final task = await repositories.tasks.tasks.get(timer.taskId);
+      if (task != null && task.isOpen) await repositories.tasks.timers.save(timer);
     }
   }
 

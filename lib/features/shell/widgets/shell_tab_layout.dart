@@ -87,6 +87,25 @@ class ShellTabLayout {
     );
   }
 
+  /// The live position at which the mark is centred on [x]: [markAt] turned
+  /// round.
+  double positionAt(double x) {
+    var before = markAt(0).center;
+    if (x <= before) return 0;
+    for (var i = 1; i < count; i++) {
+      final here = markAt(i.toDouble()).center;
+      if (x < here) return i - 1 + (x - before) / (here - before);
+      before = here;
+    }
+    return count - 1.0;
+  }
+
+  /// How far the mark moves per page at [position], in pixels.
+  double pace(double position) {
+    final from = position.clamp(0.0, count - 1.0).floor().clamp(0, count - 2);
+    return markAt(from + 1.0).center - markAt(from.toDouble()).center;
+  }
+
   @override
   bool operator ==(Object other) =>
       other is ShellTabLayout &&

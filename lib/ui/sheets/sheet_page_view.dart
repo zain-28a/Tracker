@@ -85,7 +85,10 @@ enum _Part { header, body, footer }
 
 class _SheetPageViewState extends State<SheetPageView> {
   late final SheetScrollController _scroll = SheetScrollController(widget.dragTarget);
-  final Map<_Part, double> _heights = <_Part, double>{};
+  late final Map<_Part, double> _heights = <_Part, double>{
+    // A body that scrolls by itself has no height to wait for.
+    if (widget.page.ownScroll) _Part.body: 0,
+  };
 
   void _measured(_Part part, double height) {
     if (_heights[part] == height) return;
@@ -138,17 +141,27 @@ class _SheetPageViewState extends State<SheetPageView> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              controller: _scroll,
-              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-              child: _MeasureHeight(
-                onHeight: (h) => _measured(_Part.body, h),
-                child: Padding(
-                  padding: side.copyWith(bottom: footer == null ? AppSpacing.lg : AppSpacing.xs),
-                  child: Builder(builder: widget.page.builder),
-                ),
-              ),
-            ),
+            child: widget.page.ownScroll
+                ? PrimaryScrollController(
+                    controller: _scroll,
+                    child: Padding(
+                      padding: side,
+                      child: Builder(builder: widget.page.builder),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    controller: _scroll,
+                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                    child: _MeasureHeight(
+                      onHeight: (h) => _measured(_Part.body, h),
+                      child: Padding(
+                        padding: side.copyWith(
+                          bottom: footer == null ? AppSpacing.lg : AppSpacing.xs,
+                        ),
+                        child: Builder(builder: widget.page.builder),
+                      ),
+                    ),
+                  ),
           ),
           _MeasureHeight(
             onHeight: (h) => _measured(_Part.footer, h),

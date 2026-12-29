@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app_springs.dart';
 import 'motion_policy.dart';
+import 'settling_spring.dart';
 
 /// A value driven by springs that can be retargeted at any moment.
 ///
@@ -70,12 +71,16 @@ class SpringController extends ChangeNotifier implements ValueListenable<double>
   /// motion level: reduced removes the overshoot, minimal jumps. Pass
   /// `MotionPolicy.of(context)`.
   ///
+  /// With [restWithin], in units of the value, the last bit of that size is
+  /// closed at once instead of crept over; see [SettlingSpring].
+  ///
   /// The future completes when the spring settles or is interrupted; do not
   /// hang logic on it settling.
   TickerFuture animateTo(
     double target, {
     SpringDescription? spring,
     double? velocity,
+    double? restWithin,
     MotionPolicy policy = MotionPolicy.full,
   }) {
     _target = target;
@@ -84,13 +89,10 @@ class SpringController extends ChangeNotifier implements ValueListenable<double>
       jumpTo(target);
       return TickerFuture.complete();
     }
-    final simulation = SpringSimulation(
-      resolved,
-      value,
-      target,
-      velocity ?? this.velocity,
-      tolerance: tolerance,
-    );
+    final speed = velocity ?? this.velocity;
+    final simulation = restWithin != null
+        ? SettlingSpring(resolved, value, target, speed, restWithin: restWithin)
+        : SpringSimulation(resolved, value, target, speed, tolerance: tolerance);
     return _controller.animateWith(simulation);
   }
 

@@ -34,7 +34,9 @@ class TasksController extends ChangeNotifier {
       repositories.tasks.tasks.watchDeleted().listen((list) => _store(() => _deleted = list)),
       repositories.tasks.lists.watchAll().listen((list) => _store(() => _lists = list)),
       repositories.trackers.watchAll().listen((list) => _store(() => _trackers = list)),
-      repositories.tasks.timer.watch().listen((timer) => _store(() => _timer = timer)),
+      repositories.tasks.timers.watchAll().listen(
+        (timers) => _store(() => _timed = <String>{for (final timer in timers) timer.taskId}),
+      ),
     ];
   }
 
@@ -49,7 +51,7 @@ class TasksController extends ChangeNotifier {
   List<Task>? _deleted;
   List<TaskList>? _lists;
   List<Tracker>? _trackers;
-  TaskTimer? _timer;
+  Set<String> _timed = const <String>{};
 
   /// Tasks finished here a moment ago. They keep their place in the open list
   /// long enough to be seen ticked, and unticked if that was a slip.
@@ -125,8 +127,8 @@ class TasksController extends ChangeNotifier {
   /// The colour of [task].
   Color colorOf(Task task) => colorOfTask(task, lists: lists, trackers: trackers);
 
-  /// Whether the live timer times [task].
-  bool isTiming(Task task) => _timer?.taskId == task.id;
+  /// Whether [task] is being timed.
+  bool isTiming(Task task) => _timed.contains(task.id);
 
   // The selection.
 
