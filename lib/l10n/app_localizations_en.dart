@@ -882,6 +882,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesEraser => 'Eraser';
 
   @override
+  String get notesLasso => 'Select ink';
+
+  @override
+  String get notesLassoHint => 'Circle the ink to select it';
+
+  @override
+  String get notesCopy => 'Copy';
+
+  @override
+  String get notesCut => 'Cut';
+
+  @override
+  String get notesPaste => 'Paste';
+
+  @override
   String get notesThin => 'Thin';
 
   @override
