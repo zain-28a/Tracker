@@ -126,6 +126,9 @@ abstract final class AppText {
     fontWeight: weight,
     fontVariations: <FontVariation>[FontVariation.weight(weight.value.toDouble())],
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    // Said out loud: a style without it inherits Material's tracking under a
+    // Scaffold, which breaks the joins of Arabic letters.
+    letterSpacing: 0,
     height: height,
     leadingDistribution: TextLeadingDistribution.even,
     color: color,

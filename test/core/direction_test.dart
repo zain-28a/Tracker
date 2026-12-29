@@ -64,8 +64,35 @@ void main() {
           minuteUnit: 'د',
           secondUnit: 'ث',
         ),
-        '1 س 20 د',
+        '\u2067\u200F1 س 20 د\u200F\u2069',
       );
+    });
+
+    test('an Arabic duration reads right to left, even in left-to-right geometry', () {
+      final text = AppFormat.durationShort(
+        const Duration(hours: 1, minutes: 20),
+        hourUnit: 'س',
+        minuteUnit: 'د',
+        secondUnit: 'ث',
+      );
+      for (final direction in TextDirection.values) {
+        final painter = TextPainter(
+          text: TextSpan(text: text),
+          textDirection: direction,
+        )..layout();
+        double left(String part) {
+          final at = text.indexOf(part);
+          return painter
+              .getBoxesForSelection(TextSelection(baseOffset: at, extentOffset: at + part.length))
+              .single
+              .left;
+        }
+
+        expect(left('1'), greaterThan(left('س')));
+        expect(left('س'), greaterThan(left('20')));
+        expect(left('20'), greaterThan(left('د')));
+        painter.dispose();
+      }
     });
   });
 

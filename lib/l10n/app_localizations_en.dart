@@ -65,4 +65,1911 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitSecondShort => 's';
+
+  @override
+  String get analyticsPeriodDay => 'Day';
+
+  @override
+  String get analyticsPeriodWeek => 'Week';
+
+  @override
+  String get analyticsPeriodMonth => 'Month';
+
+  @override
+  String get analyticsPeriodYear => 'Year';
+
+  @override
+  String analyticsCurrentPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Today',
+      'week': 'This week',
+      'month': 'This month',
+      'other': 'This year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsBackToCurrent(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Back to today',
+      'week': 'Back to this week',
+      'month': 'Back to this month',
+      'other': 'Back to this year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsPreviousPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Previous day',
+      'week': 'Previous week',
+      'month': 'Previous month',
+      'other': 'Previous year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsNextPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Next day',
+      'week': 'Next week',
+      'month': 'Next month',
+      'other': 'Next year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsDateRange(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String analyticsFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
+  String get analyticsOverall => 'Overall adherence';
+
+  @override
+  String analyticsPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get analyticsPercentSign => '%';
+
+  @override
+  String analyticsChange(String period, String change) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': '$change vs the day before',
+      'week': '$change vs the week before',
+      'month': '$change vs the month before',
+      'other': '$change vs the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsNoChange(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Same as the day before',
+      'week': 'Same as the week before',
+      'month': 'Same as the month before',
+      'other': 'Same as the year before',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsOverallChart(String range, String percent) {
+    return 'Adherence, $range: $percent% overall.';
+  }
+
+  @override
+  String get analyticsNothingScheduled => 'No goals were scheduled in this period.';
+
+  @override
+  String get analyticsNoGoals => 'Set a goal on a tracker to see your adherence here.';
+
+  @override
+  String get analyticsEmpty => 'Your analytics start with your first tracker.';
+
+  @override
+  String get analyticsCreateTracker => 'Create a tracker';
+
+  @override
+  String get analyticsBreakdown => 'By category';
+
+  @override
+  String get analyticsBreakdownTrackers => 'By tracker';
+
+  @override
+  String get analyticsNoCategory => 'No category';
+
+  @override
+  String get analyticsListSeparator => ', ';
+
+  @override
+  String get analyticsArchived => 'Archived';
+
+  @override
+  String analyticsTrackerDays(int met, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total days',
+      one: '1 day',
+    );
+    return 'Met on $met of $_temp0';
+  }
+
+  @override
+  String analyticsNoGoal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+      zero: 'no entries',
+    );
+    return 'No goal, $_temp0';
+  }
+
+  @override
+  String get analyticsNoScheduledDays => 'No scheduled days';
+
+  @override
+  String get analyticsExpandHint => 'Show trackers';
+
+  @override
+  String get analyticsCollapseHint => 'Hide trackers';
+
+  @override
+  String analyticsSummaryAllMetInDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You met all $count goals.',
+      two: 'You met both goals.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsSummaryAllMet => 'You met every goal on every scheduled day.';
+
+  @override
+  String analyticsSummaryMoreTime(String period, String name, String amount) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'You logged $amount more for $name than the week before.',
+      'month': 'You logged $amount more for $name than the month before.',
+      'other': 'You logged $amount more for $name than the year before.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsSummaryImproved(String period, String name, int points) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'Adherence to $name rose by $points points from the week before.',
+      'month': 'Adherence to $name rose by $points points from the month before.',
+      'other': 'Adherence to $name rose by $points points from the year before.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsSummaryWithinLimit(String name, int met, int total) {
+    return 'You kept $name within its limit on $met of $total days.';
+  }
+
+  @override
+  String analyticsSummaryBestDay(String day, int percent) {
+    return 'Your best day was $day, at $percent%.';
+  }
+
+  @override
+  String analyticsSummaryStrongest(String name, int percent) {
+    return '$name was your most consistent tracker, at $percent%.';
+  }
+
+  @override
+  String get analyticsTotalTime => 'Total time';
+
+  @override
+  String get analyticsTotal => 'Total';
+
+  @override
+  String get analyticsAverage => 'Average';
+
+  @override
+  String get analyticsAverageTime => 'Average time';
+
+  @override
+  String get analyticsDaysDone => 'Days done';
+
+  @override
+  String get analyticsEntryCount => 'Entries';
+
+  @override
+  String get analyticsDailyAverage => 'Average per logged day';
+
+  @override
+  String get analyticsAverageStart => 'Average start';
+
+  @override
+  String get analyticsAverageEnd => 'Average end';
+
+  @override
+  String get analyticsStartSpread => 'Start varies by';
+
+  @override
+  String get analyticsEndSpread => 'End varies by';
+
+  @override
+  String get analyticsTimeSpread => 'Time varies by';
+
+  @override
+  String get analyticsRateCaption => 'Last 30 days';
+
+  @override
+  String analyticsRateOf(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total days',
+      one: '1 day',
+    );
+    return 'of $_temp0';
+  }
+
+  @override
+  String get analyticsCurrentStreak => 'Current streak';
+
+  @override
+  String get analyticsLongestStreak => 'Longest streak';
+
+  @override
+  String analyticsDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'days', one: 'day');
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsOutOf(int max) {
+    return '/ $max';
+  }
+
+  @override
+  String get analyticsNothingLogged => 'Nothing was logged in this period.';
+
+  @override
+  String get analyticsDone => 'Done';
+
+  @override
+  String get analyticsNotDone => 'Not done';
+
+  @override
+  String get analyticsSkipped => 'Skipped day';
+
+  @override
+  String get analyticsOptions => 'Choices';
+
+  @override
+  String analyticsTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analyticsHeatmap(String year) {
+    return 'Year $year';
+  }
+
+  @override
+  String analyticsHeatmapLabel(String year, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days logged',
+      one: '1 day logged',
+    );
+    return 'Calendar of $year: $_temp0.';
+  }
+
+  @override
+  String get analyticsLess => 'Less';
+
+  @override
+  String get analyticsMore => 'More';
+
+  @override
+  String analyticsEntriesOf(String date) {
+    return 'Entries, $date';
+  }
+
+  @override
+  String get analyticsNoEntriesHere => 'Nothing was logged here.';
+
+  @override
+  String get analyticsShowAll => 'Show all';
+
+  @override
+  String get analyticsShowMore => 'Show more';
+
+  @override
+  String analyticsTrackerChart(String name, String range, String value) {
+    return '$name, $range: $value.';
+  }
+
+  @override
+  String get analyticsTrackerGone => 'This tracker no longer exists.';
+
+  @override
+  String get entryPreviousDay => 'Previous day';
+
+  @override
+  String get entryNextDay => 'Next day';
+
+  @override
+  String get entryPickDay => 'Choose a day';
+
+  @override
+  String get entryToday => 'Today';
+
+  @override
+  String get entryYesterday => 'Yesterday';
+
+  @override
+  String get entryPreviousMonth => 'Previous month';
+
+  @override
+  String get entryNextMonth => 'Next month';
+
+  @override
+  String entryDayLogged(String day) {
+    return '$day, has entries';
+  }
+
+  @override
+  String entryDaySkipped(String day) {
+    return '$day, skipped';
+  }
+
+  @override
+  String get entryTotal => 'Total';
+
+  @override
+  String get entryAverage => 'Average';
+
+  @override
+  String get entryLatestTime => 'Time';
+
+  @override
+  String get entryCount => 'Entries';
+
+  @override
+  String get entryStatus => 'Status';
+
+  @override
+  String get entryDone => 'Done';
+
+  @override
+  String get entryNotDone => 'Not done';
+
+  @override
+  String get entryNothingYet => 'Nothing yet';
+
+  @override
+  String entryGoalAtLeast(String value) {
+    return 'Goal: $value';
+  }
+
+  @override
+  String entryGoalAtMost(String value) {
+    return 'Limit: $value';
+  }
+
+  @override
+  String entryGoalBetween(String lower, String upper) {
+    return 'Goal: $lower to $upper';
+  }
+
+  @override
+  String entryGoalAfter(String time) {
+    return 'Goal: $time or later';
+  }
+
+  @override
+  String entryGoalBefore(String time) {
+    return 'Goal: $time or earlier';
+  }
+
+  @override
+  String get entryListTitle => 'Entries';
+
+  @override
+  String get entryEditing => 'Editing an entry';
+
+  @override
+  String entryEditRow(String value) {
+    return 'Edit entry: $value';
+  }
+
+  @override
+  String get entrySaveChanges => 'Save changes';
+
+  @override
+  String get entryDeleted => 'Entry deleted';
+
+  @override
+  String get entrySkipDay => 'Skip this day';
+
+  @override
+  String get entrySkippedNote => 'This day is skipped and does not count.';
+
+  @override
+  String get entryUndoSkip => 'Undo skip';
+
+  @override
+  String get entryAddValue => 'Add';
+
+  @override
+  String entryClearValue(String field) {
+    return 'Clear $field';
+  }
+
+  @override
+  String get entryYes => 'Yes';
+
+  @override
+  String get entryNo => 'No';
+
+  @override
+  String get entryStart => 'Start';
+
+  @override
+  String get entryEnd => 'End';
+
+  @override
+  String get entryHours => 'Hours';
+
+  @override
+  String get entryMinutes => 'Minutes';
+
+  @override
+  String get entryPeriod => 'AM or PM';
+
+  @override
+  String get entryWheels => 'Wheels';
+
+  @override
+  String get entryKeypad => 'Keypad';
+
+  @override
+  String get entryPadDelete => 'Delete digit';
+
+  @override
+  String get entryPadPoint => 'Decimal point';
+
+  @override
+  String entryIncrease(String field) {
+    return 'Increase $field';
+  }
+
+  @override
+  String entryDecrease(String field) {
+    return 'Decrease $field';
+  }
+
+  @override
+  String entryTypeNumber(String field) {
+    return 'Type $field';
+  }
+
+  @override
+  String get entryRangeAhead => 'This time has not come yet. Choose an earlier time or day.';
+
+  @override
+  String get entryRangeEmpty => 'The start and end are the same.';
+
+  @override
+  String entryRatingOf(int value, int max) {
+    return '$value of $max';
+  }
+
+  @override
+  String get entryTextHint => 'Write here';
+
+  @override
+  String get entryTimerStart => 'Start timer';
+
+  @override
+  String get entryTimerRunning => 'Timer running';
+
+  @override
+  String get entryTimerPaused => 'Timer paused';
+
+  @override
+  String entryTimerStartedAt(String time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String entryTimerPausedAt(String time) {
+    return 'Paused at $time';
+  }
+
+  @override
+  String get entryTimerPause => 'Pause';
+
+  @override
+  String get entryTimerResume => 'Resume';
+
+  @override
+  String get entryTimerFinish => 'Hold to finish';
+
+  @override
+  String get entryTimerKeepHolding => 'Keep holding to finish';
+
+  @override
+  String get entryTimerFinishAction => 'Finish the timer';
+
+  @override
+  String get entryTimerDiscard => 'Discard';
+
+  @override
+  String get entryTimerDiscarded => 'Timer discarded';
+
+  @override
+  String entryTimerLogged(String duration, String tracker) {
+    return 'Logged $duration to $tracker';
+  }
+
+  @override
+  String get entryTimerBusyTitle => 'Another timer is live';
+
+  @override
+  String entryTimerBusyNote(String tracker) {
+    return 'Only one timer runs at a time. Finish or discard this one to start $tracker.';
+  }
+
+  @override
+  String get entryTimerFinishAndStart => 'Finish and start';
+
+  @override
+  String get entryTimerDiscardAndStart => 'Discard and start';
+
+  @override
+  String get entryTimerReplaceTitle => 'This day has an entry';
+
+  @override
+  String entryTimerReplaceNote(String tracker, String value) {
+    return '$tracker keeps one entry per day, now $value. A finished timer replaces it.';
+  }
+
+  @override
+  String entryTimerWillReplace(String value) {
+    return 'This day already has $value. Finishing replaces it.';
+  }
+
+  @override
+  String get entryTimerStartAnyway => 'Start anyway';
+
+  @override
+  String get entryAddTitle => 'Quick add';
+
+  @override
+  String get entryAddCaption => 'Log to a tracker';
+
+  @override
+  String get entryAddSearch => 'Search trackers';
+
+  @override
+  String get entryAddNoMatch => 'No tracker has this name.';
+
+  @override
+  String get entryAddEmpty => 'Create a tracker to start logging.';
+
+  @override
+  String get entryAddNewTracker => 'New tracker';
+
+  @override
+  String entryAddLogTo(String tracker) {
+    return 'Log to $tracker';
+  }
+
+  @override
+  String entryAddLogToDone(String tracker) {
+    return 'Log to $tracker, done today';
+  }
+
+  @override
+  String entryAddLogToTiming(String tracker) {
+    return 'Log to $tracker, timer live';
+  }
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionFeel => 'Look and feel';
+
+  @override
+  String get settingsSectionData => 'Your data';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsFollowDevice => 'Device';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsDayStart => 'Day starts at';
+
+  @override
+  String get settingsDayStartHint => 'Late nights count for the day before';
+
+  @override
+  String settingsDayStartExample(String time) {
+    return 'An entry logged at $time counts for the day before.';
+  }
+
+  @override
+  String get settingsDayStartKept => 'Entries you have already logged keep their day.';
+
+  @override
+  String get settingsDayStartWheel => 'Hour at which the day starts';
+
+  @override
+  String get settingsHaptics => 'Vibration';
+
+  @override
+  String get settingsHapticsOff => 'Off';
+
+  @override
+  String get settingsHapticsLight => 'Light';
+
+  @override
+  String get settingsHapticsFull => 'Full';
+
+  @override
+  String get settingsHapticsLightHint =>
+      'Light keeps the moments that matter: saving, timers and errors.';
+
+  @override
+  String get settingsHapticsRich =>
+      'This device has a precise motor, so each action has its own feel.';
+
+  @override
+  String get settingsHapticsClear => 'This device plays the standard Android touch effects.';
+
+  @override
+  String get settingsHapticsReduced =>
+      'This device has a simple motor, so only saving, errors and long presses are felt.';
+
+  @override
+  String get settingsHapticsSystem => 'This device plays the standard iOS touch effects.';
+
+  @override
+  String get settingsHapticsBlocked =>
+      'Touch feedback is off in your device settings, so nothing plays.';
+
+  @override
+  String get settingsHapticsNone => 'Not available on this device';
+
+  @override
+  String get settingsGlass => 'Glass';
+
+  @override
+  String get settingsGlassRefractive => 'Refractive';
+
+  @override
+  String get settingsGlassFrosted => 'Frosted';
+
+  @override
+  String get settingsGlassSolid => 'Solid';
+
+  @override
+  String get settingsGlassHint =>
+      'Refractive glass uses more battery. The app may step down by itself when the device cannot keep up.';
+
+  @override
+  String settingsGlassShowing(String tier) {
+    return 'Showing now: $tier';
+  }
+
+  @override
+  String get settingsMotion => 'Motion';
+
+  @override
+  String get settingsMotionReduced => 'Reduced';
+
+  @override
+  String get settingsMotionSystemHint => 'Follows the motion setting of your device.';
+
+  @override
+  String get settingsMotionSystemReducedHint =>
+      'Your device asks for less motion, and the app follows it.';
+
+  @override
+  String get settingsMotionReducedHint => 'Short fades replace movement.';
+
+  @override
+  String get settingsExportJson => 'Full backup';
+
+  @override
+  String get settingsExportJsonHint => 'A JSON file that can be imported again';
+
+  @override
+  String get settingsExportCsv => 'Export entries';
+
+  @override
+  String get settingsExportCsvHint => 'A CSV file for spreadsheets';
+
+  @override
+  String get settingsImport => 'Import a backup';
+
+  @override
+  String get settingsImportHint => 'You see what changes before anything is merged';
+
+  @override
+  String get settingsWorking => 'Working';
+
+  @override
+  String settingsExportSaved(String name) {
+    return 'Saved: $name';
+  }
+
+  @override
+  String settingsExportDownloaded(String name) {
+    return 'Download started: $name';
+  }
+
+  @override
+  String get settingsExportFailed => 'The file could not be saved. Try again.';
+
+  @override
+  String get settingsExportEmpty => 'There are no entries to export yet.';
+
+  @override
+  String get settingsImportDone => 'The backup has been merged.';
+
+  @override
+  String get settingsImportUnreadable => 'The file could not be opened. Try again.';
+
+  @override
+  String get settingsImportNotExport => 'This file is not a Disciline backup.';
+
+  @override
+  String get settingsImportNewer =>
+      'This backup comes from a newer version. Update the app, then try again.';
+
+  @override
+  String get settingsImportDamaged => 'This backup is damaged. Nothing has been changed.';
+
+  @override
+  String get settingsImportFailed =>
+      'The merge did not finish. Import the file again to complete it.';
+
+  @override
+  String get settingsImportTitle => 'Merge this backup?';
+
+  @override
+  String settingsImportDate(String date) {
+    return 'Exported on $date';
+  }
+
+  @override
+  String get settingsImportTrackers => 'Trackers';
+
+  @override
+  String get settingsImportCategories => 'Categories';
+
+  @override
+  String get settingsImportEntries => 'Entries';
+
+  @override
+  String settingsImportNew(int count) {
+    return 'New: $count';
+  }
+
+  @override
+  String settingsImportUpdated(int count) {
+    return 'Updated: $count';
+  }
+
+  @override
+  String settingsImportDeleted(int count) {
+    return 'Deleted here: $count';
+  }
+
+  @override
+  String get settingsImportDeletedHint => 'What is deleted here moves to Recently deleted.';
+
+  @override
+  String get settingsImportArchive => 'Recently deleted';
+
+  @override
+  String settingsImportArchiveCount(int count) {
+    return 'Added to the list: $count';
+  }
+
+  @override
+  String get settingsImportTimer => 'Running timer';
+
+  @override
+  String get settingsImportTimerHint => 'Continues on this device';
+
+  @override
+  String settingsImportKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records are already up to date here and stay as they are.',
+      one: '1 record is already up to date here and stays as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsImportOrphans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are left out because their tracker is missing.',
+      one: '1 entry is left out because its tracker is missing.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsImportNothing => 'Everything in this backup is already on this device.';
+
+  @override
+  String get settingsImportSettings => 'Use its settings too';
+
+  @override
+  String get settingsImportSettingsHint => 'Language, day start, vibration, glass and motion';
+
+  @override
+  String get settingsImportAction => 'Merge';
+
+  @override
+  String get settingsDeleted => 'Recently deleted';
+
+  @override
+  String get settingsDeletedHint => 'Kept for 30 days';
+
+  @override
+  String get settingsDeletedEmpty => 'Nothing has been deleted in the last 30 days.';
+
+  @override
+  String get settingsDeletedTracker => 'Tracker';
+
+  @override
+  String get settingsDeletedCategory => 'Category';
+
+  @override
+  String settingsDeletedDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed for good in $count days',
+      one: 'Removed for good in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsDeletedHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deleted entries will appear here once their tracker is restored.',
+      one: '1 deleted entry will appear here once its tracker is restored.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeletedRestore => 'Restore';
+
+  @override
+  String settingsDeletedRestored(String name) {
+    return 'Restored: $name';
+  }
+
+  @override
+  String get settingsDeletedMore => 'Show more';
+
+  @override
+  String get settingsValueYes => 'Yes';
+
+  @override
+  String get settingsValueNo => 'No';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get shellOpenSettings => 'Open settings';
+
+  @override
+  String get todayAdherence => 'Today’s adherence';
+
+  @override
+  String todayDelta(String delta) {
+    return '$delta from yesterday';
+  }
+
+  @override
+  String get todaySameAsYesterday => 'Same as yesterday';
+
+  @override
+  String todayDayLabel(String weekday, String day, String month) {
+    return '$weekday, $month $day';
+  }
+
+  @override
+  String get todayChart => 'Adherence over the last 7 days';
+
+  @override
+  String todayNow(String time) {
+    return 'Now $time';
+  }
+
+  @override
+  String todayStrip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Today’s timeline, with $count sessions',
+      one: 'Today’s timeline, with 1 session',
+      zero: 'Today’s timeline, with no sessions yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayEmptyMessage => 'Track what matters to you, with the fields you choose.';
+
+  @override
+  String get todayCreateFirst => 'Create your first tracker';
+
+  @override
+  String get todayNothingScheduled => 'Nothing is scheduled for today.';
+
+  @override
+  String get todayLogEntry => 'Log an entry';
+
+  @override
+  String todayLimit(String value) {
+    return 'Limit $value';
+  }
+
+  @override
+  String todayAtLeast(String value) {
+    return 'At least $value';
+  }
+
+  @override
+  String todayBetween(String from, String to) {
+    return 'Between $from and $to';
+  }
+
+  @override
+  String todayUntil(String time) {
+    return 'By $time';
+  }
+
+  @override
+  String todayFrom(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String todayWeekProgress(String done, String target) {
+    return '$done of $target this week';
+  }
+
+  @override
+  String get todaySkipped => 'Skipped today';
+
+  @override
+  String get todayLogged => 'Logged';
+
+  @override
+  String get todayTimerRunning => 'Timer running';
+
+  @override
+  String get todayTimerPaused => 'Paused';
+
+  @override
+  String get todayPause => 'Pause';
+
+  @override
+  String get todayResume => 'Resume';
+
+  @override
+  String get todayFinish => 'Finish';
+
+  @override
+  String todayStartTimer(String name) {
+    return 'Start the timer for $name';
+  }
+
+  @override
+  String todayAddOne(String name) {
+    return 'Add one to $name';
+  }
+
+  @override
+  String todayMarkDone(String name) {
+    return 'Mark $name as done';
+  }
+
+  @override
+  String todayOneAdded(String name) {
+    return 'Added one to $name';
+  }
+
+  @override
+  String get editorTitleNew => 'New tracker';
+
+  @override
+  String get editorTitleEdit => 'Edit tracker';
+
+  @override
+  String get editorMissing => 'This tracker no longer exists.';
+
+  @override
+  String get editorSaveFailed => 'The tracker was not saved. Try again.';
+
+  @override
+  String get editorDiscarded => 'Changes discarded';
+
+  @override
+  String get editorTemplatesTitle => 'Start from an example, or fill it in yourself';
+
+  @override
+  String editorTemplateApplied(String name) {
+    return 'Your entries were replaced by “$name”';
+  }
+
+  @override
+  String get editorTemplateSleep => 'Sleep';
+
+  @override
+  String get editorTemplateStudy => 'Study time';
+
+  @override
+  String get editorTemplateWater => 'Water';
+
+  @override
+  String get editorTemplateProtein => 'Protein';
+
+  @override
+  String get editorTemplatePhone => 'Phone time';
+
+  @override
+  String get editorTemplateFieldAsleep => 'Asleep';
+
+  @override
+  String get editorTemplateFieldQuality => 'Quality';
+
+  @override
+  String get editorTemplateFieldTime => 'Time spent';
+
+  @override
+  String get editorTemplateFieldTopic => 'Topic';
+
+  @override
+  String get editorTemplateFieldAmount => 'Amount';
+
+  @override
+  String get editorTemplateUnitCups => 'cups';
+
+  @override
+  String get editorTemplateUnitGrams => 'g';
+
+  @override
+  String get editorNameLabel => 'Tracker name';
+
+  @override
+  String get editorNameMissing => 'Give the tracker a name.';
+
+  @override
+  String get editorColorLabel => 'Colour';
+
+  @override
+  String editorColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': 'Blue',
+      'green': 'Green',
+      'pink': 'Pink',
+      'cyan': 'Cyan',
+      'amber': 'Amber',
+      'violet': 'Violet',
+      'orange': 'Orange',
+      'lime': 'Lime',
+      'red': 'Red',
+      'orchid': 'Orchid',
+      'silver': 'Silver',
+      'other': 'Colour',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorColorCustom => 'Custom colour';
+
+  @override
+  String get editorColorHue => 'Hue';
+
+  @override
+  String get editorColorStrength => 'Strength';
+
+  @override
+  String get editorColorBrightness => 'Brightness';
+
+  @override
+  String get editorIconTitle => 'Icon';
+
+  @override
+  String get editorIconChange => 'Change the icon';
+
+  @override
+  String editorIconName(String icon) {
+    String _temp0 = intl.Intl.selectLogic(icon, {
+      'book': 'Book',
+      'study': 'School',
+      'write': 'Pencil',
+      'work': 'Work',
+      'laptop': 'Laptop',
+      'code': 'Code',
+      'science': 'Science',
+      'language': 'Language',
+      'run': 'Running',
+      'walk': 'Walking',
+      'gym': 'Weights',
+      'bike': 'Cycling',
+      'swim': 'Swimming',
+      'ball': 'Football',
+      'heart': 'Heart',
+      'weight': 'Scale',
+      'food': 'Food',
+      'protein': 'Egg',
+      'water': 'Water',
+      'coffee': 'Coffee',
+      'medicine': 'Medicine',
+      'smoke': 'Smoking',
+      'sleep': 'Moon',
+      'wake': 'Sun',
+      'mind': 'Meditation',
+      'mood': 'Mood',
+      'pray': 'Mosque',
+      'phone': 'Phone',
+      'screen': 'Television',
+      'game': 'Games',
+      'music': 'Music',
+      'art': 'Art',
+      'camera': 'Camera',
+      'money': 'Money',
+      'home': 'Home',
+      'clean': 'Cleaning',
+      'people': 'People',
+      'pet': 'Pets',
+      'plant': 'Plant',
+      'car': 'Car',
+      'travel': 'Travel',
+      'timer': 'Timer',
+      'chart': 'Chart',
+      'star': 'Star',
+      'check': 'Check mark',
+      'other': 'Icon',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorFieldsTitle => 'What you record';
+
+  @override
+  String get editorFieldsEmpty => 'Choose the first thing to record.';
+
+  @override
+  String get editorFieldsMissing => 'Add at least one field.';
+
+  @override
+  String get editorFieldAdd => 'Add a field';
+
+  @override
+  String get editorFieldPickType => 'What kind of field?';
+
+  @override
+  String get editorFieldTitle => 'Field';
+
+  @override
+  String editorFieldType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'timeRange': 'Time range',
+      'timeOfDay': 'Time of day',
+      'duration': 'Duration',
+      'number': 'Number',
+      'yesNo': 'Done or not',
+      'rating': 'Rating',
+      'singleSelect': 'One choice',
+      'multiSelect': 'Several choices',
+      'text': 'Text',
+      'other': 'Field',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String editorFieldTypeHint(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'timeRange': 'A start and an end. A timer can fill it.',
+      'timeOfDay': 'A moment in the day, such as waking up.',
+      'duration': 'How long it took. A timer can fill it.',
+      'number': 'An amount, with a unit if you like.',
+      'yesNo': 'One tap when it is done.',
+      'rating': 'A score on a scale you set.',
+      'singleSelect': 'One item from your own list.',
+      'multiSelect': 'Any number of items from your own list.',
+      'text': 'A short note.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get editorFieldChangeType => 'Change type';
+
+  @override
+  String get editorFieldTypeFixed => 'The type stays as it is, because past entries use it.';
+
+  @override
+  String get editorFieldName => 'Field name';
+
+  @override
+  String get editorFieldNameMissing => 'Give the field a name.';
+
+  @override
+  String get editorFieldNameTaken => 'Another field has this name.';
+
+  @override
+  String get editorFieldRemove => 'Remove field';
+
+  @override
+  String editorFieldRemoved(String name) {
+    return '“$name” was removed';
+  }
+
+  @override
+  String get editorFieldMain => 'Main';
+
+  @override
+  String get editorUnitLabel => 'Unit';
+
+  @override
+  String get editorUnitHint => 'Optional, such as pages or km';
+
+  @override
+  String get editorRatingMax => 'Highest rating';
+
+  @override
+  String editorRatingRange(int max) {
+    return '1 to $max';
+  }
+
+  @override
+  String get editorOptionsLabel => 'Choices';
+
+  @override
+  String editorOptionHint(int number) {
+    return 'Choice $number';
+  }
+
+  @override
+  String get editorOptionAdd => 'Add a choice';
+
+  @override
+  String get editorOptionRemove => 'Remove choice';
+
+  @override
+  String get editorOptionsMissing => 'Add at least one choice.';
+
+  @override
+  String get editorOptionBlank => 'Name each choice, or remove it.';
+
+  @override
+  String get editorGoalTitle => 'Goal';
+
+  @override
+  String get editorGoalMainField => 'Main field, which the goal reads';
+
+  @override
+  String get editorGoalNone => 'None';
+
+  @override
+  String get editorGoalAtLeast => 'At least';
+
+  @override
+  String get editorGoalAtMost => 'At most';
+
+  @override
+  String get editorGoalBetween => 'Between';
+
+  @override
+  String get editorGoalAfter => 'After';
+
+  @override
+  String get editorGoalBefore => 'Before';
+
+  @override
+  String get editorGoalTarget => 'Target';
+
+  @override
+  String get editorGoalLimit => 'Limit';
+
+  @override
+  String get editorGoalLowest => 'Lowest';
+
+  @override
+  String get editorGoalHighest => 'Highest';
+
+  @override
+  String get editorGoalEarliest => 'Earliest';
+
+  @override
+  String get editorGoalLatest => 'Latest';
+
+  @override
+  String get editorGoalSet => 'Enter';
+
+  @override
+  String get editorGoalValueMissing => 'Enter a value for the goal.';
+
+  @override
+  String get editorGoalValueZero => 'The value must be above zero.';
+
+  @override
+  String get editorGoalOrder => 'The lowest value is above the highest.';
+
+  @override
+  String get editorGoalPreviewNone => 'Entries are recorded without a score.';
+
+  @override
+  String get editorGoalPreviewDone => 'The day counts once you mark it done.';
+
+  @override
+  String get editorGoalPreviewUnmeasured =>
+      'This kind of field cannot have a goal. To set one, add a number, a duration, a rating or a time.';
+
+  @override
+  String editorGoalPreviewAtLeast(String value) {
+    return 'Reach $value or more in a day.';
+  }
+
+  @override
+  String editorGoalPreviewAtLeastPart(String value, String percent) {
+    return 'Less counts in proportion: $value gives $percent.';
+  }
+
+  @override
+  String editorGoalPreviewAtMost(String value) {
+    return 'Stay at $value or less in a day.';
+  }
+
+  @override
+  String editorGoalPreviewAtMostPart(String value, String percent) {
+    return 'Within the limit the day counts in full. Above it the score falls: $value gives $percent.';
+  }
+
+  @override
+  String editorGoalPreviewZero(String percent) {
+    return 'Keep the day at zero. Anything above it gives $percent.';
+  }
+
+  @override
+  String get editorGoalPreviewLogZero =>
+      'A day with nothing logged does not count, so log 0 when there was none.';
+
+  @override
+  String editorGoalPreviewBetween(String lower, String upper) {
+    return 'Stay between $lower and $upper in a day. The further outside, the lower the score.';
+  }
+
+  @override
+  String editorGoalPreviewRatingAtLeast(String value, String max) {
+    return 'The average rating of the day should be $value out of $max, or higher.';
+  }
+
+  @override
+  String editorGoalPreviewRatingAtMost(String value, String max) {
+    return 'The average rating of the day should be $value out of $max, or lower.';
+  }
+
+  @override
+  String editorGoalPreviewRatingBetween(String lower, String upper, String max) {
+    return 'The average rating of the day should be between $lower and $upper out of $max.';
+  }
+
+  @override
+  String editorGoalPreviewTimeAfter(String time) {
+    return 'The time should be $time or later.';
+  }
+
+  @override
+  String editorGoalPreviewTimeBefore(String time) {
+    return 'The time should be $time or earlier.';
+  }
+
+  @override
+  String editorGoalPreviewTimeBetween(String lower, String upper) {
+    return 'The time should fall between $lower and $upper.';
+  }
+
+  @override
+  String get editorGoalHistory => 'Past days keep the goal they were logged with.';
+
+  @override
+  String editorHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorPairJoin(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String editorListSeparator(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String editorListMiddle(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get editorScheduleTitle => 'Schedule';
+
+  @override
+  String get editorScheduleDaily => 'Every day';
+
+  @override
+  String get editorScheduleWeekdays => 'Chosen days';
+
+  @override
+  String get editorScheduleWeekly => 'Times a week';
+
+  @override
+  String get editorScheduleInterval => 'Every few days';
+
+  @override
+  String get editorScheduleNeedsGoal => 'Set a goal first, then choose the days it is due.';
+
+  @override
+  String get editorScheduleTimesLabel => 'Times';
+
+  @override
+  String editorScheduleTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorScheduleGap => 'Repeat every';
+
+  @override
+  String editorScheduleDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorScheduleStart => 'First day';
+
+  @override
+  String editorScheduleToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get editorSchedulePreviewDaily => 'The goal is due every day.';
+
+  @override
+  String editorSchedulePreviewWeekdays(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The goal is due on $days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorSchedulePreviewWeekly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The goal is due $count times a week, on any days.',
+      two: 'The goal is due twice a week, on any days.',
+      one: 'The goal is due once a week, on any day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String editorSchedulePreviewInterval(String dates) {
+    return 'The next days are $dates.';
+  }
+
+  @override
+  String get editorScheduleNoDays => 'Choose at least one day.';
+
+  @override
+  String get editorDetailsTitle => 'More';
+
+  @override
+  String get editorCategory => 'Category';
+
+  @override
+  String get editorCategoryNone => 'None';
+
+  @override
+  String get editorCategoryNew => 'New category';
+
+  @override
+  String get editorEntryMode => 'Entries per day';
+
+  @override
+  String get editorEntryOnce => 'One';
+
+  @override
+  String get editorEntryMany => 'Several';
+
+  @override
+  String get editorEntryOnceHint => 'Logging again on the same day replaces what was there.';
+
+  @override
+  String get editorEntryManyHint => 'Every entry of the day is kept.';
+
+  @override
+  String get editorTimeline => 'Show on timeline';
+
+  @override
+  String get editorTimelineHint =>
+      'Its time ranges and timer sessions appear on the line of the day.';
+
+  @override
+  String get editorIncrease => 'Increase';
+
+  @override
+  String get editorDecrease => 'Decrease';
+
+  @override
+  String get editorPadDelete => 'Delete digit';
+
+  @override
+  String get editorPadPoint => 'Decimal point';
+
+  @override
+  String get editorWheelHours => 'Hours';
+
+  @override
+  String get editorWheelMinutes => 'Minutes';
+
+  @override
+  String get editorWheelPeriod => 'Morning or evening';
+
+  @override
+  String get trackersNew => 'New tracker';
+
+  @override
+  String get trackersFilterActive => 'Active';
+
+  @override
+  String get trackersFilterArchived => 'Archived';
+
+  @override
+  String get trackersFilterDeleted => 'Deleted';
+
+  @override
+  String get trackersEmptyActive =>
+      'There are no trackers yet. Create one for anything you want to follow.';
+
+  @override
+  String get trackersEmptyArchived =>
+      'No archived trackers. Archive one to put it aside and keep its history.';
+
+  @override
+  String get trackersEmptyDeleted => 'Nothing was deleted in the last 30 days.';
+
+  @override
+  String get trackersDeletedFooter =>
+      'Deleted items stay here for 30 days, then they are removed for good.';
+
+  @override
+  String trackersDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Removed for good in $days days',
+      one: 'Removed for good tomorrow',
+      zero: 'Removed for good today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackersNoCategory => 'No category';
+
+  @override
+  String get trackersCategoryEmpty => 'No trackers here yet';
+
+  @override
+  String trackersMore(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get trackersStatistics => 'Statistics';
+
+  @override
+  String get trackersDuplicate => 'Duplicate';
+
+  @override
+  String trackersCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String trackersCopyNameNumbered(String name, int number) {
+    return '$name (copy $number)';
+  }
+
+  @override
+  String get trackersCategory => 'Category';
+
+  @override
+  String get trackersArchive => 'Archive';
+
+  @override
+  String get trackersUnarchive => 'Return to active';
+
+  @override
+  String get trackersRestore => 'Restore';
+
+  @override
+  String get trackersMoveUp => 'Move up';
+
+  @override
+  String get trackersMoveDown => 'Move down';
+
+  @override
+  String trackersArchivedToast(String name) {
+    return '“$name” is archived';
+  }
+
+  @override
+  String trackersUnarchivedToast(String name) {
+    return '“$name” is active again';
+  }
+
+  @override
+  String trackersDeletedToast(String name) {
+    return '“$name” is deleted';
+  }
+
+  @override
+  String get trackersCategories => 'Categories';
+
+  @override
+  String get trackersCategoriesHint => 'Hold a category and drag it to change the order.';
+
+  @override
+  String get trackersCategoriesEmpty => 'Categories group your trackers, such as study or health.';
+
+  @override
+  String get trackersCategoryNew => 'New category';
+
+  @override
+  String get trackersCategoryRename => 'Edit category';
+
+  @override
+  String get trackersCategoryName => 'Name';
+
+  @override
+  String get trackersCategoryNameTaken => 'There is already a category with this name.';
+
+  @override
+  String get trackersCategoryNameEmpty => 'Write a name first.';
+
+  @override
+  String get trackersCategoryDelete => 'Delete category';
+
+  @override
+  String trackersCategoryDeletedToast(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its trackers have no category now.',
+      one: 'Its tracker has no category now.',
+      zero: 'It had no trackers.',
+    );
+    return '“$name” is deleted. $_temp0';
+  }
+
+  @override
+  String trackersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trackers',
+      one: '1 tracker',
+      zero: 'No trackers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackersMeasureTimeRange => 'From–to time';
+
+  @override
+  String get trackersMeasureTimeOfDay => 'Time of day';
+
+  @override
+  String get trackersMeasureDuration => 'Duration';
+
+  @override
+  String get trackersMeasureNumber => 'Number';
+
+  @override
+  String trackersMeasureNumberUnit(String unit) {
+    return 'Number ($unit)';
+  }
+
+  @override
+  String get trackersMeasureYesNo => 'Done or not';
+
+  @override
+  String trackersMeasureRating(int max) {
+    return 'Rating out of $max';
+  }
+
+  @override
+  String get trackersMeasureSingle => 'One choice';
+
+  @override
+  String get trackersMeasureMulti => 'Several choices';
+
+  @override
+  String get trackersMeasureText => 'Text';
+
+  @override
+  String trackersGoalAtLeast(String value) {
+    return 'At least $value';
+  }
+
+  @override
+  String trackersGoalAtMost(String value) {
+    return 'At most $value';
+  }
+
+  @override
+  String trackersGoalBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String trackersGoalFromTime(String time) {
+    return 'At $time or later';
+  }
+
+  @override
+  String trackersGoalByTime(String time) {
+    return 'By $time';
+  }
+
+  @override
+  String get trackersScheduleDaily => 'Every day';
+
+  @override
+  String trackersScheduleWeekly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times a week',
+      two: 'Twice a week',
+      one: 'Once a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackersScheduleEvery(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count days',
+      two: 'Every other day',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackersWeekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String trackersWeekdayRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get trackersListComma => ', ';
 }

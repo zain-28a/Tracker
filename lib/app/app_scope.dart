@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/feedback/feedback_service.dart';
@@ -8,6 +9,7 @@ import '../core/time/logical_day.dart';
 import '../data/repositories.dart';
 import '../data/services/services.dart';
 import '../domain/ids.dart';
+import '../ui/glass/glass_quality.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
 /// everything through [AppScope].
@@ -21,6 +23,7 @@ class AppServices {
     required this.clock,
     required this.feedback,
     required this.settings,
+    required this.glassQuality,
     required this.repositories,
     this.ids = const UuidGenerator(),
   });
@@ -33,6 +36,10 @@ class AppServices {
 
   /// The user's settings: read `settings.value`, change with `settings.update`.
   final SettingsController settings;
+
+  /// The glass tier being drawn: the user's setting, lowered where the device
+  /// needs it. Surfaces read it through `GlassQualityScope`.
+  final ValueListenable<GlassQuality> glassQuality;
 
   /// The persistent data. Screens read through it (streams) and write
   /// through the services below.
@@ -74,7 +81,7 @@ class AppServices {
 ///
 /// Place one above the app's `MaterialApp`, so every route and overlay sees
 /// it. It also provides the [FeedbackScope] that shared widgets such as
-/// `Pressable` read.
+/// `Pressable` read, and the [GlassQualityScope] that glass surfaces read.
 ///
 /// * `AppScope.of(context)` returns the services. They never change, so this
 ///   does not cause rebuilds.
@@ -110,10 +117,14 @@ class AppScope extends StatelessWidget {
       services: services,
       child: FeedbackScope(
         service: services.feedback,
-        child: ValueListenableBuilder<AppSettings>(
-          valueListenable: services.settings,
-          child: child,
-          builder: (context, settings, child) => _SettingsScope(settings: settings, child: child!),
+        child: GlassQualityScope(
+          quality: services.glassQuality,
+          child: ValueListenableBuilder<AppSettings>(
+            valueListenable: services.settings,
+            child: child,
+            builder: (context, settings, child) =>
+                _SettingsScope(settings: settings, child: child!),
+          ),
         ),
       ),
     );
