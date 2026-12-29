@@ -564,6 +564,67 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analyticsTrackerGone => 'لم يعد هذا المتتبع موجودًا.';
 
   @override
+  String get arrangeTitle => 'ترتيب الأقسام';
+
+  @override
+  String get arrangeHint => 'اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.';
+
+  @override
+  String get arrangeDone => 'تم';
+
+  @override
+  String get arrangeButton => 'رتّب الأقسام';
+
+  @override
+  String get arrangeHidden => 'المخفية';
+
+  @override
+  String get arrangeAllHidden => 'كل الأقسام مخفية.';
+
+  @override
+  String arrangeHide(String name) {
+    return 'أخفِ $name';
+  }
+
+  @override
+  String arrangeShow(String name) {
+    return 'أظهر $name';
+  }
+
+  @override
+  String get arrangeMoveUp => 'انقل إلى الأعلى';
+
+  @override
+  String get arrangeMoveDown => 'انقل إلى الأسفل';
+
+  @override
+  String get arrangeDayStrip => 'خط اليوم';
+
+  @override
+  String get arrangeAdherence => 'الالتزام';
+
+  @override
+  String get arrangeTimers => 'المؤقتات الجارية';
+
+  @override
+  String get arrangePlan => 'خطة اليوم';
+
+  @override
+  String get arrangeTrackers => 'المتتبعات';
+
+  @override
+  String get arrangeAppointments => 'المواعيد';
+
+  @override
+  String get arrangeQuickNote => 'ملاحظة سريعة';
+
+  @override
+  String get arrangeSummary => 'جملة الملخص';
+
+  @override
+  String get arrangeBreakdown => 'الأصناف والمتتبعات';
+
+  @override
   String get entryPreviousDay => 'اليوم السابق';
 
   @override

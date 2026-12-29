@@ -510,6 +510,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsTrackerGone => 'This tracker no longer exists.';
 
   @override
+  String get arrangeTitle => 'Arrange';
+
+  @override
+  String get arrangeHint => 'Drag to reorder. Tap the eye to hide or show.';
+
+  @override
+  String get arrangeDone => 'Done';
+
+  @override
+  String get arrangeButton => 'Arrange sections';
+
+  @override
+  String get arrangeHidden => 'Hidden';
+
+  @override
+  String get arrangeAllHidden => 'Every section is hidden.';
+
+  @override
+  String arrangeHide(String name) {
+    return 'Hide $name';
+  }
+
+  @override
+  String arrangeShow(String name) {
+    return 'Show $name';
+  }
+
+  @override
+  String get arrangeMoveUp => 'Move up';
+
+  @override
+  String get arrangeMoveDown => 'Move down';
+
+  @override
+  String get arrangeDayStrip => 'Day line';
+
+  @override
+  String get arrangeAdherence => 'Adherence';
+
+  @override
+  String get arrangeTimers => 'Running timers';
+
+  @override
+  String get arrangePlan => 'Plan for today';
+
+  @override
+  String get arrangeTrackers => 'Trackers';
+
+  @override
+  String get arrangeAppointments => 'Appointments';
+
+  @override
+  String get arrangeQuickNote => 'Quick note';
+
+  @override
+  String get arrangeSummary => 'Summary sentence';
+
+  @override
+  String get arrangeBreakdown => 'Categories and trackers';
+
+  @override
   String get entryPreviousDay => 'Previous day';
 
   @override
