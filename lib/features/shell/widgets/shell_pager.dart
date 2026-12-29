@@ -21,18 +21,26 @@ import '../../../core/motion/spring_controller.dart';
 /// still runs over their indices for the bar.
 class ShellPagerController extends ChangeNotifier {
   /// Creates a controller over [count] pages.
-  ShellPagerController({required TickerProvider vsync, required this.count, int page = 0})
-    : _page = ValueNotifier<int>(page),
-      _scroll = SpringController(
-        vsync: vsync,
-        value: page.toDouble(),
-        tolerance: const Tolerance(distance: 0.0004, velocity: 0.01),
-      ) {
+  ShellPagerController({
+    required TickerProvider vsync,
+    required this.count,
+    int page = 0,
+    this.leaps = true,
+  }) : _page = ValueNotifier<int>(page),
+       _scroll = SpringController(
+         vsync: vsync,
+         value: page.toDouble(),
+         tolerance: const Tolerance(distance: 0.0004, velocity: 0.01),
+       ) {
     _scroll.addListener(notifyListeners);
   }
 
   /// How many pages there are.
   final int count;
+
+  /// Whether a distant page comes straight in. Without it the ones between pass
+  /// by, for a row whose place a finger holds elsewhere.
+  final bool leaps;
 
   final ValueNotifier<int> _page;
 
@@ -102,7 +110,7 @@ class ShellPagerController extends ChangeNotifier {
       _rest(index);
       return;
     }
-    _settle(index, _placeFor(index), policy: policy);
+    _settle(index, leaps ? _placeFor(index) : index.toDouble(), policy: policy);
   }
 
   /// The place page [index] slides from: its own, or one beside what is on the
@@ -240,13 +248,21 @@ class ShellPagerController extends ChangeNotifier {
 /// they sit deeper and win them.
 class ShellPager extends StatefulWidget {
   /// Creates the pager.
-  const ShellPager({super.key, required this.controller, required this.builder});
+  const ShellPager({
+    super.key,
+    required this.controller,
+    required this.builder,
+    this.swipes = true,
+  });
 
   /// Where the row stands.
   final ShellPagerController controller;
 
   /// Builds a page.
   final IndexedWidgetBuilder builder;
+
+  /// Whether a finger on a page turns it. Without it only the controller does.
+  final bool swipes;
 
   /// The black between two pages while they move.
   static const double gap = 14;
@@ -306,21 +322,22 @@ class _ShellPagerState extends State<ShellPager> {
       return RawGestureDetector(
         excludeFromSemantics: true,
         gestures: <Type, GestureRecognizerFactory>{
-          _PageDragRecognizer: GestureRecognizerFactoryWithHandlers<_PageDragRecognizer>(
-            _PageDragRecognizer.new,
-            (recognizer) => recognizer
-              // The system's back gesture starts at the edges of the screen.
-              ..allowed = Rect.fromLTRB(
-                edges.left,
-                0,
-                constraints.maxWidth - edges.right,
-                double.infinity,
-              )
-              ..onDown = ((_) => _warm())
-              ..onStart = ((_) => _controller.startDrag())
-              ..onUpdate = ((d) => _controller.dragBy(-d.delta.dx / step))
-              ..onEnd = ((d) => _end(-d.velocity.pixelsPerSecond.dx / step)),
-          ),
+          if (widget.swipes)
+            _PageDragRecognizer: GestureRecognizerFactoryWithHandlers<_PageDragRecognizer>(
+              _PageDragRecognizer.new,
+              (recognizer) => recognizer
+                // The system's back gesture starts at the edges of the screen.
+                ..allowed = Rect.fromLTRB(
+                  edges.left,
+                  0,
+                  constraints.maxWidth - edges.right,
+                  double.infinity,
+                )
+                ..onDown = ((_) => _warm())
+                ..onStart = ((_) => _controller.startDrag())
+                ..onUpdate = ((d) => _controller.dragBy(-d.delta.dx / step))
+                ..onEnd = ((d) => _end(-d.velocity.pixelsPerSecond.dx / step)),
+            ),
         },
         child: ClipRect(
           child: Stack(

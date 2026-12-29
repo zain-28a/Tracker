@@ -17,7 +17,7 @@ import '../../../domain/notes/note_search.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/ink/ink.dart';
 import '../../library/library_state.dart';
-import '../../library/library_tabs.dart';
+import '../../library/library_title.dart';
 import '../../shell/shell_metrics.dart';
 import '../../shell/shell_scope.dart';
 import '../editor/tool_icons.dart';
@@ -133,8 +133,7 @@ class _NotesSectionState extends State<NotesSection> {
   Widget _head(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      const LibraryTabs(only: LibrarySection.notes),
-      const SizedBox(height: AppSpacing.sm),
+      const LibraryTitle(LibrarySection.notes),
       _library.isSelecting ? _selectionBar(context) : _bar(context),
       _chips(context),
       const SizedBox(height: AppSpacing.sm),

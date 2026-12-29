@@ -18,7 +18,7 @@ import '../analytics/analytics_screen.dart';
 import '../entry/add_sheet.dart';
 import '../library/library_screen.dart';
 import '../library/library_state.dart';
-import '../library/library_tabs.dart' show openSettings;
+import '../library/library_title.dart' show openSettings;
 import '../slots/timeline_slot.dart';
 import '../tasks/timer/live_timer.dart';
 import '../today/today_screen.dart';
@@ -284,7 +284,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
               builder: (context, beneath, _) => GlassTopBar(
                 contentUnderneath: beneath.top,
                 leading: const Wordmark(),
-                trailing: _trailing(),
+                trailing: _trailing(context),
               ),
             ),
           ),
@@ -315,12 +315,36 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
     );
   }
 
-  /// The live timers, where no tile shows them.
-  Widget _trailing() => ValueListenableBuilder<int>(
-    valueListenable: _pager.page,
-    builder: (context, _, _) =>
-        _tab == ShellTab.today ? const SizedBox.shrink() : LiveTimerPill(timers: _timers),
-  );
+  /// The settings in the corner (owner decision 63) and beside them the live
+  /// timers, where no tile shows them. The timers give way on a narrow screen,
+  /// never the name of the app.
+  Widget _trailing(BuildContext context) {
+    final width = math.min(MediaQuery.sizeOf(context).width, ShellMetrics.contentMaxWidth);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: math.max(120, width - Wordmark.room)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: ValueListenableBuilder<int>(
+              valueListenable: _pager.page,
+              builder: (context, _, _) => _tab == ShellTab.today
+                  ? const SizedBox.shrink()
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: LiveTimerPill(timers: _timers),
+                    ),
+            ),
+          ),
+          IconCircleButton(
+            icon: const Icon(Icons.settings_outlined, size: 19, color: AppColors.ink),
+            semanticLabel: context.l10n.shellOpenSettings,
+            onPressed: () => openSettings(context),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Whether content lies under the top and the bottom bar.
