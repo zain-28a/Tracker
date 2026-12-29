@@ -44,6 +44,15 @@ enum GlassChoice {
   };
 }
 
+/// The mark of the open tab on the bottom bar (owner decision 57, on trial).
+enum BarIndicator {
+  /// A bubble of liquid glass that slides over the tabs.
+  bubble,
+
+  /// A lit pill behind them.
+  pill,
+}
+
 /// The user's settings. Immutable; change it through `SettingsController`.
 @immutable
 class AppSettings {
@@ -54,8 +63,10 @@ class AppSettings {
     this.haptics = HapticsLevel.full,
     this.soundsEnabled = false,
     this.glassChoice = GlassChoice.automatic,
+    this.barIndicator = BarIndicator.bubble,
     this.motion = MotionPreference.system,
     this.notes = const NoteSettings(),
+    this.recentIcons = const <String>[],
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -65,6 +76,7 @@ class AppSettings {
     final language = map['languageCode'];
     final hour = map['dayStartHour'];
     final sounds = map['soundsEnabled'];
+    final icons = map['recentIcons'];
     return AppSettings(
       languageCode: language is String && supportedLanguageCodes.contains(language)
           ? language
@@ -77,8 +89,10 @@ class AppSettings {
         map['glassQuality'] ?? map['glassChoice'],
         defaults.glassChoice,
       ),
+      barIndicator: _byName(BarIndicator.values, map['barIndicator'], defaults.barIndicator),
       motion: _byName(MotionPreference.values, map['motion'], defaults.motion),
       notes: NoteSettings.fromMap(map['notes']),
+      recentIcons: icons is List ? icons.whereType<String>().toList() : defaults.recentIcons,
     );
   }
 
@@ -101,11 +115,28 @@ class AppSettings {
   /// earlier versions.
   final GlassChoice glassChoice;
 
+  /// What marks the open tab on the bottom bar.
+  final BarIndicator barIndicator;
+
   /// The user's motion setting.
   final MotionPreference motion;
 
   /// How the notes were left.
   final NoteSettings notes;
+
+  /// The tracker icons chosen lately, the latest first (`Tracker.icon` keys).
+  final List<String> recentIcons;
+
+  /// How many of [recentIcons] are kept.
+  static const int maxRecentIcons = 12;
+
+  /// These settings with [icon] at the head of [recentIcons].
+  AppSettings withRecentIcon(String icon) => copyWith(
+    recentIcons: <String>[
+      icon,
+      ...recentIcons.where((other) => other != icon),
+    ].take(maxRecentIcons).toList(),
+  );
 
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
@@ -119,16 +150,20 @@ class AppSettings {
     HapticsLevel? haptics,
     bool? soundsEnabled,
     GlassChoice? glassChoice,
+    BarIndicator? barIndicator,
     MotionPreference? motion,
     NoteSettings? notes,
+    List<String>? recentIcons,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
     haptics: haptics ?? this.haptics,
     soundsEnabled: soundsEnabled ?? this.soundsEnabled,
     glassChoice: glassChoice ?? this.glassChoice,
+    barIndicator: barIndicator ?? this.barIndicator,
     motion: motion ?? this.motion,
     notes: notes ?? this.notes,
+    recentIcons: recentIcons ?? this.recentIcons,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -138,8 +173,10 @@ class AppSettings {
     'haptics': haptics.name,
     'soundsEnabled': soundsEnabled,
     'glassQuality': glassChoice.name,
+    'barIndicator': barIndicator.name,
     'motion': motion.name,
     'notes': notes.toMap(),
+    'recentIcons': recentIcons,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -157,10 +194,21 @@ class AppSettings {
       other.haptics == haptics &&
       other.soundsEnabled == soundsEnabled &&
       other.glassChoice == glassChoice &&
+      other.barIndicator == barIndicator &&
       other.motion == motion &&
-      other.notes == notes;
+      other.notes == notes &&
+      listEquals(other.recentIcons, recentIcons);
 
   @override
-  int get hashCode =>
-      Object.hash(languageCode, dayStartHour, haptics, soundsEnabled, glassChoice, motion, notes);
+  int get hashCode => Object.hash(
+    languageCode,
+    dayStartHour,
+    haptics,
+    soundsEnabled,
+    glassChoice,
+    barIndicator,
+    motion,
+    notes,
+    Object.hashAll(recentIcons),
+  );
 }
