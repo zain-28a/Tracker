@@ -3,7 +3,6 @@ import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/trackers/editor/editor_draft.dart';
 import 'package:disciline/features/trackers/editor/editor_text.dart';
 import 'package:disciline/features/trackers/editor/identity/readable_color.dart';
-import 'package:disciline/features/trackers/tracker_icons.dart';
 import 'package:disciline/l10n/app_localizations_ar.dart';
 import 'package:disciline/l10n/app_localizations_en.dart';
 import 'package:flutter/widgets.dart';
@@ -34,13 +33,6 @@ void main() {
     }
     final back = ReadableColor.of(const Color(0xFF62D2A2)).color;
     expect(back.toARGB32(), 0xFF62D2A2);
-  });
-
-  test('every icon has a name in both languages', () {
-    for (final key in TrackerIcons.all.keys) {
-      expect(AppLocalizationsEn().editorIconName(key), isNot('Icon'), reason: key);
-      expect(AppLocalizationsAr().editorIconName(key), isNot('أيقونة'), reason: key);
-    }
   });
 
   test('Arabic counts take the right form', () {

@@ -73,6 +73,13 @@ flutter:
     - family: Sora
       fonts:
         - asset: assets/fonts/Sora.ttf
+    # The tracker icons, cut from Phosphor by tool/tracker_icons/build.py.
+    - family: TrackerIconsFill
+      fonts:
+        - asset: assets/fonts/TrackerIcons-Fill.ttf
+    - family: TrackerIconsLine
+      fonts:
+        - asset: assets/fonts/TrackerIcons-Line.ttf
 
   shaders:
     - shaders/liquid_glass.frag
