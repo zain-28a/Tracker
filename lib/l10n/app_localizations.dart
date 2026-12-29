@@ -207,6 +207,162 @@ abstract class AppLocalizations {
   /// **'s'**
   String get unitSecondShort;
 
+  /// No description provided for @agendaNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get agendaNew;
+
+  /// No description provided for @agendaEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appointment'**
+  String get agendaEdit;
+
+  /// No description provided for @agendaDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete appointment'**
+  String get agendaDelete;
+
+  /// No description provided for @agendaGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment no longer exists.'**
+  String get agendaGone;
+
+  /// No description provided for @agendaSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment could not be saved. Try again.'**
+  String get agendaSaveFailed;
+
+  /// No description provided for @agendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get agendaTitle;
+
+  /// No description provided for @agendaTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get agendaTitleHint;
+
+  /// No description provided for @agendaTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a title.'**
+  String get agendaTitleMissing;
+
+  /// No description provided for @agendaEndsBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends before it starts.'**
+  String get agendaEndsBeforeStart;
+
+  /// No description provided for @agendaNeverHappens.
+  ///
+  /// In en, this message translates to:
+  /// **'With this repetition it never takes place.'**
+  String get agendaNeverHappens;
+
+  /// No description provided for @agendaWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get agendaWhen;
+
+  /// No description provided for @agendaAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get agendaAllDay;
+
+  /// No description provided for @agendaAllDayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'All day, until {day}'**
+  String agendaAllDayUntil(String day);
+
+  /// No description provided for @agendaStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get agendaStarts;
+
+  /// No description provided for @agendaEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get agendaEnds;
+
+  /// Shown when the chosen day is not one the repetition falls on.
+  ///
+  /// In en, this message translates to:
+  /// **'The first one is on {day}.'**
+  String agendaFirstOn(String day);
+
+  /// No description provided for @agendaDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get agendaDetails;
+
+  /// No description provided for @agendaPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get agendaPlace;
+
+  /// No description provided for @agendaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get agendaNote;
+
+  /// Marks an appointment that is taking place.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get agendaNow;
+
+  /// Heading of today's appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get agendaToday;
+
+  /// No description provided for @agendaChangeRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment repeats. Change which?'**
+  String get agendaChangeRepeating;
+
+  /// No description provided for @agendaDeleteRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment repeats. Delete which?'**
+  String get agendaDeleteRepeating;
+
+  /// No description provided for @agendaAddedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {title}'**
+  String agendaAddedToast(String title);
+
+  /// No description provided for @agendaSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {title}'**
+  String agendaSavedToast(String title);
+
+  /// No description provided for @agendaDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted: {title}'**
+  String agendaDeletedToast(String title);
+
   /// Segment: look at one day.
   ///
   /// In en, this message translates to:
@@ -1113,6 +1269,384 @@ abstract class AppLocalizations {
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
 
+  /// Name of the tasks part of the Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get libraryTasks;
+
+  /// Name of the notes part of the Library.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get libraryNotes;
+
+  /// No description provided for @planningToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get planningToday;
+
+  /// No description provided for @planningTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get planningTomorrow;
+
+  /// No description provided for @planningYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get planningYesterday;
+
+  /// The day inside a sentence, such as “Due today”.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get planningTodayIn;
+
+  /// The day inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get planningTomorrowIn;
+
+  /// The day inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get planningYesterdayIn;
+
+  /// A quick choice: the first day of next week, a Sunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get planningNextWeek;
+
+  /// No description provided for @planningNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get planningNoDate;
+
+  /// A day and the time on it, such as "Tomorrow, 5:00 PM".
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String planningDayAndTime(String day, String time);
+
+  /// No description provided for @planningTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get planningTime;
+
+  /// No description provided for @planningAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time'**
+  String get planningAddTime;
+
+  /// No description provided for @planningRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the time'**
+  String get planningRemoveTime;
+
+  /// Shown when a time before the start of the logical day is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the night of {day}, in the early hours of {next}.'**
+  String planningNightNote(String day, String next);
+
+  /// No description provided for @planningEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every day} other{Every {count} days}}'**
+  String planningEveryDays(int count);
+
+  /// No description provided for @planningEveryWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every week} other{Every {count} weeks}}'**
+  String planningEveryWeeks(int count);
+
+  /// No description provided for @planningEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every month} other{Every {count} months}}'**
+  String planningEveryMonths(int count);
+
+  /// No description provided for @planningEveryYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every year} other{Every {count} years}}'**
+  String planningEveryYears(int count);
+
+  /// A weekly rule with its weekdays, such as "Every week on Sunday and Tuesday".
+  ///
+  /// In en, this message translates to:
+  /// **'{rule} on {days}'**
+  String planningOnDays(String rule, String days);
+
+  /// No description provided for @planningUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule}, until {day}'**
+  String planningUntil(String rule, String day);
+
+  /// No description provided for @planningTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{rule}, once} other{{rule}, {count} times}}'**
+  String planningTimes(int count, String rule);
+
+  /// No description provided for @planningRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get planningRepeat;
+
+  /// No description provided for @planningRepeatNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get planningRepeatNever;
+
+  /// No description provided for @planningUnitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get planningUnitNone;
+
+  /// No description provided for @planningUnitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get planningUnitDay;
+
+  /// No description provided for @planningUnitWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get planningUnitWeek;
+
+  /// No description provided for @planningUnitMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planningUnitMonth;
+
+  /// No description provided for @planningUnitYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get planningUnitYear;
+
+  /// No description provided for @planningInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get planningInterval;
+
+  /// No description provided for @planningIntervalMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer interval'**
+  String get planningIntervalMore;
+
+  /// No description provided for @planningIntervalLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter interval'**
+  String get planningIntervalLess;
+
+  /// No description provided for @planningEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get planningEnds;
+
+  /// No description provided for @planningEndsNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get planningEndsNever;
+
+  /// No description provided for @planningEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On a date'**
+  String get planningEndsOn;
+
+  /// No description provided for @planningEndsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get planningEndsAfter;
+
+  /// No description provided for @planningCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of times'**
+  String get planningCount;
+
+  /// No description provided for @planningCountMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More times'**
+  String get planningCountMore;
+
+  /// No description provided for @planningCountLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer times'**
+  String get planningCountLess;
+
+  /// Title of the question how far a change of something repeating goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Which ones?'**
+  String get planningScopeTitle;
+
+  /// No description provided for @planningScopeOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this one'**
+  String get planningScopeOne;
+
+  /// No description provided for @planningScopeFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'This and the following'**
+  String get planningScopeFollowing;
+
+  /// No description provided for @planningScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of them'**
+  String get planningScopeAll;
+
+  /// No description provided for @quickAddField.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a task or an appointment'**
+  String get quickAddField;
+
+  /// An example of what can be written in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics review tomorrow 5 pm #uni'**
+  String get quickAddHint;
+
+  /// No description provided for @quickAddTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get quickAddTask;
+
+  /// No description provided for @quickAddAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get quickAddAppointment;
+
+  /// No description provided for @quickAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get quickAddNote;
+
+  /// No description provided for @quickAddKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get quickAddKindTask;
+
+  /// No description provided for @quickAddKindAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get quickAddKindAppointment;
+
+  /// Stands for the title while only a day or a time was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what it is about'**
+  String get quickAddNoTitle;
+
+  /// No description provided for @quickAddPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned: {when}'**
+  String quickAddPlanned(String when);
+
+  /// No description provided for @quickAddUnplanned.
+  ///
+  /// In en, this message translates to:
+  /// **'No day yet. It goes to the tasks not planned.'**
+  String get quickAddUnplanned;
+
+  /// No description provided for @quickAddNeedsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a day or a time, such as “Thursday 10 am”.'**
+  String get quickAddNeedsDay;
+
+  /// No description provided for @quickAddWhichHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening?'**
+  String get quickAddWhichHalf;
+
+  /// No description provided for @quickAddWhichHalfDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in the morning or evening?'**
+  String get quickAddWhichHalfDeadline;
+
+  /// No description provided for @quickAddUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {day}'**
+  String quickAddUntil(String day);
+
+  /// No description provided for @quickAddPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low priority'**
+  String get quickAddPriorityLow;
+
+  /// No description provided for @quickAddPriorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium priority'**
+  String get quickAddPriorityMedium;
+
+  /// No description provided for @quickAddPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High priority'**
+  String get quickAddPriorityHigh;
+
+  /// No description provided for @quickAddDismissHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to keep its words in the title.'**
+  String get quickAddDismissHint;
+
+  /// No description provided for @quickAddDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'{meaning}. Keep “{words}” in the title'**
+  String quickAddDismiss(String meaning, String words);
+
+  /// No description provided for @quickAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get quickAddDetails;
+
   /// A kind of record in the import summary.
   ///
   /// In en, this message translates to:
@@ -1700,6 +2234,768 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get shellOpenSettings;
+
+  /// Tab name.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get shellTabTimeline;
+
+  /// Tab name: the place of trackers, tasks and notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get shellTabLibrary;
+
+  /// The small live timer in the bars, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the timer: {name}'**
+  String shellOpenTimer(String name);
+
+  /// No description provided for @tasksNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get tasksNew;
+
+  /// No description provided for @tasksEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get tasksEdit;
+
+  /// No description provided for @tasksDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get tasksDelete;
+
+  /// No description provided for @tasksGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This task no longer exists.'**
+  String get tasksGone;
+
+  /// No description provided for @tasksSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The task could not be saved. Try again.'**
+  String get tasksSaveFailed;
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is there to do?'**
+  String get tasksTitleHint;
+
+  /// No description provided for @tasksTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a title.'**
+  String get tasksTitleMissing;
+
+  /// No description provided for @tasksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get tasksNote;
+
+  /// No description provided for @tasksWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get tasksWhen;
+
+  /// The day the user means to work on the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on it'**
+  String get tasksWorkDate;
+
+  /// No description provided for @tasksWorkDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts it in the plan of that day'**
+  String get tasksWorkDateHint;
+
+  /// No description provided for @tasksDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get tasksDeadline;
+
+  /// No description provided for @tasksDeadlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When it must be done'**
+  String get tasksDeadlineHint;
+
+  /// No description provided for @tasksRepeatNeedsDate.
+  ///
+  /// In en, this message translates to:
+  /// **'A repeating task needs a day to begin on.'**
+  String get tasksRepeatNeedsDate;
+
+  /// No description provided for @tasksWorkPastDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'The work is planned after the deadline.'**
+  String get tasksWorkPastDeadline;
+
+  /// No description provided for @tasksEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get tasksEstimate;
+
+  /// No description provided for @tasksEstimateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No estimate'**
+  String get tasksEstimateNone;
+
+  /// No description provided for @tasksEstimateIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate {duration}'**
+  String tasksEstimateIs(String duration);
+
+  /// No description provided for @tasksTimeSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent'**
+  String get tasksTimeSpent;
+
+  /// No description provided for @tasksTimeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get tasksTimeNone;
+
+  /// No description provided for @tasksNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No time has been spent on this task yet.'**
+  String get tasksNoSessions;
+
+  /// No description provided for @tasksSessionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {duration}'**
+  String tasksSessionDeleted(String duration);
+
+  /// No description provided for @tasksSpentBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} spent before'**
+  String tasksSpentBefore(String duration);
+
+  /// No description provided for @tasksSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get tasksSteps;
+
+  /// No description provided for @tasksStepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get tasksStepAdd;
+
+  /// No description provided for @tasksStepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get tasksStepHint;
+
+  /// No description provided for @tasksStepNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String tasksStepNumber(String number);
+
+  /// No description provided for @tasksStepRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the step {title}'**
+  String tasksStepRemove(String title);
+
+  /// No description provided for @tasksStepRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {title}'**
+  String tasksStepRemoved(String title);
+
+  /// Steps done out of all, such as "1/3 steps".
+  ///
+  /// In en, this message translates to:
+  /// **'{ratio} steps'**
+  String tasksStepsDone(String ratio);
+
+  /// No description provided for @tasksDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tasksDetails;
+
+  /// No description provided for @tasksPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tasksPriority;
+
+  /// No description provided for @tasksPriorityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get tasksPriorityNone;
+
+  /// No description provided for @tasksPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get tasksPriorityLow;
+
+  /// No description provided for @tasksPriorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get tasksPriorityMedium;
+
+  /// No description provided for @tasksPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get tasksPriorityHigh;
+
+  /// No description provided for @tasksTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tasksTags;
+
+  /// No description provided for @tasksTagNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get tasksTagNew;
+
+  /// No description provided for @tasksEditTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tasksEditTags;
+
+  /// No description provided for @tasksTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Log time to'**
+  String get tasksTracker;
+
+  /// No description provided for @tasksTrackerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracker'**
+  String get tasksTrackerNone;
+
+  /// No description provided for @tasksTrackerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent on the task is logged to this tracker too.'**
+  String get tasksTrackerNote;
+
+  /// No description provided for @tasksList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get tasksList;
+
+  /// No description provided for @tasksLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get tasksLists;
+
+  /// No description provided for @tasksListAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tasksListAll;
+
+  /// No description provided for @tasksListNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No list'**
+  String get tasksListNone;
+
+  /// No description provided for @tasksListNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get tasksListNew;
+
+  /// No description provided for @tasksListEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get tasksListEdit;
+
+  /// No description provided for @tasksListsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lists'**
+  String get tasksListsEdit;
+
+  /// No description provided for @tasksListEditNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the list {name}'**
+  String tasksListEditNamed(String name);
+
+  /// No description provided for @tasksListName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the list'**
+  String get tasksListName;
+
+  /// No description provided for @tasksListNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name.'**
+  String get tasksListNameMissing;
+
+  /// No description provided for @tasksListDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the list, keep its tasks'**
+  String get tasksListDelete;
+
+  /// No description provided for @tasksListDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted the list {name}'**
+  String tasksListDeletedToast(String name);
+
+  /// No description provided for @tasksListsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists keep tasks that belong together, each in its own color.'**
+  String get tasksListsEmpty;
+
+  /// No description provided for @tasksListChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a list'**
+  String get tasksListChoose;
+
+  /// No description provided for @tasksListCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{name}, no open tasks} =1{{name}, 1 open task} other{{name}, {count} open tasks}}'**
+  String tasksListCount(int count, String name);
+
+  /// No description provided for @tasksViewOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tasksViewOpen;
+
+  /// No description provided for @tasksViewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tasksViewDone;
+
+  /// No description provided for @tasksViewDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get tasksViewDeleted;
+
+  /// No description provided for @tasksEmptyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do. Write down the next thing.'**
+  String get tasksEmptyOpen;
+
+  /// No description provided for @tasksEmptyFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No task matches the filter.'**
+  String get tasksEmptyFilter;
+
+  /// No description provided for @tasksEmptyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished tasks appear here.'**
+  String get tasksEmptyDone;
+
+  /// No description provided for @tasksEmptyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted in the last 30 days.'**
+  String get tasksEmptyDeleted;
+
+  /// No description provided for @tasksBucketLeftOver.
+  ///
+  /// In en, this message translates to:
+  /// **'From earlier days'**
+  String get tasksBucketLeftOver;
+
+  /// No description provided for @tasksBucketSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 7 days'**
+  String get tasksBucketSoon;
+
+  /// No description provided for @tasksBucketLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tasksBucketLater;
+
+  /// No description provided for @tasksBucketUnplanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not planned'**
+  String get tasksBucketUnplanned;
+
+  /// No description provided for @tasksFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get tasksFilter;
+
+  /// No description provided for @tasksFilterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Filter, 1 condition set} other{Filter, {count} conditions set}}'**
+  String tasksFilterOn(int count);
+
+  /// No description provided for @tasksFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the filter'**
+  String get tasksFilterClear;
+
+  /// No description provided for @tasksSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks'**
+  String get tasksSearch;
+
+  /// No description provided for @tasksSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  String tasksSelected(int count);
+
+  /// No description provided for @tasksSelectionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop selecting'**
+  String get tasksSelectionClose;
+
+  /// No description provided for @tasksActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get tasksActions;
+
+  /// No description provided for @tasksMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {title}'**
+  String tasksMore(String title);
+
+  /// No description provided for @tasksMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {title}'**
+  String tasksMarkDone(String title);
+
+  /// No description provided for @tasksComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get tasksComplete;
+
+  /// No description provided for @tasksReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get tasksReopen;
+
+  /// No description provided for @tasksRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get tasksRate;
+
+  /// No description provided for @tasksRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How well did it go?'**
+  String get tasksRateTitle;
+
+  /// No description provided for @tasksQualityIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality {rating}'**
+  String tasksQualityIs(String rating);
+
+  /// No description provided for @tasksDoneAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Done at {time}'**
+  String tasksDoneAt(String time);
+
+  /// No description provided for @tasksPlanToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tasksPlanToday;
+
+  /// No description provided for @tasksPlanTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tasksPlanTomorrow;
+
+  /// No description provided for @tasksPlanOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get tasksPlanOther;
+
+  /// No description provided for @tasksUnplan.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the plan'**
+  String get tasksUnplan;
+
+  /// No description provided for @tasksMoveToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a list'**
+  String get tasksMoveToList;
+
+  /// No description provided for @tasksDeleteRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'This task repeats. Delete which?'**
+  String get tasksDeleteRepeating;
+
+  /// No description provided for @tasksMoveRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'This task repeats. Move which?'**
+  String get tasksMoveRepeating;
+
+  /// No description provided for @tasksStartTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the timer for {title}'**
+  String tasksStartTimer(String title);
+
+  /// No description provided for @tasksTimerKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {duration} on {title}'**
+  String tasksTimerKept(String duration, String title);
+
+  /// No description provided for @tasksTimerCompleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the task'**
+  String get tasksTimerCompleteTask;
+
+  /// No description provided for @tasksPlannedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for {day}'**
+  String tasksPlannedFor(String day);
+
+  /// No description provided for @tasksDeadlineOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {day}'**
+  String tasksDeadlineOn(String day);
+
+  /// No description provided for @tasksDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {day}'**
+  String tasksDeadlinePassed(String day);
+
+  /// No description provided for @tasksPostponed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Postponed once} =2{Postponed twice} other{Postponed {count} times}}'**
+  String tasksPostponed(int count);
+
+  /// No description provided for @tasksCompletedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {title}. Next: {day}'**
+  String tasksCompletedNext(String title, String day);
+
+  /// No description provided for @tasksCompletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Done: {title}} other{{count} tasks done}}'**
+  String tasksCompletedToast(int count, String title);
+
+  /// No description provided for @tasksReopenedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened: {title}'**
+  String tasksReopenedToast(String title);
+
+  /// No description provided for @tasksRatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {rating}'**
+  String tasksRatedToast(String title, String rating);
+
+  /// No description provided for @tasksRatingCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating removed: {title}'**
+  String tasksRatingCleared(String title);
+
+  /// No description provided for @tasksPlannedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{title}: {day}} other{{count} tasks moved to {day}}}'**
+  String tasksPlannedToast(int count, String title, String day);
+
+  /// No description provided for @tasksPlannedPastDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {day}, after its deadline'**
+  String tasksPlannedPastDeadline(String title, String day);
+
+  /// No description provided for @tasksUnplannedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of the plan: {title}} other{{count} tasks taken out of the plan}}'**
+  String tasksUnplannedToast(int count, String title);
+
+  /// No description provided for @tasksMovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{title} is in {list}} other{{count} tasks moved to {list}}}'**
+  String tasksMovedToast(int count, String title, String list);
+
+  /// No description provided for @tasksMovedOutToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{title} is in no list} other{{count} tasks taken out of their lists}}'**
+  String tasksMovedOutToast(int count, String title);
+
+  /// No description provided for @tasksTaggedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tags changed: {title}} other{Tags changed on {count} tasks}}'**
+  String tasksTaggedToast(int count, String title);
+
+  /// No description provided for @tasksDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Deleted: {title}} other{{count} tasks deleted}}'**
+  String tasksDeletedToast(int count, String title);
+
+  /// No description provided for @tasksRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {title}'**
+  String tasksRestoredToast(String title);
+
+  /// No description provided for @tasksAddedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {title}'**
+  String tasksAddedToast(String title);
+
+  /// No description provided for @tasksSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {title}'**
+  String tasksSavedToast(String title);
+
+  /// No description provided for @tasksTriageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From earlier days'**
+  String get tasksTriageTitle;
+
+  /// No description provided for @tasksTriageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These were not finished on their day. What should happen to them?'**
+  String get tasksTriageNote;
+
+  /// No description provided for @tasksTriageAllToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All to today'**
+  String get tasksTriageAllToday;
+
+  /// Opens a calendar to put a left-over task off to another day.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tasksTriageOther;
+
+  /// No description provided for @tasksTriageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide'**
+  String get tasksTriageOpen;
+
+  /// No description provided for @tasksTriagedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task settled} other{{count} tasks settled}}'**
+  String tasksTriagedToast(int count);
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for today'**
+  String get planTitle;
+
+  /// No description provided for @planProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {count} done'**
+  String planProgress(String done, String count);
+
+  /// No description provided for @planRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {title}'**
+  String planRate(String title);
+
+  /// No description provided for @planLeftOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task from an earlier day} other{{count} tasks from earlier days}}'**
+  String planLeftOver(int count);
+
+  /// No description provided for @planLeftOverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, later, or drop it?'**
+  String get planLeftOverHint;
 
   /// Caption above the overall percentage of the day.
   ///

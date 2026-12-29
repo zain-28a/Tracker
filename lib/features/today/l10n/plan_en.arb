@@ -1,0 +1,10 @@
+{
+  "planTitle": "Plan for today",
+  "planProgress": "{done} of {count} done",
+  "@planProgress": {"placeholders": {"done": {"type": "String"}, "count": {"type": "String"}}},
+  "planRate": "Rate {title}",
+  "@planRate": {"placeholders": {"title": {"type": "String"}}},
+  "planLeftOver": "{count, plural, =1{1 task from an earlier day} other{{count} tasks from earlier days}}",
+  "@planLeftOver": {"placeholders": {"count": {"type": "int"}}},
+  "planLeftOverHint": "Today, later, or drop it?"
+}

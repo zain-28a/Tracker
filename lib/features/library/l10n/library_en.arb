@@ -1,0 +1,6 @@
+{
+  "libraryTasks": "Tasks",
+  "@libraryTasks": {"description": "Name of the tasks part of the Library."},
+  "libraryNotes": "Notes",
+  "@libraryNotes": {"description": "Name of the notes part of the Library."}
+}
