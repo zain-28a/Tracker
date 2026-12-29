@@ -181,7 +181,14 @@ class TimelineModel {
       for (final tracker in trackers)
         if (tracker.showOnTimeline) tracker.id: tracker,
     };
+    final byTask = <String, Task>{for (final task in tasks) task.id: task};
     final spansOf = <String>{};
+    // Time on a task that was also logged as an amount is one thing done. Its
+    // hours are the session's, so the entry is not shown beside it.
+    final toldBySession = <String>{
+      for (final session in sessions)
+        if (session.ownsEntry && byTask.containsKey(session.taskId)) session.entryId!,
+    };
     for (final entry in entries) {
       final tracker = byTracker[entry.trackerId];
       if (tracker == null || entry.isSkip) continue;
@@ -195,13 +202,12 @@ class TimelineModel {
           bounds: _boundsOf(entry.day, value, rule, now),
         );
       }
-      if (spansOf.contains(entry.id)) continue;
+      if (spansOf.contains(entry.id) || toldBySession.contains(entry.id)) continue;
       final item = LoggedItem(entry, tracker);
       items[item.id] = item;
       points.add(_logged(item, rule));
     }
 
-    final byTask = <String, Task>{for (final task in tasks) task.id: task};
     Color colorOf(Task task) => colorOfTask(task, lists: lists, trackers: trackers);
     for (final session in sessions) {
       // A session that was logged to a tracker is on the thread already.

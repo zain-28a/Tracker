@@ -58,14 +58,16 @@ class NoteService {
     );
   }
 
-  /// Stores the title and body of [note], and nothing else of it when it is
-  /// already stored: this is what the editor's autosave calls. A blank new
+  /// Stores the title, body and paper of [note], and nothing else of it when it
+  /// is already stored: this is what the editor's autosave calls. A blank new
   /// note is not stored, and neither is content that has not changed.
   ///
   /// Returns the note as stored, or [note] when nothing was. Throws
   /// [RecordNotFoundException] when it has been deleted.
-  Future<Note> saveContent(Note note) =>
-      _save(note, (stored) => stored.copyWith(title: note.title, document: note.document));
+  Future<Note> saveContent(Note note) => _save(
+    note,
+    (stored) => stored.copyWith(title: note.title, document: note.document, page: note.page),
+  );
 
   /// Stores all of [note]: title, body, folder, tags, links, colour, pin and
   /// archive. Otherwise as [saveContent].

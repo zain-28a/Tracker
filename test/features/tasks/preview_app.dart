@@ -14,7 +14,6 @@ import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/theme/app_colors.dart';
-import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/agenda/appointment_details.dart';
 import 'package:disciline/domain/agenda/appointment_time.dart';
@@ -28,15 +27,7 @@ import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../support/fake_reminders.dart';
-
-/// A clock that starts on a chosen afternoon and really runs.
-class _PreviewClock implements Clock {
-  final Stopwatch _watch = Stopwatch()..start();
-  DateTime base = DateTime(2026, 12, 28, 15, 20);
-
-  @override
-  DateTime now() => base.add(_watch.elapsed);
-}
+import '../../support/preview_clock.dart';
 
 Widget _timeline(BuildContext context) => const SizedBox.expand();
 
@@ -47,7 +38,7 @@ Future<void> main() async {
     MemorySettingsStore(),
     initial: AppSettings(languageCode: query['lang'] == 'ar' ? 'ar' : 'en'),
   );
-  final clock = _PreviewClock();
+  final clock = PreviewClock();
   final glassQuality = GlassQualityController(settings: settings);
   final services = AppServices(
     clock: clock,
@@ -62,7 +53,7 @@ Future<void> main() async {
   );
   await glassQuality.start();
   if (query['empty'] == null) {
-    await _seed(services, clock, arabic: query['lang'] == 'ar', timer: query['timer'] != null);
+    await seedTasks(services, clock, arabic: query['lang'] == 'ar', timer: query['timer'] != null);
   }
   runApp(
     DiscilineApp(
@@ -74,9 +65,10 @@ Future<void> main() async {
   );
 }
 
-Future<void> _seed(
+/// Fills the app with what this preview shows.
+Future<void> seedTasks(
   AppServices services,
-  _PreviewClock clock, {
+  PreviewClock clock, {
   required bool arabic,
   required bool timer,
 }) async {

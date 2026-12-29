@@ -273,6 +273,7 @@ class _DetachedAgenda implements AgendaRepository {
   Future<void> saveTogether({
     Iterable<AppointmentSeries> series = const <AppointmentSeries>[],
     Iterable<AppointmentException> exceptions = const <AppointmentException>[],
+    Iterable<String> removed = const <String>[],
   }) async {}
 
   @override

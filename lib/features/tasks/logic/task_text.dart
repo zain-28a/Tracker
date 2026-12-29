@@ -44,6 +44,16 @@ class TaskText {
         : l10n.tasksDeadlineOn(day);
   }
 
+  /// The toast of a new [task]. It names the day of its plan, which may not be
+  /// the one on screen; without one it is only added.
+  String added(Task task) {
+    final title = EntryText.isolate(task.title);
+    final day = task.workDate?.date;
+    return day == null
+        ? l10n.tasksAddedToast(title)
+        : l10n.tasksAddedOnToast(planning.day(day, inSentence: true), title);
+  }
+
   /// The second line of a row. With [showsDay] it begins with the day the
   /// task is planned for; otherwise only with its time.
   String? details(Task task, {required bool showsDay, String? listName}) {

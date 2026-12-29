@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +11,7 @@ import 'ink_document.dart';
 import 'ink_input.dart';
 import 'ink_painters.dart';
 import 'ink_recognizer.dart';
+import 'ink_style.dart';
 import 'ink_tile_cache.dart';
 import 'ink_view_motion.dart';
 
@@ -34,6 +37,10 @@ class InkCanvas extends StatefulWidget {
     required this.semanticLabel,
     this.enabled = true,
     this.maxPictureBytes = 64 << 20,
+    this.tone = InkTone.dark,
+    this.paintsPage = true,
+    this.standIn,
+    this.onScrollAround,
   });
 
   /// The drawing and its tools. Owned, and disposed, by the caller.
@@ -47,6 +54,21 @@ class InkCanvas extends StatefulWidget {
 
   /// The bound on the memory of pictures of finished strokes.
   final int maxPictureBytes;
+
+  /// The paper the ink stands on.
+  final InkTone tone;
+
+  /// Whether the canvas draws its page and what is printed on it. When false
+  /// it is transparent, for a drawing on a sheet that its surroundings paint.
+  final bool paintsPage;
+
+  /// A picture of the whole page as it is now, shown for the moments it takes
+  /// to draw a very full page for the first time.
+  final ui.Image? standIn;
+
+  /// Called with the movement of two fingers that move the page while all of
+  /// it is in view: they mean to scroll what is around the canvas.
+  final ValueChanged<double>? onScrollAround;
 
   @override
   State<InkCanvas> createState() => _InkCanvasState();
@@ -87,6 +109,8 @@ class _InkCanvasState extends State<InkCanvas>
       _controller,
       onHold: _motion.stop,
       onRelease: (velocity) => _motion.release(velocity, _policy),
+      onScrollAround: (delta) => widget.onScrollAround?.call(delta),
+      scrollsAround: () => widget.onScrollAround != null,
     );
     _contentChanges = Listenable.merge(<Listenable>[
       _controller.document,
@@ -254,18 +278,19 @@ class _InkCanvasState extends State<InkCanvas>
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            RepaintBoundary(
-              child: ValueListenableBuilder<InkDocument>(
-                valueListenable: _controller.document,
-                builder: (context, document, _) => CustomPaint(
-                  painter: InkPagePainter(
-                    document: document,
-                    viewport: viewport,
-                    devicePixelRatio: devicePixelRatio,
+            if (widget.paintsPage)
+              RepaintBoundary(
+                child: ValueListenableBuilder<InkDocument>(
+                  valueListenable: _controller.document,
+                  builder: (context, document, _) => CustomPaint(
+                    painter: InkPagePainter(
+                      document: document,
+                      viewport: viewport,
+                      devicePixelRatio: devicePixelRatio,
+                    ),
                   ),
                 ),
               ),
-            ),
             RepaintBoundary(
               child: CustomPaint(
                 painter: InkFinishedPainter(
@@ -274,6 +299,9 @@ class _InkCanvasState extends State<InkCanvas>
                   tiles: _tiles,
                   devicePixelRatio: devicePixelRatio,
                   onIncomplete: _requestPictures,
+                  erasedArea: _controller.takeErasedArea,
+                  tone: widget.tone,
+                  standIn: widget.standIn,
                   changes: _contentChanges,
                 ),
               ),
@@ -284,6 +312,7 @@ class _InkCanvasState extends State<InkCanvas>
                   live: _controller.live,
                   viewport: viewport,
                   devicePixelRatio: devicePixelRatio,
+                  tone: widget.tone,
                 ),
               ),
             ),

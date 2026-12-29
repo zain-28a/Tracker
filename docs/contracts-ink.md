@@ -51,6 +51,7 @@ class InkController extends ChangeNotifier {   // owned and disposed by the scre
   bool stylusSeen;                             // settable, to restore from a setting
   bool get fingerDraws;
 
+  VoidCallback? onEdit;                        // after each edit that undo can take back
   bool get canUndo, canRedo;
   void undo(); void redo(); void clear();      // clear can be undone
   void setBackground(InkBackground background);        // not part of undo
@@ -59,7 +60,9 @@ class InkController extends ChangeNotifier {   // owned and disposed by the scre
 }
 class InkCanvas extends StatefulWidget {
   const InkCanvas({required InkController controller, required String semanticLabel,
-      bool enabled = true, int maxPictureBytes = 64 << 20});
+      bool enabled = true, int maxPictureBytes = 64 << 20,
+      InkTone tone = InkTone.dark, bool paintsPage = true, ui.Image? standIn,
+      ValueChanged<double>? onScrollAround});      // see contracts-notes-screens.md
 }
 class InkPreview extends StatelessWidget {     // a still picture, for lists
   const InkPreview({required InkDocument document, required String semanticLabel,

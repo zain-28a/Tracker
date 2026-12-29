@@ -9,6 +9,7 @@ class ShellScope extends InheritedWidget {
     super.key,
     required this.hasSidebar,
     required this.openLibrary,
+    required this.places,
     required super.child,
   });
 
@@ -18,6 +19,10 @@ class ShellScope extends InheritedWidget {
   /// Opens a part of the Library.
   final ValueChanged<LibrarySection> openLibrary;
 
+  /// What the open places do about Back and about their own tab. A
+  /// [ShellPlace] enters itself here.
+  final ShellPlaces places;
+
   /// The nearest scope, or `null` for a screen mounted on its own. The caller
   /// rebuilds when the sidebar comes or goes.
   static ShellScope? maybeOf(BuildContext context) =>
@@ -25,4 +30,92 @@ class ShellScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ShellScope oldWidget) => hasSidebar != oldWidget.hasSidebar;
+}
+
+/// The places of the shell that answer for themselves, by their name: a
+/// `ShellTab` or a [LibrarySection].
+class ShellPlaces {
+  final Map<Enum, ShellPlace> _places = <Enum, ShellPlace>{};
+
+  /// Takes a step back inside [name]. Returns whether there was one to take.
+  bool stepBack(Enum name) {
+    final step = _places[name]?.onBack;
+    step?.call();
+    return step != null;
+  }
+
+  /// Tells [name] that its own tab was tapped. Returns whether it answers.
+  bool reselect(Enum name) {
+    final answer = _places[name]?.onReselect;
+    answer?.call();
+    return answer != null;
+  }
+}
+
+/// Says what a place of the shell does when it is open and the user goes back
+/// or taps its own tab.
+///
+/// The places are all kept alive on one page, and a `PopScope` in one of them
+/// would answer for all: Back would be held up by a place out of sight, or do
+/// two things at once. So the shell asks the open one only. Outside the shell
+/// this is a plain `PopScope`.
+class ShellPlace extends StatefulWidget {
+  /// Speaks for the place [name] around [child].
+  const ShellPlace({
+    super.key,
+    required this.name,
+    this.onBack,
+    this.onReselect,
+    required this.child,
+  });
+
+  /// A `ShellTab` or a [LibrarySection].
+  final Enum name;
+
+  /// Takes one step back, such as closing a card; `null` when there is none.
+  final VoidCallback? onBack;
+
+  /// Answers a tap on the place's own tab; `null` for back to the top.
+  final VoidCallback? onReselect;
+
+  /// The place.
+  final Widget child;
+
+  @override
+  State<ShellPlace> createState() => _ShellPlaceState();
+}
+
+class _ShellPlaceState extends State<ShellPlace> {
+  ShellPlaces? _places;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _places = ShellScope.maybeOf(context)?.places;
+    _places?._places[widget.name] = widget;
+  }
+
+  @override
+  void didUpdateWidget(ShellPlace oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _places?._places.remove(oldWidget.name);
+    _places?._places[widget.name] = widget;
+  }
+
+  @override
+  void dispose() {
+    if (_places?._places[widget.name] == widget) _places!._places.remove(widget.name);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _places != null
+      ? widget.child
+      : PopScope(
+          canPop: widget.onBack == null,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) widget.onBack?.call();
+          },
+          child: widget.child,
+        );
 }

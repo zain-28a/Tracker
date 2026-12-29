@@ -30,7 +30,7 @@
   "@planningOnDays": {"description": "A weekly rule with its weekdays, such as \"Every week on Sunday and Tuesday\".", "placeholders": {"rule": {"type": "String"}, "days": {"type": "String"}}},
   "planningUntil": "{rule}, until {day}",
   "@planningUntil": {"placeholders": {"rule": {"type": "String"}, "day": {"type": "String"}}},
-  "planningTimes": "{count, plural, =1{{rule}, once} other{{rule}, {count} times}}",
+  "planningTimes": "{count, plural, =1{{rule}, only once} other{{rule}, {count} times in all}}",
   "@planningTimes": {"placeholders": {"count": {"type": "int"}, "rule": {"type": "String"}}},
   "planningRepeat": "Repeat",
   "planningRepeatNever": "Never",
