@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
@@ -117,7 +119,8 @@ class NoteTile extends StatelessWidget {
   Widget _marks() => Padding(
     padding: const EdgeInsets.all(8),
     child: Align(
-      alignment: Alignment.topRight,
+      // Away from the title, which begins at either side.
+      alignment: Alignment.bottomRight,
       child: selected != null
           ? ChosenMark(chosen: selected!)
           : DecoratedBox(
@@ -196,7 +199,10 @@ class _SheetEdgePainter extends CustomPainter {
       canvas
         ..save()
         ..clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)))
-        ..drawRect(Rect.fromLTWH(0, 0, 4, size.height), Paint()..color = color)
+        ..drawRect(
+          Rect.fromLTWH(0, 0, math.min(4, radius / 4), size.height),
+          Paint()..color = color,
+        )
         ..restore();
     }
     drawRim(
@@ -204,7 +210,7 @@ class _SheetEdgePainter extends CustomPainter {
       rect,
       radius,
       top: isLight ? const Color(0x66FFFFFF) : const Color(0x4DFFFFFF),
-      side: isLight ? const Color(0x33FFFFFF) : const Color(0x24FFFFFF),
+      side: isLight ? const Color(0x33FFFFFF) : const Color(0x2BFFFFFF),
     );
   }
 

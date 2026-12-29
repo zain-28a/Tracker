@@ -89,7 +89,7 @@ class PaperLook {
   static TextStyle onLines(TextStyle style, double? step) {
     if (step == null) return style;
     final size = style.fontSize!;
-    final lines = (size * 1.22 / step).ceil();
+    final lines = (size / step).ceil();
     return style.copyWith(height: lines * step / size);
   }
 
