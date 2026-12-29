@@ -52,7 +52,7 @@ class _CardFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     primary: false,
-    padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, bottomInset),
+    padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, 0, AppSpacing.sm, bottomInset),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -89,7 +89,7 @@ class _CardFrame extends StatelessWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

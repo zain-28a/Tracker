@@ -64,6 +64,9 @@ class AgendaListState extends State<AgendaList> {
   /// The first row on the thread and the first past its right edge.
   (int, int) _visible = (0, 0);
 
+  /// The selected item the list has shown last.
+  String? _selected;
+
   AgendaRows get _rows => widget.rows;
 
   @override
@@ -82,6 +85,13 @@ class AgendaListState extends State<AgendaList> {
     }
     if (oldWidget.rows != widget.rows) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _settle());
+    }
+    final selected = widget.controller.selectedId;
+    if (selected != _selected) {
+      _selected = selected;
+      if (selected != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _show(selected));
+      }
     }
   }
 
@@ -109,6 +119,17 @@ class AgendaListState extends State<AgendaList> {
     _mark();
   }
 
+  /// Brings the row of the item chosen on the thread into view.
+  void _show(String id) {
+    if (!mounted || !_scroll.hasClients || widget.controller.isMoving) return;
+    final i = _rows.rows.indexWhere((row) => row.id == id && row.kind == AgendaRowKind.item);
+    if (i < 0) return;
+    final top = _rows.topOf(i);
+    final height = _scroll.position.viewportDimension - widget.bottomInset;
+    if (top >= _scroll.offset && top + _rows.itemExtent <= _scroll.offset + height) return;
+    _glideTo(_clamped(top - _rows.dayExtent));
+  }
+
   double _clamped(double offset) => offset.clamp(0.0, _scroll.position.maxScrollExtent);
 
   void _follow() {
@@ -117,6 +138,10 @@ class AgendaListState extends State<AgendaList> {
     final target = _clamped(_rows.offsetAt(msOf(widget.controller.leading!)));
     if (target == _target) return;
     _target = target;
+    _glideTo(target);
+  }
+
+  void _glideTo(double target) {
     final distance = (target - _scroll.offset).abs();
     final glides =
         MotionPolicy.of(context).allowsSpatial &&
