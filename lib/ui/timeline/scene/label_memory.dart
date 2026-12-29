@@ -28,7 +28,7 @@ class LabelMemory {
     _settling = false;
   }
 
-  /// The key of the label on the branch of [id]. The same task may have a flag
+  /// The key of the label on the branch of [id]. The same task may have a pendant
   /// at the same time, while one gives way to the other.
   static String branchKey(String id) => 'branch:$id';
 

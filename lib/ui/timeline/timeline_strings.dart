@@ -49,7 +49,7 @@ class TimelineStrings {
   /// The length of a logged range ("1 h 20 min").
   final String Function(Duration duration) duration;
 
-  /// The second line of a flag: when a task is planned or an appointment is
+  /// The second line of a pendant: when a task is planned or an appointment is
   /// ("14:00", "14:00 to 15:30", "All day").
   final String Function(TimelinePoint point) pointTime;
 

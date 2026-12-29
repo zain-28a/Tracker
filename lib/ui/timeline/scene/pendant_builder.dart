@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/cluster_tree.dart';
-import '../engine/flag_rows.dart';
+import '../engine/pendant_rows.dart';
 import '../engine/geometry.dart';
 import '../engine/timeline_index.dart';
 import '../engine/timeline_viewport.dart';
@@ -13,26 +13,33 @@ import 'timeline_frame.dart';
 import 'timeline_text.dart';
 
 /// Lays out what sits on the thread and hangs under it: beads, counted
-/// groups, and the flags that name single items.
-class FlagBuilder {
+/// groups, and the pendants that name single items.
+class PendantBuilder {
   /// Creates the builder; it holds no state.
-  const FlagBuilder();
+  const PendantBuilder();
 
   static const double _maxLabel = 168;
 
-  /// The space between a pole and its text.
-  static const double _textInset = 8;
+  /// The space between a stem and its text: the bend and the drop of light at
+  /// its end.
+  static const double _textInset = 17;
 
-  /// Up to this many items at the same instant each get a flag of their own.
+  /// A sleeve shorter than this is drawn as a mark; it is whole at the second.
+  static const double _blockFrom = 14, _blockWhole = 22;
+
+  /// The least length whose two ends a finger can tell apart.
+  static const double _graspable = 30;
+
+  /// Up to this many items at the same instant each get a pendant of their own.
   static const int _maxShared = 4;
 
-  /// Adds beads and flags to the frame, and the poles to the field.
+  /// Adds beads and pendants to the frame, and the stems to the field.
   void build(FrameContext c) {
     // A screen on either side, so that rows are settled before they scroll in.
     final margin = c.viewport.spanMs * 0.75;
     final beads = c.index.tree.beads(
       pxPerMs: c.viewport.pxPerMs,
-      fromMs: c.viewport.startMs - margin,
+      fromMs: c.viewport.startMs - math.max(margin, c.index.longestPointMs),
       toMs: c.viewport.endMs + margin,
       maxPxPerMs: c.maxPxPerDay / kMsPerDay,
     );
@@ -43,15 +50,19 @@ class FlagBuilder {
         if (!branch.isOpen && lanes.containsKey(branch.id))
           branch.id: BranchBuilder.presenceOf(branch, c.viewport),
     };
-    final wanted = <_Flag>[];
+    final wanted = <_Pendant>[];
     // While a group parts, the selected item is in the group and on its own at
     // once. The clearer of the two carries its name.
-    _Flag? selected;
+    _Pendant? selected;
     var clearest = 0.0;
     for (final bead in beads) {
       final members = c.index.onThread.sublist(bead.first, bead.last + 1);
       final x = _placeOf(c, bead);
-      _addBead(c, bead, members, x);
+      if (members.length == 1) _addBlock(c, bead, members.single, x);
+      // The ring of a task sits in the round end of its sleeve.
+      final only = members.length == 1 ? members.single : null;
+      final inset = only != null && only.isTask ? _insetOf(c, only) : 0.0;
+      _addBead(c, bead, members, x + inset);
       final shared = members.length > 1 && !bead.canPart && members.length <= _maxShared;
       final holdsSelected = members.any((p) => c.isSelected(p.id));
       for (final point in members) {
@@ -63,12 +74,12 @@ class FlagBuilder {
             ? (BranchBuilder.names(named) ? 0.0 : 1.0)
             : smoothRamp(bead.reveal * (1 - named), 0.5, 0.65);
         if (reveal <= 0.02) continue;
-        final flag = _Flag(point, bead.ms, x, reveal, isSelected);
+        final pendant = _Pendant(point, bead.ms, x, reveal, isSelected);
         if (!isSelected) {
-          wanted.add(flag);
+          wanted.add(pendant);
         } else if (math.min(bead.reveal, bead.fade) > clearest) {
           clearest = math.min(bead.reveal, bead.fade);
-          selected = flag;
+          selected = pendant;
         }
       }
     }
@@ -87,6 +98,49 @@ class FlagBuilder {
     return x + (away < 0 ? -push : push);
   }
 
+  /// How long [point] is on screen; 0 when it takes no time.
+  static double _lengthOf(FrameContext c, TimelinePoint point) =>
+      point.end == null || point.allDay || point.isDone
+      ? 0
+      : (msOf(point.end!) - msOf(point.start)) * c.viewport.pxPerMs;
+
+  /// How far inside its sleeve the round end of [point] has its middle.
+  static double _insetOf(FrameContext c, TimelinePoint point) =>
+      10 * smoothRamp(_lengthOf(c, point), _blockFrom, _blockWhole);
+
+  /// Adds the sleeve of an item that takes time. Where it is too short to see,
+  /// its mark stands for it.
+  void _addBlock(FrameContext c, ClusterBead bead, TimelinePoint point, double x) {
+    final length = _lengthOf(c, point);
+    if (length <= 0) return;
+    final right = x + length;
+    if (right < -12 || x > c.viewport.width + 12) return;
+    final opacity =
+        smoothRamp(length, _blockFrom, _blockWhole) *
+        smoothRamp(bead.reveal, 0.4, 0.8) *
+        c.presence(point.id) *
+        c.dragPresence(point.id);
+    if (opacity <= 0.01) return;
+    final color = point.color ?? TimelineColors.neutral;
+    c.frame.blocks.add(
+      BlockShape(
+        point.id,
+        x,
+        right,
+        color,
+        opacity,
+        isPast: msOf(point.end!) <= c.nowMs,
+        isSelected: c.isSelected(point.id),
+      ),
+    );
+    c.frame.targets.add(
+      TimelineTarget([point.id], Box(x, c.metrics.threadY - 10, right, c.metrics.threadY + 10)),
+    );
+    if (c.isSelected(point.id) && point.isResizable && length >= _graspable && c.drag == null) {
+      c.frame.handles = HandleShape(point.id, x, right, color, c.focus * opacity);
+    }
+  }
+
   void _addBead(FrameContext c, ClusterBead bead, List<TimelinePoint> members, double x) {
     if (x < -30 || x > c.viewport.width + 30) return;
     final y = c.metrics.threadY;
@@ -96,13 +150,13 @@ class FlagBuilder {
     final arrival = bead.reveal >= 1 ? 1.0 : smoothRamp(bead.reveal, 0.2, 0.45);
     c.frame.beads.add(
       BeadShape(
-        kind: single == null
-            ? BeadKind.group
-            : single.isDone
-            ? BeadKind.done
-            : single.isTask
-            ? BeadKind.task
-            : BeadKind.appointment,
+        kind: switch (single?.kind) {
+          null => BeadKind.group,
+          TimelinePointKind.task => single!.isDone ? BeadKind.done : BeadKind.task,
+          TimelinePointKind.appointment => BeadKind.appointment,
+          TimelinePointKind.deadline => BeadKind.deadline,
+          TimelinePointKind.log => BeadKind.log,
+        },
         x: x,
         y: y,
         color: single?.color ?? TimelineColors.neutral,
@@ -129,21 +183,24 @@ class FlagBuilder {
     }
   }
 
-  void _hang(FrameContext c, List<_Flag> wanted) {
-    final rows = FlagRows(c.metrics.flagRows);
-    // The selected one first, then right to left: a pole is then always left
+  void _hang(FrameContext c, List<_Pendant> wanted) {
+    final rows = PendantRows(c.metrics.pendantRows);
+    // The selected one first, then right to left: a stem is then always left
     // of the bodies that are nearer to the thread.
     wanted.sort((a, b) {
       if (a.isSelected != b.isSelected) return a.isSelected ? -1 : 1;
+      // What was only logged gives way to what was planned.
+      final aLog = a.point.kind == TimelinePointKind.log;
+      if (aLog != (b.point.kind == TimelinePointKind.log)) return aLog ? 1 : -1;
       final byTime = b.ms.compareTo(a.ms);
       return byTime != 0 ? byTime : a.point.id.compareTo(b.point.id);
     });
-    for (final flag in wanted) {
-      final point = flag.point;
+    for (final pendant in wanted) {
+      final point = pendant.point;
       final title = TimelineText(
         TimelineTextRole.title,
         point.title,
-        color: point.isDone ? TimelineColors.muted : null,
+        color: point.isDone || point.kind == TimelinePointKind.log ? TimelineColors.muted : null,
         maxWidth: _maxLabel,
       );
       final meta = TimelineText(
@@ -152,31 +209,29 @@ class FlagBuilder {
         maxWidth: _maxLabel,
       );
       final width = math.max(c.measurer.widthOf(title), c.measurer.widthOf(meta));
-      final poleX = flag.x;
-      final endMs = point.end == null || point.isDone ? null : msOf(point.end!);
-      final barEnd = endMs == null
-          ? poleX
-          : math.max(poleX, poleX + (endMs - flag.ms) * c.viewport.pxPerMs);
+      final length = _lengthOf(c, point);
+      final endX = pendant.x + length;
+      // From under the round end of a sleeve, not from its corner.
+      final stemX = pendant.x + _insetOf(c, point);
 
       // Text of an item that began off screen stays in view while it lasts.
-      var textLeft = poleX + _textInset;
-      if (poleX < 4 && barEnd > poleX) {
-        textLeft = math.max(textLeft, math.min(12, barEnd - width - _textInset));
+      var textLeft = stemX + _textInset;
+      if (stemX < 4 && length > 0) {
+        textLeft = math.max(textLeft, math.min(12, endX - width));
       }
       final overflows = textLeft + width > c.viewport.width - 8;
-      if (flag.isSelected && overflows && poleX - _textInset - width > 8) {
-        textLeft = poleX - _textInset - width;
-      }
-      final left = math.min(poleX, textLeft);
-      final right = math.max(barEnd, textLeft + width);
+      final turns = pendant.isSelected && overflows && stemX - _textInset - width > 8;
+      if (turns) textLeft = stemX - _textInset - width;
+      final left = math.min(stemX, textLeft);
+      final right = math.max(stemX, textLeft + width);
       final row = rows.place(
-        poleX: poleX,
+        stemX: stemX,
         left: left,
         right: right,
         preferred: c.memory.slotOf(point.id),
       );
       if (row == null) {
-        if (flag.isSelected) _caption(c, flag, title);
+        if (pendant.isSelected) _caption(c, pendant, title);
         continue;
       }
       final appeared = c.memory.show(point.id, row);
@@ -186,21 +241,22 @@ class FlagBuilder {
       final titleHeight = c.measurer.heightOf(TimelineTextRole.title);
       final metaHeight = c.measurer.heightOf(TimelineTextRole.meta);
       final bottom = top + 5 + titleHeight + metaHeight;
-      final opacity = flag.reveal * appeared * c.presence(point.id) * c.dragPresence(point.id);
+      final opacity = pendant.reveal * appeared * c.presence(point.id) * c.dragPresence(point.id);
       final color = point.color ?? TimelineColors.neutral;
-      c.frame.flags.add(
-        FlagShape(
+      c.frame.pendants.add(
+        PendantShape(
           id: point.id,
-          poleX: poleX,
+          stemX: stemX,
           top: top,
           bottom: bottom,
-          barEnd: barEnd,
+          jointY: top + 4 + titleHeight / 2,
+          side: turns ? -1 : 1,
           color: color,
           opacity: opacity * (point.isDone ? 0.5 : 1),
-          showsPole: poleX > -4 && poleX < c.viewport.width + 4,
+          showsStem: stemX > -4 && stemX < c.viewport.width + 4,
         ),
       );
-      c.below.addSegment(poleX, c.metrics.threadY, poleX, bottom, width: 1.5);
+      c.below.addSegment(stemX, c.metrics.threadY, stemX, bottom, width: 1.5);
       c.frame.labels
         ..add(
           PlacedLabel(
@@ -223,19 +279,19 @@ class FlagBuilder {
   }
 
   /// Names the selected item in the row kept free for it, when the view is too
-  /// low for flags.
-  void _caption(FrameContext c, _Flag flag, TimelineText title) {
-    if (flag.x < 0 || flag.x > c.viewport.width) return;
-    final box = c.captionBox(title, flag.x);
+  /// low for pendants.
+  void _caption(FrameContext c, _Pendant pendant, TimelineText title) {
+    if (pendant.x < 0 || pendant.x > c.viewport.width) return;
+    final box = c.captionBox(title, pendant.x);
     c.above.place(box);
     c.frame.labels.add(
-      PlacedLabel(title, box, c.memory.show(flag.point.id, -1), ownerId: flag.point.id),
+      PlacedLabel(title, box, c.memory.show(pendant.point.id, -1), ownerId: pendant.point.id),
     );
   }
 }
 
-class _Flag {
-  const _Flag(this.point, this.ms, this.x, this.reveal, this.isSelected);
+class _Pendant {
+  const _Pendant(this.point, this.ms, this.x, this.reveal, this.isSelected);
   final TimelinePoint point;
   final double ms, x, reveal;
   final bool isSelected;

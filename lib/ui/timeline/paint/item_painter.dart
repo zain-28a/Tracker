@@ -9,7 +9,7 @@ import '../timeline_colors.dart';
 import 'light.dart';
 import 'text_cache.dart';
 
-/// Paints what belongs to single items: branches, beads, flags, the thread to
+/// Paints what belongs to single items: branches, beads, pendants, the thread to
 /// a deadline and the task under the finger.
 class ItemPainter {
   /// Paints with text from [texts].
@@ -123,6 +123,13 @@ class ItemPainter {
     );
   }
 
+  static double _blockOf(TimelineFrame frame, String? id) {
+    for (final block in frame.blocks) {
+      if (block.id == id) return 1;
+    }
+    return 0;
+  }
+
   /// Beads on the thread and tips of branches.
   void paintBeads(Canvas canvas, TimelineFrame frame, double opacity) {
     for (final bead in frame.beads) {
@@ -163,7 +170,15 @@ class ItemPainter {
           canvas
             ..drawCircle(center, 7, fill(TimelineColors.ground))
             ..drawCircle(center, 4.5, fill(bead.color));
+        case BeadKind.log:
+          canvas
+            ..drawCircle(center, 5, fill(TimelineColors.ground))
+            ..drawCircle(center, 3, fill(bead.color));
+        case BeadKind.deadline:
+          paintDiamond(canvas, center, bead.color, alpha, reach: 8);
         case BeadKind.appointment:
+          final block = _blockOf(frame, bead.id);
+          if (block > 0.99) break;
           RRect capsule(double w, double h) => RRect.fromRectAndRadius(
             Rect.fromCenter(center: center, width: w, height: h),
             Radius.circular(w / 2),
@@ -172,67 +187,149 @@ class ItemPainter {
             ..drawRRect(capsule(9, 20), fill(TimelineColors.ground))
             ..drawRRect(capsule(4.5, 15), fill(bead.color));
       }
-      if (bead.isSelected) {
+      if (bead.isSelected && _blockOf(frame, bead.id) == 0) {
         final radius = bead.kind == BeadKind.group ? 14.5 : 11.0;
         canvas.drawCircle(center, radius, ring(TimelineColors.neutral, 1.5));
       }
     }
   }
 
-  /// Flags: the pole, and the light that falls from the bar of an item with a
-  /// length.
-  void paintFlags(Canvas canvas, TimelineFrame frame, TimelineMetrics m, double opacity) {
-    for (final flag in frame.flags) {
-      final alpha = flag.opacity * opacity;
-      if (alpha <= 0.01) continue;
-      final barTop = flag.top + 1;
-      if (flag.barEnd > flag.poleX + 1) {
-        final glow = Rect.fromLTRB(flag.poleX, barTop, flag.barEnd, flag.bottom + 2);
-        canvas
-          ..drawRect(
-            glow,
-            Paint()
-              ..shader = LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  flag.color.withValues(alpha: 0.24 * alpha),
-                  flag.color.withValues(alpha: 0.06 * alpha),
-                  flag.color.withValues(alpha: 0),
-                ],
-                stops: const [0, 0.55, 1],
-              ).createShader(glow),
-          )
-          ..drawRRect(
-            RRect.fromLTRBR(
-              flag.poleX,
-              barTop - 1,
-              flag.barEnd,
-              barTop + 1.5,
-              const Radius.circular(1.25),
-            ),
-            Paint()..color = flag.color.withValues(alpha: alpha),
-          );
-      }
-      if (!flag.showsPole) continue;
-      final pole = Rect.fromLTRB(flag.poleX - 0.75, m.threadY + 8, flag.poleX + 0.75, flag.bottom);
-      final joint = ((flag.top - pole.top) / pole.height).clamp(0.0, 1.0);
-      canvas.drawRect(
-        pole,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              flag.color.withValues(alpha: 0.5 * alpha),
-              flag.color.withValues(alpha: 0.28 * alpha),
-              flag.color.withValues(alpha: 0.95 * alpha),
-              flag.color.withValues(alpha: 0.95 * alpha),
-            ],
-            stops: [0, joint * 0.7, joint, 1],
-          ).createShader(pole),
-      );
+  /// Pendants: a stem of light that leaves its bead, bends into the line of
+  /// the title and ends in a drop.
+  void paintPendants(Canvas canvas, TimelineFrame frame, TimelineMetrics m, double opacity) {
+    for (final pendant in frame.pendants) {
+      final alpha = pendant.opacity * opacity;
+      if (alpha <= 0.01 || !pendant.showsStem) continue;
+      _paintStem(canvas, pendant, m, alpha);
     }
+  }
+
+  static const double _bend = 9;
+
+  static void _paintStem(Canvas canvas, PendantShape p, TimelineMetrics m, double alpha) {
+    final top = m.threadY + 9;
+    final end = p.stemX + p.side * 11;
+    final path = Path()
+      ..moveTo(p.stemX, top)
+      ..lineTo(p.stemX, p.jointY - _bend)
+      ..cubicTo(
+        p.stemX,
+        p.jointY - _bend * 0.4,
+        p.stemX + p.side * _bend * 0.4,
+        p.jointY,
+        end,
+        p.jointY,
+      );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.25
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            p.color.withValues(alpha: 0.7 * alpha),
+            p.color.withValues(alpha: 0.26 * alpha),
+            p.color.withValues(alpha: 0.9 * alpha),
+          ],
+          stops: const [0, 0.55, 1],
+        ).createShader(Rect.fromLTRB(0, top, 1, p.jointY)),
+    );
+    final drop = Offset(end, p.jointY);
+    Light.halo(canvas, drop, 8, p.color, 0.35 * alpha);
+    canvas.drawCircle(
+      drop,
+      2.25,
+      Paint()..color = TimelineColors.hot(p.color, 0.35).withValues(alpha: alpha),
+    );
+  }
+
+  /// Sleeves around the thread: the time an item takes, as a hollow of dark
+  /// glass that what was logged runs through.
+  void paintBlocks(Canvas canvas, TimelineFrame frame, TimelineMetrics m, double opacity) {
+    for (final block in frame.blocks) {
+      final alpha = block.opacity * opacity;
+      if (alpha <= 0.01) continue;
+      const half = 10.0;
+      final rect = Rect.fromLTRB(block.left, m.threadY - half, block.right, m.threadY + half);
+      final shape = RRect.fromRectAndRadius(rect, const Radius.circular(half));
+      final quiet = block.isPast ? 0.55 : 1.0;
+      canvas
+        ..drawRRect(shape, Paint()..color = TimelineColors.ground.withValues(alpha: alpha))
+        ..drawRRect(
+          shape,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                block.color.withValues(alpha: 0.34 * alpha * quiet),
+                block.color.withValues(alpha: 0.12 * alpha * quiet),
+                block.color.withValues(alpha: 0.2 * alpha * quiet),
+              ],
+              stops: const [0, 0.6, 1],
+            ).createShader(rect),
+        )
+        ..drawRRect(
+          shape,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = block.isSelected ? 2 : 1.5
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                TimelineColors.hot(block.color, 0.3).withValues(alpha: alpha * quiet),
+                block.color.withValues(alpha: 0.55 * alpha * quiet),
+              ],
+            ).createShader(rect),
+        );
+    }
+  }
+
+  /// A deadline mark: a ring of light cut to a diamond, afloat over its moment
+  /// on a fine tether.
+  static void paintDiamond(
+    Canvas canvas,
+    Offset center,
+    Color color,
+    double alpha, {
+    double reach = TimelineMetrics.deadlineReach,
+  }) {
+    // The corners are turned softly: the edges stop a fifth short of them.
+    Path diamond(double r) {
+      const soft = 0.2;
+      final corners = [Offset(0, -r), Offset(r, 0), Offset(0, r), Offset(-r, 0)];
+      final path = Path();
+      for (var i = 0; i < 4; i++) {
+        final corner = center + corners[i];
+        final before = Offset.lerp(corner, center + corners[(i + 3) % 4], soft)!;
+        final after = Offset.lerp(corner, center + corners[(i + 1) % 4], soft)!;
+        i == 0 ? path.moveTo(before.dx, before.dy) : path.lineTo(before.dx, before.dy);
+        path.quadraticBezierTo(corner.dx, corner.dy, after.dx, after.dy);
+      }
+      return path..close();
+    }
+
+    Light.halo(canvas, center, reach * 2.6, color, 0.3 * alpha);
+    canvas
+      ..drawPath(
+        diamond(reach + 1.5),
+        Paint()..color = TimelineColors.ground.withValues(alpha: alpha),
+      )
+      ..drawPath(
+        diamond(reach - 0.6),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = color.withValues(alpha: alpha),
+      )
+      ..drawPath(
+        diamond(reach * 0.36),
+        Paint()..color = TimelineColors.hot(color, 0.6).withValues(alpha: alpha),
+      );
   }
 
   /// The thread from the selected task to its deadline, [drawn] so far.

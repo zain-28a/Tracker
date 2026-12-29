@@ -65,17 +65,22 @@ List<String> clashesIn(TimelineFrame frame, TimelineMetrics m) {
       line('open end ${shape.id}', c.endX, c.levelY, c.endX + BranchBuilder.openRun, c.levelY);
     }
   }
-  for (final flag in frame.flags) {
-    if (flag.showsPole && flag.opacity > 0.02) {
-      line('pole ${flag.id}', flag.poleX, m.threadY + 8, flag.poleX, flag.bottom);
+  for (final pendant in frame.pendants) {
+    if (pendant.showsStem && pendant.opacity > 0.02) {
+      final joint = pendant.jointY;
+      line('stem ${pendant.id}', pendant.stemX, m.threadY + 8, pendant.stemX, joint);
+      line('stem ${pendant.id}', pendant.stemX, joint, pendant.stemX + pendant.side * 13, joint);
     }
-    if (flag.barEnd > flag.poleX && flag.opacity > 0.02) {
-      line('bar ${flag.id}', flag.poleX, flag.top + 1, flag.barEnd, flag.top + 1);
+  }
+  for (final block in frame.blocks) {
+    if (block.opacity < 0.02) continue;
+    for (final y in [m.threadY - 10, m.threadY + 10]) {
+      line('sleeve ${block.id}', block.left, y, block.right, y);
     }
   }
   for (final mark in frame.deadlines) {
-    line('deadline ${mark.id}', mark.x, m.threadY - 19, mark.x, m.threadY + 6);
-    line('pennant ${mark.id}', mark.x, m.threadY - 16, mark.x + 8, m.threadY - 16);
+    line('deadline ${mark.id}', mark.x, m.threadY - 25, mark.x, m.threadY + 3);
+    line('diamond ${mark.id}', mark.x - 6, m.threadY - 18, mark.x + 6, m.threadY - 18);
   }
   for (final bead in frame.beads) {
     if (bead.opacity < 0.02) continue;

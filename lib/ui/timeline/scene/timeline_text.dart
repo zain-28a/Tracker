@@ -11,7 +11,7 @@ enum TimelineTextRole {
   /// The title of a task or appointment.
   title,
 
-  /// The second line of a flag, captions of deadline marks.
+  /// The second line of a pendant, captions of deadline marks.
   meta,
 
   /// The name and length under a logged range.
