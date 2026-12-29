@@ -46,6 +46,9 @@ class AnalyticsText {
   /// "Tue".
   String weekday(LogicalDate date) => _date('EEE', date);
 
+  /// The day of the week in one letter.
+  String weekdayLetter(LogicalDate date) => _date('EEEEE', date);
+
   /// "Dec".
   String month(LogicalDate date) => _date('MMM', date);
 

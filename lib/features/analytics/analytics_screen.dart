@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/push_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
@@ -36,15 +37,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     super.dispose();
   }
 
-  void _openTracker(String id) => Navigator.of(context).push(
-    AnalyticsPageRoute<void>(
-      builder: (_) => TrackerDetailScreen(trackerId: id, initialPeriod: _controller.period.kind),
-    ),
+  void _openTracker(String id) => pushPage<void>(
+    Navigator.of(context),
+    (_) => TrackerDetailScreen(trackerId: id, initialPeriod: _controller.period.kind),
   );
 
   void _createTracker() =>
-      Navigator.of(context)
-          .push(AnalyticsPageRoute<void>(builder: (_) => const TrackerEditorScreen()));
+      pushPage<void>(Navigator.of(context), (_) => const TrackerEditorScreen());
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -56,10 +55,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           builder: (context, constraints) => Padding(
             padding: ShellMetrics.scrollPadding(context, constraints.maxWidth),
             child: Center(
-              child: EmptyState(
-                message: context.l10n.analyticsEmpty,
-                actionLabel: context.l10n.analyticsCreateTracker,
-                onAction: _createTracker,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SingleChildScrollView(
+                  child: DepthTile(
+                    hero: true,
+                    child: EmptyState(
+                      glowing: true,
+                      message: context.l10n.analyticsEmpty,
+                      actionLabel: context.l10n.analyticsCreateTracker,
+                      onAction: _createTracker,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

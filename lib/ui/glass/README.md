@@ -11,13 +11,12 @@ Import `glass.dart`; the APIs are described in `docs/contracts.md`, section 3.
 | `glass_panels.dart` | `GlassSheetSurface`, `GlassToastSurface` |
 | `glass_floating_surface.dart` | `glassFloatingSurface`, the material the app root gives sheets and toasts |
 | `glass_quality.dart` | `GlassQualityController`, `GlassQualityScope` |
-| `glass_governor.dart` | Decides from frame times when to step down a tier |
+| `glass_governor.dart` | Under the automatic choice, steps down a tier when most frames are truly slow for a long stretch |
 | `glass_geometry.dart` | Outlines and their signed distance field |
 | `glass_optics.dart` | `GlassMaterial`, Snell refraction and bezel light, `GlassLamp`, touch light |
 | `glass_shader.dart` | Loads and probes `shaders/liquid_glass.frag`, writes its uniforms |
 | `glass_painter.dart` | Paints face, bezel light, lamp and touch light without a shader |
 | `render_glass.dart` | The render object and backdrop layer behind every surface |
-| `debug/` | A gallery for checking by eye |
 
 ## How the tiers stay one object
 
@@ -25,6 +24,16 @@ There is one signed distance field and one light model, written twice: in GLSL f
 tier, in Dart for everything else. The painter walks the outline and evaluates the Dart light at each
 vertex of a mesh, so the rim follows corners and cradle as it does in the shader. A test renders both
 over black and compares the pixels.
+
+## The rim is a reflection, not an outline
+
+Owner decision 54. A hairline of about 1 px runs along the outline. Its strength follows how the edge
+faces the light: full on a short arc above and to the left, a weaker answer opposite, `rimSide` in
+between (`GlassOptics.reflection`). `haze` adds a trace of thickness over the bezel. Large surfaces
+(sheets, the top bar) get less of both. The shader ties the light to what is behind the glass: dim
+over black (`GlassOptics.inTheDark`), brighter and with a hint of its colour over content. The painted
+tiers cannot see their backdrop and stay at the dim value. A sheet stands out from black by its
+slightly lighter body, not by more white.
 
 ## Things worth knowing
 
@@ -37,3 +46,5 @@ over black and compares the pixels.
   through a one-pixel stand-in image that the engine replaces with the backdrop.
 - A blur above 1 px (sheets, toasts) runs after the lens. Tint and light are then painted on top,
   because the blur would smear them.
+
+A gallery of every surface over busy content is in `test/ui/glass/glass_gallery.dart`.

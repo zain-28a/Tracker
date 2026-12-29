@@ -53,7 +53,7 @@
   "trackersScheduleDaily": "كل يوم",
   "trackersScheduleWeekly": "{count, plural, =1{مرة في الأسبوع} two{مرتان في الأسبوع} few{{count} مرات في الأسبوع} many{{count} مرة في الأسبوع} other{{count} مرة في الأسبوع}}",
   "trackersScheduleEvery": "{count, plural, =1{كل يوم} two{كل يومين} few{كل {count} أيام} many{كل {count} يومًا} other{كل {count} يوم}}",
-  "trackersWeekdayShort": "{day, select, d1{الإثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} other{الأحد}}",
+  "trackersWeekdayShort": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} other{الأحد}}",
   "trackersWeekdayRange": "{from} إلى {to}",
   "trackersListComma": "، "
 }

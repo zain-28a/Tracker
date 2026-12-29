@@ -13,6 +13,7 @@ import '../data/repositories.dart';
 import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
+import '../features/reminders/reminder_gateway.dart';
 import '../ui/glass/glass_quality.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
@@ -29,6 +30,7 @@ class AppServices {
     required this.glassQuality,
     required this.repositories,
     this.ids = const UuidGenerator(),
+    this.reminders = const NoReminders(),
   });
 
   /// The source of "now". Never call `DateTime.now()` in app code.
@@ -50,6 +52,10 @@ class AppServices {
 
   /// Makes the ids of new records.
   final IdGenerator ids;
+
+  /// The device's notifications. Screens ask it only whether there are any and
+  /// for the permission; `ReminderScheduler` does the scheduling.
+  final ReminderGateway reminders;
 
   ServiceContext get _context => ServiceContext(
     repositories: repositories,

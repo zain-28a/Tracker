@@ -27,6 +27,8 @@
   },
   "todayEmptyMessage": "Track what matters to you, with the fields you choose.",
   "@todayEmptyMessage": {"description": "Shown before the first tracker exists."},
+  "todayWelcomeTitle": "Your day, on one line",
+  "@todayWelcomeTitle": {"description": "Heading of Today before the first tracker exists."},
   "todayCreateFirst": "Create your first tracker",
   "@todayCreateFirst": {"description": "Button under todayEmptyMessage."},
   "todayNothingScheduled": "Nothing is scheduled for today.",

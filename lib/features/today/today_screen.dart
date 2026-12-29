@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
+import '../../app/push_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/motion/motion_policy.dart';
 import '../../core/theme/app_colors.dart';
@@ -20,6 +20,8 @@ import '../slots/notes_slot.dart';
 import '../tasks/timer/live_timer.dart';
 import '../tasks/timer/task_timer_flow.dart';
 import '../tasks/timer/task_timer_sheet.dart';
+import '../trackers/editor/editor_templates.dart';
+import '../trackers/editor/widgets/template_tiles.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'today_actions.dart';
 import 'today_controller.dart';
@@ -32,6 +34,7 @@ import 'widgets/spring_reveal.dart';
 import 'widgets/timer_tile.dart';
 import 'widgets/today_hero.dart';
 import 'widgets/today_row.dart';
+import 'widgets/welcome_tile.dart';
 
 /// The Today tab, in the order the owner decided: the day strip, the running
 /// timer, the plan of the day, today's trackers under the overall adherence,
@@ -83,9 +86,9 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     super.dispose();
   }
 
-  void _createTracker() =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const TrackerEditorScreen()));
+  void _createTracker([EditorTemplate? template]) => unawaited(
+    pushPage<void>(Navigator.of(context), (_) => TrackerEditorScreen(template: template)),
+  );
 
   void _toast(UndoToastHostState host, String message, TakeBack undo) {
     if (!mounted) return;
@@ -236,10 +239,19 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
   /// The trackers of the day, or a word about why there are none. That word is
   /// left out when the day holds something else.
   Widget? _trackerPart(BuildContext context, TodaySnapshot snapshot, {required bool hasPlanning}) {
-    if (!snapshot.hasTrackers) return hasPlanning ? null : _noTrackers(context);
+    if (!snapshot.hasTrackers) return hasPlanning ? null : _noTrackers();
     if (snapshot.items.isEmpty && hasPlanning) return null;
     return _trackers(context, snapshot);
   }
+
+  /// The welcome of a new user, with trackers to begin from.
+  Widget _noTrackers() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      WelcomeTile(onCreate: _createTracker),
+      TemplateTiles(onChosen: _createTracker),
+    ],
+  );
 
   Widget _entering(int index, Widget child) =>
       BoardEntrance(animation: _entrance, index: index, child: child);
@@ -257,15 +269,6 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
       ),
     );
   }
-
-  Widget _noTrackers(BuildContext context) => DepthTile(
-    hero: true,
-    child: EmptyState(
-      message: context.l10n.todayEmptyMessage,
-      actionLabel: context.l10n.todayCreateFirst,
-      onAction: _createTracker,
-    ),
-  );
 
   Widget _trackers(BuildContext context, TodaySnapshot snapshot) {
     if (snapshot.items.isEmpty) {
