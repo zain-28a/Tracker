@@ -10,6 +10,7 @@ import '../../core/theme/app_typography.dart';
 import '../../domain/models/models.dart';
 import '../../ui/controls/controls.dart';
 import '../../ui/glass/glass.dart';
+import '../../ui/navigation/app_page_route.dart';
 import '../shell/shell_metrics.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'logic/analytics_period.dart';
@@ -148,9 +149,7 @@ class _TrackerDetailScreenState extends State<TrackerDetailScreen> {
                   compact: true,
                   label: l10n.actionEdit,
                   onPressed: () => Navigator.of(context).push(
-                    AnalyticsPageRoute<void>(
-                      builder: (_) => TrackerEditorScreen(trackerId: tracker.id),
-                    ),
+                    AppPageRoute<void>(builder: (_) => TrackerEditorScreen(trackerId: tracker.id)),
                   ),
                 ),
               ),

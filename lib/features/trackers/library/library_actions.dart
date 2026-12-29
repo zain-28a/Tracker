@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_scope.dart';
@@ -9,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/tracker.dart';
 import '../../../ui/controls/controls.dart';
+import '../../../ui/navigation/app_page_route.dart';
 import '../../analytics/tracker_detail_screen.dart';
 import '../editor/editor_templates.dart';
 import '../tracker_editor_screen.dart';
@@ -96,7 +96,6 @@ class LibraryActions {
     );
   }
 
-  void _open(Widget screen) => unawaited(
-    Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (context) => screen)),
-  );
+  void _open(Widget screen) =>
+      unawaited(Navigator.of(context).push<void>(AppPageRoute<void>(builder: (context) => screen)));
 }
