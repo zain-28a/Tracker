@@ -4,6 +4,7 @@ Pure Dart, no Flutter imports: what the app's data means and how it is scored.
 
 - `models/`: the immutable records, field types and values, goals and schedules.
 - `scoring/`: daily totals, scores, adherence, streaks and rates.
+- `screen_time/`: time in apps per day, and how a daily limit enters adherence.
 - `timer/`: `TimerState`, the timer as stored timestamps, and `TimerSession`.
 - `tasks/`, `agenda/`, `notes/`: tasks, appointments and notes.
 - `recurrence/`: how tasks and appointments repeat.

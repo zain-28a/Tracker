@@ -2,7 +2,12 @@
 
 What the app holds: notes with pictures and drawings, tasks, habits, appointments; an email address and a
 session when there is an account. Sleep and heart rate are read from Health Connect to be shown, and are
-never stored, exported or sent.
+never stored, exported or sent. Screen time (Android, off until switched on) is read from the usage
+history: which app was used for how long is held in memory to be shown, and is never stored, exported,
+synced or logged. Only the total of each day, with the limit in force then, is kept, in a database of its
+own that stays on the device: not exported, not synced, and left out of Android's backup and transfer.
+The limit itself is a setting, and is exported with the others. The app sees only the names of apps that
+have an icon and of launchers (no `QUERY_ALL_PACKAGES`).
 
 Measured against OWASP MASVS (storage, authentication, network, platform, code, privacy), the guidance of
 Supabase on row-level security and the Data API, and Android's on backups.
