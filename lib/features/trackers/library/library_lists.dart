@@ -48,11 +48,28 @@ class ActiveList extends StatelessWidget {
         ],
       );
     }
-    return ReorderableGroups(
+    final list = ReorderableGroups(
       scrollInsets: scrollInsets,
       groups: _groupsOf(context, controller.activeGroups, _row),
       onMove: (id, groupId, beforeId) =>
           unawaited(controller.move(id, groupId: groupId, beforeId: beforeId)),
+    );
+    // Nothing shows that a row can be picked up, so it is said.
+    if (controller.active.length < 2) return list;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.tilePadding,
+            0,
+            AppSpacing.tilePadding,
+            AppSpacing.md,
+          ),
+          child: Text(l10n.trackersDragHint, style: AppText.meta),
+        ),
+        list,
+      ],
     );
   }
 

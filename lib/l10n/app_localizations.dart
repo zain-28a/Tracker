@@ -921,6 +921,18 @@ abstract class AppLocalizations {
   /// **'Reports and insights'**
   String get arrangeInsights;
 
+  /// arrange: arrangeTabSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get arrangeTabSections;
+
+  /// arrange: arrangeTrackersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder. The Library follows the same order.'**
+  String get arrangeTrackersHint;
+
   /// No description provided for @entryPreviousDay.
   ///
   /// In en, this message translates to:
@@ -5391,6 +5403,12 @@ abstract class AppLocalizations {
   /// **'{place} of {count}'**
   String todayTimerPlace(int place, int count);
 
+  /// today: todayReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get todayReorder;
+
   /// Editor title when creating.
   ///
   /// In en, this message translates to:
@@ -6578,6 +6596,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get trackersListComma;
+
+  /// trackers: trackersDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a tracker to drag it.'**
+  String get trackersDragHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

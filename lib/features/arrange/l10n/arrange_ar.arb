@@ -18,5 +18,7 @@
   "arrangeQuickNote": "ملاحظة سريعة",
   "arrangeSummary": "جملة الملخص",
   "arrangeBreakdown": "الأصناف والمتتبعات",
-  "arrangeInsights": "التقارير والرؤى"
+  "arrangeInsights": "التقارير والرؤى",
+  "arrangeTabSections": "الأقسام",
+  "arrangeTrackersHint": "اسحب لإعادة الترتيب. تتبع المكتبة الترتيب نفسه."
 }
