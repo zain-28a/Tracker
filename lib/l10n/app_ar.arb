@@ -118,7 +118,7 @@
   "analyticsShowMore": "عرض المزيد",
   "analyticsTrackerChart": "{name}، {range}: {value}.",
   "analyticsTrackerGone": "لم يعد هذا المتتبع موجودًا.",
-  "arrangeTitle": "ترتيب الأقسام",
+  "arrangeTitle": "الترتيب",
   "arrangeHint": "اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.",
   "arrangeDone": "تم",
   "arrangeButton": "رتّب الأقسام",
