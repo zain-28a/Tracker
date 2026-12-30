@@ -19,6 +19,7 @@ import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
 import '../reports/widgets/week_review_tile.dart';
+import '../screen_time/screen_time_tile.dart';
 import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
 import '../shell/shell_scope.dart';
@@ -64,6 +65,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     clock: _app.clock,
     settings: _app.settings,
     repositories: _app.repositories,
+    screenDays: _app.screenTime.watchDays(),
   )..addListener(_enter);
   late final TodayPlanning _planning = TodayPlanning(_app);
   late final Listenable _all = Listenable.merge(<Listenable>[_controller, _planning]);
@@ -260,10 +262,8 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[_strip(context, snapshot), const WeekReviewTile()],
         ),
-        TodaySection.adherence =>
-          snapshot.hasAdherence
-              ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70)
-              : null,
+        // Screen time stands under the figure it may move.
+        TodaySection.adherence => _adherencePart(context, snapshot, wide: wide),
         TodaySection.timers => live.isEmpty ? null : TimerStack(timers: live),
         TodaySection.plan => _planning.hasPlan ? PlanSection(planning: _planning) : null,
         TodaySection.trackers => _trackerPart(context, snapshot, hasPlanning: hasPlanning),
@@ -366,6 +366,20 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[lead, for (final section in order) part(section), ...foot],
+    );
+  }
+
+  Widget? _adherencePart(BuildContext context, TodaySnapshot snapshot, {required bool wide}) {
+    final hero = snapshot.hasAdherence
+        ? TodayHero(week: snapshot.week, chartHeight: wide ? 120 : 70)
+        : null;
+    final screen =
+        _app.screenTimeSource.isSupported && AppScope.settingsOf(context).screenTimeEnabled;
+    if (!screen) return hero;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[?hero, const ScreenTimeTile(compact: true)],
     );
   }
 

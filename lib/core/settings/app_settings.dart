@@ -74,6 +74,8 @@ class AppSettings {
     this.introSeen = false,
     this.celebratedStreaks = const <String, int>{},
     this.healthEnabled = false,
+    this.screenTimeEnabled = false,
+    this.screenTimeLimitMinutes,
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -86,6 +88,7 @@ class AppSettings {
     final icons = map['recentIcons'];
     final introSeen = map['introSeen'];
     final celebrated = map['celebratedStreaks'];
+    final screenLimit = map['screenTimeLimitMinutes'];
     return AppSettings(
       languageCode: language is String && supportedLanguageCodes.contains(language)
           ? language
@@ -112,6 +115,10 @@ class AppSettings {
             }
           : defaults.celebratedStreaks,
       healthEnabled: map['healthEnabled'] == true,
+      screenTimeEnabled: map['screenTimeEnabled'] == true,
+      screenTimeLimitMinutes: screenLimit is int && screenLimit > 0 && screenLimit <= 24 * 60
+          ? screenLimit
+          : null,
     );
   }
 
@@ -174,6 +181,13 @@ class AppSettings {
   /// Off until the user turns it on; the permission belongs to this device.
   final bool healthEnabled;
 
+  /// Whether screen time is read from the device (Android). Off until the
+  /// user turns it on; the permission belongs to this device.
+  final bool screenTimeEnabled;
+
+  /// The daily screen time limit, or `null` for none.
+  final int? screenTimeLimitMinutes;
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -195,6 +209,9 @@ class AppSettings {
     bool? introSeen,
     Map<String, int>? celebratedStreaks,
     bool? healthEnabled,
+    bool? screenTimeEnabled,
+    int? screenTimeLimitMinutes,
+    bool noScreenTimeLimit = false,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -210,6 +227,10 @@ class AppSettings {
     introSeen: introSeen ?? this.introSeen,
     celebratedStreaks: celebratedStreaks ?? this.celebratedStreaks,
     healthEnabled: healthEnabled ?? this.healthEnabled,
+    screenTimeEnabled: screenTimeEnabled ?? this.screenTimeEnabled,
+    screenTimeLimitMinutes: noScreenTimeLimit
+        ? null
+        : screenTimeLimitMinutes ?? this.screenTimeLimitMinutes,
   );
 
   /// These settings, read from a file, as this device takes them over: what
@@ -218,6 +239,7 @@ class AppSettings {
     introSeen: current.introSeen,
     celebratedStreaks: current.celebratedStreaks,
     healthEnabled: current.healthEnabled,
+    screenTimeEnabled: current.screenTimeEnabled,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -236,6 +258,8 @@ class AppSettings {
     'introSeen': introSeen,
     'celebratedStreaks': celebratedStreaks,
     'healthEnabled': healthEnabled,
+    'screenTimeEnabled': screenTimeEnabled,
+    'screenTimeLimitMinutes': screenTimeLimitMinutes,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -261,7 +285,9 @@ class AppSettings {
       other.analyticsLayout == analyticsLayout &&
       other.introSeen == introSeen &&
       mapEquals(other.celebratedStreaks, celebratedStreaks) &&
-      other.healthEnabled == healthEnabled;
+      other.healthEnabled == healthEnabled &&
+      other.screenTimeEnabled == screenTimeEnabled &&
+      other.screenTimeLimitMinutes == screenTimeLimitMinutes;
 
   @override
   int get hashCode => Object.hash(
@@ -279,5 +305,7 @@ class AppSettings {
     introSeen,
     Object.hashAll(celebratedStreaks.keys),
     healthEnabled,
+    screenTimeEnabled,
+    screenTimeLimitMinutes,
   );
 }

@@ -6,6 +6,7 @@ import '../../core/settings/settings_controller.dart';
 import '../../core/time/clock.dart';
 import '../../data/repositories.dart';
 import '../../domain/models/models.dart';
+import '../../domain/screen_time/screen_time.dart';
 import 'today_snapshot.dart';
 
 /// Keeps a [TodaySnapshot] of the current logical day up to date.
@@ -15,7 +16,16 @@ import 'today_snapshot.dart';
 /// comes back after the end, and when the day start hour changes.
 class TodayController extends ChangeNotifier {
   /// Starts following the data.
-  TodayController({required this._clock, required this._settings, required this._repositories}) {
+  TodayController({
+    required this._clock,
+    required this._settings,
+    required this._repositories,
+    Stream<List<ScreenDay>>? screenDays,
+  }) {
+    _screenSub = screenDays?.listen((days) {
+      _screenDays = days;
+      _update();
+    });
     _trackersSub = _repositories.trackers.watchAll().listen((trackers) {
       _trackers = trackers;
       _update();
@@ -37,6 +47,8 @@ class TodayController extends ChangeNotifier {
   late final StreamSubscription<List<Tracker>> _trackersSub;
   late final StreamSubscription<List<TimerState>> _timerSub;
   StreamSubscription<List<Entry>>? _entriesSub;
+  StreamSubscription<List<ScreenDay>>? _screenSub;
+  List<ScreenDay> _screenDays = const <ScreenDay>[];
 
   List<Tracker>? _trackers;
   List<Entry>? _entries;
@@ -85,6 +97,7 @@ class TodayController extends ChangeNotifier {
       trackers: trackers,
       entries: entries,
       timers: timers,
+      screenDays: _screenDays,
     );
     notifyListeners();
   }
@@ -97,6 +110,7 @@ class TodayController extends ChangeNotifier {
     _trackersSub.cancel();
     _timerSub.cancel();
     _entriesSub?.cancel();
+    _screenSub?.cancel();
     super.dispose();
   }
 }

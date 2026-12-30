@@ -64,6 +64,7 @@ class _CompareScreenState extends State<CompareScreen> {
           ? null
           : PeriodComparison.of(
               data.histories,
+              also: data.screen,
               from: _from,
               to: _to,
               today: data.today,

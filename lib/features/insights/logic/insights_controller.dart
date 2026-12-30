@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../app/app_scope.dart';
 import '../../../domain/insights/insights.dart';
 import '../../../domain/models/models.dart';
+import '../../../domain/screen_time/screen_time.dart';
 import '../../../domain/scoring/scoring.dart';
 import '../../../domain/tasks/tasks.dart';
 import '../../planning/day_watcher.dart';
@@ -21,10 +22,15 @@ class InsightsData {
     required this.today,
     required this.now,
     required this.rule,
-  }) : histories = TrackerHistory.all(trackers, entries);
+    Iterable<ScreenDay> screenDays = const <ScreenDay>[],
+  }) : histories = TrackerHistory.all(trackers, entries),
+       screen = screenScorer(screenDays);
 
   /// Each tracker with its entries.
   final List<TrackerHistory> histories;
+
+  /// The screen time limit's days, which count in the overall adherence only.
+  final TrackerScorer? screen;
 
   /// Every task.
   final List<Task> tasks;
@@ -41,8 +47,11 @@ class InsightsData {
   /// When a day starts.
   final LogicalDay rule;
 
-  /// Scores each tracker.
-  late final List<TrackerScorer> scorers = <TrackerScorer>[for (final h in histories) h.scorer];
+  /// Scores everything that enters the overall adherence.
+  late final List<TrackerScorer> scorers = <TrackerScorer>[
+    for (final h in histories) h.scorer,
+    ?screen,
+  ];
 
   /// The tracker with [id].
   TrackerHistory? history(String? id) => histories.where((h) => h.id == id).firstOrNull;
@@ -51,7 +60,11 @@ class InsightsData {
   late final bool hasEntries = histories.any((h) => h.entries.any((entry) => !entry.isSkip));
 
   /// The bests of all goals together.
-  late final List<PersonalRecord> overallRecords = PersonalRecords.overall(histories, today);
+  late final List<PersonalRecord> overallRecords = PersonalRecords.overall(
+    histories,
+    today,
+    also: screen,
+  );
 
   /// The bests of each tracker that has any.
   late final Map<TrackerHistory, List<PersonalRecord>> trackerRecords =
@@ -112,6 +125,11 @@ class InsightsController extends ChangeNotifier {
           .listen((all) => _store(() => _entries = all)),
       repositories.tasks.tasks.watchAll().listen((all) => _store(() => _tasks = all)),
       repositories.tasks.sessions.watchAll().listen((all) => _store(() => _sessions = all)),
+      services.screenTime.watchDays().listen((all) {
+        if (all.isEmpty && _screenDays.isEmpty) return;
+        _screenDays = all;
+        if (_data != null) _later();
+      }),
     ];
     _day.addListener(_later);
   }
@@ -125,6 +143,7 @@ class InsightsController extends ChangeNotifier {
   List<Entry>? _entries;
   List<Task>? _tasks;
   List<TaskSession>? _sessions;
+  List<ScreenDay> _screenDays = const <ScreenDay>[];
   Timer? _wait;
 
   /// The latest data, or `null` while it is being read.
@@ -157,6 +176,7 @@ class InsightsController extends ChangeNotifier {
       today: _day.date,
       now: services.clock.now(),
       rule: _day.rule,
+      screenDays: _screenDays,
     );
     notifyListeners();
   }

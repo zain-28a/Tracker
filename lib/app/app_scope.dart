@@ -9,6 +9,8 @@ import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
 import '../core/time/logical_day.dart';
 import '../data/health/health_source.dart';
+import '../data/screen_time/screen_time_source.dart';
+import '../data/screen_time/screen_time_store.dart';
 import '../data/agenda/appointment_service.dart';
 import '../data/notes/note_folder_service.dart';
 import '../data/notes/note_image_store.dart';
@@ -22,6 +24,7 @@ import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
 import '../features/account/cloud_account.dart';
 import '../features/reminders/reminder_gateway.dart';
+import '../features/screen_time/screen_time_controller.dart';
 import '../features/tasks/timer/live_timer.dart';
 import '../features/timer_notification/timer_notification_gateway.dart';
 import '../ui/glass/glass_quality.dart';
@@ -43,11 +46,14 @@ class AppServices {
     this.reminders = const NoReminders(),
     this.cloud,
     this.health = const NoHealth(),
+    this.screenTimeSource = const NoScreenTime(),
+    ScreenTimeStore? screenTimeStore,
     this.timerNotifications = const NoTimerNotifications(),
     PictureStore? notePictures,
     NoteImageStore? noteImages,
   }) : notePictures = notePictures ?? MemoryPictureStore(),
-       noteImages = noteImages ?? MemoryNoteImageStore();
+       noteImages = noteImages ?? MemoryNoteImageStore(),
+       screenTimeStore = screenTimeStore ?? ScreenTimeStore.inMemory();
 
   /// The source of "now". Never call `DateTime.now()` in app code.
   final Clock clock;
@@ -82,8 +88,24 @@ class AppServices {
   /// The account and the sync with it, or `null` in a build that has no cloud
   /// service (see `CloudConfig`). Everything works without.
   final CloudAccount? cloud;
+
   /// The device's health store, read only.
   final HealthSource health;
+
+  /// The device's usage history (Android).
+  final ScreenTimeSource screenTimeSource;
+
+  /// The daily screen time totals, on this device only.
+  final ScreenTimeStore screenTimeStore;
+
+  /// Reads screen time and keeps the totals; one for the app.
+  late final ScreenTimeController screenTime = ScreenTimeController(
+    source: screenTimeSource,
+    store: screenTimeStore,
+    settings: settings,
+    clock: clock,
+  );
+
   /// The device's notifications of running timers; `TimerNotifier` fills them.
   final TimerNotificationGateway timerNotifications;
 
@@ -141,6 +163,7 @@ class AppServices {
     repositories: repositories,
     clock: clock,
     currentLogicalDay: () => settings.value.logicalDay,
+    screenDays: () => screenTime.days(),
   );
 
   /// What the user wrote about their weeks.

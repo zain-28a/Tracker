@@ -11,6 +11,7 @@ import '../arrange/arrange_trigger.dart';
 import '../health/health_tile.dart';
 import '../insights/logic/insights_controller.dart';
 import '../insights/widgets/insights_section.dart';
+import '../screen_time/screen_time_tile.dart';
 import '../shell/shell_destinations.dart';
 import '../shell/shell_metrics.dart';
 import '../shell/shell_scope.dart';
@@ -27,7 +28,7 @@ import 'widgets/period_bar.dart';
 
 /// The sections of the overview, in their default order. The user may reorder
 /// and hide them.
-enum AnalyticsSection { adherence, summary, breakdown, insights, health }
+enum AnalyticsSection { adherence, summary, breakdown, insights, health, screenTime }
 
 /// How the user is doing over a day, a week, a month or a year: overall
 /// adherence first, one sentence about it, then each category and tracker.
@@ -98,6 +99,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         SizedBox(height: AppSpacing.tileGap),
                         HealthTile(),
                       ],
+                      if (_showsScreenTime(context)) ...const <Widget>[
+                        SizedBox(height: AppSpacing.tileGap),
+                        ScreenTimeTile(),
+                      ],
                     ],
                   ),
                 ),
@@ -117,6 +122,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   bool _showsHealth(BuildContext context) =>
       AppScope.settingsOf(context).healthEnabled && AppScope.of(context).health.isSupported;
 
+  bool _showsScreenTime(BuildContext context) =>
+      AppScope.settingsOf(context).screenTimeEnabled &&
+      AppScope.of(context).screenTimeSource.isSupported;
+
   Widget _overview(BuildContext context, AnalyticsReport? report) {
     final layout = AppScope.settingsOf(context).analyticsLayout;
     if (_arranging) {
@@ -125,7 +134,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         top: ArrangeList<AnalyticsSection>(
           sections: <AnalyticsSection>[
             for (final section in AnalyticsSection.values)
-              if (section != AnalyticsSection.health || _showsHealth(context)) section,
+              if ((section != AnalyticsSection.health || _showsHealth(context)) &&
+                  (section != AnalyticsSection.screenTime || _showsScreenTime(context)))
+                section,
           ],
           layout: layout,
           label: (section) => switch (section) {
@@ -134,6 +145,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             AnalyticsSection.breakdown => l10n.arrangeBreakdown,
             AnalyticsSection.insights => l10n.arrangeInsights,
             AnalyticsSection.health => l10n.healthTitle,
+            AnalyticsSection.screenTime => l10n.screenTimeTitle,
           },
           onChanged: (next) =>
               AppScope.of(context).settings.update((s) => s.copyWith(analyticsLayout: next)),
@@ -159,6 +171,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       AnalyticsSection.insights => InsightsSection(controller: _insights),
       AnalyticsSection.health => _showsHealth(context) ? const HealthTile() : null,
+      AnalyticsSection.screenTime => _showsScreenTime(context) ? const ScreenTimeTile() : null,
     };
     // On a wide screen the breakdown stands beside the rest.
     final main = <Widget>[], side = <Widget>[];

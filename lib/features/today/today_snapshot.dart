@@ -2,6 +2,7 @@ import 'dart:ui' show Color;
 
 import '../../core/time/logical_day.dart';
 import '../../domain/models/models.dart';
+import '../../domain/screen_time/screen_time.dart';
 import '../../domain/scoring/scoring.dart';
 import '../../ui/charts/charts.dart';
 
@@ -101,6 +102,7 @@ class TodaySnapshot {
     required List<Tracker> trackers,
     required List<Entry> entries,
     List<TimerState> timers = const <TimerState>[],
+    List<ScreenDay> screenDays = const <ScreenDay>[],
   }) {
     final byTracker = <String, List<Entry>>{};
     for (final entry in entries) {
@@ -135,7 +137,11 @@ class TodaySnapshot {
               timer: live[scorer.tracker.id],
             ),
       ],
-      week: Adherence.series(scorers, date.addDays(1 - chartDays), date),
+      week: Adherence.series(
+        <TrackerScorer>[...scorers, ?screenScorer(screenDays)],
+        date.addDays(1 - chartDays),
+        date,
+      ),
       strip: _strip(day, date, trackers, byTracker, live),
     );
   }

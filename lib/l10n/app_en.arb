@@ -2157,6 +2157,46 @@
   "reviewStart": "Start",
   "reviewDismiss": "Dismiss the review",
   "reviewDismissed": "Review dismissed",
+  "screenTimeTitle": "Screen time",
+  "screenTimeSwitch": "Show screen time",
+  "screenTimeExplanation": "Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.",
+  "screenTimeLimit": "Daily limit",
+  "screenTimeLimitHint": "Going over it lowers that day’s adherence, like an upper-limit goal. A change does not affect past days.",
+  "screenTimeLimitLess": "Shorten the limit",
+  "screenTimeLimitMore": "Lengthen the limit",
+  "screenTimeNeedsPermission": "Usage access is not allowed yet.",
+  "screenTimeFailed": "Screen time could not be read.",
+  "screenTimeAllow": "Open usage access",
+  "screenTimeRetry": "Try again",
+  "screenTimeRestricted": "If Android says the setting is restricted: open App info, tap the menu (⋮), choose “Allow restricted settings”, then try again.",
+  "screenTimeAppInfo": "App info",
+  "screenTimeToday": "Today",
+  "screenTimeWeek": "Last 7 days",
+  "screenTimeMostUsed": "Most used today",
+  "screenTimeOtherApps": "Other apps",
+  "screenTimeNoData": "No data",
+  "screenTimeNoApps": "No app use recorded today.",
+  "screenTimeChart": "Screen time over the last 7 days",
+  "screenTimeDayNote": "A day starts at the hour set in Settings. Android keeps usage history for a few days only.",
+  "screenTimeWithin": "Within the {limit} limit",
+  "@screenTimeWithin": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "screenTimeOver": "Over the {limit} limit by {over}",
+  "@screenTimeOver": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "backupTasks": "Tasks",
   "@backupTasks": {
     "description": "A kind of record in the import summary."
