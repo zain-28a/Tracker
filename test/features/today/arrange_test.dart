@@ -4,6 +4,7 @@ import 'package:disciline/features/arrange/arrange_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../shell/shell_harness.dart';
+import '../tasks/support.dart' show db;
 import 'today_harness.dart';
 
 enum _Part { one, two, three }
@@ -69,6 +70,59 @@ void main() {
       await settle(tester);
       expect(layout().hidden, isEmpty);
       expect(find.text('Read'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final language in <String>['en', 'ar']) {
+    testWidgets('trackers are reordered from Today ($language)', (tester) async {
+      final l10n = stringsOf(language);
+      final harness = await openHarness(tester, language);
+      for (final name in <String>['Read', 'Run', 'Pray']) {
+        await addNamed(
+          tester,
+          harness,
+          name,
+          const FieldDefinition(id: 'f', name: 'Done', type: FieldType.yesNo),
+        );
+      }
+      await pumpScreen(tester, harness, shell);
+      Future<List<String>> stored() => db(
+        tester,
+        () async => <String>[
+          for (final tracker in await harness.repositories.trackers.watchAll().first) tracker.name,
+        ],
+      );
+      expect(await stored(), <String>['Read', 'Run', 'Pray']);
+
+      await tester.ensureVisible(find.text(l10n.todayReorder));
+      await settle(tester);
+      await tester.tap(find.text(l10n.todayReorder));
+      await settle(tester);
+      final gesture = await tester.startGesture(tester.getCenter(find.text('Read')));
+      await tester.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 16; i++) {
+        await gesture.moveBy(const Offset(0, 8));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await settle(tester);
+      expect(await stored(), <String>['Run', 'Pray', 'Read']);
+
+      await tester.tap(find.text(l10n.arrangeDone));
+      await settle(tester);
+      expect(
+        tester.getTopLeft(find.text('Run')).dy,
+        lessThan(tester.getTopLeft(find.text('Read')).dy),
+      );
+
+      // A long press on the trackers goes to the same place.
+      await tester.longPress(find.text('Run'), warnIfMissed: false);
+      await settle(tester);
+      expect(find.text(l10n.arrangeTrackersHint), findsOneWidget);
+      await tester.tap(find.text(l10n.arrangeTabSections).first);
+      await settle(tester);
+      expect(find.text(l10n.arrangeDayStrip), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

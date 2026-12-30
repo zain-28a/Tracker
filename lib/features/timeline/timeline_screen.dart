@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_scope.dart';
+import '../../core/accessibility/screen_reader.dart';
 import '../../core/direction.dart';
 import '../../core/motion/app_springs.dart';
 import '../../core/motion/motion_policy.dart';
@@ -191,15 +192,15 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
     name: ShellTab.timeline,
     onBack: _hasChoice ? _close : null,
     onReselect: _returnToNow,
-    child: _screen(),
+    child: ScreenReaderBuilder(builder: (_, isReading) => _screen(isReading)),
   );
 
-  Widget _screen() => LayoutBuilder(
+  Widget _screen(bool isReading) => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.biggest;
       final bars = ShellMetrics.scrollPadding(context, size.width);
       final top = bars.top - ShellMetrics.barGap;
-      if (MediaQuery.accessibleNavigationOf(context)) {
+      if (isReading) {
         return Padding(
           padding: EdgeInsets.only(top: top),
           child: Stack(

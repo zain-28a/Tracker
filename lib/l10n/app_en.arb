@@ -667,6 +667,14 @@
   "arrangeSummary": "Summary sentence",
   "arrangeBreakdown": "Categories and trackers",
   "arrangeInsights": "Reports and insights",
+  "arrangeTabSections": "Sections",
+  "@arrangeTabSections": {
+    "description": "arrange: arrangeTabSections."
+  },
+  "arrangeTrackersHint": "Drag to reorder. The Library follows the same order.",
+  "@arrangeTrackersHint": {
+    "description": "arrange: arrangeTrackersHint."
+  },
   "entryPreviousDay": "Previous day",
   "entryNextDay": "Next day",
   "entryPickDay": "Choose a day",
@@ -3127,6 +3135,10 @@
       }
     }
   },
+  "todayReorder": "Reorder",
+  "@todayReorder": {
+    "description": "today: todayReorder."
+  },
   "editorTitleNew": "New tracker",
   "@editorTitleNew": {
     "description": "Editor title when creating."
@@ -4226,5 +4238,9 @@
   "trackersListComma": ", ",
   "@trackersListComma": {
     "description": "Between the items of a list, such as weekdays."
+  },
+  "trackersDragHint": "Press and hold a tracker to drag it.",
+  "@trackersDragHint": {
+    "description": "trackers: trackersDragHint."
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -12,9 +13,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
+import '../trackers/library/edge_scroller.dart';
 
 /// The edit mode of a screen made of sections: each stands as one short tile
-/// that can be dragged to another place, hidden and shown again.
+/// that can be dragged to another place, hidden and shown again. A screen with
+/// something else to order, such as Today's trackers, adds [tabs] and [other].
 ///
 /// A tile is taken by its handle at once, or anywhere else after a long
 /// press, so that the page still scrolls under a finger that only moves.
@@ -27,7 +30,15 @@ class ArrangeList<T extends Enum> extends StatelessWidget {
     required this.layout,
     required this.onChanged,
     required this.onDone,
+    this.tabs,
+    this.other,
   });
+
+  /// Switches between the sections and [other].
+  final Widget? tabs;
+
+  /// Shown in place of the sections, when not `null`.
+  final Widget? other;
 
   /// Every section of the screen.
   final List<T> sections;
@@ -83,18 +94,23 @@ class ArrangeList<T extends Enum> extends StatelessWidget {
             PrimaryButton.compact(label: l10n.arrangeDone, onPressed: onDone),
           ],
         ),
+        if (tabs case final tabs?) ...<Widget>[const SizedBox(height: AppSpacing.sm), tabs],
         const SizedBox(height: AppSpacing.xs),
-        Text(l10n.arrangeHint, style: AppText.caption),
-        const SizedBox(height: AppSpacing.md),
-        _Draggables<T>(items: shown, label: label, onReorder: reorder, onHide: toggle),
-        if (hidden.isNotEmpty) ...<Widget>[
+        if (other case final other?)
+          other
+        else ...<Widget>[
+          Text(l10n.arrangeHint, style: AppText.caption),
+          const SizedBox(height: AppSpacing.md),
+          ArrangeRows<T>(items: shown, label: label, onReorder: reorder, onHide: toggle),
+        ],
+        if (other == null && hidden.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.arrangeHidden, style: AppText.caption),
           const SizedBox(height: AppSpacing.sm),
           for (final section in hidden)
             Padding(
               key: ValueKey<T>(section),
-              padding: const EdgeInsets.only(bottom: _Draggables.gap),
+              padding: const EdgeInsets.only(bottom: ArrangeRows.gap),
               child: _Tile(name: label(section), hidden: true, onToggle: () => toggle(section)),
             ),
         ],
@@ -103,30 +119,64 @@ class ArrangeList<T extends Enum> extends StatelessWidget {
   }
 }
 
-/// The shown sections, lifted and moved by the finger. The others make room on
-/// springs.
-class _Draggables<T extends Enum> extends StatefulWidget {
-  const _Draggables({
+/// Short tiles lifted and moved by the finger. The others make room on
+/// springs, and the page scrolls when one is held near an edge.
+class ArrangeRows<T extends Object> extends StatefulWidget {
+  /// Creates the tiles of [items], in their order.
+  const ArrangeRows({
+    super.key,
     required this.items,
     required this.label,
     required this.onReorder,
-    required this.onHide,
+    this.onHide,
+    this.leading,
+    this.scrollInsets = EdgeInsets.zero,
   });
 
+  /// What is ordered.
   final List<T> items;
-  final String Function(T) label;
-  final ValueChanged<List<T>> onReorder;
-  final ValueChanged<T> onHide;
 
+  /// The name of an item.
+  final String Function(T item) label;
+
+  /// Takes the new order, as the finger lets go.
+  final ValueChanged<List<T>> onReorder;
+
+  /// Hides an item; no eye without it.
+  final ValueChanged<T>? onHide;
+
+  /// A sign before the name.
+  final Widget Function(T item)? leading;
+
+  /// The parts of the screen that bars cover.
+  final EdgeInsets scrollInsets;
+
+  /// The height of a tile.
   static const double height = 58;
+
+  /// The room between two.
   static const double gap = 8;
+
+  /// From one tile to the next.
   static const double extent = height + gap;
 
   @override
-  State<_Draggables<T>> createState() => _DraggablesState<T>();
+  State<ArrangeRows<T>> createState() => _ArrangeRowsState<T>();
 }
 
-class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with TickerProviderStateMixin {
+class _ArrangeRowsState<T extends Object> extends State<ArrangeRows<T>>
+    with TickerProviderStateMixin {
+  late final EdgeScroller _scroller = EdgeScroller(
+    vsync: this,
+    scrollable: () => Scrollable.maybeOf(context),
+    insets: () => widget.scrollInsets,
+  );
+
+  /// The page under a held tile, and how far it had scrolled then.
+  ScrollPosition? _page;
+  double _pageFrom = 0;
+  double _travelled = 0;
+
   /// Where each tile stands, in pixels from the top.
   final Map<T, SpringController> _places = <T, SpringController>{};
   late final SpringController _lift = SpringController(vsync: this, spring: AppSprings.release);
@@ -136,7 +186,7 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
 
   SpringController _place(T item) => _places[item] ??= SpringController(
     vsync: this,
-    value: _order.indexOf(item) * _Draggables.extent,
+    value: _order.indexOf(item) * ArrangeRows.extent,
     tolerance: const Tolerance(distance: 0.3, velocity: 1),
   );
 
@@ -145,7 +195,7 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
   void _settle() {
     for (final (i, item) in _order.indexed) {
       if (item == _held) continue;
-      final target = i * _Draggables.extent;
+      final target = i * ArrangeRows.extent;
       final place = _place(item);
       if (place.target != target) {
         place.animateTo(target, spring: AppSprings.snappy, policy: _policy);
@@ -158,16 +208,29 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
     FeedbackScope.of(context).play(FeedbackToken.dragStart);
     final place = _place(item)..stop();
     _grabbed = place.value;
+    _travelled = 0;
+    _page = Scrollable.maybeOf(context)?.position?..addListener(_follow);
+    _pageFrom = _page?.pixels ?? 0;
     setState(() => _held = item);
     _lift.animateTo(1, policy: _policy);
   }
 
-  void _move(T item, double travelled) {
+  void _move(T item, double travelled, Offset finger) {
     if (_held != item) return;
-    final limit = (_order.length - 1) * _Draggables.extent;
-    final top = (_grabbed + travelled).clamp(-12.0, limit + 12);
+    _travelled = travelled;
+    _scroller.follow(finger);
+    _follow();
+  }
+
+  /// Puts the held tile under the finger, also while the page scrolls.
+  void _follow() {
+    final item = _held;
+    if (item == null || !mounted) return;
+    final limit = (_order.length - 1) * ArrangeRows.extent;
+    final scrolled = (_page?.pixels ?? 0) - _pageFrom;
+    final top = (_grabbed + _travelled + scrolled).clamp(-12.0, limit + 12);
     _place(item).jumpTo(top);
-    final slot = (top / _Draggables.extent).round().clamp(0, _order.length - 1);
+    final slot = (top / ArrangeRows.extent).round().clamp(0, _order.length - 1);
     if (slot == _order.indexOf(item)) return;
     FeedbackScope.of(context).play(FeedbackToken.dragSnap);
     setState(() {
@@ -181,10 +244,17 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
   void _end(T item) {
     if (_held != item) return;
     FeedbackScope.of(context).play(FeedbackToken.dragDrop);
+    _letGo();
     setState(() => _held = null);
     _lift.animateTo(0, policy: _policy);
     _settle();
     widget.onReorder(_order);
+  }
+
+  void _letGo() {
+    _scroller.stop();
+    _page?.removeListener(_follow);
+    _page = null;
   }
 
   /// The way for a screen reader and a keyboard.
@@ -202,10 +272,16 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
   }
 
   @override
-  void didUpdateWidget(_Draggables<T> oldWidget) {
+  void didUpdateWidget(ArrangeRows<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_held != null && !widget.items.contains(_held)) _held = null;
-    if (_held == null) _order = <T>[...widget.items];
+    if (_held != null && !widget.items.contains(_held)) {
+      _letGo();
+      _held = null;
+    }
+    // A rebuild with the same items keeps a drop that is still being stored.
+    if (_held == null && !listEquals(oldWidget.items, widget.items)) {
+      _order = <T>[...widget.items];
+    }
     _places.removeWhere((item, place) {
       if (widget.items.contains(item)) return false;
       place.dispose();
@@ -216,6 +292,8 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
 
   @override
   void dispose() {
+    _letGo();
+    _scroller.dispose();
     for (final place in _places.values) {
       place.dispose();
     }
@@ -234,7 +312,7 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
       ?_held,
     ];
     return SizedBox(
-      height: _order.length * _Draggables.extent,
+      height: _order.length * ArrangeRows.extent,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
@@ -248,7 +326,7 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
                   left: 0,
                   right: 0,
                   top: _place(item).value,
-                  height: _Draggables.height,
+                  height: ArrangeRows.height,
                   child: Transform.scale(
                     scale: _policy.allowsSpatial ? 1 + 0.03 * lift : 1,
                     child: child,
@@ -263,9 +341,10 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
                 child: _Tile(
                   name: widget.label(item),
                   held: item == _held,
-                  onToggle: () => widget.onHide(item),
+                  leading: widget.leading?.call(item),
+                  onToggle: widget.onHide == null ? null : () => widget.onHide!(item),
                   onStart: () => _start(item),
-                  onMove: (travelled) => _move(item, travelled),
+                  onMove: (travelled, finger) => _move(item, travelled, finger),
                   onEnd: () => _end(item),
                 ),
               ),
@@ -279,7 +358,8 @@ class _DraggablesState<T extends Enum> extends State<_Draggables<T>> with Ticker
 class _Tile extends StatefulWidget {
   const _Tile({
     required this.name,
-    required this.onToggle,
+    this.onToggle,
+    this.leading,
     this.hidden = false,
     this.held = false,
     this.onStart,
@@ -290,9 +370,10 @@ class _Tile extends StatefulWidget {
   final String name;
   final bool hidden;
   final bool held;
-  final VoidCallback onToggle;
+  final VoidCallback? onToggle;
+  final Widget? leading;
   final VoidCallback? onStart;
-  final ValueChanged<double>? onMove;
+  final void Function(double travelled, Offset finger)? onMove;
   final VoidCallback? onEnd;
 
   @override
@@ -301,6 +382,7 @@ class _Tile extends StatefulWidget {
 
 class _TileState extends State<_Tile> {
   double _travelled = 0;
+  Offset _from = Offset.zero;
 
   @override
   Widget build(BuildContext context) {
@@ -316,17 +398,21 @@ class _TileState extends State<_Tile> {
               widget.onStart!();
             },
             onVerticalDragUpdate: (details) =>
-                widget.onMove!(_travelled += details.primaryDelta ?? 0),
+                widget.onMove!(_travelled += details.primaryDelta ?? 0, details.globalPosition),
             onVerticalDragEnd: (_) => widget.onEnd!(),
             onVerticalDragCancel: widget.onEnd,
             child: const SizedBox(
               width: 48,
-              height: _Draggables.height,
+              height: ArrangeRows.height,
               child: Icon(Icons.drag_indicator_rounded, size: 20, color: AppColors.muted),
             ),
           )
         else
           const SizedBox(width: AppSpacing.tilePadding),
+        if (widget.leading case final leading?) ...<Widget>[
+          leading,
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Text(
             widget.name,
@@ -337,28 +423,33 @@ class _TileState extends State<_Tile> {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        IconCircleButton(
-          icon: Icon(
-            widget.hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            size: 19,
-            color: widget.hidden ? AppColors.muted : AppColors.ink,
+        if (widget.onToggle != null)
+          IconCircleButton(
+            icon: Icon(
+              widget.hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              size: 19,
+              color: widget.hidden ? AppColors.muted : AppColors.ink,
+            ),
+            semanticLabel: widget.hidden
+                ? l10n.arrangeShow(widget.name)
+                : l10n.arrangeHide(widget.name),
+            tone: CircleTone.plain,
+            // The toggle plays its own token.
+            feedback: null,
+            onPressed: widget.onToggle,
           ),
-          semanticLabel: widget.hidden
-              ? l10n.arrangeShow(widget.name)
-              : l10n.arrangeHide(widget.name),
-          tone: CircleTone.plain,
-          // The toggle plays its own token.
-          feedback: null,
-          onPressed: widget.onToggle,
-        ),
         const SizedBox(width: AppSpacing.xs),
       ],
     );
     if (draggable) {
       body = GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onLongPressStart: (_) => widget.onStart!(),
-        onLongPressMoveUpdate: (details) => widget.onMove!(details.offsetFromOrigin.dy),
+        onLongPressStart: (details) {
+          _from = details.globalPosition;
+          widget.onStart!();
+        },
+        onLongPressMoveUpdate: (details) =>
+            widget.onMove!(details.globalPosition.dy - _from.dy, details.globalPosition),
         onLongPressEnd: (_) => widget.onEnd!(),
         onLongPressCancel: () {
           if (widget.held) widget.onEnd!();
@@ -367,7 +458,7 @@ class _TileState extends State<_Tile> {
       );
     }
     return SizedBox(
-      height: _Draggables.height,
+      height: ArrangeRows.height,
       child: DepthTile(
         hero: widget.held,
         radius: AppRadii.field,
