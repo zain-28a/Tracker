@@ -14,6 +14,8 @@ import '../../core/theme/app_metrics.dart';
 /// A few cards of one size, one over the other: the front one whole, the edges
 /// of the next ones showing beneath it (owner decision 61).
 ///
+/// One swipe turns by one card at most, however far or fast it goes.
+///
 /// A swipe up sends the front card out over the top and lets the next one rise
 /// from behind; a swipe down brings the previous one back. The cards follow
 /// the finger, can be caught on their way, and go round without an end. A tick
@@ -103,6 +105,9 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
   /// on a deck so low that a short swipe would run past several.
   double get _reach => math.max(_step, 72);
 
+  /// The card the finger took hold of; a swipe ends on it or next to it.
+  int _from = 0;
+
   /// Half a pixel of that way. A card has to land exactly on its place: only
   /// there does it take touches again.
   double get _rest => 0.5 / _step;
@@ -190,24 +195,28 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
   void _start(DragStartDetails details) {
     final height = context.size?.height ?? 100;
     _step = math.max(24, height - widget.peek * _behind + 6);
+    // A card still on its way counts as arrived, so quick swipes add up.
+    _from = (_place.isAnimating ? _place.target : _place.value).round();
     _ticked = _place.value.round();
     _place.stop();
     _rise.jumpTo(1);
   }
 
   void _drag(DragUpdateDetails details) {
-    _place.jumpTo(_place.value - details.delta.dy / _reach);
+    final place = _place.value - details.delta.dy / _reach;
+    _place.jumpTo(place.clamp(_from - 1.0, _from + 1.0));
     _tick(_place.value.round());
   }
 
   void _end(double velocity) {
-    final speed = (-velocity / _reach).clamp(-9.0, 9.0);
+    // Fast enough to feel thrown, not so fast that the spring runs on past.
+    final speed = (-velocity / _reach).clamp(-4.0, 4.0);
     final place = _place.value;
     final target = switch (speed) {
       > 1.2 => place.floor() + 1,
       < -1.2 => place.ceil() - 1,
       _ => place.round(),
-    };
+    }.clamp(_from - 1, _from + 1);
     _settle(target.toDouble(), velocity: speed);
     _tick(target);
     if (target % _count != widget.index) widget.onChanged(target % _count);
