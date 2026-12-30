@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountPassword => 'Password';
 
   @override
-  String get accountPasswordHint => 'At least 6 characters';
+  String get accountPasswordHint => 'At least 10 characters';
 
   @override
   String get accountPasswordShow => 'Show password';
@@ -185,6 +185,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountProblemUpdate =>
       'Another device uses a newer version. Update the app here to go on syncing.';
+
+  @override
+  String get accountForgot => 'Forgot your password?';
+
+  @override
+  String get accountResetIntro =>
+      'We send a code to your email. With it you choose a new password. Your other devices are signed out.';
+
+  @override
+  String get accountResetSend => 'Send the code';
+
+  @override
+  String accountResetSent(String email) {
+    return 'If $email has an account, the code is on its way. Enter it here with your new password.';
+  }
+
+  @override
+  String get accountResetCode => 'Code from the email';
+
+  @override
+  String get accountNewPassword => 'New password';
+
+  @override
+  String get accountResetSave => 'Save and sign in';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteIntro =>
+      'This deletes your account and everything it holds in the cloud, for good. The records on this device stay, and so do those on your other devices, but they are no longer synced.';
+
+  @override
+  String get accountDeletePassword => 'Your password, to confirm';
+
+  @override
+  String get accountDeleted => 'The account is deleted. Your records are still on this device.';
+
+  @override
+  String get accountProblemPasswordEmpty => 'Enter your password.';
+
+  @override
+  String get accountProblemPasswordWrong => 'The password is wrong.';
+
+  @override
+  String get accountProblemCode =>
+      'The code is wrong or too old. Check it, or have a new one sent.';
+
+  @override
+  String get accountProblemClosed => 'New accounts are not open at the moment.';
+
+  @override
+  String get accountProblemFull => 'The account is full. New changes stay on this device.';
 
   @override
   String get agendaNew => 'New appointment';

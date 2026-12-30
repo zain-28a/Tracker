@@ -21,6 +21,15 @@ enum CloudProblem {
   /// The password is too short or too easy.
   weakPassword,
 
+  /// The code from the email is wrong, was used, or is too old.
+  wrongCode,
+
+  /// The service takes no new accounts.
+  signUpsClosed,
+
+  /// The account holds as much as it may.
+  accountFull,
+
   /// Too many attempts in a short time.
   tooManyAttempts,
 

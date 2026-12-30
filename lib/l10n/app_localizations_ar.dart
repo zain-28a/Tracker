@@ -91,7 +91,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountPassword => 'كلمة المرور';
 
   @override
-  String get accountPasswordHint => '6 أحرف على الأقل';
+  String get accountPasswordHint => '10 أحرف على الأقل';
 
   @override
   String get accountPasswordShow => 'إظهار كلمة المرور';
@@ -183,6 +183,58 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountProblemUpdate =>
       'يستخدم جهاز آخر إصداراً أحدث. حدّث التطبيق هنا لتستمر المزامنة.';
+
+  @override
+  String get accountForgot => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get accountResetIntro =>
+      'نرسل رمزاً إلى بريدك، وبه تختار كلمة مرور جديدة. ويُسجَّل خروجك من أجهزتك الأخرى.';
+
+  @override
+  String get accountResetSend => 'إرسال الرمز';
+
+  @override
+  String accountResetSent(String email) {
+    return 'إن كان للبريد $email حساب فالرمز في طريقه إليك. أدخله هنا مع كلمة المرور الجديدة.';
+  }
+
+  @override
+  String get accountResetCode => 'الرمز من البريد';
+
+  @override
+  String get accountNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get accountResetSave => 'حفظ وتسجيل الدخول';
+
+  @override
+  String get accountDelete => 'حذف الحساب';
+
+  @override
+  String get accountDeleteIntro =>
+      'يحذف هذا حسابك وكل ما فيه من السحابة نهائياً. تبقى السجلات على هذا الجهاز وعلى أجهزتك الأخرى، لكنها لا تُزامَن بعد ذلك.';
+
+  @override
+  String get accountDeletePassword => 'كلمة المرور للتأكيد';
+
+  @override
+  String get accountDeleted => 'حُذف الحساب. سجلاتك ما زالت على هذا الجهاز.';
+
+  @override
+  String get accountProblemPasswordEmpty => 'أدخل كلمة المرور.';
+
+  @override
+  String get accountProblemPasswordWrong => 'كلمة المرور غير صحيحة.';
+
+  @override
+  String get accountProblemCode => 'الرمز غير صحيح أو انتهت مدته. تحقق منه أو اطلب رمزاً جديداً.';
+
+  @override
+  String get accountProblemClosed => 'لا يمكن إنشاء حسابات جديدة حالياً.';
+
+  @override
+  String get accountProblemFull => 'امتلأ الحساب. تبقى التغييرات الجديدة على هذا الجهاز.';
 
   @override
   String get agendaNew => 'موعد جديد';

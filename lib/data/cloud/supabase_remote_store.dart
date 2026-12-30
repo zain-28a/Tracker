@@ -93,6 +93,10 @@ class SupabaseRemoteStore implements RemoteStore {
       },
     );
     if (_isOk(answer) || _storageStatus(answer) == 409) return;
+    // Its folder is its own, so what the service refuses is one picture too many.
+    if (_storageStatus(answer) case 403 || 413) {
+      throw const CloudException(CloudProblem.accountFull, 'pictures');
+    }
     throw _errorOf(answer);
   }
 
@@ -108,15 +112,62 @@ class SupabaseRemoteStore implements RemoteStore {
     throw _errorOf(answer);
   }
 
+  /// Deletes every picture of the account from the service.
+  Future<void> deletePictures() async {
+    String? last;
+    while (true) {
+      final listed = await _auth.send(
+        'POST',
+        '/storage/v1/object/list/$bucket',
+        userId: accountId,
+        body: utf8.encode(
+          jsonEncode(<String, Object?>{'prefix': '$accountId/', 'limit': 100, 'offset': 0}),
+        ),
+        headers: _json,
+      );
+      if (!_isOk(listed)) throw _errorOf(listed);
+      final names = _read(
+        () => <String>[
+          for (final row in jsonDecode(listed.body) as List<Object?>)
+            JsonReader.of(row, 'picture').string('name'),
+        ],
+      );
+      if (names.isEmpty) return;
+      // Still there after it was deleted: trying for ever would not help.
+      if (names.first == last) throw const CloudException(CloudProblem.service, 'not deleted');
+      last = names.first;
+      final deleted = await _auth.send(
+        'DELETE',
+        '/storage/v1/object/$bucket',
+        userId: accountId,
+        body: utf8.encode(
+          jsonEncode(<String, Object?>{
+            'prefixes': <String>[for (final name in names) '$accountId/$name'],
+          }),
+        ),
+        headers: _json,
+      );
+      if (!_isOk(deleted)) throw _errorOf(deleted);
+    }
+  }
+
+  /// Deletes the account and all its records from the service. It has to be free
+  /// of pictures, and signed in to within the last minutes.
+  Future<void> deleteAccount() => _call('delete_account', const <String, Object?>{});
+
+  static const Map<String, String> _json = <String, String>{'Content-Type': 'application/json'};
+
   Future<Object?> _call(String function, JsonMap arguments) async {
     final answer = await _auth.send(
       'POST',
       '/rest/v1/rpc/$function',
       userId: accountId,
       body: utf8.encode(jsonEncode(arguments)),
-      headers: const <String, String>{'Content-Type': 'application/json'},
+      headers: _json,
     );
     if (!_isOk(answer)) throw _errorOf(answer);
+    // A function without a result answers with nothing.
+    if (answer.statusCode == 204) return null;
     return _read(() => jsonDecode(utf8.decode(answer.bodyBytes)));
   }
 
@@ -141,19 +192,21 @@ class SupabaseRemoteStore implements RemoteStore {
     } on FormatException {
       code = '';
     }
-    return CloudException(
-      answer.statusCode == 429 ? CloudProblem.tooManyAttempts : CloudProblem.service,
-      '${answer.statusCode} $code'.trim(),
-    );
+    return CloudException(switch (answer.statusCode) {
+      413 => CloudProblem.accountFull,
+      429 => CloudProblem.tooManyAttempts,
+      _ => CloudProblem.service,
+    }, '${answer.statusCode} $code'.trim());
   }
 
   static T _read<T>(T Function() read) {
     try {
       return read();
-    } on FormatException catch (error) {
-      throw CloudException(CloudProblem.service, '$error');
-    } on TypeError catch (error) {
-      throw CloudException(CloudProblem.service, '$error');
+    } on FormatException {
+      // Not what it says: it may quote a record.
+      throw const CloudException(CloudProblem.service, 'unexpected answer');
+    } on TypeError {
+      throw const CloudException(CloudProblem.service, 'unexpected answer');
     }
   }
 }

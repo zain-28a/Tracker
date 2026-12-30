@@ -29,6 +29,7 @@ flutter test --enable-impeller test/ui/glass/glass_render_test.dart   # the real
 - `docs/screenshots`: how it looks.
 - `docs/decisions.md`: the owner's decisions. They override everything else.
 - `docs/sync-design.md`: how devices are brought together, and what is still open.
+- `docs/security.md`: what is protected against what, what is not, and what the owner may choose.
 - `supabase`: the cloud project: its schema, its settings and the values a build needs.
 - `docs/contracts.md`: the public Dart APIs, layer by layer; `docs/contracts-*.md` for the screens
   and the insights, reports and ink.

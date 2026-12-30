@@ -51,6 +51,11 @@ void main() {
       expect(CloudConfig.of(url: 'x.supabase.co', key: 'k'), isNull);
       expect(CloudConfig.of(url: 'http://x.supabase.co', key: 'k'), isNull);
       expect(CloudConfig.of(url: 'https://x.supabase.co', key: 'sb_secret_1'), isNull);
+      String jwt(String role) =>
+          'e30.${base64Url.encode(utf8.encode('{"role":"$role"}')).replaceAll('=', '')}.x';
+      expect(CloudConfig.of(url: 'https://x.supabase.co', key: jwt('service_role')), isNull);
+      expect(CloudConfig.of(url: 'https://x.supabase.co', key: 'a.b.c'), isNull);
+      expect(CloudConfig.of(url: 'https://x.supabase.co', key: jwt('anon')), isNotNull);
       final config = CloudConfig.of(url: ' https://x.supabase.co/ ', key: ' k ')!;
       expect(config.key, 'k');
       expect(
@@ -109,6 +114,91 @@ void main() {
     test('a damaged session is none', () {
       expect(() => CloudSession.fromJson(<String, Object?>{'userId': 1}), throwsFormatException);
     });
+  });
+
+  group('a forgotten password', () {
+    setUp(() => service.addUser('a@b.co', 'secret1'));
+
+    test('is replaced with the code from the email, and other devices are signed out', () async {
+      final other = authOver(MemorySessionStore());
+      await other.signIn('a@b.co', 'secret1');
+      await auth.requestPasswordReset('a@b.co');
+      await auth.requestPasswordReset('nobody@b.co');
+      expect(service.codes.keys, <String>['a@b.co']);
+      await expectLater(
+        auth.resetPassword('a@b.co', '000000', 'a new secret'),
+        throwsProblem(CloudProblem.wrongCode),
+      );
+      expect(auth.session, isNull);
+      await auth.resetPassword('a@b.co', service.codes['a@b.co']!, 'a new secret');
+      expect(store.session, isNotNull);
+      await SupabaseRemoteStore(auth).pull(cursor: null, limit: 1);
+      await expectLater(
+        SupabaseRemoteStore(other).pull(cursor: null, limit: 1),
+        throwsProblem(CloudProblem.sessionEnded),
+      );
+      await expectLater(
+        other.signIn('a@b.co', 'secret1'),
+        throwsProblem(CloudProblem.wrongCredentials),
+      );
+    });
+
+    test('a refused password does not cost the code, and signs nobody in', () async {
+      await auth.requestPasswordReset('a@b.co');
+      final code = service.codes['a@b.co']!;
+      await expectLater(
+        auth.resetPassword('a@b.co', code, 'leaked secret'),
+        throwsProblem(CloudProblem.weakPassword),
+      );
+      expect(auth.session, isNull);
+      expect(store.session, isNull);
+      await auth.resetPassword('a@b.co', code, 'a new secret');
+      expect(auth.session, isNotNull);
+    });
+
+    test('the password it already has will do', () async {
+      await auth.requestPasswordReset('a@b.co');
+      await auth.resetPassword('a@b.co', service.codes['a@b.co']!, 'secret1');
+      expect(auth.session, isNotNull);
+    });
+  });
+
+  test('closed sign-ups and a full account are told', () async {
+    service.isClosed = true;
+    await expectLater(auth.signUp('a@b.co', 'secret1'), throwsProblem(CloudProblem.signUpsClosed));
+    service
+      ..addUser('a@b.co', 'secret1')
+      ..isFull = true;
+    await auth.signIn('a@b.co', 'secret1');
+    final remote = SupabaseRemoteStore(auth);
+    await expectLater(remote.push(const <RemotePush>[]), throwsProblem(CloudProblem.accountFull));
+    await expectLater(
+      remote.putPicture('p', Uint8List(1)),
+      throwsProblem(CloudProblem.accountFull),
+    );
+  });
+
+  test('nothing follows to another address, and no error quotes an answer', () async {
+    await auth.signUp('a@b.co', 'secret1');
+    final odd = authOver(
+      store,
+      client: MockClient((request) async {
+        expect(request.followRedirects, isFalse);
+        return http.Response('{"access_token":"tell-nobody"', 200);
+      }),
+    );
+    await odd.restore();
+    for (final call in <Future<void> Function()>[
+      () => SupabaseRemoteStore(odd).pull(cursor: null, limit: 1),
+      () => odd.signIn('a@b.co', 'secret1'),
+      odd.signOut,
+    ]) {
+      try {
+        await call();
+      } on CloudException catch (error) {
+        expect('$error', isNot(contains('tell-nobody')));
+      }
+    }
   });
 
   group('sessions', () {

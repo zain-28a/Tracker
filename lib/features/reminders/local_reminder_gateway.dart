@@ -105,6 +105,8 @@ class LocalReminderGateway implements ReminderGateway {
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
+        // Without its text on a locked screen, for who chose that on the device.
+        visibility: NotificationVisibility.private,
         styleInformation: const BigTextStyleInformation(''),
       ),
       iOS: const DarwinNotificationDetails(),

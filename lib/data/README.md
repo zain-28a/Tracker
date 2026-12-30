@@ -12,3 +12,4 @@ IndexedDB on the web, memory in tests.
   notes. `Repositories` carries their repositories, `AppServices` their services.
 - `services/`: the use cases. Screens write through these, never straight to a repository.
 - `sync/`, `cloud/`: noting changes and syncing them, and the service they are synced with.
+- `temporary_files.dart`: deletes the copies that the pickers leave behind.

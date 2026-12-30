@@ -90,8 +90,14 @@ the arrived copy is then not kept as a losing one.
 - Let each account reach its own rows and pictures only.
 
 On Supabase (`SupabaseRemoteStore`) this is `supabase/schema.sql`: one table and two functions, with
-row-level security, and a private bucket with a folder for each account. The bodies are text, because
+row-level security, limits for each account, and a private bucket with a folder for each account. The bodies are text, because
 PostgreSQL's own JSON refuses characters that a note may hold.
+
+## Deleting the account
+
+The app asks for the password and signs in anew, unties the records here from the account
+(`forgetAccount`), deletes the pictures, and then calls `delete_account`. Stopped at any point, the account
+is still there and the next sync sends again what it lost. The records on every device stay.
 
 ## Open questions for the owner
 
@@ -101,7 +107,5 @@ PostgreSQL's own JSON refuses characters that a note may hold.
    language be shared too?
 3. **Two timers started apart for one tracker.** The first goes on and the time of the second is dropped if
    it was not covered. Is that right?
-4. **Password forgotten.** There is no reset in the app yet: it needs a page, or a link that opens the app.
-5. **Deleting an account** and its pictures from inside the app is not there yet. A store asks for it.
-6. **Encryption.** Records are encrypted on the way and by the service, but whoever runs the project can
-   read them. Encrypting them on the device first would mean that a forgotten password loses the cloud copy.
+4. **Encryption** of the records before they leave the device, and what a forgotten password would then
+   cost: see `docs/security.md`.

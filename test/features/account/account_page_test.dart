@@ -69,11 +69,11 @@ void main() {
       await fill(tester, 'new', 'secret1');
       await submit(tester);
       expect(find.text(l10n.accountProblemEmail), findsOneWidget);
-      await fill(tester, 'new@b.co', '123');
+      await fill(tester, 'new@b.co', 'secret1');
       await submit(tester);
       expect(find.text(l10n.accountProblemPassword), findsOneWidget);
       expect(h.service.requests, isEmpty);
-      await fill(tester, 'new@b.co', 'secret1');
+      await fill(tester, 'new@b.co', 'a long secret');
       await submit(tester);
       expect(find.textContaining('new@b.co'), findsWidgets);
       expect(h.account.isSignedIn, isFalse);
@@ -82,6 +82,45 @@ void main() {
       h.service.confirm('new@b.co');
       await submit(tester);
       expect(h.account.isSignedIn, isTrue);
+      h.account.dispose();
+    });
+
+    testWidgets('a forgotten password ($language)', (tester) async {
+      final (h, l10n) = await open(tester);
+      await tester.enterText(find.byType(EditableText).at(0), 'a@b.co');
+      await tapText(tester, l10n.accountForgot);
+      await submit(tester);
+      expect(find.textContaining('a@b.co'), findsOneWidget);
+      await fill(tester, '000000', 'short');
+      await submit(tester);
+      expect(find.text(l10n.accountProblemPassword), findsOneWidget);
+      await fill(tester, '000000', 'a new secret');
+      await submit(tester);
+      expect(find.text(l10n.accountProblemCode), findsOneWidget);
+      await fill(tester, h.service.codes['a@b.co']!, 'a new secret');
+      await submit(tester);
+      expect(find.text(l10n.accountSignedInAs), findsOneWidget);
+      h.account.dispose();
+    });
+
+    testWidgets('delete the account ($language)', (tester) async {
+      final (h, l10n) = await open(tester);
+      await fill(tester, 'a@b.co', 'secret1');
+      await submit(tester);
+      await tapText(tester, l10n.accountDelete);
+      expect(find.text(l10n.accountDeleteIntro), findsOneWidget);
+      await tapText(tester, l10n.actionCancel);
+      await tapText(tester, l10n.accountDelete);
+      await submit(tester);
+      expect(find.text(l10n.accountProblemPasswordEmpty), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'wrong');
+      await submit(tester);
+      expect(find.text(l10n.accountProblemPasswordWrong), findsOneWidget);
+      expect(h.service.has('a@b.co'), isTrue);
+      await tester.enterText(find.byType(EditableText), 'secret1');
+      await submit(tester);
+      expect(find.text(l10n.accountDeleted), findsOneWidget);
+      expect(h.service.has('a@b.co'), isFalse);
       h.account.dispose();
     });
 

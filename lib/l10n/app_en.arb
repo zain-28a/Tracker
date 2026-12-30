@@ -84,7 +84,7 @@
   "accountSignUp": "Create account",
   "accountEmail": "Email",
   "accountPassword": "Password",
-  "accountPasswordHint": "At least 6 characters",
+  "accountPasswordHint": "At least 10 characters",
   "accountPasswordShow": "Show password",
   "accountPasswordHide": "Hide password",
   "accountWorking": "One moment",
@@ -127,6 +127,29 @@
   "accountProblemSession": "You have been signed out. Sign in again to go on syncing.",
   "accountProblemOther": "The records on this device belong to another account. Add them to this one too, or sign out.",
   "accountProblemUpdate": "Another device uses a newer version. Update the app here to go on syncing.",
+  "accountForgot": "Forgot your password?",
+  "accountResetIntro": "We send a code to your email. With it you choose a new password. Your other devices are signed out.",
+  "accountResetSend": "Send the code",
+  "accountResetSent": "If {email} has an account, the code is on its way. Enter it here with your new password.",
+  "@accountResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountResetCode": "Code from the email",
+  "accountNewPassword": "New password",
+  "accountResetSave": "Save and sign in",
+  "accountDelete": "Delete account",
+  "accountDeleteIntro": "This deletes your account and everything it holds in the cloud, for good. The records on this device stay, and so do those on your other devices, but they are no longer synced.",
+  "accountDeletePassword": "Your password, to confirm",
+  "accountDeleted": "The account is deleted. Your records are still on this device.",
+  "accountProblemPasswordEmpty": "Enter your password.",
+  "accountProblemPasswordWrong": "The password is wrong.",
+  "accountProblemCode": "The code is wrong or too old. Check it, or have a new one sent.",
+  "accountProblemClosed": "New accounts are not open at the moment.",
+  "accountProblemFull": "The account is full. New changes stay on this device.",
   "agendaNew": "New appointment",
   "agendaEdit": "Edit appointment",
   "agendaDelete": "Delete appointment",

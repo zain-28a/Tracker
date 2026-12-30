@@ -171,6 +171,8 @@ class _TextFieldWellState extends State<TextFieldWell> with SingleTickerProvider
                 obscureText: widget.obscureText,
                 autocorrect: widget.autocorrect,
                 enableSuggestions: widget.autocorrect,
+                // What is hidden, or no words, is nothing for the keyboard to learn.
+                enableIMEPersonalizedLearning: widget.autocorrect && !widget.obscureText,
                 autofillHints: widget.autofillHints,
                 style: AppText.field.copyWith(
                   color: widget.enabled ? AppColors.ink : AppColors.muted,

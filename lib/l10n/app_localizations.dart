@@ -258,7 +258,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 10 characters'**
   String get accountPasswordHint;
 
   /// No description provided for @accountPasswordShow.
@@ -428,6 +428,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another device uses a newer version. Update the app here to go on syncing.'**
   String get accountProblemUpdate;
+
+  /// No description provided for @accountForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get accountForgot;
+
+  /// No description provided for @accountResetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a code to your email. With it you choose a new password. Your other devices are signed out.'**
+  String get accountResetIntro;
+
+  /// No description provided for @accountResetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code'**
+  String get accountResetSend;
+
+  /// No description provided for @accountResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, the code is on its way. Enter it here with your new password.'**
+  String accountResetSent(String email);
+
+  /// No description provided for @accountResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get accountResetCode;
+
+  /// No description provided for @accountNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get accountNewPassword;
+
+  /// No description provided for @accountResetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get accountResetSave;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account and everything it holds in the cloud, for good. The records on this device stay, and so do those on your other devices, but they are no longer synced.'**
+  String get accountDeleteIntro;
+
+  /// No description provided for @accountDeletePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password, to confirm'**
+  String get accountDeletePassword;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is deleted. Your records are still on this device.'**
+  String get accountDeleted;
+
+  /// No description provided for @accountProblemPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get accountProblemPasswordEmpty;
+
+  /// No description provided for @accountProblemPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is wrong.'**
+  String get accountProblemPasswordWrong;
+
+  /// No description provided for @accountProblemCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or too old. Check it, or have a new one sent.'**
+  String get accountProblemCode;
+
+  /// No description provided for @accountProblemClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts are not open at the moment.'**
+  String get accountProblemClosed;
+
+  /// No description provided for @accountProblemFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is full. New changes stay on this device.'**
+  String get accountProblemFull;
 
   /// No description provided for @agendaNew.
   ///

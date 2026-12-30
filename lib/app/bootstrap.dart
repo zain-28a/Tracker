@@ -15,6 +15,7 @@ import '../data/notes/note_image_store.dart';
 import '../data/notes/picture_store.dart';
 import '../data/sembast/sembast_repositories.dart';
 import '../data/sync/sync_engine.dart';
+import '../data/temporary_files.dart';
 import '../features/account/cloud_account.dart';
 import '../features/reminders/local_reminder_gateway.dart';
 import '../features/reminders/reminder_gateway.dart';
@@ -66,6 +67,7 @@ Future<AppServices> bootstrap() async {
     ScreenReader.start(),
   ]);
   // Not waited for: the first frame does not depend on it.
+  unawaited(deletePickedFiles());
   unawaited(ReminderScheduler(services).start());
   if (cloud != null) unawaited(cloud.start());
   TimerNotifier(services).start();

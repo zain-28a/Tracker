@@ -43,6 +43,9 @@ class CloudAccount extends ChangeNotifier {
   bool _isSyncing = false;
   bool _again = false;
   bool _isDisposed = false;
+  bool _isDeleting = false;
+  bool _wasDeleted = false;
+  Future<void>? _running;
   CloudProblem? _problem;
   DateTime? _syncedAt;
 
@@ -51,6 +54,12 @@ class CloudAccount extends ChangeNotifier {
 
   /// Whether someone is signed in.
   bool get isSignedIn => _auth.session != null;
+
+  /// Whether a forgotten password can be replaced from here.
+  bool get resetsPasswords => _auth.config.resetsPasswords;
+
+  /// Whether the account was deleted just now.
+  bool get wasDeleted => _wasDeleted;
 
   /// Whether a sync is running.
   bool get isSyncing => _isSyncing;
@@ -95,6 +104,42 @@ class CloudAccount extends ChangeNotifier {
     await _onSignedIn();
   }
 
+  /// Has a code sent to [email] for [resetPassword]. Throws a [CloudException].
+  Future<void> requestPasswordReset(String email) => _auth.requestPasswordReset(email.trim());
+
+  /// Gives the account [email] a new password, with the [code] from the email, and
+  /// signs in. Its other devices are signed out. Throws a [CloudException].
+  Future<void> resetPassword(String email, String code, String password) async {
+    await _auth.resetPassword(email.trim(), code.trim(), password);
+    await _onSignedIn();
+  }
+
+  /// Deletes the account with everything it holds in the cloud. The records on this
+  /// device stay. Throws a [CloudException] when it did not succeed; the account is
+  /// then still there, and what it lost is sent again by the next sync.
+  Future<void> deleteAccount(String password) async {
+    if (_isDeleting) return;
+    _isDeleting = true;
+    _stop();
+    try {
+      await _running;
+      await _auth.confirm(password);
+      // First, so that the app may be closed at any point after it.
+      await _engine.forgetAccount();
+      final remote = SupabaseRemoteStore(_auth);
+      await remote.deletePictures();
+      await remote.deleteAccount();
+      await _auth.forget();
+      _problem = null;
+      _syncedAt = null;
+      _wasDeleted = true;
+    } finally {
+      _isDeleting = false;
+      _begin();
+      _notify();
+    }
+  }
+
   /// Signs out on this device. The records stay here.
   Future<void> signOut() async {
     _stop();
@@ -106,6 +151,7 @@ class CloudAccount extends ChangeNotifier {
 
   Future<void> _onSignedIn() async {
     _problem = null;
+    _wasDeleted = false;
     _syncedAt = null;
     if (await _engine.records.accountId() == _auth.session?.userId) {
       _syncedAt = await _engine.records.syncedAt();
@@ -123,7 +169,7 @@ class CloudAccount extends ChangeNotifier {
 
   /// Syncs now. Never throws: how it went is in [problem].
   Future<void> sync() async {
-    if (!isSignedIn || _isDisposed) return;
+    if (!isSignedIn || _isDisposed || _isDeleting) return;
     _soon?.cancel();
     if (_isSyncing) {
       // What changed since the running one began is not in it.
@@ -132,13 +178,17 @@ class CloudAccount extends ChangeNotifier {
     }
     _isSyncing = true;
     _notify();
+    final done = Completer<void>();
+    _running = done.future;
     try {
       do {
         _again = false;
         _problem = await _syncOnce();
-      } while (_again && _problem == null && isSignedIn && !_isDisposed);
+      } while (_again && _problem == null && isSignedIn && !_isDisposed && !_isDeleting);
     } finally {
       _isSyncing = false;
+      _running = null;
+      done.complete();
       _notify();
     }
   }
@@ -163,13 +213,14 @@ class CloudAccount extends ChangeNotifier {
     } on SyncNeedsUpdateException {
       return CloudProblem.needsUpdate;
     } on Exception catch (error) {
-      debugPrint('Sync: $error');
+      // Only the kind: what it says may quote a record.
+      debugPrint('Sync: ${error.runtimeType}');
       return CloudProblem.service;
     }
   }
 
   void _begin() {
-    if (!isSignedIn) return;
+    if (!isSignedIn || _isDisposed || _isDeleting) return;
     _regular?.cancel();
     _regular = Timer.periodic(interval, (_) => unawaited(sync()));
     unawaited(sync());

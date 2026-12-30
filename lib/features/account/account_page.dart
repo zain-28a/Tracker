@@ -16,6 +16,10 @@ import '../settings/widgets/fading_text.dart';
 import '../settings/widgets/task_row.dart';
 import 'account_text.dart';
 import 'cloud_account.dart';
+import 'delete_account_form.dart';
+import 'password_field.dart';
+import 'password_reset_form.dart';
+import 'password_rule.dart';
 
 /// Signing in, and how the sync with the account stands.
 class AccountPage extends StatelessWidget {
@@ -100,13 +104,24 @@ class AccountPage extends StatelessWidget {
   );
 }
 
-class _SignedIn extends StatelessWidget {
+class _SignedIn extends StatefulWidget {
   const _SignedIn({required this.account});
 
   final CloudAccount account;
 
   @override
+  State<_SignedIn> createState() => _SignedInState();
+}
+
+class _SignedInState extends State<_SignedIn> {
+  bool _deletes = false;
+
+  @override
   Widget build(BuildContext context) {
+    final account = widget.account;
+    if (_deletes) {
+      return DeleteAccountForm(account: account, onCancel: () => setState(() => _deletes = false));
+    }
     final l10n = context.l10n;
     final belongsElsewhere = account.problem == CloudProblem.otherAccount;
     return Column(
@@ -136,6 +151,8 @@ class _SignedIn extends StatelessWidget {
         GhostButton(label: l10n.accountSignOut, onPressed: () => unawaited(account.signOut())),
         const SizedBox(height: AppSpacing.sm),
         Text(l10n.accountSignOutHint, style: AppText.meta, textAlign: TextAlign.center),
+        const SizedBox(height: AppSpacing.xxl),
+        GhostButton(label: l10n.accountDelete, onPressed: () => setState(() => _deletes = true)),
       ],
     );
   }
@@ -151,14 +168,11 @@ class _SignInForm extends StatefulWidget {
 }
 
 class _SignInFormState extends State<_SignInForm> {
-  static const int _minPassword = 6;
-  static final RegExp _address = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final FocusNode _passwordFocus = FocusNode();
   bool _creates = false;
-  bool _isVisible = false;
+  bool _resets = false;
   bool _isWorking = false;
   String? _sentTo;
 
@@ -178,9 +192,9 @@ class _SignInFormState extends State<_SignInForm> {
     final email = _email.text.trim();
     final password = _password.text;
     final CloudProblem? early;
-    if (!_address.hasMatch(email)) {
+    if (!isAddress(email)) {
       early = CloudProblem.invalidEmail;
-    } else if (_creates && password.length < _minPassword) {
+    } else if (_creates && !PasswordRule.accepts(password, email: email)) {
       early = CloudProblem.weakPassword;
     } else {
       early = password.isEmpty ? CloudProblem.wrongCredentials : null;
@@ -213,6 +227,13 @@ class _SignInFormState extends State<_SignInForm> {
 
   @override
   Widget build(BuildContext context) {
+    if (_resets) {
+      return PasswordResetForm(
+        account: widget.account,
+        email: _email.text.trim(),
+        onCancel: () => setState(() => _resets = false),
+      );
+    }
     final l10n = context.l10n;
     final problem = _problem;
     final text = problem == null ? null : problemText(context, problem, inForm: true);
@@ -228,6 +249,8 @@ class _SignInFormState extends State<_SignInForm> {
         ? text
         : _sentTo != null
         ? l10n.accountConfirm(AppFormat.ltr(_sentTo!))
+        : widget.account.wasDeleted
+        ? l10n.accountDeleted
         : null;
     return AutofillGroup(
       child: Column(
@@ -261,30 +284,17 @@ class _SignInFormState extends State<_SignInForm> {
             enabled: !_isWorking,
           ),
           const SizedBox(height: AppSpacing.md),
-          TextFieldWell(
-            semanticLabel: l10n.accountPassword,
+          PasswordField(
+            label: l10n.accountPassword,
             hint: _creates
                 ? '${l10n.accountPassword} (${l10n.accountPasswordHint})'
                 : l10n.accountPassword,
             controller: _password,
             focusNode: _passwordFocus,
             errorText: byPassword ? text : null,
-            obscureText: !_isVisible,
-            autocorrect: false,
-            keyboardType: TextInputType.visiblePassword,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => unawaited(_submit()),
-            autofillHints: <String>[_creates ? AutofillHints.newPassword : AutofillHints.password],
+            isNew: _creates,
+            onSubmitted: () => unawaited(_submit()),
             enabled: !_isWorking,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: GhostButton(
-              compact: true,
-              label: _isVisible ? l10n.accountPasswordHide : l10n.accountPasswordShow,
-              onPressed: () => setState(() => _isVisible = !_isVisible),
-            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           if (note != null) ...<Widget>[
@@ -300,6 +310,13 @@ class _SignInFormState extends State<_SignInForm> {
             inScroller: true,
             onPressed: _isWorking ? null : () => unawaited(_submit()),
           ),
+          if (!_creates && widget.account.resetsPasswords) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            GhostButton(
+              label: l10n.accountForgot,
+              onPressed: _isWorking ? null : () => setState(() => _resets = true),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Text(l10n.accountMergeNote, style: AppText.meta, textAlign: TextAlign.center),
         ],

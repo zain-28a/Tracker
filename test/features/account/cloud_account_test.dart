@@ -1,5 +1,7 @@
 // When the app syncs by itself, and what it says about it.
 
+import 'dart:typed_data';
+
 import 'package:disciline/data/cloud/cloud_exception.dart';
 import 'package:disciline/features/account/cloud_account.dart';
 import 'package:flutter/widgets.dart';
@@ -173,5 +175,71 @@ void main() {
     h.account.signOut().ignore();
     await pass(CloudAccount.interval * 2);
     expect(h.syncs, 4);
+  });
+
+  group('deleting the account', () {
+    setUp(() async {
+      await h.account.start();
+      await h.data.addTracker();
+      await h.account.signIn('a@b.co', 'secret1');
+      await idle();
+      final pictures = h.service.of('a@b.co').pictures;
+      for (var i = 0; i < 230; i++) {
+        pictures['p$i'] = Uint8List(1);
+      }
+    });
+
+    test('takes everything out of the cloud and leaves this device whole', () async {
+      h.data.clock.advance(const Duration(days: 1));
+      final before = await h.data.repositories.trackers.all();
+      await h.account.deleteAccount('secret1');
+      expect(h.service.has('a@b.co'), isFalse);
+      expect(h.service.has('c@b.co'), isTrue);
+      expect(h.account.isSignedIn, isFalse);
+      expect(h.account.wasDeleted, isTrue);
+      expect(h.store.session, isNull);
+      expect(await h.data.repositories.trackers.all(), hasLength(before.length));
+      // Another account can take the records in without being asked.
+      await h.account.signIn('c@b.co', 'secret1');
+      await idle();
+      expect(h.account.problem, isNull);
+      expect(h.service.of('c@b.co').contents, hasLength(1));
+    });
+
+    test('needs the password, and a wrong one changes nothing', () async {
+      await expectLater(
+        h.account.deleteAccount('wrong'),
+        throwsA(isA<CloudException>().having((e) => e.problem, 'p', CloudProblem.wrongCredentials)),
+      );
+      expect(h.account.isSignedIn, isTrue);
+      expect(h.service.of('a@b.co').pictures, hasLength(230));
+      await idle();
+      expect(h.account.problem, isNull);
+    });
+
+    test('that stops half way leaves an account that syncs on', () async {
+      h.service.before = (request) async {
+        if (request.url.path.endsWith('delete_account')) h.service.isBroken = true;
+      };
+      await expectLater(h.account.deleteAccount('secret1'), throwsA(isA<CloudException>()));
+      h.service
+        ..before = null
+        ..isBroken = false;
+      expect(h.account.isSignedIn, isTrue);
+      await idle();
+      await h.account.sync();
+      expect(h.account.problem, isNull);
+      expect(h.service.of('a@b.co').contents, hasLength(1));
+    });
+  });
+
+  test('a new password signs in and syncs', () async {
+    await h.account.start();
+    await h.data.addTracker();
+    await h.account.requestPasswordReset(' a@b.co ');
+    await h.account.resetPassword('a@b.co', ' ${h.service.codes['a@b.co']} ', 'a new secret');
+    await idle();
+    expect(h.account.problem, isNull);
+    expect(h.service.of('a@b.co').contents, hasLength(1));
   });
 }

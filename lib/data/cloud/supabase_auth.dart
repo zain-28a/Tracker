@@ -65,22 +65,81 @@ class SupabaseAuth {
     ),
   );
 
+  /// Signs in anew to the account that is signed in, to make sure that it is the
+  /// user who asks.
+  Future<void> confirm(String password) async {
+    final session = _session;
+    if (session == null) throw const CloudException(CloudProblem.sessionEnded);
+    await signIn(session.email, password);
+  }
+
+  /// Has a code sent to [email] to choose a new password with. The service does
+  /// not tell whether there is such an account.
+  Future<void> requestPasswordReset(String email) =>
+      _auth('recover', <String, Object?>{'email': email});
+
+  /// Changes the password of the account [email] to [password], with the [code]
+  /// from the email, and signs in. Its sessions on other devices end.
+  Future<CloudSession> resetPassword(String email, String code, String password) async {
+    // A code is good once. When the service then refuses the password, the next
+    // try goes on with what the code gave.
+    var opened = _opened;
+    if (opened == null || opened.email != email || opened.code != code) {
+      final answer = await _auth('verify', <String, Object?>{
+        'type': 'recovery',
+        'email': email,
+        'token': code,
+      });
+      opened = _opened = (email: email, code: code, answer: answer);
+    }
+    final token = '${opened.answer['access_token']}';
+    try {
+      await _auth('user', <String, Object?>{'password': password}, method: 'PUT', token: token);
+    } on CloudException catch (error) {
+      // Any refusal but that of the password itself: only a new code helps.
+      if (error.problem == CloudProblem.service && error.detail.startsWith('4')) {
+        _opened = null;
+        throw CloudException(CloudProblem.wrongCode, error.detail);
+      }
+      rethrow;
+    }
+    _opened = null;
+    final session = await _keep(opened.answer);
+    await _logout(session, scope: 'others');
+    return session;
+  }
+
+  ({String email, String code, JsonMap answer})? _opened;
+
+  /// Forgets the session without telling the service, which has none any more.
+  Future<void> forget() async {
+    _session = null;
+    await _store.write(null);
+  }
+
   /// Signs out on this device. Works offline too: the service is told if it can
   /// be reached.
   Future<void> signOut() async {
     final session = _session;
     _session = null;
     await _store.write(null);
-    if (session == null) return;
+    if (session != null) await _logout(session, scope: 'local');
+  }
+
+  /// Ends the session of this device or those of all others, if the service can
+  /// be reached.
+  Future<void> _logout(CloudSession session, {required String scope}) async {
     try {
-      await _client
-          .post(
-            config.resolve('/auth/v1/logout', const <String, String>{'scope': 'local'}),
-            headers: <String, String>{
+      final request =
+          http.Request('POST', config.resolve('/auth/v1/logout', <String, String>{'scope': scope}))
+            ..followRedirects = false
+            ..headers.addAll(<String, String>{
               'apikey': config.key,
               'Authorization': 'Bearer ${session.accessToken}',
-            },
-          )
+            });
+      await _client
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 5));
     } on Exception {
       return;
@@ -180,8 +239,9 @@ class SupabaseAuth {
           Duration(seconds: json.optInteger('expires_in') ?? 3600),
         ),
       );
-    } on FormatException catch (error) {
-      throw CloudException(CloudProblem.service, '$error');
+    } on FormatException {
+      // Not what it says: it may quote the answer, and with it a token.
+      throw const CloudException(CloudProblem.service, 'unexpected answer');
     }
     // Signed out while the answer was on its way.
     if (replaces != null && !identical(_session, replaces)) {
@@ -192,14 +252,26 @@ class SupabaseAuth {
     return session;
   }
 
-  Future<JsonMap> _auth(String path, JsonMap body, {Map<String, String>? query}) async {
+  Future<JsonMap> _auth(
+    String path,
+    JsonMap body, {
+    Map<String, String>? query,
+    String method = 'POST',
+    String? token,
+  }) async {
     final answer = await _exchange(
-      http.Request('POST', config.resolve('/auth/v1/$path', query))
-        ..headers.addAll(<String, String>{'apikey': config.key, 'Content-Type': 'application/json'})
+      http.Request(method, config.resolve('/auth/v1/$path', query))
+        ..headers.addAll(<String, String>{
+          'apikey': config.key,
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        })
         ..bodyBytes = utf8.encode(jsonEncode(body)),
     );
     final json = _jsonOf(answer);
     if (answer.statusCode >= 200 && answer.statusCode < 300 && json != null) return json;
+    // The password asked for is the one it has.
+    if (json?['error_code'] == 'same_password') return json!;
     throw _errorOf(answer.statusCode, json, renewing: body.containsKey('refresh_token'));
   }
 
@@ -214,6 +286,8 @@ class SupabaseAuth {
       'invalid_credentials' || 'invalid_grant' => CloudProblem.wrongCredentials,
       'email_not_confirmed' => CloudProblem.unconfirmed,
       'user_already_exists' || 'email_exists' => CloudProblem.emailTaken,
+      'otp_expired' || 'otp_disabled' => CloudProblem.wrongCode,
+      'signup_disabled' => CloudProblem.signUpsClosed,
       'weak_password' => CloudProblem.weakPassword,
       'validation_failed' || 'email_address_invalid' => CloudProblem.invalidEmail,
       _ => CloudProblem.service,
@@ -231,6 +305,8 @@ class SupabaseAuth {
 
   Future<http.Response> _exchange(http.Request request) async {
     try {
+      // A token never follows to another address.
+      request.followRedirects = false;
       return await _client.send(request).then(http.Response.fromStream).timeout(_timeout);
     } on Exception catch (error) {
       // No network, no such host, no answer in time.
