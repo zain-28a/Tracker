@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The sync with the user's account. Without an account nothing is sent. Granted at
          install, never asked for. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -18,6 +19,10 @@
          on in Settings (see lib/features/health). -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <!-- Screen time (see lib/features/screen_time). The user allows it on the system's usage
+         access page, and only once they turn it on in Settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <!-- The notification of a running timer may be a Live Update (Android 16). Granted at
          install and never asked for. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -117,6 +122,16 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Screen time: the names of the apps that have an icon, and which of them are
+             launchers. Not every package. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <!-- Whether Health Connect is installed. -->
         <package android:name="com.google.android.apps.healthdata" />
         <intent>
