@@ -9,6 +9,7 @@ import '../../core/motion/motion_policy.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
+import '../../core/theme/app_typography.dart';
 import '../../domain/models/models.dart';
 import '../../ui/charts/charts.dart';
 import '../../ui/controls/controls.dart';
@@ -24,6 +25,7 @@ import '../shell/shell_scope.dart';
 import '../slots/notes_slot.dart';
 import '../trackers/editor/editor_templates.dart';
 import '../trackers/editor/widgets/template_tiles.dart';
+import '../trackers/tracker_badge.dart';
 import '../trackers/tracker_editor_screen.dart';
 import 'today_actions.dart';
 import 'today_controller.dart';
@@ -71,11 +73,28 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     duration: BoardEntrance.duration,
   );
 
+  /// Where the page was left when the edit mode was entered.
+  double _left = 0;
+
   bool _arranging = false;
 
-  void _arrange(bool on) {
+  /// Whether the edit mode is on the trackers rather than on the sections.
+  bool _arrangingTrackers = false;
+
+  void _arrange(bool on, {bool trackers = false}) {
     if (on) UndoToastHost.maybeOf(context)?.dismiss();
-    setState(() => _arranging = on);
+    // The page's own controller, which its tab scrolls to the top by.
+    final scroll = PrimaryScrollController.of(context);
+    if (on && !_arranging && scroll.hasClients) _left = scroll.offset;
+    setState(() {
+      _arranging = on;
+      _arrangingTrackers = trackers;
+    });
+    // The edit mode begins at its top, and leaving it gives the place back.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scroll.hasClients) return;
+      scroll.jumpTo(on ? 0 : _left.clamp(0, scroll.position.maxScrollExtent));
+    });
   }
 
   /// The narrowest content that puts the figures and the list side by side.
@@ -142,9 +161,10 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           return ListenableBuilder(
             listenable: _all,
             builder: (context, _) => SingleChildScrollView(
+              primary: true,
               padding: padding,
               child: _arranging
-                  ? _editor(context, layout)
+                  ? _editor(context, layout, padding)
                   : switch (_controller.snapshot) {
                       // Both at once, so that nothing moves aside for a late
                       // part.
@@ -163,8 +183,11 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     ),
   );
 
-  Widget _editor(BuildContext context, SectionLayout layout) {
+  Widget _editor(BuildContext context, SectionLayout layout, EdgeInsets bars) {
     final l10n = context.l10n;
+    final trackers = _controller.snapshot?.trackers ?? const <Tracker>[];
+    // With one tracker there is nothing to order.
+    final canOrder = trackers.length > 1;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.compactMaxWidth),
@@ -183,8 +206,38 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           onChanged: (next) =>
               unawaited(_app.settings.update((s) => s.copyWith(todayLayout: next))),
           onDone: () => _arrange(false),
+          tabs: !canOrder
+              ? null
+              : SegmentedControl<bool>(
+                  segments: <Segment<bool>>[
+                    Segment<bool>(value: false, label: l10n.arrangeTabSections),
+                    Segment<bool>(value: true, label: l10n.arrangeTrackers),
+                  ],
+                  selected: _arrangingTrackers,
+                  onChanged: (next) => setState(() => _arrangingTrackers = next),
+                ),
+          other: canOrder && _arrangingTrackers ? _trackerOrder(context, trackers, bars) : null,
         ),
       ),
+    );
+  }
+
+  /// The trackers as tiles to drag. The order is the one the Library has.
+  Widget _trackerOrder(BuildContext context, List<Tracker> trackers, EdgeInsets bars) {
+    final byId = <String, Tracker>{for (final tracker in trackers) tracker.id: tracker};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(context.l10n.arrangeTrackersHint, style: AppText.caption),
+        const SizedBox(height: AppSpacing.md),
+        ArrangeRows<String>(
+          items: <String>[for (final tracker in trackers) tracker.id],
+          label: (id) => byId[id]!.name,
+          leading: (id) => TrackerBadge.of(byId[id]!),
+          scrollInsets: bars,
+          onReorder: (ids) => unawaited(_app.trackerService.reorder(ids)),
+        ),
+      ],
     );
   }
 
@@ -236,7 +289,10 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
                 padding: EdgeInsets.only(top: section == first ? 0 : AppSpacing.tileGap),
                 child: _entering(
                   order.indexOf(section),
-                  ArrangeTrigger(onArrange: () => _arrange(true), child: child),
+                  ArrangeTrigger(
+                    onArrange: () => _arrange(true, trackers: section == TodaySection.trackers),
+                    child: child,
+                  ),
                 ),
               ),
       );
@@ -342,17 +398,41 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
         ),
       );
     }
-    return GroupedList(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (final item in snapshot.items)
-          TodayRow(
-            key: ValueKey<String>(item.tracker.id),
-            item: item,
-            onOpen: () => _open(item.tracker),
-            onToggle: (done) => unawaited(_actions.setDone(item.tracker, done: done)),
-            onAddOne: () => unawaited(_addOne(item.tracker)),
-            onStartTimer: () => _startTimer(item.tracker),
+        if (snapshot.trackers.length > 1)
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tilePadding),
+                  child: Semantics(
+                    header: true,
+                    child: Text(context.l10n.arrangeTrackers, style: AppText.caption),
+                  ),
+                ),
+              ),
+              GhostButton(
+                compact: true,
+                label: context.l10n.todayReorder,
+                onPressed: () => _arrange(true, trackers: true),
+              ),
+            ],
           ),
+        GroupedList(
+          children: <Widget>[
+            for (final item in snapshot.items)
+              TodayRow(
+                key: ValueKey<String>(item.tracker.id),
+                item: item,
+                onOpen: () => _open(item.tracker),
+                onToggle: (done) => unawaited(_actions.setDone(item.tracker, done: done)),
+                onAddOne: () => unawaited(_addOne(item.tracker)),
+                onStartTimer: () => _startTimer(item.tracker),
+              ),
+          ],
+        ),
       ],
     );
   }

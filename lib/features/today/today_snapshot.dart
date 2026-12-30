@@ -85,6 +85,7 @@ class TodaySnapshot {
   const TodaySnapshot._({
     required this.date,
     required this.items,
+    required this.trackers,
     required this.hasTrackers,
     required this.week,
     required this.strip,
@@ -120,6 +121,7 @@ class TodaySnapshot {
     };
     return TodaySnapshot._(
       date: date,
+      trackers: <Tracker>[for (final scorer in active) scorer.tracker],
       hasTrackers: active.isNotEmpty,
       items: <TodayItem>[
         for (final scorer in active)
@@ -154,6 +156,9 @@ class TodaySnapshot {
 
   /// The trackers expected or logged today, in the user's order.
   final List<TodayItem> items;
+
+  /// Every tracker in use, on the day or not, in the user's order.
+  final List<Tracker> trackers;
 
   /// Whether the user has any tracker in use.
   final bool hasTrackers;

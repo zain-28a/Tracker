@@ -138,6 +138,8 @@
   "arrangeSummary": "جملة الملخص",
   "arrangeBreakdown": "الأصناف والمتتبعات",
   "arrangeInsights": "التقارير والرؤى",
+  "arrangeTabSections": "الأقسام",
+  "arrangeTrackersHint": "اسحب لإعادة الترتيب. تتبع المكتبة الترتيب نفسه.",
   "entryPreviousDay": "اليوم السابق",
   "entryNextDay": "اليوم التالي",
   "entryPickDay": "اختيار يوم",
@@ -883,6 +885,7 @@
   "todayMarkDone": "وضع علامة الإنجاز على {name}",
   "todayOneAdded": "أُضيف واحد إلى {name}",
   "todayTimerPlace": "{place} من {count}",
+  "todayReorder": "ترتيب",
   "editorTitleNew": "متتبع جديد",
   "editorTitleEdit": "تعديل المتتبع",
   "editorMissing": "لم يعد هذا المتتبع موجودًا.",
@@ -1080,5 +1083,6 @@
   "trackersScheduleEvery": "{count, plural, =1{كل يوم} two{كل يومين} few{كل {count} أيام} many{كل {count} يومًا} other{كل {count} يوم}}",
   "trackersWeekdayShort": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} other{الأحد}}",
   "trackersWeekdayRange": "{from} إلى {to}",
-  "trackersListComma": "، "
+  "trackersListComma": "، ",
+  "trackersDragHint": "اضغط مطوّلًا على المتتبع لسحبه."
 }

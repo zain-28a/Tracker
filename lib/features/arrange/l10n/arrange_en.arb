@@ -20,5 +20,9 @@
   "arrangeQuickNote": "Quick note",
   "arrangeSummary": "Summary sentence",
   "arrangeBreakdown": "Categories and trackers",
-  "arrangeInsights": "Reports and insights"
+  "arrangeInsights": "Reports and insights",
+  "arrangeTabSections": "Sections",
+  "@arrangeTabSections": {"description": "arrange: arrangeTabSections."},
+  "arrangeTrackersHint": "Drag to reorder. The Library follows the same order.",
+  "@arrangeTrackersHint": {"description": "arrange: arrangeTrackersHint."}
 }
