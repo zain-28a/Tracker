@@ -569,7 +569,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analyticsTrackerGone => 'لم يعد هذا المتتبع موجودًا.';
 
   @override
-  String get arrangeTitle => 'ترتيب الأقسام';
+  String get arrangeTitle => 'الترتيب';
 
   @override
   String get arrangeHint => 'اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.';
@@ -631,6 +631,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get arrangeInsights => 'التقارير والرؤى';
+
+  @override
+  String get arrangeTabSections => 'الأقسام';
+
+  @override
+  String get arrangeTrackersHint => 'اسحب لإعادة الترتيب. تتبع المكتبة الترتيب نفسه.';
 
   @override
   String get entryPreviousDay => 'اليوم السابق';
@@ -3822,6 +3828,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get todayReorder => 'ترتيب';
+
+  @override
   String get editorTitleNew => 'متتبع جديد';
 
   @override
@@ -4693,4 +4702,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trackersListComma => '، ';
+
+  @override
+  String get trackersDragHint => 'اضغط مطوّلًا على المتتبع لسحبه.';
 }

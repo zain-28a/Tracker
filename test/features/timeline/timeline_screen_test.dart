@@ -1,3 +1,4 @@
+import 'package:disciline/core/accessibility/screen_reader.dart';
 import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/domain/agenda/appointment_details.dart';
@@ -10,6 +11,7 @@ import 'package:disciline/features/shell/app_shell.dart';
 import 'package:disciline/features/tasks/editor/task_editor_screen.dart';
 import 'package:disciline/features/timeline/timeline_screen.dart';
 import 'package:disciline/features/timeline/widgets/agenda_list.dart';
+import 'package:disciline/features/timeline/widgets/item_row.dart';
 import 'package:disciline/ui/controls/controls.dart';
 import 'package:disciline/ui/timeline/timeline.dart';
 import 'package:flutter/widgets.dart';
@@ -295,6 +297,37 @@ void main() {
     expect(tester.getTopLeft(row('Task 22')).dy, top);
   });
 
+  testWidgets('a day lights as a whole, and the one at the top stays lit', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    for (var day = 6; day < 20; day++) {
+      await addTask(tester, harness, 'Task $day a', day: day);
+      await addTask(tester, harness, 'Task $day b', day: day);
+    }
+    await pumpScreen(tester, harness, const TimelineScreen());
+    final list = find.byType(AgendaList);
+    double opacityOf(Element item) =>
+        item.findAncestorWidgetOfExactType<AnimatedOpacity>()!.opacity;
+
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(list, const Offset(0, -37));
+      await settle(tester);
+      // The two of a day are never lit apart.
+      final byDay = <String, Set<double>>{};
+      for (final element in find.descendant(of: list, matching: find.byType(ItemRow)).evaluate()) {
+        final title = (element.widget as ItemRow).item.title;
+        byDay.putIfAbsent(title.split(' ')[1], () => <double>{}).add(opacityOf(element));
+      }
+      expect(byDay.values.every((opacities) => opacities.length == 1), isTrue, reason: '$byDay');
+      // The first row that is wholly or partly in view is lit.
+      final top = tester.getTopLeft(list).dy;
+      final first = find
+          .descendant(of: list, matching: find.byType(ItemRow))
+          .evaluate()
+          .firstWhere((e) => tester.getBottomLeft(find.byWidget(e.widget)).dy > top + 1);
+      expect(opacityOf(first), 1);
+    }
+  });
+
   testWidgets('a logged range is stretched inside its day', (tester) async {
     final harness = await openHarness(tester, 'en');
     await addNamed(tester, harness, 'Study', const FieldDefinition.timeRange(id: 'f', name: 'v'));
@@ -401,6 +434,25 @@ void main() {
       await finger.up();
       await settle(tester);
     }
+  });
+
+  testWidgets('the line shows unless a screen reader is in use', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await meet(tester, harness);
+    // A password manager is enough for Android to report this.
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      accessibleNavigation: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    addTearDown(() => ScreenReader.touchExploration.value = null);
+    ScreenReader.touchExploration.value = false;
+    await pumpScreen(tester, harness, const TimelineScreen());
+    expect(find.byType(TimelineView).hitTestable(), findsOneWidget);
+
+    ScreenReader.touchExploration.value = true;
+    await settle(tester);
+    expect(find.byType(TimelineView).hitTestable(), findsNothing);
+    expect(row('Lecture'), findsOneWidget);
   });
 
   testWidgets('it fits every screen, large text and a screen reader', (tester) async {

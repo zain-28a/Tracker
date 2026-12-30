@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/accessibility/screen_reader.dart';
 import '../../core/direction.dart';
 import '../../core/feedback/feedback_service.dart';
 import '../../core/motion/app_springs.dart';
@@ -365,8 +366,12 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.asList ?? MediaQuery.accessibleNavigationOf(context)) {
+  Widget build(BuildContext context) => ScreenReaderBuilder(
+    builder: (context, isReading) => _build(context, widget.asList ?? isReading),
+  );
+
+  Widget _build(BuildContext context, bool asList) {
+    if (asList) {
       return TimelineList(
         data: widget.data,
         strings: widget.strings,
