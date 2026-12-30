@@ -413,8 +413,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
                   ),
                 ),
               ),
-              GhostButton(
-                compact: true,
+              AppChip(
                 label: context.l10n.todayReorder,
                 onPressed: () => _arrange(true, trackers: true),
               ),
