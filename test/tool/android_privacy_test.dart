@@ -3,6 +3,7 @@
 
 import 'dart:io';
 
+import 'package:disciline/data/screen_time/screen_time_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -32,5 +33,14 @@ void main() {
     final older = File('$main/res/xml/backup_rules.xml').readAsStringSync();
     expect(older, isNot(contains('domain="sharedpref"')));
     expect('requireFlags="clientSideEncryption"'.allMatches(older), hasLength(1));
+  });
+
+  test('screen time is never backed up, and not every package is seen', () {
+    const file = '<exclude domain="file" path="screen_time.db" />';
+    final rules = File('$main/res/xml/data_extraction_rules.xml').readAsStringSync();
+    expect(file.allMatches(rules), hasLength(2));
+    expect(File('$main/res/xml/backup_rules.xml').readAsStringSync(), contains(file));
+    expect(ScreenTimeStore.fileName, 'screen_time.db');
+    expect(manifest, isNot(contains('QUERY_ALL_PACKAGES')));
   });
 }

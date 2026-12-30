@@ -4,4 +4,5 @@
 <full-backup-content>
     <include domain="file" path="." requireFlags="clientSideEncryption" />
     <exclude domain="file" path="note_images" />
+    <exclude domain="file" path="screen_time.db" />
 </full-backup-content>
