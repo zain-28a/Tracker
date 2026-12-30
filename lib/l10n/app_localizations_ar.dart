@@ -569,7 +569,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analyticsTrackerGone => 'لم يعد هذا المتتبع موجودًا.';
 
   @override
-  String get arrangeTitle => 'ترتيب الأقسام';
+  String get arrangeTitle => 'الترتيب';
 
   @override
   String get arrangeHint => 'اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.';
