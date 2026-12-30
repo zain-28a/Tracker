@@ -38,13 +38,23 @@ jobs:
           flutter-version: 3.47.7
           cache: true
 
-      # The release build type signs with the debug key. Putting the committed test
-      # key in its place gives every CI build the same signature, so builds update
-      # each other in place. See android/ci/README.md.
-      - name: Use the test signing key
+      # With the two repository secrets set, the APK is signed with the owner's private
+      # key. Without them, the committed test key. See android/ci/README.md.
+      - name: Choose the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DISCILINE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DISCILINE_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p "$HOME/.android"
-          cp android/ci/test-signing.keystore "$HOME/.android/debug.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            test -n "$KEYSTORE_PASSWORD" || { echo "DISCILINE_KEYSTORE_PASSWORD is not set"; exit 1; }
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/owner.keystore"
+            echo "DISCILINE_KEYSTORE=$RUNNER_TEMP/owner.keystore" >> "$GITHUB_ENV"
+            echo "Signing with the owner's key"
+          else
+            mkdir -p "$HOME/.android"
+            cp android/ci/test-signing.keystore "$HOME/.android/debug.keystore"
+            echo "Signing with the public test key"
+          fi
 
       - run: flutter pub get
       - name: Generate localisations
@@ -55,6 +65,8 @@ jobs:
       - run: flutter test
 
       - name: Build the arm64 APK
+        env:
+          DISCILINE_KEYSTORE_PASSWORD: ${{ secrets.DISCILINE_KEYSTORE_PASSWORD }}
         run: |
           flutter build apk --release --target-platform android-arm64
           mkdir -p dist
