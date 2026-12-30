@@ -78,15 +78,7 @@ class _ReportsTileState extends State<ReportsTile> {
           Row(
             children: <Widget>[
               Expanded(child: Text(l10n.reportsTitle, style: AppText.caption)),
-              Transform.flip(
-                flipX: Directionality.of(context) == TextDirection.rtl,
-                child: const GlyphIcon(
-                  Glyph.chevron,
-                  size: 12,
-                  color: AppColors.faint,
-                  stroke: 1.8,
-                ),
-              ),
+              const GlyphIcon(Glyph.chevron, size: 12, color: AppColors.faint, stroke: 1.8),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
