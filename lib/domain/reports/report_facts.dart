@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../insights/insights.dart';
 import '../models/models.dart';
+import '../screen_time/screen_time.dart';
 import '../scoring/scoring.dart';
 import '../tasks/tasks.dart';
 import 'fact.dart';
@@ -30,6 +31,7 @@ class ReportFacts {
     required Iterable<Task> tasks,
     required Iterable<TaskSession> sessions,
     required LogicalDay rule,
+    Iterable<ScreenDay> screenDays = const <ScreenDay>[],
   }) {
     final gatherer = _Gatherer(
       kind: kind,
@@ -41,6 +43,7 @@ class ReportFacts {
       tasks: tasks.where((task) => !task.isDeleted).toList(),
       sessions: sessions.where((session) => !session.day.isAfter(span.last)).toList(),
       rule: rule,
+      screen: screenScorer(screenDays.where((day) => !day.day.isAfter(span.last))),
     )..run();
     if (!gatherer.facts.any((fact) => fact.kind.role == ReportRole.opening)) return null;
     return ReportFacts._(
@@ -89,6 +92,7 @@ class _Gatherer {
     required this.tasks,
     required this.sessions,
     required this.rule,
+    this.screen,
   });
 
   final ReportKind kind;
@@ -98,15 +102,21 @@ class _Gatherer {
   final List<TaskSession> sessions;
   final LogicalDay rule;
 
+  /// The screen time limit's days, which count in the overall adherence.
+  final TrackerScorer? screen;
+
   final List<Fact> facts = <Fact>[];
 
   /// The day after the period: everything is seen from its first moment.
   late final LogicalDate today = span.last.next;
   late final DateTime moment = rule.startOf(today).add(const Duration(minutes: 1));
   late final DateSpan before = ReportFacts.spanOf(kind, span.first.previous);
-  late final SpanSummary now = SpanSummary.of(histories, span, today)!;
-  late final SpanSummary then = SpanSummary.of(histories, before, today)!;
-  late final List<TrackerScorer> scorers = <TrackerScorer>[for (final h in histories) h.scorer];
+  late final SpanSummary now = SpanSummary.of(histories, span, today, also: screen)!;
+  late final SpanSummary then = SpanSummary.of(histories, before, today, also: screen)!;
+  late final List<TrackerScorer> scorers = <TrackerScorer>[
+    for (final h in histories) h.scorer,
+    ?screen,
+  ];
   late final TaskInsight taskInsight = TaskInsight.of(
     tasks,
     sessions,

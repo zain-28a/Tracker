@@ -94,9 +94,17 @@ abstract final class PersonalRecords {
 
   /// The records of all goals together: the best week, and the longest run
   /// of days on which every goal was met.
-  static List<PersonalRecord> overall(List<TrackerHistory> histories, LogicalDate today) {
-    final scorers = <TrackerScorer>[for (final history in histories) history.scorer];
-    final span = spanOf(histories, today);
+  static List<PersonalRecord> overall(
+    List<TrackerHistory> histories,
+    LogicalDate today, {
+    TrackerScorer? also,
+  }) {
+    final scorers = <TrackerScorer>[for (final history in histories) history.scorer, ?also];
+    var span = spanOf(histories, today);
+    final from = also?.firstDay;
+    if (from != null && !from.isAfter(today) && (span == null || from.isBefore(span.first))) {
+      span = DateSpan(from, today);
+    }
     if (span == null) return const <PersonalRecord>[];
     DateSpan? best;
     var bestValue = 0.0;
