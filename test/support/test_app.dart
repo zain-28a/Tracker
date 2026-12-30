@@ -10,6 +10,7 @@ import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/repositories.dart';
 import 'package:disciline/domain/ids.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
+import 'package:disciline/features/timer_notification/timer_notification_gateway.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,7 @@ AppServices testServices({
   Repositories repositories = const DetachedRepositories(),
   IdGenerator? ids,
   ReminderGateway reminders = const NoReminders(),
+  TimerNotificationGateway timerNotifications = const NoTimerNotifications(),
 }) {
   final controller = SettingsController(MemorySettingsStore(), initial: settings);
   final glassQuality = GlassQualityController(settings: controller);
@@ -45,6 +47,7 @@ AppServices testServices({
     repositories: repositories,
     ids: ids ?? const UuidGenerator(),
     reminders: reminders,
+    timerNotifications: timerNotifications,
   );
 }
 

@@ -6,6 +6,7 @@ import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
+import 'package:disciline/features/timer_notification/timer_notification_gateway.dart';
 
 import 'domain_fixtures.dart';
 import 'test_app.dart';
@@ -19,6 +20,7 @@ class DataHarness {
   static Future<DataHarness> open({
     AppSettings settings = const AppSettings(),
     ReminderGateway reminders = const NoReminders(),
+    TimerNotificationGateway timerNotifications = const NoTimerNotifications(),
   }) async {
     final repositories = await SembastRepositories.inMemory();
     final clock = FixedClock(DateTime(2026, 12, 10, 12));
@@ -31,6 +33,7 @@ class DataHarness {
         ids: SequentialIds(),
         settings: settings,
         reminders: reminders,
+        timerNotifications: timerNotifications,
       ),
     );
   }

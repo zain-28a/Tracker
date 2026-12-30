@@ -21,6 +21,7 @@ import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/tasks/timer/live_timer.dart';
+import '../features/timer_notification/timer_notification_gateway.dart';
 import '../ui/glass/glass_quality.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
@@ -38,6 +39,7 @@ class AppServices {
     required this.repositories,
     this.ids = const UuidGenerator(),
     this.reminders = const NoReminders(),
+    this.timerNotifications = const NoTimerNotifications(),
     PictureStore? notePictures,
     NoteImageStore? noteImages,
   }) : notePictures = notePictures ?? MemoryPictureStore(),
@@ -72,6 +74,9 @@ class AppServices {
   /// The device's notifications. Screens ask it only whether there are any and
   /// for the permission; `ReminderScheduler` does the scheduling.
   final ReminderGateway reminders;
+
+  /// The device's notifications of running timers; `TimerNotifier` fills them.
+  final TimerNotificationGateway timerNotifications;
 
   /// Which live timer is in front, wherever several are shown.
   final FrontTimer frontTimer = FrontTimer();

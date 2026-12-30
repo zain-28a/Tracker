@@ -11,6 +11,7 @@ import '../features/intro/intro_gate.dart';
 import '../features/reminders/reminder_opener.dart';
 import '../features/shell/app_shell.dart';
 import '../features/streaks/streak_celebration.dart';
+import '../features/timer_notification/timer_notification_opener.dart';
 import '../ui/controls/undo_toast.dart';
 import '../ui/depth/floating_surface.dart';
 import '../ui/glass/glass.dart';
@@ -89,7 +90,9 @@ class DiscilineApp extends StatelessWidget {
             ],
             home: IntroGate(
               show: showIntro,
-              child: ReminderOpener(child: home ?? const AppShell()),
+              child: ReminderOpener(
+                child: TimerNotificationOpener(child: home ?? const AppShell()),
+              ),
             ),
           );
         },

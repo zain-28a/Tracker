@@ -3466,6 +3466,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineChangeFailed => 'The change could not be saved.';
 
   @override
+  String get timerNoticeChannel => 'Running timers';
+
+  @override
+  String get timerNoticeChannelDescription => 'A silent notification for each running timer.';
+
+  @override
+  String get timerNoticeFinish => 'Finish';
+
+  @override
   String get planTitle => 'Plan for today';
 
   @override
