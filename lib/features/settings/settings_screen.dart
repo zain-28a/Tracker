@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../../app/app_scope.dart';
 import '../../core/direction.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../ui/controls/controls.dart';
+import '../health/health_section.dart';
 import '../shell/shell_metrics.dart';
 import 'app_version.dart';
 import 'backup/backup_files.dart';
@@ -50,6 +52,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ],
     );
+    // Only where there is a health store to read.
+    final health = AppScope.of(context).health.isSupported;
     return ColoredBox(
       color: AppColors.black,
       child: LayoutBuilder(
@@ -63,11 +67,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Expanded(
-                        child: _column(const <Widget>[
-                          GeneralSection(),
-                          FeelSection(),
-                          GlassSection(),
-                          BarIndicatorSection(),
+                        child: _column(<Widget>[
+                          const GeneralSection(),
+                          const FeelSection(),
+                          const GlassSection(),
+                          const BarIndicatorSection(),
+                          if (health) const HealthSection(),
                         ]),
                       ),
                       const SizedBox(width: AppSpacing.xl),
@@ -83,6 +88,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const FeelSection(),
                         const GlassSection(),
                         const BarIndicatorSection(),
+                        if (health) const HealthSection(),
                         data,
                         about,
                       ]),

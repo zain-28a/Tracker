@@ -8,6 +8,7 @@ import '../core/settings/app_settings.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
 import '../core/time/logical_day.dart';
+import '../data/health/health_source.dart';
 import '../data/agenda/appointment_service.dart';
 import '../data/notes/note_folder_service.dart';
 import '../data/notes/note_image_store.dart';
@@ -38,6 +39,7 @@ class AppServices {
     required this.repositories,
     this.ids = const UuidGenerator(),
     this.reminders = const NoReminders(),
+    this.health = const NoHealth(),
     PictureStore? notePictures,
     NoteImageStore? noteImages,
   }) : notePictures = notePictures ?? MemoryPictureStore(),
@@ -72,6 +74,9 @@ class AppServices {
   /// The device's notifications. Screens ask it only whether there are any and
   /// for the permission; `ReminderScheduler` does the scheduling.
   final ReminderGateway reminders;
+
+  /// The device's health store, read only.
+  final HealthSource health;
 
   /// Which live timer is in front, wherever several are shown.
   final FrontTimer frontTimer = FrontTimer();

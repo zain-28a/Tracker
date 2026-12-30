@@ -73,6 +73,7 @@ class AppSettings {
     this.analyticsLayout = const SectionLayout(),
     this.introSeen = false,
     this.celebratedStreaks = const <String, int>{},
+    this.healthEnabled = false,
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -110,6 +111,7 @@ class AppSettings {
                 if (key is String && value is int) key: value,
             }
           : defaults.celebratedStreaks,
+      healthEnabled: map['healthEnabled'] == true,
     );
   }
 
@@ -168,6 +170,10 @@ class AppSettings {
   /// last celebrated, by tracker id: once a day each.
   final Map<String, int> celebratedStreaks;
 
+  /// Whether sleep and heart rate are read from the device's health store.
+  /// Off until the user turns it on; the permission belongs to this device.
+  final bool healthEnabled;
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -188,6 +194,7 @@ class AppSettings {
     SectionLayout? analyticsLayout,
     bool? introSeen,
     Map<String, int>? celebratedStreaks,
+    bool? healthEnabled,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -202,12 +209,16 @@ class AppSettings {
     analyticsLayout: analyticsLayout ?? this.analyticsLayout,
     introSeen: introSeen ?? this.introSeen,
     celebratedStreaks: celebratedStreaks ?? this.celebratedStreaks,
+    healthEnabled: healthEnabled ?? this.healthEnabled,
   );
 
   /// These settings, read from a file, as this device takes them over: what
   /// was already shown to the user here, as [current] knows it, stays known.
-  AppSettings takenOverFrom(AppSettings current) =>
-      copyWith(introSeen: current.introSeen, celebratedStreaks: current.celebratedStreaks);
+  AppSettings takenOverFrom(AppSettings current) => copyWith(
+    introSeen: current.introSeen,
+    celebratedStreaks: current.celebratedStreaks,
+    healthEnabled: current.healthEnabled,
+  );
 
   /// A JSON-safe map, for storage and export.
   Map<String, Object?> toMap() => <String, Object?>{
@@ -224,6 +235,7 @@ class AppSettings {
     'analyticsLayout': analyticsLayout.toMap(),
     'introSeen': introSeen,
     'celebratedStreaks': celebratedStreaks,
+    'healthEnabled': healthEnabled,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -248,7 +260,8 @@ class AppSettings {
       other.todayLayout == todayLayout &&
       other.analyticsLayout == analyticsLayout &&
       other.introSeen == introSeen &&
-      mapEquals(other.celebratedStreaks, celebratedStreaks);
+      mapEquals(other.celebratedStreaks, celebratedStreaks) &&
+      other.healthEnabled == healthEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -265,5 +278,6 @@ class AppSettings {
     analyticsLayout,
     introSeen,
     Object.hashAll(celebratedStreaks.keys),
+    healthEnabled,
   );
 }

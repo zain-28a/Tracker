@@ -6,6 +6,7 @@ import '../core/accessibility/screen_reader.dart';
 import '../core/feedback/platform_feedback_service.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
+import '../data/health/platform_health_source.dart';
 import '../data/notes/note_image_store.dart';
 import '../data/notes/picture_store.dart';
 import '../data/sembast/sembast_repositories.dart';
@@ -39,6 +40,7 @@ Future<AppServices> bootstrap() async {
     settings: settings,
     glassQuality: glassQuality,
     repositories: repositories,
+    health: platformHealthSource(),
     notePictures: PictureStore.platform(),
     noteImages: NoteImageStore.platform(),
     reminders: hasReminders ? LocalReminderGateway() : const NoReminders(),
