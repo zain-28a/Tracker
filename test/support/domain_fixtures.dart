@@ -6,10 +6,15 @@ import 'package:disciline/domain/models/models.dart';
 
 /// Ids that count up: `id-1`, `id-2`, ...
 class SequentialIds implements IdGenerator {
+  /// Creates a generator whose ids begin with [prefix], one for each device.
+  SequentialIds([this.prefix = '']);
+
+  /// What the ids begin with.
+  final String prefix;
   int _next = 0;
 
   @override
-  String newId() => 'id-${++_next}';
+  String newId() => '${prefix}id-${++_next}';
 }
 
 /// A fixed instant used as "created" in fixtures.

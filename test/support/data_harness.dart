@@ -19,16 +19,17 @@ class DataHarness {
   static Future<DataHarness> open({
     AppSettings settings = const AppSettings(),
     ReminderGateway reminders = const NoReminders(),
+    String idPrefix = '',
   }) async {
-    final repositories = await SembastRepositories.inMemory();
     final clock = FixedClock(DateTime(2026, 12, 10, 12));
+    final repositories = await SembastRepositories.inMemory(clock: clock);
     return DataHarness._(
       repositories,
       clock,
       testServices(
         clock: clock,
         repositories: repositories,
-        ids: SequentialIds(),
+        ids: SequentialIds(idPrefix),
         settings: settings,
         reminders: reminders,
       ),

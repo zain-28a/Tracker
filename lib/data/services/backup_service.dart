@@ -14,12 +14,10 @@ import '../../domain/notes/note.dart';
 import '../../domain/notes/note_folder.dart';
 import '../../domain/reports/week_review.dart';
 import '../../domain/tasks/tasks.dart';
-import '../agenda/serial_queue.dart';
 import '../notes/note_image_store.dart';
 import '../repositories.dart';
-import '../tasks/task_lane.dart';
+import 'run_alone.dart';
 import 'service_context.dart';
-import 'service_lanes.dart';
 
 /// What an import did.
 class ImportSummary {
@@ -139,26 +137,7 @@ class BackupService {
   /// read.
   Future<ImportSummary> importJson(String text) async {
     final incoming = ExportCodec.decode(text);
-    return _alone(() => _mergeAll(incoming));
-  }
-
-  /// Runs [action] while no other use case writes: in every queue at once, in
-  /// the order the services take them.
-  Future<T> _alone<T>(Future<T> Function() action) {
-    final repositories = _context.repositories;
-    final queues = <Future<T> Function(Future<T> Function() inner)>[
-      (inner) => runInTaskLane(repositories.tasks, inner),
-      for (final lane in ServiceLane.values) (inner) => _context.inLane(lane, inner),
-      SerialQueue.of(repositories.agenda).run,
-      SerialQueue.of(repositories.noteFolders).run,
-      SerialQueue.of(repositories.notes).run,
-      SerialQueue.of(repositories.weekReviews).run,
-    ];
-    return queues.reversed.fold(
-      action,
-      (inner, enter) =>
-          () => enter(inner),
-    )();
+    return runAlone(_context.repositories, () => _mergeAll(incoming));
   }
 
   Future<ImportSummary> _mergeAll(ExportBundle incoming) async {

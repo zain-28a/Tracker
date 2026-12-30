@@ -1,5 +1,6 @@
 import 'package:sembast/sembast_memory.dart';
 
+import '../../core/time/clock.dart';
 import '../../core/time/logical_day.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/entry.dart';
@@ -12,6 +13,7 @@ import '../notes/sembast_note_repositories.dart';
 import '../reports/report_repositories.dart';
 import '../reports/sembast_report_repositories.dart';
 import '../repositories.dart';
+import '../sync/change_log.dart';
 import '../tasks/sembast_task_repositories.dart';
 import '../tasks/task_repositories.dart';
 import 'database_opener.dart';
@@ -23,8 +25,9 @@ import 'sembast_records.dart';
 /// the agenda and the notes, which their own classes name.
 class SembastRepositories implements Repositories {
   /// Wraps an open [database].
-  SembastRepositories(this.database)
-    : trackers = _Trackers(database),
+  SembastRepositories(this.database, {Clock clock = const SystemClock()})
+    : changeLog = ChangeLog(database, clock: clock),
+      trackers = _Trackers(database),
       entries = _Entries(database),
       categories = _Categories(database),
       timers = _Timers(database),
@@ -42,11 +45,14 @@ class SembastRepositories implements Repositories {
       SembastRepositories(await openAppDatabase(name));
 
   /// Opens a fresh database that lives in memory only. For tests.
-  static Future<SembastRepositories> inMemory() async =>
-      SembastRepositories(await newDatabaseFactoryMemory().openDatabase('memory.db'));
+  static Future<SembastRepositories> inMemory({Clock clock = const SystemClock()}) async =>
+      SembastRepositories(await newDatabaseFactoryMemory().openDatabase('memory.db'), clock: clock);
 
   /// The open database.
   final Database database;
+
+  /// Notes every change to a record, for the sync between devices.
+  final ChangeLog changeLog;
 
   @override
   final TrackerRepository trackers;
