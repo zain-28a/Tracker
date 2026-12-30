@@ -1,5 +1,5 @@
 {
-  "arrangeTitle": "ترتيب الأقسام",
+  "arrangeTitle": "الترتيب",
   "arrangeHint": "اسحب لتغيير الترتيب، واضغط على العين للإخفاء أو الإظهار.",
   "arrangeDone": "تم",
   "arrangeButton": "رتّب الأقسام",
@@ -18,5 +18,7 @@
   "arrangeQuickNote": "ملاحظة سريعة",
   "arrangeSummary": "جملة الملخص",
   "arrangeBreakdown": "الأصناف والمتتبعات",
-  "arrangeInsights": "التقارير والرؤى"
+  "arrangeInsights": "التقارير والرؤى",
+  "arrangeTabSections": "الأقسام",
+  "arrangeTrackersHint": "اسحب لإعادة الترتيب. تتبع المكتبة الترتيب نفسه."
 }

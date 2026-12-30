@@ -28,5 +28,6 @@
   "todayAddOne": "إضافة واحد إلى {name}",
   "todayMarkDone": "وضع علامة الإنجاز على {name}",
   "todayOneAdded": "أُضيف واحد إلى {name}",
-  "todayTimerPlace": "{place} من {count}"
+  "todayTimerPlace": "{place} من {count}",
+  "todayReorder": "ترتيب"
 }

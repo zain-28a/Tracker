@@ -103,5 +103,7 @@
   "@todayTimerPlace": {
     "description": "Which of the live timers is in front.",
     "placeholders": {"place": {"type": "int"}, "count": {"type": "int"}}
-  }
+  },
+  "todayReorder": "Reorder",
+  "@todayReorder": {"description": "today: todayReorder."}
 }
