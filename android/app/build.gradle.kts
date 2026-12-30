@@ -33,11 +33,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // The owner's private key, when CI provides it (see android/ci/README.md).
+    val ownerKeystore = System.getenv("DISCILINE_KEYSTORE")
+    if (ownerKeystore != null) {
+        signingConfigs.create("owner") {
+            storeFile = file(ownerKeystore)
+            storePassword = System.getenv("DISCILINE_KEYSTORE_PASSWORD")
+            keyAlias = "disciline"
+            keyPassword = System.getenv("DISCILINE_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the private key, the debug key, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName(if (ownerKeystore != null) "owner" else "debug")
         }
     }
 }
