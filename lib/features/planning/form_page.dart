@@ -116,7 +116,7 @@ class _FormPageState extends State<FormPage> {
 
   Widget _form(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    return SingleChildScrollView(
+    return PageScroll(
       controller: _scroll,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenMargin,

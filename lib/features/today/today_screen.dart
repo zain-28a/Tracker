@@ -162,7 +162,7 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
           final layout = AppScope.settingsOf(context).todayLayout;
           return ListenableBuilder(
             listenable: _all,
-            builder: (context, _) => SingleChildScrollView(
+            builder: (context, _) => PageScroll(
               primary: true,
               padding: padding,
               child: _arranging

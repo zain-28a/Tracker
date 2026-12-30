@@ -13,6 +13,7 @@ export 'grouped_list.dart';
 export 'hold_pressable.dart';
 export 'number_pad.dart';
 export 'number_readout.dart';
+export 'page_scroll.dart';
 export 'progress_track.dart' show ProgressTrack;
 export 'raised_surface.dart';
 export 'reject_shake.dart';

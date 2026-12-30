@@ -168,7 +168,7 @@ class _InsightPageState extends State<InsightPage> {
     final bottom = widget.bottom == null
         ? MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xl
         : AppSpacing.lg;
-    return SingleChildScrollView(
+    return PageScroll(
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
       padding: EdgeInsets.fromLTRB(

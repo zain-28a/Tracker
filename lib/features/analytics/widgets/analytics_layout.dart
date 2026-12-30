@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_metrics.dart';
+import '../../../ui/controls/controls.dart';
 import '../../shell/shell_metrics.dart';
 
 /// The frame of both analytics pages: blocks in one column on a phone, and
@@ -104,7 +105,7 @@ class AnalyticsLayout extends StatelessWidget {
             ],
           ],
         );
-        return SingleChildScrollView(
+        return PageScroll(
           controller: controller,
           primary: controller == null,
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),

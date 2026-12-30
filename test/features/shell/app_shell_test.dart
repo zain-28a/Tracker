@@ -14,6 +14,7 @@ import 'package:disciline/features/slots/timeline_slot.dart';
 import 'package:disciline/features/tasks/tasks_screen.dart';
 import 'package:disciline/features/today/today_screen.dart';
 import 'package:disciline/features/trackers/trackers_screen.dart';
+import 'package:disciline/ui/controls/controls.dart';
 import 'package:disciline/ui/glass/glass.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,6 +225,67 @@ void main() {
     await settle(tester);
     expect(find.bySemanticsLabel(l10n.shellOpenTimer('Essay')), findsOneWidget);
     expect(find.bySemanticsLabel(l10n.shellOpenTimer('Reading')), findsNothing);
+  });
+
+  testWidgets('the pill keeps its width when an hour takes over from minutes', (tester) async {
+    final l10n = stringsOf('en');
+    final harness = await openHarness(tester, 'en');
+    await tester.runAsync(() async {
+      final service = harness.services.tasks;
+      for (final title in <String>['Long', 'Short']) {
+        final task = await service.tasks.save(service.tasks.draft(title: title));
+        await service.timers.start(task.id);
+        harness.clock.advance(const Duration(minutes: 50));
+      }
+    });
+    await pumpScreen(tester, harness, shell);
+    await tester.tap(tabNamed(l10n.shellTabLibrary));
+    await settle(tester);
+    final deck = find.descendant(of: find.byType(LiveTimerPill), matching: find.byType(CardDeck));
+    final rest = tester.getRect(deck);
+    final finger = await tester.startGesture(rest.center);
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(0, -6));
+      await tester.pump(const Duration(milliseconds: 8));
+      expect(tester.getRect(deck), rest, reason: 'drag $i');
+    }
+    await finger.up();
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+      expect(tester.getRect(deck), rest, reason: 'spring $i');
+    }
+    expect(find.bySemanticsLabel(l10n.shellOpenTimer('Long')), findsOneWidget);
+  });
+
+  testWidgets('a running clock does not end a pull past the top of Today', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    await tester.runAsync(() async {
+      final service = harness.services.tasks;
+      final task = await service.tasks.save(service.tasks.draft(title: 'Essay'));
+      await service.timers.start(task.id);
+    });
+    await pumpScreen(tester, harness, shell);
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    final finger = await tester.startGesture(const Offset(200, 130));
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(0, 12));
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    final pulled = position.pixels;
+    expect(pulled, lessThan(-30));
+    for (var i = 0; i < 5; i++) {
+      harness.clock.advance(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(position.pixels, pulled, reason: 'second $i');
+    }
+    await finger.up();
+    await settle(tester);
+    expect(position.pixels, 0);
   });
 
   testWidgets('the top bar holds two timers and the settings on a narrow phone', (tester) async {

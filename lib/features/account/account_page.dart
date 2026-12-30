@@ -37,7 +37,7 @@ class AccountPage extends StatelessWidget {
     body: Stack(
       children: <Widget>[
         Positioned.fill(
-          child: SingleChildScrollView(
+          child: PageScroll(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.screenMargin,
               GlassTopBar.heightOf(context) + AppSpacing.lg,

@@ -48,7 +48,7 @@ class _TrackersScreenState extends State<TrackersScreen> {
     );
     return ColoredBox(
       color: AppColors.black,
-      child: SingleChildScrollView(
+      child: PageScroll(
         padding: padding,
         child: Center(
           child: ConstrainedBox(

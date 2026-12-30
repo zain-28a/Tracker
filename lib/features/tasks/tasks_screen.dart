@@ -96,7 +96,7 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget build(BuildContext context) => ColoredBox(
     color: AppColors.black,
     child: LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
+      builder: (context, constraints) => PageScroll(
         padding: ShellMetrics.scrollPadding(context, constraints.maxWidth),
         child: Center(
           child: ConstrainedBox(
