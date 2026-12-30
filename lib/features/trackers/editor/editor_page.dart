@@ -327,7 +327,7 @@ class _EditorPageState extends State<EditorPage> {
     ];
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final bottom = MediaQuery.viewPaddingOf(context).bottom + AppSpacing.xxl;
-    return SingleChildScrollView(
+    return PageScroll(
       controller: _scroll,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenMargin,

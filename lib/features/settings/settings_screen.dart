@@ -65,7 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, constraints) {
           final padding = ShellMetrics.scrollPadding(context, constraints.maxWidth);
           final wide = constraints.maxWidth - padding.horizontal >= _twoColumns;
-          return SingleChildScrollView(
+          return PageScroll(
             padding: padding,
             child: wide
                 ? Row(

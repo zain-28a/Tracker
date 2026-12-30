@@ -18,6 +18,9 @@ localised. Controls that report a value are controlled: pass the value, rebuild 
 - `wheel_lens.dart`: `WheelLens`, real glass where the shader runs, a painted lens (`LensWarp`) where it
   cannot, a plain band on the solid tier.
 - `time_inputs.dart`: `DurationInput`, `TimeOfDayInput`.
+- `card_deck.dart`: `CardDeck`, cards one over the other. Give it cards of one size.
+- `page_scroll.dart`: `PageScroll`, the scroll view of a whole page. Not `SingleChildScrollView`: that one
+  ends a pull past the edge whenever something on the page, such as a clock, is laid out again.
 - `empty_state.dart`: `EmptyState`.
 - `undo_toast.dart`: `UndoToastHost`, `UndoToastData`.
 - `swipe_action_row.dart`: `SwipeActionRow`, `SwipeAction`.

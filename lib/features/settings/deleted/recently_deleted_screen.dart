@@ -127,7 +127,7 @@ class _RecentlyDeletedScreenState extends State<RecentlyDeletedScreen> {
         child: Center(child: EmptyState(message: l10n.settingsDeletedEmpty)),
       );
     }
-    return SingleChildScrollView(
+    return PageScroll(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenMargin,
         top,

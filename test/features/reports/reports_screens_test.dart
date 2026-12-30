@@ -97,12 +97,14 @@ void main() {
         expect(tester.takeException(), isNull);
 
         await tester.ensureVisible(find.text(w['copy']!));
+        await tester.pump();
         await tester.tap(find.text(w['copy']!));
         await tester.pump();
         expect(find.text(w['copied']!), findsOneWidget);
         expect(copied.single, isNot(contains('{')));
 
         await tester.ensureVisible(find.text(w['image']!));
+        await tester.pump();
         await tester.tap(find.text(w['image']!));
         await settle(tester);
         expect(files.saved.keys.single, 'disciline-week-2026-12-20.png');
