@@ -975,6 +975,103 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get healthTitle => 'Sleep and heart rate';
+
+  @override
+  String get healthSleep => 'Sleep';
+
+  @override
+  String get healthHeart => 'Heart rate';
+
+  @override
+  String get healthSwitch => 'Read from Health Connect';
+
+  @override
+  String get healthSwitchHint => 'Data from your watch';
+
+  @override
+  String get healthExplanation =>
+      'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.';
+
+  @override
+  String get healthConnected => 'Connected.';
+
+  @override
+  String get healthUnavailable => 'Health Connect cannot be used on this device.';
+
+  @override
+  String get healthNeedsInstall => 'Health Connect needs to be installed or updated first.';
+
+  @override
+  String get healthNeedsPermission =>
+      'Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.';
+
+  @override
+  String get healthFailed => 'The data could not be read.';
+
+  @override
+  String get healthSleepDenied => 'Reading sleep is not allowed.';
+
+  @override
+  String get healthHeartDenied => 'Reading heart rate is not allowed.';
+
+  @override
+  String get healthAllow => 'Allow reading';
+
+  @override
+  String get healthInstall => 'Install or update';
+
+  @override
+  String get healthRetry => 'Try again';
+
+  @override
+  String get healthNoSleep => 'No sleep recorded in the last 7 days.';
+
+  @override
+  String get healthNoHeart => 'No heart rate recorded in the last 7 days.';
+
+  @override
+  String get healthNoData => 'No data';
+
+  @override
+  String get healthSleepChart => 'Time asleep over the last 7 days';
+
+  @override
+  String get healthHeartChart => 'Average heart rate over the last 7 days';
+
+  @override
+  String get healthDayNote =>
+      'A sleep counts for the day it began on. A day starts at the hour set in Settings.';
+
+  @override
+  String healthSleepOn(String day) {
+    return 'Sleep · $day';
+  }
+
+  @override
+  String healthHeartOn(String day) {
+    return 'Average heart rate · $day';
+  }
+
+  @override
+  String healthRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get healthJoin => ', ';
+
+  @override
+  String healthBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String healthMinMax(String min, String max) {
+    return 'Lowest $min · highest $max';
+  }
+
+  @override
   String get insightsTitle => 'Beyond this period';
 
   @override

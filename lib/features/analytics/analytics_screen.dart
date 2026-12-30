@@ -8,6 +8,7 @@ import '../../core/theme/app_typography.dart';
 import '../../ui/controls/controls.dart';
 import '../arrange/arrange_list.dart';
 import '../arrange/arrange_trigger.dart';
+import '../health/health_tile.dart';
 import '../insights/logic/insights_controller.dart';
 import '../insights/widgets/insights_section.dart';
 import '../shell/shell_destinations.dart';
@@ -26,7 +27,7 @@ import 'widgets/period_bar.dart';
 
 /// The sections of the overview, in their default order. The user may reorder
 /// and hide them.
-enum AnalyticsSection { adherence, summary, breakdown, insights }
+enum AnalyticsSection { adherence, summary, breakdown, insights, health }
 
 /// How the user is doing over a day, a week, a month or a year: overall
 /// adherence first, one sentence about it, then each category and tracker.
@@ -71,6 +72,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     listenable: _controller,
     builder: (context, _) {
       final report = _controller.report;
+      // Sleep and heart rate need no tracker.
       if (report != null && !report.hasTrackers) {
         return LayoutBuilder(
           builder: (context, constraints) => Padding(
@@ -79,14 +81,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: SingleChildScrollView(
-                  child: DepthTile(
-                    hero: true,
-                    child: EmptyState(
-                      glowing: true,
-                      message: context.l10n.analyticsEmpty,
-                      actionLabel: context.l10n.analyticsCreateTracker,
-                      onAction: _createTracker,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      DepthTile(
+                        hero: true,
+                        child: EmptyState(
+                          glowing: true,
+                          message: context.l10n.analyticsEmpty,
+                          actionLabel: context.l10n.analyticsCreateTracker,
+                          onAction: _createTracker,
+                        ),
+                      ),
+                      if (_showsHealth(context)) ...const <Widget>[
+                        SizedBox(height: AppSpacing.tileGap),
+                        HealthTile(),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -102,19 +114,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     },
   );
 
+  bool _showsHealth(BuildContext context) =>
+      AppScope.settingsOf(context).healthEnabled && AppScope.of(context).health.isSupported;
+
   Widget _overview(BuildContext context, AnalyticsReport? report) {
     final layout = AppScope.settingsOf(context).analyticsLayout;
     if (_arranging) {
       final l10n = context.l10n;
       return AnalyticsLayout(
         top: ArrangeList<AnalyticsSection>(
-          sections: AnalyticsSection.values,
+          sections: <AnalyticsSection>[
+            for (final section in AnalyticsSection.values)
+              if (section != AnalyticsSection.health || _showsHealth(context)) section,
+          ],
           layout: layout,
           label: (section) => switch (section) {
             AnalyticsSection.adherence => l10n.arrangeAdherence,
             AnalyticsSection.summary => l10n.arrangeSummary,
             AnalyticsSection.breakdown => l10n.arrangeBreakdown,
             AnalyticsSection.insights => l10n.arrangeInsights,
+            AnalyticsSection.health => l10n.healthTitle,
           },
           onChanged: (next) =>
               AppScope.of(context).settings.update((s) => s.copyWith(analyticsLayout: next)),
@@ -139,6 +158,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ],
       ),
       AnalyticsSection.insights => InsightsSection(controller: _insights),
+      AnalyticsSection.health => _showsHealth(context) ? const HealthTile() : null,
     };
     // On a wide screen the breakdown stands beside the rest.
     final main = <Widget>[], side = <Widget>[];

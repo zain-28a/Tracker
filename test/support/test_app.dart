@@ -7,6 +7,7 @@ import 'package:disciline/core/feedback/feedback_service.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/clock.dart';
+import 'package:disciline/data/health/health_source.dart';
 import 'package:disciline/data/repositories.dart';
 import 'package:disciline/domain/ids.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
@@ -33,6 +34,7 @@ AppServices testServices({
   Repositories repositories = const DetachedRepositories(),
   IdGenerator? ids,
   ReminderGateway reminders = const NoReminders(),
+  HealthSource health = const NoHealth(),
 }) {
   final controller = SettingsController(MemorySettingsStore(), initial: settings);
   final glassQuality = GlassQualityController(settings: controller);
@@ -45,6 +47,7 @@ AppServices testServices({
     repositories: repositories,
     ids: ids ?? const UuidGenerator(),
     reminders: reminders,
+    health: health,
   );
 }
 

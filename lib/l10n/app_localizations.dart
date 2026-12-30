@@ -1611,6 +1611,174 @@ abstract class AppLocalizations {
   /// **'Log to {tracker}, timer live'**
   String entryAddLogToTiming(String tracker);
 
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep and heart rate'**
+  String get healthTitle;
+
+  /// No description provided for @healthSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthSleep;
+
+  /// No description provided for @healthHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get healthHeart;
+
+  /// No description provided for @healthSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from Health Connect'**
+  String get healthSwitch;
+
+  /// No description provided for @healthSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from your watch'**
+  String get healthSwitchHint;
+
+  /// No description provided for @healthExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.'**
+  String get healthExplanation;
+
+  /// No description provided for @healthConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected.'**
+  String get healthConnected;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect cannot be used on this device.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthNeedsInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect needs to be installed or updated first.'**
+  String get healthNeedsInstall;
+
+  /// No description provided for @healthNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.'**
+  String get healthNeedsPermission;
+
+  /// No description provided for @healthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The data could not be read.'**
+  String get healthFailed;
+
+  /// No description provided for @healthSleepDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading sleep is not allowed.'**
+  String get healthSleepDenied;
+
+  /// No description provided for @healthHeartDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading heart rate is not allowed.'**
+  String get healthHeartDenied;
+
+  /// No description provided for @healthAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reading'**
+  String get healthAllow;
+
+  /// No description provided for @healthInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install or update'**
+  String get healthInstall;
+
+  /// No description provided for @healthRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get healthRetry;
+
+  /// No description provided for @healthNoSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep recorded in the last 7 days.'**
+  String get healthNoSleep;
+
+  /// No description provided for @healthNoHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'No heart rate recorded in the last 7 days.'**
+  String get healthNoHeart;
+
+  /// No description provided for @healthNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get healthNoData;
+
+  /// No description provided for @healthSleepChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Time asleep over the last 7 days'**
+  String get healthSleepChart;
+
+  /// No description provided for @healthHeartChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Average heart rate over the last 7 days'**
+  String get healthHeartChart;
+
+  /// No description provided for @healthDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A sleep counts for the day it began on. A day starts at the hour set in Settings.'**
+  String get healthDayNote;
+
+  /// No description provided for @healthSleepOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep · {day}'**
+  String healthSleepOn(String day);
+
+  /// No description provided for @healthHeartOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Average heart rate · {day}'**
+  String healthHeartOn(String day);
+
+  /// No description provided for @healthRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String healthRange(String from, String to);
+
+  /// No description provided for @healthJoin.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get healthJoin;
+
+  /// No description provided for @healthBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} bpm'**
+  String healthBpm(String value);
+
+  /// No description provided for @healthMinMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest {min} · highest {max}'**
+  String healthMinMax(String min, String max);
+
   /// No description provided for @insightsTitle.
   ///
   /// In en, this message translates to:

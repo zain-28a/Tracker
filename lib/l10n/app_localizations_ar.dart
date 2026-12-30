@@ -1027,6 +1027,103 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get healthTitle => 'النوم ونبض القلب';
+
+  @override
+  String get healthSleep => 'النوم';
+
+  @override
+  String get healthHeart => 'نبض القلب';
+
+  @override
+  String get healthSwitch => 'القراءة من Health Connect';
+
+  @override
+  String get healthSwitchHint => 'بيانات ساعتك';
+
+  @override
+  String get healthExplanation =>
+      'يقرأ Disciline النوم ونبض القلب فقط من Health Connect، ليعرضهما لك في التحليلات. لا يكتب فيه شيئًا، وتبقى هذه البيانات على جهازك: لا تُحفظ ولا تُصدَّر ولا تُزامَن. إن كانت ساعتك Redmi ففعّل المزامنة مع Health Connect في تطبيق Mi Fitness. ولسحب الإذن افتح Health Connect.';
+
+  @override
+  String get healthConnected => 'تم الربط.';
+
+  @override
+  String get healthUnavailable => 'لا يمكن استخدام Health Connect على هذا الجهاز.';
+
+  @override
+  String get healthNeedsInstall => 'يجب تثبيت Health Connect أو تحديثه أولًا.';
+
+  @override
+  String get healthNeedsPermission =>
+      'القراءة غير مسموحة. إن لم تظهر شاشة الإذن فافتح Health Connect واسمح لتطبيق Disciline من هناك.';
+
+  @override
+  String get healthFailed => 'تعذّرت قراءة البيانات.';
+
+  @override
+  String get healthSleepDenied => 'قراءة النوم غير مسموحة.';
+
+  @override
+  String get healthHeartDenied => 'قراءة نبض القلب غير مسموحة.';
+
+  @override
+  String get healthAllow => 'السماح بالقراءة';
+
+  @override
+  String get healthInstall => 'تثبيت أو تحديث';
+
+  @override
+  String get healthRetry => 'إعادة المحاولة';
+
+  @override
+  String get healthNoSleep => 'لم يُسجَّل نوم في آخر 7 أيام.';
+
+  @override
+  String get healthNoHeart => 'لم يُسجَّل نبض في آخر 7 أيام.';
+
+  @override
+  String get healthNoData => 'لا توجد بيانات';
+
+  @override
+  String get healthSleepChart => 'مدة النوم في آخر 7 أيام';
+
+  @override
+  String get healthHeartChart => 'متوسط نبض القلب في آخر 7 أيام';
+
+  @override
+  String get healthDayNote =>
+      'يُحسب النوم لليوم الذي بدأ فيه. ويبدأ اليوم في الساعة المحددة في الإعدادات.';
+
+  @override
+  String healthSleepOn(String day) {
+    return 'النوم · $day';
+  }
+
+  @override
+  String healthHeartOn(String day) {
+    return 'متوسط النبض · $day';
+  }
+
+  @override
+  String healthRange(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get healthJoin => '، ';
+
+  @override
+  String healthBpm(String value) {
+    return '$value نبضة/د';
+  }
+
+  @override
+  String healthMinMax(String min, String max) {
+    return 'الأدنى $min · الأعلى $max';
+  }
+
+  @override
   String get insightsTitle => 'أبعد من هذه الفترة';
 
   @override

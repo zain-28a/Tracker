@@ -2,10 +2,11 @@ package com.disciline.disciline
 
 import com.disciline.disciline.accessibility.ScreenReaderPlugin
 import com.disciline.disciline.feedback.FeedbackPlugin
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity() {
+// A FlutterFragmentActivity, which the health plugin needs to show the permission screen.
+class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(FeedbackPlugin())

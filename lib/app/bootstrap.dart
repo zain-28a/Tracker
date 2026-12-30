@@ -10,6 +10,7 @@ import '../core/time/clock.dart';
 import '../data/cloud/cloud_config.dart';
 import '../data/cloud/cloud_session.dart';
 import '../data/cloud/supabase_auth.dart';
+import '../data/health/platform_health_source.dart';
 import '../data/notes/note_image_store.dart';
 import '../data/notes/picture_store.dart';
 import '../data/sembast/sembast_repositories.dart';
@@ -47,6 +48,7 @@ Future<AppServices> bootstrap() async {
     settings: settings,
     glassQuality: glassQuality,
     repositories: repositories,
+    health: platformHealthSource(),
     notePictures: PictureStore.platform(),
     noteImages: noteImages,
     cloud: cloud,

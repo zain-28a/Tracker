@@ -961,6 +961,75 @@
       }
     }
   },
+  "healthTitle": "Sleep and heart rate",
+  "healthSleep": "Sleep",
+  "healthHeart": "Heart rate",
+  "healthSwitch": "Read from Health Connect",
+  "healthSwitchHint": "Data from your watch",
+  "healthExplanation": "Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.",
+  "healthConnected": "Connected.",
+  "healthUnavailable": "Health Connect cannot be used on this device.",
+  "healthNeedsInstall": "Health Connect needs to be installed or updated first.",
+  "healthNeedsPermission": "Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.",
+  "healthFailed": "The data could not be read.",
+  "healthSleepDenied": "Reading sleep is not allowed.",
+  "healthHeartDenied": "Reading heart rate is not allowed.",
+  "healthAllow": "Allow reading",
+  "healthInstall": "Install or update",
+  "healthRetry": "Try again",
+  "healthNoSleep": "No sleep recorded in the last 7 days.",
+  "healthNoHeart": "No heart rate recorded in the last 7 days.",
+  "healthNoData": "No data",
+  "healthSleepChart": "Time asleep over the last 7 days",
+  "healthHeartChart": "Average heart rate over the last 7 days",
+  "healthDayNote": "A sleep counts for the day it began on. A day starts at the hour set in Settings.",
+  "healthSleepOn": "Sleep · {day}",
+  "@healthSleepOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "healthHeartOn": "Average heart rate · {day}",
+  "@healthHeartOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRange": "{from} – {to}",
+  "@healthRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "healthJoin": ", ",
+  "healthBpm": "{value} bpm",
+  "@healthBpm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthMinMax": "Lowest {min} · highest {max}",
+  "@healthMinMax": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "insightsTitle": "Beyond this period",
   "insightsTrend": "Trend",
   "insightsRhythm": "Rhythm",
