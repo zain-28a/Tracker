@@ -1,4 +1,5 @@
 import '../../../domain/models/models.dart';
+import '../../../domain/screen_time/screen_time.dart';
 import '../../../domain/scoring/scoring.dart';
 import '../../../domain/scoring/scoring.dart' as scoring show dayCurve;
 import 'analytics_period.dart';
@@ -97,6 +98,7 @@ class AnalyticsReport {
     required List<Entry> entries,
     LogicalDay logicalDay = const LogicalDay(),
     DateTime? now,
+    List<ScreenDay> screenDays = const <ScreenDay>[],
   }) {
     final byTracker = <String, List<Entry>>{};
     for (final entry in entries) {
@@ -106,6 +108,9 @@ class AnalyticsReport {
       for (final tracker in trackers)
         TrackerScorer(tracker: tracker, entries: byTracker[tracker.id] ?? const <Entry>[]),
     ];
+    // Counts in the overall figures, not under any category or tracker.
+    final screen = screenScorer(screenDays);
+    final overall = <TrackerScorer>[...scorers, ?screen];
     final end = period.lastUpTo(today);
     final before = period.previous;
 
@@ -152,13 +157,13 @@ class AnalyticsReport {
     return AnalyticsReport._(
       period: period,
       today: today,
-      adherence: Adherence.ofPeriod(scorers, period.first, end),
-      previousAdherence: Adherence.ofPeriod(scorers, before.first, before.last),
-      series: _series(scorers, period, today),
+      adherence: Adherence.ofPeriod(overall, period.first, end),
+      previousAdherence: Adherence.ofPeriod(overall, before.first, before.last),
+      series: _series(overall, period, today),
       dayCurve: period.kind != PeriodKind.day || period.first.isAfter(today)
           ? null
           : scoring.dayCurve(
-              scorers,
+              overall,
               period.first,
               logicalDay: logicalDay,
               now: now ?? logicalDay.endOf(period.first),
@@ -167,8 +172,8 @@ class AnalyticsReport {
         for (final category in categories) ?groupOf(category),
         ?groupOf(null),
       ],
-      hasTrackers: trackers.any((t) => !t.isArchived) || slices.isNotEmpty,
-      hasGoals: trackers.any((t) => t.currentConfig(dayStartHour: 0).hasGoal),
+      hasTrackers: trackers.any((t) => !t.isArchived) || slices.isNotEmpty || screen != null,
+      hasGoals: screen != null || trackers.any((t) => t.currentConfig(dayStartHour: 0).hasGoal),
     );
   }
 

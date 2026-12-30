@@ -9,6 +9,7 @@ import 'package:disciline/core/settings/settings_controller.dart';
 import 'package:disciline/core/time/clock.dart';
 import 'package:disciline/data/health/health_source.dart';
 import 'package:disciline/data/repositories.dart';
+import 'package:disciline/data/screen_time/screen_time_source.dart';
 import 'package:disciline/domain/ids.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
 import 'package:disciline/features/timer_notification/timer_notification_gateway.dart';
@@ -36,12 +37,13 @@ AppServices testServices({
   IdGenerator? ids,
   ReminderGateway reminders = const NoReminders(),
   HealthSource health = const NoHealth(),
+  ScreenTimeSource screenTime = const NoScreenTime(),
   TimerNotificationGateway timerNotifications = const NoTimerNotifications(),
 }) {
   final controller = SettingsController(MemorySettingsStore(), initial: settings);
   final glassQuality = GlassQualityController(settings: controller);
   addTearDown(glassQuality.dispose);
-  return AppServices(
+  final services = AppServices(
     clock: clock ?? FixedClock(DateTime(2026, 12, 28, 19)),
     feedback: feedback ?? RecordingFeedback(),
     settings: controller,
@@ -50,8 +52,11 @@ AppServices testServices({
     ids: ids ?? const UuidGenerator(),
     reminders: reminders,
     health: health,
+    screenTimeSource: screenTime,
     timerNotifications: timerNotifications,
   );
+  if (screenTime.isSupported) addTearDown(() => services.screenTime.dispose());
+  return services;
 }
 
 /// Pumps [child] as the home of the real app root.

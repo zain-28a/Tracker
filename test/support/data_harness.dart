@@ -3,6 +3,7 @@
 import 'package:disciline/app/app_scope.dart';
 import 'package:disciline/core/settings/app_settings.dart';
 import 'package:disciline/core/time/clock.dart';
+import 'package:disciline/data/screen_time/screen_time_source.dart';
 import 'package:disciline/data/sembast/sembast_repositories.dart';
 import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
@@ -21,6 +22,7 @@ class DataHarness {
     AppSettings settings = const AppSettings(),
     ReminderGateway reminders = const NoReminders(),
     String idPrefix = '',
+    ScreenTimeSource screenTime = const NoScreenTime(),
     TimerNotificationGateway timerNotifications = const NoTimerNotifications(),
   }) async {
     final clock = FixedClock(DateTime(2026, 12, 10, 12));
@@ -35,6 +37,7 @@ class DataHarness {
         settings: settings,
         reminders: reminders,
         timerNotifications: timerNotifications,
+        screenTime: screenTime,
       ),
     );
   }

@@ -13,6 +13,9 @@ import '../data/cloud/supabase_auth.dart';
 import '../data/health/platform_health_source.dart';
 import '../data/notes/note_image_store.dart';
 import '../data/notes/picture_store.dart';
+import '../data/screen_time/android_screen_time_source.dart';
+import '../data/screen_time/screen_time_source.dart';
+import '../data/screen_time/screen_time_store.dart';
 import '../data/sembast/sembast_repositories.dart';
 import '../data/sync/sync_engine.dart';
 import '../data/temporary_files.dart';
@@ -52,6 +55,10 @@ Future<AppServices> bootstrap() async {
     glassQuality: glassQuality,
     repositories: repositories,
     health: platformHealthSource(),
+    screenTimeSource: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? const AndroidScreenTime()
+        : const NoScreenTime(),
+    screenTimeStore: ScreenTimeStore.onDevice(),
     notePictures: PictureStore.platform(),
     noteImages: noteImages,
     cloud: cloud,
@@ -71,6 +78,7 @@ Future<AppServices> bootstrap() async {
   unawaited(ReminderScheduler(services).start());
   if (cloud != null) unawaited(cloud.start());
   TimerNotifier(services).start();
+  unawaited(services.screenTime.start());
   return services;
 }
 

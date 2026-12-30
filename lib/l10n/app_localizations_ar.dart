@@ -2753,6 +2753,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewDismissed => 'جرى تجاهل المراجعة';
 
   @override
+  String get screenTimeTitle => 'وقت الشاشة';
+
+  @override
+  String get screenTimeSwitch => 'عرض وقت الشاشة';
+
+  @override
+  String get screenTimeExplanation =>
+      'يقرأ Disciline من أندرويد مدة ظهور كل تطبيق على الشاشة ليعرضها لك. أسماء التطبيقات لا تُحفظ ولا تُصدَّر ولا تُرسل. يُحفظ مجموع كل يوم فقط، على هذا الجهاز. فعّل العرض ثم اسمح لتطبيق Disciline بالوصول إلى بيانات الاستخدام.';
+
+  @override
+  String get screenTimeLimit => 'الحد اليومي';
+
+  @override
+  String get screenTimeLimitHint =>
+      'تجاوزه يُنقص التزام ذلك اليوم، مثل أهداف الحد الأعلى. وتغييره لا يمسّ الأيام السابقة.';
+
+  @override
+  String get screenTimeLimitLess => 'تقليل الحد';
+
+  @override
+  String get screenTimeLimitMore => 'زيادة الحد';
+
+  @override
+  String get screenTimeNeedsPermission => 'لم يُسمح بعد بالوصول إلى بيانات الاستخدام.';
+
+  @override
+  String get screenTimeFailed => 'تعذّرت قراءة وقت الشاشة.';
+
+  @override
+  String get screenTimeAllow => 'فتح إذن الاستخدام';
+
+  @override
+  String get screenTimeRetry => 'إعادة المحاولة';
+
+  @override
+  String get screenTimeRestricted =>
+      'إن أظهر أندرويد أن الإعداد محظور: افتح معلومات التطبيق، ثم اضغط القائمة (⋮)، واختر «السماح بالإعدادات المحظورة»، ثم أعد المحاولة.';
+
+  @override
+  String get screenTimeAppInfo => 'معلومات التطبيق';
+
+  @override
+  String get screenTimeToday => 'اليوم';
+
+  @override
+  String get screenTimeWeek => 'آخر 7 أيام';
+
+  @override
+  String get screenTimeMostUsed => 'الأكثر استخدامًا اليوم';
+
+  @override
+  String get screenTimeOtherApps => 'تطبيقات أخرى';
+
+  @override
+  String get screenTimeNoData => 'لا توجد بيانات';
+
+  @override
+  String get screenTimeNoApps => 'لم يُسجَّل استخدام للتطبيقات اليوم.';
+
+  @override
+  String get screenTimeChart => 'وقت الشاشة في آخر 7 أيام';
+
+  @override
+  String get screenTimeDayNote =>
+      'يبدأ اليوم في الساعة المحددة في الإعدادات. ولا يحتفظ أندرويد بسجل الاستخدام إلا أيامًا قليلة.';
+
+  @override
+  String screenTimeWithin(String limit) {
+    return 'ضمن الحد ($limit)';
+  }
+
+  @override
+  String screenTimeOver(String over, String limit) {
+    return 'تجاوزت الحد ($limit) بمقدار $over';
+  }
+
+  @override
   String get backupTasks => 'المهام';
 
   @override

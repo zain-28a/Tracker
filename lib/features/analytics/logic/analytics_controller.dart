@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../domain/models/models.dart';
+import '../../../domain/screen_time/screen_time.dart';
 import 'analytics_period.dart';
 import 'analytics_report.dart';
 import 'period_controller.dart';
@@ -19,9 +20,15 @@ class AnalyticsController extends PeriodController {
       _categories = categories;
       _rebuild();
     });
+    _screenSub = services.screenTime.watchDays().listen((days) {
+      _screenDays = days;
+      _rebuild();
+    });
     _watchEntries();
   }
 
+  late final StreamSubscription<List<ScreenDay>> _screenSub;
+  List<ScreenDay> _screenDays = const <ScreenDay>[];
   late final StreamSubscription<List<Tracker>> _trackersSub;
   late final StreamSubscription<List<Category>> _categoriesSub;
   StreamSubscription<List<Entry>>? _entriesSub;
@@ -44,6 +51,9 @@ class AnalyticsController extends PeriodController {
       if (tracker.history.isEmpty) continue;
       final from = tracker.history.first.effectiveFrom;
       if (first == null || from.isBefore(first)) first = from;
+    }
+    for (final day in _screenDays) {
+      if (day.limit != null && (first == null || day.day.isBefore(first))) first = day.day;
     }
     return first;
   }
@@ -97,6 +107,7 @@ class AnalyticsController extends PeriodController {
       entries: entries,
       logicalDay: services.logicalDay,
       now: services.clock.now(),
+      screenDays: _screenDays,
     );
     _followTheClock();
     notifyListeners();
@@ -121,6 +132,7 @@ class AnalyticsController extends PeriodController {
     _trackersSub.cancel();
     _categoriesSub.cancel();
     _entriesSub?.cancel();
+    _screenSub.cancel();
     super.dispose();
   }
 }

@@ -2615,6 +2615,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDismissed => 'Review dismissed';
 
   @override
+  String get screenTimeTitle => 'Screen time';
+
+  @override
+  String get screenTimeSwitch => 'Show screen time';
+
+  @override
+  String get screenTimeExplanation =>
+      'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.';
+
+  @override
+  String get screenTimeLimit => 'Daily limit';
+
+  @override
+  String get screenTimeLimitHint =>
+      'Going over it lowers that day’s adherence, like an upper-limit goal. A change does not affect past days.';
+
+  @override
+  String get screenTimeLimitLess => 'Shorten the limit';
+
+  @override
+  String get screenTimeLimitMore => 'Lengthen the limit';
+
+  @override
+  String get screenTimeNeedsPermission => 'Usage access is not allowed yet.';
+
+  @override
+  String get screenTimeFailed => 'Screen time could not be read.';
+
+  @override
+  String get screenTimeAllow => 'Open usage access';
+
+  @override
+  String get screenTimeRetry => 'Try again';
+
+  @override
+  String get screenTimeRestricted =>
+      'If Android says the setting is restricted: open App info, tap the menu (⋮), choose “Allow restricted settings”, then try again.';
+
+  @override
+  String get screenTimeAppInfo => 'App info';
+
+  @override
+  String get screenTimeToday => 'Today';
+
+  @override
+  String get screenTimeWeek => 'Last 7 days';
+
+  @override
+  String get screenTimeMostUsed => 'Most used today';
+
+  @override
+  String get screenTimeOtherApps => 'Other apps';
+
+  @override
+  String get screenTimeNoData => 'No data';
+
+  @override
+  String get screenTimeNoApps => 'No app use recorded today.';
+
+  @override
+  String get screenTimeChart => 'Screen time over the last 7 days';
+
+  @override
+  String get screenTimeDayNote =>
+      'A day starts at the hour set in Settings. Android keeps usage history for a few days only.';
+
+  @override
+  String screenTimeWithin(String limit) {
+    return 'Within the $limit limit';
+  }
+
+  @override
+  String screenTimeOver(String over, String limit) {
+    return 'Over the $limit limit by $over';
+  }
+
+  @override
   String get backupTasks => 'Tasks';
 
   @override

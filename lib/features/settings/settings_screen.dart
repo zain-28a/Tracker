@@ -8,6 +8,7 @@ import '../../core/theme/app_metrics.dart';
 import '../../ui/controls/controls.dart';
 import '../account/account_section.dart';
 import '../health/health_section.dart';
+import '../screen_time/screen_time_section.dart';
 import '../shell/shell_metrics.dart';
 import 'app_version.dart';
 import 'backup/backup_files.dart';
@@ -57,6 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     // Only where there is a health store to read.
     final health = AppScope.of(context).health.isSupported;
+    final screenTime = AppScope.of(context).screenTimeSource.isSupported;
     return ColoredBox(
       color: AppColors.black,
       child: LayoutBuilder(
@@ -76,6 +78,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           const GlassSection(),
                           const BarIndicatorSection(),
                           if (health) const HealthSection(),
+                          if (screenTime) const ScreenTimeSection(),
+                          if (screenTime) const ScreenTimeSection(),
                         ]),
                       ),
                       const SizedBox(width: AppSpacing.xl),

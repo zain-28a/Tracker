@@ -1,6 +1,7 @@
 import '../../core/time/clock.dart';
 import '../../domain/models/models.dart';
 import '../../domain/reports/reports.dart';
+import '../../domain/screen_time/screen_time.dart';
 import '../../domain/tasks/tasks.dart';
 import '../agenda/serial_queue.dart';
 import '../repositories.dart';
@@ -13,10 +14,15 @@ class RecordSnapshot {
     required this.entries,
     required this.tasks,
     required this.sessions,
+    this.screenDays = const <ScreenDay>[],
   });
 
   /// Reads it all.
-  static Future<RecordSnapshot> read(Repositories repositories) async => RecordSnapshot(
+  static Future<RecordSnapshot> read(
+    Repositories repositories, {
+    Future<List<ScreenDay>> Function()? screenDays,
+  }) async => RecordSnapshot(
+    screenDays: await screenDays?.call() ?? const <ScreenDay>[],
     trackers: await repositories.trackers.all(),
     entries: await repositories.entries.all(),
     tasks: await repositories.tasks.tasks.all(),
@@ -34,6 +40,9 @@ class RecordSnapshot {
 
   /// Every session on a task.
   final List<TaskSession> sessions;
+
+  /// The daily screen time totals.
+  final List<ScreenDay> screenDays;
 
   /// The first day with an entry or a finished task, or `null`.
   LogicalDate? get firstActive {
@@ -77,11 +86,13 @@ class ReportService {
     required this._repositories,
     required this._clock,
     required this._currentLogicalDay,
+    this._screenDays,
   });
 
   final Repositories _repositories;
   final Clock _clock;
   final LogicalDay Function() _currentLogicalDay;
+  final Future<List<ScreenDay>> Function()? _screenDays;
   late final SerialQueue _queue = SerialQueue.of(_repositories.writtenReports);
 
   /// How many reports on either side a new one keeps clear of.
@@ -98,7 +109,8 @@ class ReportService {
         final rule = _currentLogicalDay();
         final span = ReportFacts.spanOf(kind, date);
         if (!span.last.isBefore(rule.today(_clock))) return null;
-        final snapshot = records ?? await RecordSnapshot.read(_repositories);
+        final snapshot =
+            records ?? await RecordSnapshot.read(_repositories, screenDays: _screenDays);
         final facts = ReportFacts.gather(
           kind: kind,
           span: span,
@@ -107,6 +119,7 @@ class ReportService {
           tasks: snapshot.tasks,
           sessions: snapshot.sessions,
           rule: rule,
+          screenDays: snapshot.screenDays,
         );
         final store = _repositories.writtenReports;
         final kept = await store.all();
@@ -163,7 +176,7 @@ class ReportService {
   /// one at a time so that the screen stays free. Stops when [isWanted] says
   /// no.
   Future<void> writeAll(ReportKind kind, {required bool Function() isWanted}) async {
-    final records = await RecordSnapshot.read(_repositories);
+    final records = await RecordSnapshot.read(_repositories, screenDays: _screenDays);
     final firsts = await periods(kind, records);
     await _dropBeyond(kind, firsts.toSet());
     for (final first in firsts) {

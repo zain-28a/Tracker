@@ -4101,6 +4101,144 @@ abstract class AppLocalizations {
   /// **'Review dismissed'**
   String get reviewDismissed;
 
+  /// No description provided for @screenTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get screenTimeTitle;
+
+  /// No description provided for @screenTimeSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Show screen time'**
+  String get screenTimeSwitch;
+
+  /// No description provided for @screenTimeExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.'**
+  String get screenTimeExplanation;
+
+  /// No description provided for @screenTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit'**
+  String get screenTimeLimit;
+
+  /// No description provided for @screenTimeLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Going over it lowers that day’s adherence, like an upper-limit goal. A change does not affect past days.'**
+  String get screenTimeLimitHint;
+
+  /// No description provided for @screenTimeLimitLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorten the limit'**
+  String get screenTimeLimitLess;
+
+  /// No description provided for @screenTimeLimitMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Lengthen the limit'**
+  String get screenTimeLimitMore;
+
+  /// No description provided for @screenTimeNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access is not allowed yet.'**
+  String get screenTimeNeedsPermission;
+
+  /// No description provided for @screenTimeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time could not be read.'**
+  String get screenTimeFailed;
+
+  /// No description provided for @screenTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open usage access'**
+  String get screenTimeAllow;
+
+  /// No description provided for @screenTimeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get screenTimeRetry;
+
+  /// No description provided for @screenTimeRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android says the setting is restricted: open App info, tap the menu (⋮), choose “Allow restricted settings”, then try again.'**
+  String get screenTimeRestricted;
+
+  /// No description provided for @screenTimeAppInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'App info'**
+  String get screenTimeAppInfo;
+
+  /// No description provided for @screenTimeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get screenTimeToday;
+
+  /// No description provided for @screenTimeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get screenTimeWeek;
+
+  /// No description provided for @screenTimeMostUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most used today'**
+  String get screenTimeMostUsed;
+
+  /// No description provided for @screenTimeOtherApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps'**
+  String get screenTimeOtherApps;
+
+  /// No description provided for @screenTimeNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get screenTimeNoData;
+
+  /// No description provided for @screenTimeNoApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No app use recorded today.'**
+  String get screenTimeNoApps;
+
+  /// No description provided for @screenTimeChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time over the last 7 days'**
+  String get screenTimeChart;
+
+  /// No description provided for @screenTimeDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A day starts at the hour set in Settings. Android keeps usage history for a few days only.'**
+  String get screenTimeDayNote;
+
+  /// No description provided for @screenTimeWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the {limit} limit'**
+  String screenTimeWithin(String limit);
+
+  /// No description provided for @screenTimeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the {limit} limit by {over}'**
+  String screenTimeOver(String over, String limit);
+
   /// A kind of record in the import summary.
   ///
   /// In en, this message translates to:
