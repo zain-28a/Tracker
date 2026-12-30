@@ -179,6 +179,9 @@ class AgendaListState extends State<AgendaList> {
       case ScrollUpdateNotification() when _leads && _rows.rows.isNotEmpty:
         final metrics = notification.metrics;
         final offset = metrics.pixels.clamp(0.0, metrics.maxScrollExtent);
+        // Pulled past its end the list shows nothing new, and the thread rests.
+        final delta = notification.scrollDelta ?? 0;
+        if (offset == (metrics.pixels - delta).clamp(0.0, metrics.maxScrollExtent)) break;
         widget.controller.lead(DateTime.fromMillisecondsSinceEpoch(_rows.msAt(offset).round()));
         _mark();
       case ScrollEndNotification():

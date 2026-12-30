@@ -481,6 +481,29 @@ void main() {
     expect(row('Lecture'), findsOneWidget);
     expect(tester.getTopLeft(find.byType(SegmentedControl<TimelineLevel>)).dy, lessThan(120));
   });
+
+  testWidgets('a pull past the top of the list leaves the thread where it is', (tester) async {
+    final harness = await openHarness(tester, 'en');
+    for (var i = 0; i < 12; i++) {
+      await addTask(tester, harness, 'Task $i', day: 10 + i ~/ 4);
+    }
+    await pumpScreen(tester, harness, const TimelineScreen());
+    final before = controllerOf(tester).visibleRange;
+    final finger = await tester.startGesture(tester.getCenter(find.byType(AgendaList)));
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(0, 8));
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    final scrollable = find.descendant(
+      of: find.byType(AgendaList),
+      matching: find.byType(Scrollable),
+    );
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, lessThan(-10));
+    expect(controllerOf(tester).visibleRange, before);
+    await finger.up();
+    await settle(tester);
+    expect(controllerOf(tester).visibleRange, before);
+  });
 }
 
 Future<String> _keyOf(WidgetTester tester, DataHarness harness) => db(
