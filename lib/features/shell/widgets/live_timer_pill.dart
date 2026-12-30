@@ -54,8 +54,7 @@ class LiveTimerPill extends StatelessWidget {
               peek: 3.5,
               showsPlace: false,
               backBuilder: (_) => const _Face(child: SizedBox.expand()),
-              cardBuilder: (context, index) =>
-                  _Pill(timer: all[index], count: all.length, showName: showName),
+              cardBuilder: (context, index) => _Pill(timers: all, index: index, showName: showName),
             ),
           ),
         );
@@ -75,15 +74,16 @@ class _Face extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.timer, required this.count, required this.showName});
+  const _Pill({required this.timers, required this.index, required this.showName});
 
-  final LiveTimer timer;
-  final int count;
+  final List<LiveTimer> timers;
+  final int index;
   final bool showName;
 
   @override
   Widget build(BuildContext context) {
-    final clock = AppScope.of(context).clock;
+    final timer = timers[index];
+    final count = timers.length;
     return Pressable(
       onPressed: () => unawaited(timer.open(context)),
       semanticLabel: context.l10n.shellOpenTimer(timer.name),
@@ -113,14 +113,22 @@ class _Pill extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                 ],
-                RollingClock(
-                  elapsed: () => timer.elapsed(clock.now()),
-                  running: timer.isRunning,
-                  padHours: false,
-                  style: AppText.figureRow.copyWith(
-                    color: timer.isRunning ? AppColors.ink : AppColors.muted,
+                if (showName || count == 1)
+                  _Clock(timer: timer)
+                else
+                  // As wide as the widest of them, so that the pill keeps its
+                  // shape when a timer with hours takes over from one without.
+                  Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      for (final (i, other) in timers.indexed)
+                        Visibility.maintain(
+                          key: ValueKey<String>(other.id),
+                          visible: i == index,
+                          child: _Clock(timer: other),
+                        ),
+                    ],
                   ),
-                ),
                 if (count > 1) ...<Widget>[
                   const SizedBox(width: AppSpacing.sm),
                   DecoratedBox(
@@ -142,6 +150,23 @@ class _Pill extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Clock extends StatelessWidget {
+  const _Clock({required this.timer});
+
+  final LiveTimer timer;
+
+  @override
+  Widget build(BuildContext context) {
+    final clock = AppScope.of(context).clock;
+    return RollingClock(
+      elapsed: () => timer.elapsed(clock.now()),
+      running: timer.isRunning,
+      padHours: false,
+      style: AppText.figureRow.copyWith(color: timer.isRunning ? AppColors.ink : AppColors.muted),
     );
   }
 }

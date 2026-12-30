@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/direction.dart';
@@ -112,10 +114,18 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
   /// there does it take touches again.
   double get _rest => 0.5 / _step;
 
+  /// Reads that way from the cards as they were last laid out.
+  void _measure() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    _step = math.max(24, box.size.height - widget.peek * _room.value.clamp(0.0, 2.0) + 6);
+  }
+
   @override
   void didUpdateWidget(CardDeck oldWidget) {
     super.didUpdateWidget(oldWidget);
     final policy = MotionPolicy.of(context);
+    if (!_place.isAnimating) _measure();
     if (listEquals(widget.ids, oldWidget.ids)) {
       if (_place.target.round() % _count != widget.index) _goTo(widget.index);
       return;
@@ -186,6 +196,7 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
   }
 
   void _turn(int by) {
+    if (!_place.isAnimating) _measure();
     final target = _place.target.round() + by;
     _settle(target.toDouble());
     _tick(target);
@@ -193,8 +204,7 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
   }
 
   void _start(DragStartDetails details) {
-    final height = context.size?.height ?? 100;
-    _step = math.max(24, height - widget.peek * _behind + 6);
+    _measure();
     // A card still on its way counts as arrived, so quick swipes add up.
     _from = (_place.isAnimating ? _place.target : _place.value).round();
     _ticked = _place.value.round();
@@ -323,48 +333,115 @@ class _CardDeckState extends State<CardDeck> with TickerProviderStateMixin {
 
   /// [card] at its place in the depth of the deck.
   Widget _placed(double back, int index, Widget card) {
-    if (back < 0) {
-      // Out over the top, under the edge of what lies above.
-      final out = -back;
-      return Transform.translate(
-        offset: Offset(0, -out * _step),
-        child: Transform.scale(
-          scale: 1 - 0.04 * out,
-          alignment: Alignment.bottomCenter,
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (bounds) {
-              final gone = (out * _step / bounds.height).clamp(0.0, 1.0);
-              return LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: const <Color>[Color(0x00000000), Color(0xFF000000)],
-                stops: <double>[gone, math.min(1, gone + math.min(gone, 0.22))],
-              ).createShader(bounds);
-            },
-            child: card,
-          ),
-        ),
-      );
-    }
-    final depth = math.min(back, CardDeck.maxBehind + 1.0);
-    // The last place empties and fills with a card on its way.
-    final shown = (_behind + 1 - back).clamp(0.0, 1.0);
+    // Below 0 it goes out over the top, under the edge of what lies above.
+    final out = math.max(0.0, -back);
+    final depth = back.clamp(0.0, CardDeck.maxBehind + 1.0);
+    final scale = 1 - 0.04 * out - 0.055 * depth;
+    // One tree for every place: a card that changed it on the way would be built
+    // anew, and lose its pressed look and its rolling digits in one frame.
     return Transform.translate(
-      offset: Offset(0, widget.peek * depth),
+      offset: Offset(0, widget.peek * depth - out * _step),
       child: Transform.scale(
-        scale: 1 - 0.055 * depth,
+        scale: scale,
         alignment: Alignment.bottomCenter,
-        child: Opacity(
-          opacity: shown,
-          child: CustomPaint(
-            foregroundPainter: depth == 0
-                ? null
-                : _EdgePainter(depth: depth, radius: widget.radius, color: widget.colorOf(index)),
-            child: card,
+        child: _TopFade(
+          gone: out * _step,
+          scale: scale,
+          // What is left at the end is its shadow, which must not just vanish.
+          strength: ((1 - out) / 0.3).clamp(0.0, 1.0),
+          child: Opacity(
+            // The last place empties and fills with a card on its way.
+            opacity: (_behind + 1 - depth).clamp(0.0, 1.0),
+            child: CustomPaint(
+              foregroundPainter: depth == 0
+                  ? null
+                  : _EdgePainter(depth: depth, radius: widget.radius, color: widget.colorOf(index)),
+              child: card,
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Hides what of a card on its way out has passed the top of the deck, with its
+/// rim, its shadow and its glow, which reach past its own bounds.
+class _TopFade extends SingleChildRenderObjectWidget {
+  const _TopFade({
+    required this.gone,
+    required this.scale,
+    required this.strength,
+    required super.child,
+  });
+
+  /// How far the card has moved up, on the screen.
+  final double gone;
+
+  /// The size it is shown at, from its lower edge.
+  final double scale;
+
+  /// How much of the rest is there, 0 to 1.
+  final double strength;
+
+  @override
+  _RenderTopFade createRenderObject(BuildContext context) =>
+      _RenderTopFade(gone: gone, scale: scale, strength: strength);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTopFade renderObject) =>
+      renderObject.set(gone: gone, scale: scale, strength: strength);
+}
+
+class _RenderTopFade extends RenderProxyBox {
+  _RenderTopFade({required this._gone, required this._scale, required this._strength});
+
+  double _gone;
+  double _scale;
+  double _strength;
+
+  /// How far a card may paint around itself. A mask that ends at the card lets
+  /// that through, and draws a hairline along its own edge.
+  static const double _around = 80;
+
+  bool get _fades => _gone > 0;
+
+  void set({required double gone, required double scale, required double strength}) {
+    if (gone == _gone && scale == _scale && strength == _strength) return;
+    final faded = _fades;
+    _gone = gone;
+    _scale = scale;
+    _strength = strength;
+    if (faded != _fades) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _fades;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || !_fades) {
+      layer = null;
+      return super.paint(context, offset);
+    }
+    // The top of the deck, as the card itself measures.
+    final top = size.height - (size.height - _gone) / _scale;
+    final band = math.max(0.01, math.min(top, size.height * 0.22));
+    final mask = layer as ShaderMaskLayer? ?? ShaderMaskLayer();
+    layer = mask
+      ..shader = ui.Gradient.linear(
+        Offset(0, _around + top),
+        Offset(0, _around + top + band),
+        <Color>[const Color(0x00000000), Color.fromRGBO(0, 0, 0, _strength)],
+      )
+      ..maskRect = (offset & size).inflate(_around)
+      ..blendMode = BlendMode.dstIn;
+    context.pushLayer(
+      mask,
+      super.paint,
+      offset,
+      childPaintBounds: (offset & size).inflate(_around),
     );
   }
 }

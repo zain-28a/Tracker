@@ -1,14 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:disciline/ui/controls/controls.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
 
 class _Deck extends StatefulWidget {
-  const _Deck({super.key, required this.ids});
+  const _Deck({super.key, required this.ids, this.top = 0});
 
   final List<String> ids;
+
+  /// The room above the deck.
+  final double top;
 
   @override
   State<_Deck> createState() => _DeckState();
@@ -25,6 +30,7 @@ class _DeckState extends State<_Deck> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.only(top: widget.top),
     child: SizedBox(
       height: 2000,
       child: Align(
@@ -46,12 +52,16 @@ class _DeckState extends State<_Deck> {
 void main() {
   final key = GlobalKey<_DeckState>();
 
-  Future<void> show(WidgetTester tester, List<String> ids, {bool reducedMotion = false}) =>
-      pumpControl(
-        tester,
-        _Deck(key: key, ids: ids),
-        reducedMotion: reducedMotion,
-      );
+  Future<void> show(
+    WidgetTester tester,
+    List<String> ids, {
+    bool reducedMotion = false,
+    double top = 0,
+  }) => pumpControl(
+    tester,
+    _Deck(key: key, ids: ids, top: top),
+    reducedMotion: reducedMotion,
+  );
 
   double top(WidgetTester tester, String card) => tester.getTopLeft(find.text(card)).dy;
   double scrolled(WidgetTester tester) =>
@@ -157,5 +167,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('b'), findsOneWidget);
     expect(find.text('a'), findsNothing);
+  });
+
+  testWidgets('a card on its way out leaves nothing above the deck', (tester) async {
+    await show(tester, <String>['a', 'b'], top: 150);
+    final deck = tester.getRect(find.byType(CardDeck));
+
+    // The brightest point of the screen just above the deck.
+    Future<int> above() async {
+      late final ByteData bytes;
+      await tester.runAsync(() async {
+        final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+        final ratio = tester.view.devicePixelRatio;
+        final area = Rect.fromLTRB(deck.left, 0, deck.right, deck.top - 1);
+        final image = await layer.toImage(
+          Rect.fromPoints(area.topLeft * ratio, area.bottomRight * ratio),
+        );
+        bytes = (await image.toByteData())!;
+        image.dispose();
+      });
+      var brightest = 0;
+      for (var i = 0; i < bytes.lengthInBytes; i++) {
+        if (i % 4 != 3 && bytes.getUint8(i) > brightest) brightest = bytes.getUint8(i);
+      }
+      return brightest;
+    }
+
+    final finger = await tester.startGesture(deck.center);
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(0, -7.3));
+      await tester.pump(const Duration(milliseconds: 8));
+      expect(await above(), lessThan(4), reason: 'frame $i');
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a card is not built anew when it leaves the front', (tester) async {
+    await show(tester, <String>['a', 'b']);
+    final before = tester.element(find.text('a'));
+    final finger = await tester.startGesture(tester.getCenter(find.text('a')));
+    await finger.moveBy(const Offset(0, -20));
+    await finger.moveBy(const Offset(0, -20));
+    await tester.pump();
+    expect(tester.element(find.text('a')), same(before));
+    await finger.up();
+    await tester.pumpAndSettle();
   });
 }
