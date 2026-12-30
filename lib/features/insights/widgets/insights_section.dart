@@ -209,10 +209,7 @@ class _Tile extends StatelessWidget {
         Row(
           children: <Widget>[
             Expanded(child: Text(title, style: AppText.tileTitle)),
-            Transform.flip(
-              flipX: Directionality.of(context) == TextDirection.rtl,
-              child: const GlyphIcon(Glyph.chevron, size: 12, color: AppColors.faint, stroke: 1.8),
-            ),
+            const GlyphIcon(Glyph.chevron, size: 12, color: AppColors.faint, stroke: 1.8),
           ],
         ),
         if (visual != null) ...<Widget>[
