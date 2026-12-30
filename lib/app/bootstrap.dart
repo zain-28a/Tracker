@@ -19,6 +19,8 @@ import '../features/account/cloud_account.dart';
 import '../features/reminders/local_reminder_gateway.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/reminders/reminder_scheduler.dart';
+import '../features/timer_notification/timer_notification_gateway.dart';
+import '../features/timer_notification/timer_notifier.dart';
 import '../ui/glass/glass_quality.dart';
 import '../ui/glass/liquid/liquid_lens.dart';
 import 'app_scope.dart';
@@ -53,6 +55,9 @@ Future<AppServices> bootstrap() async {
     noteImages: noteImages,
     cloud: cloud,
     reminders: hasReminders ? LocalReminderGateway() : const NoReminders(),
+    timerNotifications: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? AndroidTimerNotifications()
+        : const NoTimerNotifications(),
   );
   await Future.wait(<Future<void>>[
     glassQuality.start(),
@@ -63,6 +68,7 @@ Future<AppServices> bootstrap() async {
   // Not waited for: the first frame does not depend on it.
   unawaited(ReminderScheduler(services).start());
   if (cloud != null) unawaited(cloud.start());
+  TimerNotifier(services).start();
   return services;
 }
 

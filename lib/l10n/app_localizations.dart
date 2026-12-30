@@ -5673,6 +5673,24 @@ abstract class AppLocalizations {
   /// **'The change could not be saved.'**
   String get timelineChangeFailed;
 
+  /// No description provided for @timerNoticeChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Running timers'**
+  String get timerNoticeChannel;
+
+  /// No description provided for @timerNoticeChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A silent notification for each running timer.'**
+  String get timerNoticeChannelDescription;
+
+  /// Button on the notification of a running timer: stop it and keep the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get timerNoticeFinish;
+
   /// No description provided for @planTitle.
   ///
   /// In en, this message translates to:

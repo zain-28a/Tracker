@@ -3883,6 +3883,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timelineChangeFailed => 'تعذّر حفظ التغيير.';
 
   @override
+  String get timerNoticeChannel => 'المؤقتات الجارية';
+
+  @override
+  String get timerNoticeChannelDescription => 'إشعار صامت لكل مؤقت يعمل.';
+
+  @override
+  String get timerNoticeFinish => 'إنهاء';
+
+  @override
   String get planTitle => 'خطة اليوم';
 
   @override

@@ -11,6 +11,7 @@ import 'package:disciline/data/health/health_source.dart';
 import 'package:disciline/data/repositories.dart';
 import 'package:disciline/domain/ids.dart';
 import 'package:disciline/features/reminders/reminder_gateway.dart';
+import 'package:disciline/features/timer_notification/timer_notification_gateway.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,7 @@ AppServices testServices({
   IdGenerator? ids,
   ReminderGateway reminders = const NoReminders(),
   HealthSource health = const NoHealth(),
+  TimerNotificationGateway timerNotifications = const NoTimerNotifications(),
 }) {
   final controller = SettingsController(MemorySettingsStore(), initial: settings);
   final glassQuality = GlassQualityController(settings: controller);
@@ -48,6 +50,7 @@ AppServices testServices({
     ids: ids ?? const UuidGenerator(),
     reminders: reminders,
     health: health,
+    timerNotifications: timerNotifications,
   );
 }
 

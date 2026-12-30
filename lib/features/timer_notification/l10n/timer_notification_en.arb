@@ -1,0 +1,8 @@
+{
+  "timerNoticeChannel": "Running timers",
+  "timerNoticeChannelDescription": "A silent notification for each running timer.",
+  "timerNoticeFinish": "Finish",
+  "@timerNoticeFinish": {
+    "description": "Button on the notification of a running timer: stop it and keep the time."
+  }
+}

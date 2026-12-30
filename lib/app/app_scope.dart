@@ -23,6 +23,7 @@ import '../domain/ids.dart';
 import '../features/account/cloud_account.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/tasks/timer/live_timer.dart';
+import '../features/timer_notification/timer_notification_gateway.dart';
 import '../ui/glass/glass_quality.dart';
 
 /// The long-lived objects of the app, created once at start-up and handed to
@@ -42,6 +43,7 @@ class AppServices {
     this.reminders = const NoReminders(),
     this.cloud,
     this.health = const NoHealth(),
+    this.timerNotifications = const NoTimerNotifications(),
     PictureStore? notePictures,
     NoteImageStore? noteImages,
   }) : notePictures = notePictures ?? MemoryPictureStore(),
@@ -82,6 +84,8 @@ class AppServices {
   final CloudAccount? cloud;
   /// The device's health store, read only.
   final HealthSource health;
+  /// The device's notifications of running timers; `TimerNotifier` fills them.
+  final TimerNotificationGateway timerNotifications;
 
   /// Which live timer is in front, wherever several are shown.
   final FrontTimer frontTimer = FrontTimer();

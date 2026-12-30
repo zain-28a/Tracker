@@ -3016,6 +3016,12 @@
     }
   },
   "timelineChangeFailed": "The change could not be saved.",
+  "timerNoticeChannel": "Running timers",
+  "timerNoticeChannelDescription": "A silent notification for each running timer.",
+  "timerNoticeFinish": "Finish",
+  "@timerNoticeFinish": {
+    "description": "Button on the notification of a running timer: stop it and keep the time."
+  },
   "planTitle": "Plan for today",
   "planProgress": "{done} of {count} done",
   "@planProgress": {
