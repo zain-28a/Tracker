@@ -207,6 +207,228 @@ abstract class AppLocalizations {
   /// **'s'**
   String get unitSecondShort;
 
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and sync'**
+  String get accountTitle;
+
+  /// No description provided for @accountRowSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get accountRowSignedOut;
+
+  /// No description provided for @accountRowSignedOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to have your records on all your devices'**
+  String get accountRowSignedOutHint;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get accountSignUp;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountEmail;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get accountPassword;
+
+  /// No description provided for @accountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get accountPasswordHint;
+
+  /// No description provided for @accountPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get accountPasswordShow;
+
+  /// No description provided for @accountPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get accountPasswordHide;
+
+  /// No description provided for @accountWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'One moment'**
+  String get accountWorking;
+
+  /// No description provided for @accountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on this device and work without a connection. With an account they are also kept in the cloud and are the same on all your devices.'**
+  String get accountIntro;
+
+  /// No description provided for @accountMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The records on this device are added to the account. Nothing is lost.'**
+  String get accountMergeNote;
+
+  /// No description provided for @accountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it, then sign in here.'**
+  String accountConfirm(String email);
+
+  /// No description provided for @accountSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get accountSignedInAs;
+
+  /// No description provided for @accountStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get accountStatus;
+
+  /// No description provided for @accountSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get accountSyncing;
+
+  /// No description provided for @accountSyncedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced: {time}'**
+  String accountSyncedAt(String time);
+
+  /// No description provided for @accountNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get accountNeverSynced;
+
+  /// No description provided for @accountSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get accountSyncNow;
+
+  /// No description provided for @accountSyncNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app also syncs by itself after every change'**
+  String get accountSyncNowHint;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on this device'**
+  String get accountSignOutHint;
+
+  /// No description provided for @accountAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to this account'**
+  String get accountAddHere;
+
+  /// No description provided for @accountProblemOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Your changes are saved here and are sent later.'**
+  String get accountProblemOffline;
+
+  /// No description provided for @accountProblemOfflineForm.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get accountProblemOfflineForm;
+
+  /// No description provided for @accountProblemService.
+  ///
+  /// In en, this message translates to:
+  /// **'The service did not answer as expected. Try again later.'**
+  String get accountProblemService;
+
+  /// No description provided for @accountProblemCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or the password is wrong.'**
+  String get accountProblemCredentials;
+
+  /// No description provided for @accountProblemUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link in the email we sent you first.'**
+  String get accountProblemUnconfirmed;
+
+  /// No description provided for @accountProblemTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get accountProblemTaken;
+
+  /// No description provided for @accountProblemEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get accountProblemEmail;
+
+  /// No description provided for @accountProblemPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a longer or less common password.'**
+  String get accountProblemPassword;
+
+  /// No description provided for @accountProblemAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get accountProblemAttempts;
+
+  /// No description provided for @accountProblemSession.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been signed out. Sign in again to go on syncing.'**
+  String get accountProblemSession;
+
+  /// No description provided for @accountProblemOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The records on this device belong to another account. Add them to this one too, or sign out.'**
+  String get accountProblemOther;
+
+  /// No description provided for @accountProblemUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device uses a newer version. Update the app here to go on syncing.'**
+  String get accountProblemUpdate;
+
   /// No description provided for @agendaNew.
   ///
   /// In en, this message translates to:

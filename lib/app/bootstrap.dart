@@ -1,14 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import '../core/accessibility/screen_reader.dart';
 import '../core/feedback/platform_feedback_service.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/time/clock.dart';
+import '../data/cloud/cloud_config.dart';
+import '../data/cloud/cloud_session.dart';
+import '../data/cloud/supabase_auth.dart';
 import '../data/notes/note_image_store.dart';
 import '../data/notes/picture_store.dart';
 import '../data/sembast/sembast_repositories.dart';
+import '../data/sync/sync_engine.dart';
+import '../features/account/cloud_account.dart';
 import '../features/reminders/local_reminder_gateway.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/reminders/reminder_scheduler.dart';
@@ -33,6 +39,8 @@ Future<AppServices> bootstrap() async {
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
+  final noteImages = NoteImageStore.platform();
+  final cloud = _cloudAccount(repositories, settings, noteImages);
   final services = AppServices(
     clock: const SystemClock(),
     feedback: PlatformFeedbackService(settings: settings),
@@ -40,7 +48,8 @@ Future<AppServices> bootstrap() async {
     glassQuality: glassQuality,
     repositories: repositories,
     notePictures: PictureStore.platform(),
-    noteImages: NoteImageStore.platform(),
+    noteImages: noteImages,
+    cloud: cloud,
     reminders: hasReminders ? LocalReminderGateway() : const NoReminders(),
   );
   await Future.wait(<Future<void>>[
@@ -51,5 +60,33 @@ Future<AppServices> bootstrap() async {
   ]);
   // Not waited for: the first frame does not depend on it.
   unawaited(ReminderScheduler(services).start());
+  if (cloud != null) unawaited(cloud.start());
   return services;
+}
+
+/// The account of the user, in a build that names a cloud service.
+CloudAccount? _cloudAccount(
+  SembastRepositories repositories,
+  SettingsController settings,
+  NoteImageStore images,
+) {
+  final config = CloudConfig.fromEnvironment();
+  if (config == null) return null;
+  const clock = SystemClock();
+  return CloudAccount(
+    auth: SupabaseAuth(
+      config: config,
+      client: http.Client(),
+      store: const SecureSessionStore(),
+      clock: clock,
+    ),
+    engine: SyncEngine(
+      repositories: repositories,
+      images: images,
+      settings: settings,
+      clock: clock,
+    ),
+    changes: repositories.changeLog,
+    clock: clock,
+  );
 }

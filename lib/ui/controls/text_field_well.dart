@@ -33,6 +33,9 @@ class TextFieldWell extends StatefulWidget {
     this.autofocus = false,
     this.enabled = true,
     this.textDirection,
+    this.obscureText = false,
+    this.autocorrect = true,
+    this.autofillHints,
   });
 
   /// Names the field for assistive technology.
@@ -85,6 +88,15 @@ class TextFieldWell extends StatefulWidget {
 
   /// Overrides the reading direction, for text such as codes.
   final TextDirection? textDirection;
+
+  /// Hides what is typed, for passwords.
+  final bool obscureText;
+
+  /// Whether the keyboard corrects and suggests. Turn it off for addresses.
+  final bool autocorrect;
+
+  /// What the device may fill in by itself.
+  final Iterable<String>? autofillHints;
 
   @override
   State<TextFieldWell> createState() => _TextFieldWellState();
@@ -156,6 +168,10 @@ class _TextFieldWellState extends State<TextFieldWell> with SingleTickerProvider
                 autofocus: widget.autofocus,
                 enabled: widget.enabled,
                 textDirection: widget.textDirection,
+                obscureText: widget.obscureText,
+                autocorrect: widget.autocorrect,
+                enableSuggestions: widget.autocorrect,
+                autofillHints: widget.autofillHints,
                 style: AppText.field.copyWith(
                   color: widget.enabled ? AppColors.ink : AppColors.muted,
                 ),

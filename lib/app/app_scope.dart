@@ -19,6 +19,7 @@ import '../data/repositories.dart';
 import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
+import '../features/account/cloud_account.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/tasks/timer/live_timer.dart';
 import '../ui/glass/glass_quality.dart';
@@ -38,6 +39,7 @@ class AppServices {
     required this.repositories,
     this.ids = const UuidGenerator(),
     this.reminders = const NoReminders(),
+    this.cloud,
     PictureStore? notePictures,
     NoteImageStore? noteImages,
   }) : notePictures = notePictures ?? MemoryPictureStore(),
@@ -72,6 +74,10 @@ class AppServices {
   /// The device's notifications. Screens ask it only whether there are any and
   /// for the permission; `ReminderScheduler` does the scheduling.
   final ReminderGateway reminders;
+
+  /// The account and the sync with it, or `null` in a build that has no cloud
+  /// service (see `CloudConfig`). Everything works without.
+  final CloudAccount? cloud;
 
   /// Which live timer is in front, wherever several are shown.
   final FrontTimer frontTimer = FrontTimer();

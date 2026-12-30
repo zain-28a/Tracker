@@ -118,6 +118,15 @@ class SyncRecords {
   /// The account this device is tied to, or `null`.
   Future<String?> accountId() async => (await _account.get(_db))?['id'] as String?;
 
+  /// Notes that a sync went through [at] this moment.
+  Future<void> finished(DateTime at) => _db.transaction(
+    (txn) => _account.update(txn, <String, Object?>{'syncedAt': instantToJson(at)}),
+  );
+
+  /// When the last sync went through, or `null`.
+  Future<DateTime?> syncedAt() async =>
+      DateTime.tryParse('${(await _account.get(_db))?['syncedAt']}');
+
   /// Unties this device from its account. All data stays; the next account it
   /// is tied to receives all of it.
   Future<void> forgetAccount() => _db.transaction((txn) async {

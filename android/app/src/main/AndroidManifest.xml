@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The sync with the user's account. Without an account nothing is sent. Granted at
+         install, never asked for. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Composed and predefined haptic effects (see kotlin/.../feedback). A normal permission:
          granted at install, never asked for. -->
     <uses-permission android:name="android.permission.VIBRATE" />

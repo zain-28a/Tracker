@@ -40,14 +40,15 @@ class SyncEngine {
     required this._repositories,
     required this._images,
     required this._settings,
-    required Clock clock,
+    required this._clock,
     this.pageSize = 500,
     this.maxPushBytes = 500000,
-  }) : records = SyncRecords(_repositories.changeLog, clock: clock);
+  }) : records = SyncRecords(_repositories.changeLog, clock: _clock);
 
   final SembastRepositories _repositories;
   final NoteImageStore _images;
   final SettingsController _settings;
+  final Clock _clock;
 
   /// The local half.
   final SyncRecords records;
@@ -87,6 +88,7 @@ class SyncEngine {
       if (await _pushAll(remote, report)) break;
     }
     await _fetchPictures(remote, report);
+    await records.finished(_clock.now());
     return report;
   }
 

@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../../app/app_scope.dart';
 import '../../core/direction.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../ui/controls/controls.dart';
+import '../account/account_section.dart';
 import '../shell/shell_metrics.dart';
 import 'app_version.dart';
 import 'backup/backup_files.dart';
@@ -13,7 +15,7 @@ import 'sections/feel_section.dart';
 import 'sections/general_section.dart';
 import 'sections/glass_section.dart';
 
-/// The Settings tab: language, day start hour, feedback, glass, motion,
+/// The Settings tab: the account in a build that has one, language, day start hour, feedback, glass, motion,
 /// export, import, what was deleted lately and the version.
 ///
 /// It leaves room above and below its content for the glass bars. On a wide
@@ -40,6 +42,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final data = DataSection(key: _dataKey, files: widget.files);
+    final cloud = AppScope.of(context).cloud;
+    final account = cloud == null ? null : AccountSection(account: cloud);
     final about = GroupedList(
       header: context.l10n.settingsSectionAbout,
       children: <Widget>[
@@ -71,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ]),
                       ),
                       const SizedBox(width: AppSpacing.xl),
-                      Expanded(child: _column(<Widget>[data, about])),
+                      Expanded(child: _column(<Widget>[?account, data, about])),
                     ],
                   )
                 : Center(
@@ -79,6 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: _maxColumn),
                       child: _column(<Widget>[
+                        ?account,
                         const GeneralSection(),
                         const FeelSection(),
                         const GlassSection(),

@@ -67,6 +67,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitSecondShort => 's';
 
   @override
+  String get accountSection => 'Account';
+
+  @override
+  String get accountTitle => 'Account and sync';
+
+  @override
+  String get accountRowSignedOut => 'Not signed in';
+
+  @override
+  String get accountRowSignedOutHint => 'Sign in to have your records on all your devices';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignUp => 'Create account';
+
+  @override
+  String get accountEmail => 'Email';
+
+  @override
+  String get accountPassword => 'Password';
+
+  @override
+  String get accountPasswordHint => 'At least 6 characters';
+
+  @override
+  String get accountPasswordShow => 'Show password';
+
+  @override
+  String get accountPasswordHide => 'Hide password';
+
+  @override
+  String get accountWorking => 'One moment';
+
+  @override
+  String get accountIntro =>
+      'Your records stay on this device and work without a connection. With an account they are also kept in the cloud and are the same on all your devices.';
+
+  @override
+  String get accountMergeNote =>
+      'The records on this device are added to the account. Nothing is lost.';
+
+  @override
+  String accountConfirm(String email) {
+    return 'We sent a link to $email. Open it, then sign in here.';
+  }
+
+  @override
+  String get accountSignedInAs => 'Signed in as';
+
+  @override
+  String get accountStatus => 'Sync';
+
+  @override
+  String get accountSyncing => 'Syncing';
+
+  @override
+  String accountSyncedAt(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
+  String get accountNeverSynced => 'Not synced yet';
+
+  @override
+  String get accountSyncNow => 'Sync now';
+
+  @override
+  String get accountSyncNowHint => 'The app also syncs by itself after every change';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutHint => 'Your records stay on this device';
+
+  @override
+  String get accountAddHere => 'Add to this account';
+
+  @override
+  String get accountProblemOffline =>
+      'No connection. Your changes are saved here and are sent later.';
+
+  @override
+  String get accountProblemOfflineForm => 'No connection. Check your internet and try again.';
+
+  @override
+  String get accountProblemService => 'The service did not answer as expected. Try again later.';
+
+  @override
+  String get accountProblemCredentials => 'The email or the password is wrong.';
+
+  @override
+  String get accountProblemUnconfirmed => 'Open the link in the email we sent you first.';
+
+  @override
+  String get accountProblemTaken => 'This email already has an account. Sign in instead.';
+
+  @override
+  String get accountProblemEmail => 'Enter a valid email address.';
+
+  @override
+  String get accountProblemPassword => 'Choose a longer or less common password.';
+
+  @override
+  String get accountProblemAttempts => 'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get accountProblemSession => 'You have been signed out. Sign in again to go on syncing.';
+
+  @override
+  String get accountProblemOther =>
+      'The records on this device belong to another account. Add them to this one too, or sign out.';
+
+  @override
+  String get accountProblemUpdate =>
+      'Another device uses a newer version. Update the app here to go on syncing.';
+
+  @override
   String get agendaNew => 'New appointment';
 
   @override

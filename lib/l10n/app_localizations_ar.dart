@@ -67,6 +67,124 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitSecondShort => 'ث';
 
   @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get accountTitle => 'الحساب والمزامنة';
+
+  @override
+  String get accountRowSignedOut => 'لم تسجّل الدخول';
+
+  @override
+  String get accountRowSignedOutHint => 'سجّل الدخول لتجد سجلاتك على كل أجهزتك';
+
+  @override
+  String get accountSignIn => 'تسجيل الدخول';
+
+  @override
+  String get accountSignUp => 'إنشاء حساب';
+
+  @override
+  String get accountEmail => 'البريد الإلكتروني';
+
+  @override
+  String get accountPassword => 'كلمة المرور';
+
+  @override
+  String get accountPasswordHint => '6 أحرف على الأقل';
+
+  @override
+  String get accountPasswordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get accountPasswordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get accountWorking => 'لحظة من فضلك';
+
+  @override
+  String get accountIntro =>
+      'تبقى سجلاتك على هذا الجهاز وتعمل دون اتصال. ومع الحساب تُحفظ أيضاً في السحابة وتكون نفسها على كل أجهزتك.';
+
+  @override
+  String get accountMergeNote => 'تُضاف السجلات الموجودة على هذا الجهاز إلى الحساب، ولا يضيع شيء.';
+
+  @override
+  String accountConfirm(String email) {
+    return 'أرسلنا رابطاً إلى $email. افتحه، ثم سجّل الدخول هنا.';
+  }
+
+  @override
+  String get accountSignedInAs => 'الحساب المستخدم';
+
+  @override
+  String get accountStatus => 'المزامنة';
+
+  @override
+  String get accountSyncing => 'تجري المزامنة';
+
+  @override
+  String accountSyncedAt(String time) {
+    return 'آخر مزامنة: $time';
+  }
+
+  @override
+  String get accountNeverSynced => 'لم تتم المزامنة بعد';
+
+  @override
+  String get accountSyncNow => 'مزامنة الآن';
+
+  @override
+  String get accountSyncNowHint => 'يزامن التطبيق أيضاً من تلقاء نفسه بعد كل تغيير';
+
+  @override
+  String get accountSignOut => 'تسجيل الخروج';
+
+  @override
+  String get accountSignOutHint => 'تبقى سجلاتك على هذا الجهاز';
+
+  @override
+  String get accountAddHere => 'إضافة إلى هذا الحساب';
+
+  @override
+  String get accountProblemOffline => 'لا يوجد اتصال. تغييراتك محفوظة هنا وستُرسل لاحقاً.';
+
+  @override
+  String get accountProblemOfflineForm => 'لا يوجد اتصال. تحقق من الإنترنت وحاول من جديد.';
+
+  @override
+  String get accountProblemService => 'لم تستجب الخدمة كما يجب. حاول لاحقاً.';
+
+  @override
+  String get accountProblemCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get accountProblemUnconfirmed => 'افتح أولاً الرابط الذي أرسلناه إلى بريدك.';
+
+  @override
+  String get accountProblemTaken => 'لهذا البريد حساب سابق. سجّل الدخول به.';
+
+  @override
+  String get accountProblemEmail => 'أدخل بريداً إلكترونياً صحيحاً.';
+
+  @override
+  String get accountProblemPassword => 'اختر كلمة مرور أطول أو أقل شيوعاً.';
+
+  @override
+  String get accountProblemAttempts => 'محاولات كثيرة. انتظر بضع دقائق ثم حاول من جديد.';
+
+  @override
+  String get accountProblemSession => 'انتهت جلستك. سجّل الدخول من جديد لتستمر المزامنة.';
+
+  @override
+  String get accountProblemOther =>
+      'السجلات على هذا الجهاز تخص حساباً آخر. أضفها إلى هذا الحساب أيضاً، أو سجّل الخروج.';
+
+  @override
+  String get accountProblemUpdate =>
+      'يستخدم جهاز آخر إصداراً أحدث. حدّث التطبيق هنا لتستمر المزامنة.';
+
+  @override
   String get agendaNew => 'موعد جديد';
 
   @override
