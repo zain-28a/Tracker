@@ -99,11 +99,12 @@ class SpanSummary {
     DateSpan span,
     LogicalDate today, {
     Iterable<Task> tasks = const <Task>[],
+    TrackerScorer? also,
   }) {
     final past = span.upTo(today);
     if (past == null) return null;
     final days = Adherence.series(
-      histories.map((h) => h.scorer),
+      <TrackerScorer>[for (final h in histories) h.scorer, ?also],
       past.first,
       past.last,
     ).where((day) => day.value != null);
@@ -180,9 +181,10 @@ class PeriodComparison {
     required DateSpan to,
     required LogicalDate today,
     Iterable<Task> tasks = const <Task>[],
+    TrackerScorer? also,
   }) {
-    final a = SpanSummary.of(histories, from, today, tasks: tasks);
-    final b = SpanSummary.of(histories, to, today, tasks: tasks);
+    final a = SpanSummary.of(histories, from, today, tasks: tasks, also: also);
+    final b = SpanSummary.of(histories, to, today, tasks: tasks, also: also);
     if (a == null || b == null) return null;
     final changes = <TrackerChange>[
       for (final history in histories)
