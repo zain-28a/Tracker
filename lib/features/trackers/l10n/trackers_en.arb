@@ -112,5 +112,7 @@
   "trackersWeekdayRange": "{from} to {to}",
   "@trackersWeekdayRange": {"description": "Three or more weekdays in a row, by their short names.", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
   "trackersListComma": ", ",
-  "@trackersListComma": {"description": "Between the items of a list, such as weekdays."}
+  "@trackersListComma": {"description": "Between the items of a list, such as weekdays."},
+  "trackersDragHint": "Press and hold a tracker to drag it.",
+  "@trackersDragHint": {"description": "trackers: trackersDragHint."}
 }

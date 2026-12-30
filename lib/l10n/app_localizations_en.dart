@@ -579,6 +579,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arrangeInsights => 'Reports and insights';
 
   @override
+  String get arrangeTabSections => 'Sections';
+
+  @override
+  String get arrangeTrackersHint => 'Drag to reorder. The Library follows the same order.';
+
+  @override
   String get entryPreviousDay => 'Previous day';
 
   @override
@@ -3561,6 +3567,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get todayReorder => 'Reorder';
+
+  @override
   String get editorTitleNew => 'New tracker';
 
   @override
@@ -4404,4 +4413,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackersListComma => ', ';
+
+  @override
+  String get trackersDragHint => 'Press and hold a tracker to drag it.';
 }
