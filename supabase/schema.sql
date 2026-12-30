@@ -3,7 +3,13 @@
 --
 -- Every account reaches its own rows and its own pictures only. That is enforced here,
 -- by row-level security, and not in the app: the key the app carries is public.
--- What the app expects of this is in docs/sync-design.md.
+-- What the app expects of this is in docs/sync-design.md, and what it protects against in
+-- docs/security.md.
+
+-- What the API does not show: only `public` is reachable from outside.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
 
 -- Records ------------------------------------------------------------------------------
 
@@ -48,6 +54,63 @@ create policy "Own records: change" on public.sync_records
 revoke all on table public.sync_records from public, anon, authenticated;
 grant select, insert, update on table public.sync_records to authenticated;
 
+-- How much each account holds, so that no account can fill the project for the others. Far
+-- above what a person writes in years.
+create table if not exists private.sync_usage (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  records bigint not null,
+  bytes bigint not null
+);
+alter table private.sync_usage enable row level security;
+revoke all on table private.sync_usage from public, anon, authenticated;
+
+-- Counts every write, whichever way it came in, and refuses one that goes over a limit
+-- with 54000, which the API answers with 413. An account that is full can still shrink.
+create or replace function private.count_sync_usage() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  max_record constant bigint := 16 * 1024 * 1024;
+  max_records constant bigint := 200000;
+  max_bytes constant bigint := 100 * 1024 * 1024;
+  more_records bigint := 0;
+  more_bytes bigint := coalesce(pg_catalog.octet_length(new.body), 0);
+  used private.sync_usage%rowtype;
+begin
+  if more_bytes > max_record then
+    raise exception 'The record is too large' using errcode = '54000';
+  end if;
+  if tg_op = 'INSERT' then
+    more_records := 1;
+  else
+    more_bytes := more_bytes - coalesce(pg_catalog.octet_length(old.body), 0);
+  end if;
+  insert into private.sync_usage as u (user_id, records, bytes)
+    values (new.user_id, more_records, more_bytes)
+    on conflict (user_id) do update
+      set records = u.records + excluded.records, bytes = u.bytes + excluded.bytes
+    returning * into used;
+  if (more_records > 0 and used.records > max_records)
+      or (more_bytes > 0 and used.bytes > max_bytes) then
+    raise exception 'The account is full' using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+revoke all on function private.count_sync_usage() from public, anon, authenticated;
+
+-- In one step, so that no write slips in between: the trigger, and the records from before.
+do $$ begin
+  lock table public.sync_records in share row exclusive mode;
+  drop trigger if exists count_usage on public.sync_records;
+  create trigger count_usage after insert or update on public.sync_records
+    for each row execute function private.count_sync_usage();
+  delete from private.sync_usage;
+  insert into private.sync_usage (user_id, records, bytes)
+    select r.user_id, count(*), coalesce(sum(pg_catalog.octet_length(r.body)), 0)
+    from public.sync_records r group by r.user_id;
+end $$;
+
 -- Takes in each of `changes` whose record is absent, still at `base`, or already at the
 -- version sent. Returns the others as they are here.
 --   changes: [{ kind, id, version, schema, body, base }], the body as text
@@ -63,6 +126,10 @@ declare
 begin
   if account is null then
     raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  -- The app sends 200 at a time.
+  if pg_catalog.json_array_length(changes) > 1000 then
+    raise exception 'Too many changes at once' using errcode = '54000';
   end if;
   -- One push at a time for each account. A place then never shows before a lower one.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(account::text, 0));
@@ -137,23 +204,91 @@ grant execute on function public.sync_pull(bigint, integer) to authenticated;
 -- Pictures in notes --------------------------------------------------------------------
 -- One private file for each picture, under the id of the account: <user id>/<picture id>.
 
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('note-pictures', 'note-pictures', false, 26214400)
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
+-- The app sends them all as plain bytes, so nothing here is ever served as a page.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('note-pictures', 'note-pictures', false, 26214400, array['application/octet-stream'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Own note pictures: read" on storage.objects;
 create policy "Own note pictures: read" on storage.objects
   for select to authenticated
   using (bucket_id = 'note-pictures' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
+-- Whether the account still exists: the token of a deleted one is good for up to an hour.
+create or replace function private.account_exists() returns boolean
+language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from auth.users u where u.id = (select auth.uid())) $$;
+revoke all on function private.account_exists() from public, anon;
+grant execute on function private.account_exists() to authenticated;
+
+-- Whether the account may add the file `name`: in its own folder, under a plain id, and
+-- within 5000 pictures and 500 MB. It counts with the rights of the account, which sees its
+-- own pictures only.
+create or replace function private.may_add_picture(name text) returns boolean
+language sql stable security invoker set search_path = ''
+as $$
+  select name ~ ('^' || (select auth.uid())::text || '/[A-Za-z0-9_-]{1,80}$')
+    and private.account_exists()
+    and (
+      select count(*) < 5000
+        and coalesce(sum((o.metadata ->> 'size')::bigint), 0) < 500 * 1024 * 1024
+      from storage.objects o where o.bucket_id = 'note-pictures')
+$$;
+revoke all on function private.may_add_picture(text) from public, anon;
+grant execute on function private.may_add_picture(text) to authenticated;
+
 drop policy if exists "Own note pictures: add" on storage.objects;
 create policy "Own note pictures: add" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'note-pictures' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (bucket_id = 'note-pictures' and private.may_add_picture(name));
 
--- A picture never changes, so there is no policy to update one. The app does not delete
--- any yet; this lets it do so later.
+-- A picture never changes, so there is no policy to update one. The app deletes them only
+-- along with the account.
 drop policy if exists "Own note pictures: remove" on storage.objects;
 create policy "Own note pictures: remove" on storage.objects
   for delete to authenticated
   using (bucket_id = 'note-pictures' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Deleting the account -----------------------------------------------------------------
+-- The app asks for the password, signs in with it anew, deletes the pictures over the
+-- Storage API (deleting their rows here would leave the files behind), and then calls this.
+
+-- Needs the rights of the owner, because it reaches into `auth`. It takes no argument: an
+-- account can only ever delete itself, and only from a session signed in to just now.
+create or replace function private.delete_account() returns void
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  account uuid := auth.uid();
+begin
+  if account is null then
+    raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  if not exists (
+    select 1 from auth.sessions s
+    where s.id = nullif(auth.jwt() ->> 'session_id', '')::uuid
+      and s.user_id = account
+      and s.created_at > pg_catalog.now() - interval '10 minutes'
+  ) then
+    raise exception 'Sign in again first' using errcode = '28000';
+  end if;
+  -- The records, sessions and identities go with it.
+  delete from auth.users u where u.id = account;
+end;
+$$;
+revoke all on function private.delete_account() from public, anon;
+grant execute on function private.delete_account() to authenticated;
+
+create or replace function public.delete_account() returns void
+language plpgsql volatile security invoker set search_path = ''
+as $$
+begin
+  if exists (select 1 from storage.objects o where o.bucket_id = 'note-pictures') then
+    raise exception 'The pictures have to be deleted first' using errcode = '55000';
+  end if;
+  perform private.delete_account();
+end;
+$$;
+revoke all on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;

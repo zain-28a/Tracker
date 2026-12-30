@@ -87,7 +87,11 @@ select checks.throws($$insert into public.sync_records (user_id, kind, id, versi
 select checks.throws($$insert into storage.objects
   values ('note-pictures', '00000000-0000-0000-0000-00000000000a/q')$$, '42501');
 select checks.throws($$insert into storage.objects values ('note-pictures', 'q')$$, '42501');
+select checks.throws($$insert into storage.objects
+  values ('note-pictures', '00000000-0000-0000-0000-00000000000b/x/y')$$, '42501');
 select checks.throws($$delete from public.sync_records$$, '42501');
+select checks.throws($$select * from private.sync_usage$$, '42501');
+select checks.throws($$select * from auth.users$$, '42501');
 select checks.throws($$update public.sync_records
   set user_id = '00000000-0000-0000-0000-00000000000a'$$, '42501');
 
@@ -98,8 +102,80 @@ set role anon;
 select checks.throws($$select * from public.sync_records$$, '42501');
 select checks.throws($$select public.sync_push('[]')$$, '42501');
 select checks.throws($$select public.sync_pull()$$, '42501');
+select checks.throws($$select public.delete_account()$$, '42501');
+select checks.throws($$select private.delete_account()$$, '42501');
+
+-- Limits. The count is right after all of the above, on every way to write.
+reset role;
+create function checks.is_counted() returns boolean language sql as $$
+  select not exists (
+    select user_id, count(*), coalesce(sum(octet_length(body)), 0) from public.sync_records group by 1
+    except select user_id, records, bytes from private.sync_usage)
+$$;
+do $$ begin assert checks.is_counted(); end $$;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select checks.throws($$select public.sync_push(json_build_array(json_build_object('kind', 'k',
+  'id', 'i', 'version', 'v', 'schema', 4, 'body', repeat('x', 17000000))))$$, '54000');
+select checks.throws($$select public.sync_push((select json_agg(1) from generate_series(1, 1001)))$$, '54000');
+insert into public.sync_records (kind, id, version, schema, body, place) values ('k', 'd', 'v', 4, 'abc', 90);
+update public.sync_records set body = 'abcdef' where id = 'd';
+reset role;
+do $$ begin assert checks.is_counted(); end $$;
+update private.sync_usage set bytes = 104857600 where user_id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select checks.throws($$select public.sync_push(
+  '[{"kind":"k","id":"i","version":"v","schema":4,"body":"{}"}]')$$, '54000');
+select checks.throws($$insert into public.sync_records (kind, id, version, schema, body, place)
+  values ('k', 'i', 'v', 4, '{}', 91)$$, '54000');
+-- What makes it smaller is still taken.
+do $$ begin
+  assert json_array_length(public.sync_push(
+    '[{"kind":"k","id":"d","version":"w","schema":4,"body":null,"base":"v"}]')) = 0;
+end $$;
+insert into storage.objects values
+  ('note-pictures', '00000000-0000-0000-0000-00000000000b/p', '{"size": 524288000}');
+select checks.throws($$insert into storage.objects
+  values ('note-pictures', '00000000-0000-0000-0000-00000000000b/q')$$, '42501');
+delete from storage.objects;
+
+-- Deleting an account: signed in just now, its pictures gone, and never another one.
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000c');
+insert into auth.sessions values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000c', now() - interval '1 day'),
+  ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-00000000000c', now()),
+  ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000b', now());
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+insert into storage.objects values ('note-pictures', '00000000-0000-0000-0000-00000000000c/p');
+select public.sync_push('[{"kind":"k","id":"i","version":"v","schema":4,"body":"{}"}]');
+set request.jwt.claim.session_id = '00000000-0000-0000-0000-0000000000c2';
+select checks.throws($$select public.delete_account()$$, '55000');
+delete from storage.objects;
+set request.jwt.claim.session_id = '';
+select checks.throws($$select public.delete_account()$$, '28000');
+set request.jwt.claim.session_id = '00000000-0000-0000-0000-0000000000c1';
+select checks.throws($$select public.delete_account()$$, '28000');
+set request.jwt.claim.session_id = '00000000-0000-0000-0000-0000000000b1';
+select checks.throws($$select public.delete_account()$$, '28000');
+set request.jwt.claim.session_id = '00000000-0000-0000-0000-0000000000c2';
+select public.delete_account();
+-- Its token goes on for a while, and can leave nothing behind.
+select checks.throws($$insert into storage.objects
+  values ('note-pictures', '00000000-0000-0000-0000-00000000000c/p')$$, '42501');
+select checks.throws($$select public.sync_push(
+  '[{"kind":"k","id":"i","version":"v","schema":4,"body":"{}"}]')$$, '23503');
 
 reset role;
+do $$ begin
+  assert not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000c');
+  assert not exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-00000000000c');
+  assert not exists (select 1 from public.sync_records where user_id = '00000000-0000-0000-0000-00000000000c');
+  assert exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000b');
+end $$;
+delete from public.sync_records where kind = 'k';
+delete from private.sync_usage;
 do $$ begin
   assert (select count(*) from public.sync_records where version = 'v2') = 1;
   delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
