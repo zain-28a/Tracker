@@ -98,6 +98,19 @@ void main() {
     expect(scrolled(tester), 0, reason: 'the page beneath kept still');
   });
 
+  testWidgets('one swipe turns by one card, however far and fast', (tester) async {
+    await show(tester, <String>['a', 'b', 'c']);
+    await tester.drag(find.byType(CardDeck), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.index, 1);
+    await tester.fling(find.byType(CardDeck), const Offset(0, -500), 6000);
+    await tester.pumpAndSettle();
+    expect(key.currentState!.index, 2);
+    await tester.drag(find.byType(CardDeck), const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.index, 1);
+  });
+
   testWidgets('it goes round both ways and ticks once for each card', (tester) async {
     await show(tester, <String>['a', 'b', 'c']);
     for (final expected in <int>[1, 2, 0, 1]) {
