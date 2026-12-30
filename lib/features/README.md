@@ -19,6 +19,7 @@ One folder per screen. These are the entry points; each folder's README lists it
 - `analytics/analytics_screen.dart`: `AnalyticsScreen()`.
 - `analytics/tracker_detail_screen.dart`: `TrackerDetailScreen({required String trackerId})`.
 - `settings/settings_page.dart`: `SettingsPage()`, the settings as a pushed page.
+- `account/`: the account and its sync, in a build that has a cloud service.
 - `insights/`: the tiles under Analytics and their pages.
 - `reports/`: the reports archive, a report, and the weekly review with its offer on Today.
 - `slots/`: where the timeline and the notes plug in.

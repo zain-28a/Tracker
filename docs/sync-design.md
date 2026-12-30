@@ -70,6 +70,13 @@ scheduled (each device reminds), and losing copies.
 A new kind of record is one line in `SyncKind`. A change of shape that older versions cannot read needs a
 higher `ExportCodec.schemaVersion`; older apps then stop syncing and ask for an update.
 
+## When it syncs
+
+`CloudAccount` syncs when the app starts or comes back, five seconds after a change, every five minutes
+while it is open, and when it is left with something unsent. There is no sync while the app is closed. A
+note that is open in the editor while a newer copy arrives is saved over it with the next letter typed;
+the arrived copy is then not kept as a losing one.
+
 ## What the adapter must guarantee
 
 - Accept a pushed record only if it is absent, still at `base`, or already at the version sent. Return
@@ -81,3 +88,20 @@ higher `ExportCodec.schemaVersion`; older apps then stop syncing and ask for an 
 - Keep pictures by id. The bytes of an id never change. A push and its pictures are separate, so pictures
   that no note names can stay behind; a clean-up may only remove old ones.
 - Let each account reach its own rows and pictures only.
+
+On Supabase (`SupabaseRemoteStore`) this is `supabase/schema.sql`: one table and two functions, with
+row-level security, and a private bucket with a folder for each account. The bodies are text, because
+PostgreSQL's own JSON refuses characters that a note may hold.
+
+## Open questions for the owner
+
+1. **Losing copies.** Should the app show them, for instance under "recently deleted"? They are kept for
+   now, and nobody sees them.
+2. **Settings.** Only the hour a day starts at is shared. Should the order of Today and Analytics or the
+   language be shared too?
+3. **Two timers started apart for one tracker.** The first goes on and the time of the second is dropped if
+   it was not covered. Is that right?
+4. **Password forgotten.** There is no reset in the app yet: it needs a page, or a link that opens the app.
+5. **Deleting an account** and its pictures from inside the app is not there yet. A store asks for it.
+6. **Encryption.** Records are encrypted on the way and by the service, but whoever runs the project can
+   read them. Encrypting them on the device first would mean that a forgotten password loses the cloud copy.

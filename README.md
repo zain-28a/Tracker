@@ -3,7 +3,8 @@
 A personal tracker: you define your own trackers, log entries, run timers (several at once) and see
 how consistent you are. It also has tasks, appointments, notes with drawings and pictures, and
 written reports and a weekly review. Flutter, one codebase for Android, iOS and the web (the laptop
-version). All data stays on the device.
+version). All data is kept on the device and works offline. Signing in to an account also keeps it in the
+cloud and syncs it between devices; a build without a cloud project has no accounts.
 
 ## Run
 
@@ -27,6 +28,8 @@ flutter test --enable-impeller test/ui/glass/glass_render_test.dart   # the real
 - `docs/build-spec.md`, `docs/stage2-spec.md`: what each stage builds.
 - `docs/screenshots`: how it looks.
 - `docs/decisions.md`: the owner's decisions. They override everything else.
+- `docs/sync-design.md`: how devices are brought together, and what is still open.
+- `supabase`: the cloud project: its schema, its settings and the values a build needs.
 - `docs/contracts.md`: the public Dart APIs, layer by layer; `docs/contracts-*.md` for the screens
   and the insights, reports and ink.
 - `lib/app`: the root widget and the scope that carries the services.

@@ -13,6 +13,8 @@
 - `widgets/`: pieces shared by the sections.
 - `l10n/`: the strings, keys prefixed `settings`.
 
+In a build with a cloud service the account comes first; see `features/account`.
+
 There is no sounds row: the app ships no sounds yet, and a switch that changes nothing would be a
 dead control.
 

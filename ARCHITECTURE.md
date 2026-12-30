@@ -1,7 +1,7 @@
 # Architecture
 
-Flutter, one codebase for Android, iOS and the web. Local-first: every record lives on the device and
-is ready for a later sync (UUID, `createdAt`, `updatedAt`, `deletedAt`). No state-management package.
+Flutter, one codebase for Android, iOS and the web. Local-first: every record lives on the device, and
+with an account it is also kept in the cloud and synced between devices. No state-management package.
 
 ## Layers
 
@@ -34,6 +34,11 @@ nor an import ever decide on old data.
   a restart. Any number of timers run at once, at most one per tracker (`TimerService`) and one per
   task (`TaskTimerService`).
 - **Deletes are soft**, with an undo toast, and purged after 30 days.
+- **Changes are noted for the sync** by `ChangeLog`, inside the transaction that makes them; nothing that
+  writes has to know. Conflicts follow one rule, in `docs/sync-design.md`. A new kind of record is added to
+  `SyncKind`.
+- **The cloud is optional.** Its address and key are given at build time (`CloudConfig`); without them
+  `AppServices.cloud` is `null`. `RemoteStore` is all the sync knows of the service.
 - **Exports are versioned.** `ExportCodec` writes schema version 4 and reads versions 1 to 4; a file
   from a newer version is refused.
 - **Notes keep pictures apart.** A drawing is stored inside its note. A picture is kept in

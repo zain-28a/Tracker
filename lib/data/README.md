@@ -11,3 +11,4 @@ IndexedDB on the web, memory in tests.
 - `tasks/`, `agenda/`, `notes/`: the interfaces, storage and use cases of tasks, appointments and
   notes. `Repositories` carries their repositories, `AppServices` their services.
 - `services/`: the use cases. Screens write through these, never straight to a repository.
+- `sync/`, `cloud/`: noting changes and syncing them, and the service they are synced with.
