@@ -10,9 +10,14 @@ on:
         description: What this build contains (shown on the release)
         required: false
         default: Test build
+      public_test_key:
+        description: Sign with the public test key. Anyone can sign an update for such a build
+        type: boolean
+        default: false
 
+# The build runs code of packages, so it may only read. Publishing is a job of its own.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-apk
@@ -38,25 +43,8 @@ jobs:
           flutter-version: 3.47.7
           cache: true
 
-      # With the two repository secrets set, the APK is signed with the owner's private
-      # key. Without them, the committed test key. See android/ci/README.md.
-      - name: Choose the signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.DISCILINE_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.DISCILINE_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            test -n "$KEYSTORE_PASSWORD" || { echo "DISCILINE_KEYSTORE_PASSWORD is not set"; exit 1; }
-            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/owner.keystore"
-            echo "DISCILINE_KEYSTORE=$RUNNER_TEMP/owner.keystore" >> "$GITHUB_ENV"
-            echo "Signing with the owner's key"
-          else
-            mkdir -p "$HOME/.android"
-            cp android/ci/test-signing.keystore "$HOME/.android/debug.keystore"
-            echo "Signing with the public test key"
-          fi
-
-      - run: flutter pub get
+      # Exactly the packages of pubspec.lock, whose hashes are checked.
+      - run: flutter pub get --enforce-lockfile
       - name: Generate localisations
         run: |
           if [ -f tool/merge_arb.dart ]; then dart run tool/merge_arb.dart; fi
@@ -64,17 +52,44 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      # The owner's private key, from the two repository secrets; the committed test key only
+      # when asked for. Here, so that nothing before the build can read it. See
+      # android/ci/README.md.
+      - name: Choose the signing key
+        env:
+          TEST_KEY: ${{ inputs.public_test_key }}
+          KEYSTORE_BASE64: ${{ secrets.DISCILINE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DISCILINE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ "$TEST_KEY" = "true" ]; then
+            mkdir -p "$HOME/.android"
+            cp android/ci/test-signing.keystore "$HOME/.android/debug.keystore"
+            echo "Signing with the public test key"
+          elif [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/owner.keystore"
+            echo "DISCILINE_KEYSTORE=$RUNNER_TEMP/owner.keystore" >> "$GITHUB_ENV"
+            echo "Signing with the owner's key"
+          else
+            echo "::error::The signing secrets are not set. Set them, or ask for the public test key."
+            exit 1
+          fi
+
       # The key is the publishable one, made to be in apps: row-level security in
-      # supabase/schema.sql decides what an account may reach.
+      # supabase/schema.sql decides what an account may reach. The variable of the repository
+      # DISCILINE_PASSWORD_RESET is set to true once the project sends codes, see
+      # supabase/README.md.
       - name: Build the arm64 APK
         env:
           DISCILINE_KEYSTORE_PASSWORD: ${{ secrets.DISCILINE_KEYSTORE_PASSWORD }}
+          PASSWORD_RESET: ${{ vars.DISCILINE_PASSWORD_RESET || 'false' }}
           SUPABASE_URL: https://kckfwbucfoxjhowzibuk.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_QSxwtJphoqSv6n3TZImR6g_4nHeVx7G
         run: |
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=PASSWORD_RESET="$PASSWORD_RESET"
+          rm -f "$RUNNER_TEMP/owner.keystore"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/Disciline-arm64-${{ github.run_number }}.apk"
 
@@ -90,14 +105,28 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: disciline-arm64-${{ github.run_number }}
+          path: dist
+
       - name: Publish as a pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           LABEL: ${{ inputs.label }}
+          SIGNED_WITH: ${{ inputs.public_test_key && 'the public test key, for tests only' || 'the private key' }}
         run: |
+          SUM=$(sha256sum dist/*.apk | cut -d' ' -f1)
           gh release create "build-${{ github.run_number }}" dist/*.apk \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Test build ${{ github.run_number }}" \
-            --notes "$LABEL" \
+            --notes "$(printf '%s\n\nSigned with %s.\nSHA-256 of the APK: `%s`' "$LABEL" "$SIGNED_WITH" "$SUM")" \
             --prerelease

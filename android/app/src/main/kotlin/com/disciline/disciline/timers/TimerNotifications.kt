@@ -51,7 +51,8 @@ internal object TimerNotifications {
         try {
             show(context, JSONObject(stored))
         } catch (error: JSONException) {
-            Log.w("Timers", "The list of timers could not be read.", error)
+            // Without the error, which quotes what it could not read.
+            Log.w("Timers", "The list of timers could not be read.")
         }
     }
 
@@ -114,7 +115,19 @@ internal object TimerNotifications {
             Intent(context, TimerNotificationReceiver::class.java)
                 .setAction(ACTION_DISMISSED)
                 .putExtra(EXTRA_RUN, runOf(timer))
+        // What a locked screen shows to those who hide what is private there: no name.
+        val locked =
+            Notification.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(list.getString("text"))
+                .setCategory(Notification.CATEGORY_STOPWATCH)
+                .setWhen(timer.getLong("since"))
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .build()
         return Notification.Builder(context, CHANNEL)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(locked)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(timer.getString("title"))
             .setContentText(list.getString("text"))

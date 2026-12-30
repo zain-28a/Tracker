@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For Android 10 and 11; the reasons are in data_extraction_rules.xml. What is not included
+     here is not backed up, the preferences among it. -->
+<full-backup-content>
+    <include domain="file" path="." requireFlags="clientSideEncryption" />
+    <exclude domain="file" path="note_images" />
+</full-backup-content>

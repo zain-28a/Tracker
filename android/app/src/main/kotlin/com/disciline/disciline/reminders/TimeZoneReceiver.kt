@@ -29,7 +29,8 @@ class TimeZoneReceiver : BroadcastReceiver() {
             try {
                 inZone(stored, ZoneId.systemDefault().id)
             } catch (error: JSONException) {
-                Log.w("Reminders", "The list of reminders could not be read.", error)
+                // Without the error, which quotes what it could not read.
+                Log.w("Reminders", "The list of reminders could not be read.")
                 return
             }
         // Written before the plugin reads it again below.
