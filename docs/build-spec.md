@@ -107,8 +107,7 @@ out of scope and do not leave dead buttons: a tab that has no screen yet is not 
 - **Liquid glass** must be real refraction (decision 37): displacement from the shape's signed
   distance field and a bezel height profile with Snell refraction, a slight chromatic split, a rim
   light that follows the shape, almost no blur. Read
-  `liquid-glass/references/flutter.md`
-  and `optics.md` beside it, and Waffr's implementation in
+  the liquid glass Flutter and optics references, and Waffr's implementation in
   `/home/user/zain-28a/waffr/lib/widgets/glass/` (a working Flutter liquid glass with a `bleed`
   option, read-only reference). Glass is only for floating chrome: top bar, bottom bar, sheets,
   toasts. Never on tiles, never glass on glass.
@@ -170,8 +169,8 @@ infrastructure before any screen:
 
 ## Commit rules
 
-- Small commits with English imperative subjects. 
-- Work on branch `main`. Do not push; the coordinator pushes.
+- Small commits with English imperative subjects.
+- Work on branch `main`.
 - Flutter is at `/opt/flutter/bin` (add it to `PATH`). `pub.dev` is reachable. Chromium and
   Playwright are preinstalled for screenshots of the web build (`flutter build web`, then serve
   `build/web` with `python3 -m http.server` and use `require('playwright')`).
