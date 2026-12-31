@@ -163,6 +163,7 @@ h2{font-size:clamp(33px,min(5.1vw,9.4vh),80px)}
 #end .cta{display:inline-flex;align-items:center;min-height:52px;margin-top:8px;padding:.35em 1.5em;border-radius:99px;color:#0a0a0b;font-weight:700;font-size:clamp(17px,1.6vw,26px);text-decoration:none;background:linear-gradient(#fff,#c9c9ce);box-shadow:0 0 44px #ffffff38;transition:transform .2s,box-shadow .2s}
 #end .cta:hover{transform:translateY(-2px);box-shadow:0 0 60px #ffffff66}#end .cta:active{transform:scale(.97)}
 #end .how{color:var(--muted);font-size:clamp(14px,1.1vw,17px);margin-top:.6em}
+#end .by{display:flex;align-items:center;gap:14px;font-size:14px}#end .by b{font-weight:600;font-size:15px;color:var(--soft)}
 #end .hub{color:var(--muted);font-size:14px;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:6px}
 #end .hub:hover{color:#fff}
 
