@@ -42,4 +42,5 @@ flutter test --enable-impeller test/ui/glass/glass_render_test.dart   # the real
 - `lib/l10n`: generated strings. Edit the fragments instead; see `lib/l10n/README.md`.
 - `shaders`: the liquid glass shader.
 - `tool`: developer scripts.
+- `presentation`: the interactive presentation, a web page of its own.
 - `prototypes`, `design`, `reports`: the approved mock, the logo and sketch, the research.
