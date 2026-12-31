@@ -1,6 +1,6 @@
 # The presentation
 
-An interactive presentation of Disciline in fourteen scenes. One line of light runs through all of it
+An interactive presentation of Disciline in seventeen scenes. One line of light runs through all of it
 and becomes what each scene is about. Plain modules and style sheets: no build, no packages.
 
 ```
@@ -13,6 +13,7 @@ Home and End go to the ends, F is full screen, and `#score` in the address opens
 - `src/main.js`: the order of the scenes.
 - `src/scenes/`: one module a scene, with its style sheet in `styles/scenes/`. The timeline's sample year
   is in `timeline-model.js`; the words of the quick add are in `quick-add/words.js`.
+- `src/scenes/walk.js`: a walk through pictures of the app, which `plan` and `insights` are made of.
 - `src/core/thread.js`: the line, and how it goes from one scene's shape to the next.
 - `src/core/director.js`: scenes, beats, frames, and the `ctx` that a scene is given.
 - `src/core/`: also springs, input, progress, shared controls and drawing.
@@ -21,4 +22,4 @@ Home and End go to the ends, F is full screen, and `#score` in the address opens
 - `capture/`: photographs the real app over a made-up day into `assets/screens`; see `capture.sh`.
 
 A scene says where the line runs (`strands`), where now is (`bead`), and what else to draw. All data in
-it is made up; the last scene times the visit, in the page only.
+it is made up. The download on the last scene names one build: change it in `close.js` with a new release.

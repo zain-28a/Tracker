@@ -3,7 +3,6 @@
 import { Spring } from './motion.js';
 import { Thread } from './thread.js';
 import { Progress } from './progress.js';
-import { Session } from './session.js';
 import { listen } from './input.js';
 import { loadEngine } from './engine.js';
 
@@ -20,7 +19,6 @@ export class Director {
     this.beat = 0;
     this.leaving = null;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    this.session = new Session();
     this.thread = new Thread(document.getElementById('thread'));
     this.view = {};
     this._measure();
@@ -82,7 +80,6 @@ export class Director {
     }
     this.leaving = old ?? null;
     this.thread.depart({ forward, instant: instant || this.reduced.matches });
-    this.session.enter(scene.id, scene.title);
     // Parts that belong to a beat also wait until the old scene is out of the way.
     scene.element.classList.add('arriving');
     setTimeout(() => scene.element.classList.remove('arriving'), 600);
@@ -139,7 +136,6 @@ export class Director {
       element: scene.element,
       $: (selector) => scene.element.querySelector(selector),
       $$: (selector) => [...scene.element.querySelectorAll(selector)],
-      session: this.session,
       loadEngine,
       get reduced() { return director.reduced.matches; },
       get beat() { return director.beat; },

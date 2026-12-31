@@ -22,6 +22,12 @@ import 'package:disciline/domain/models/models.dart';
 import 'package:disciline/domain/tasks/tasks.dart';
 import 'package:disciline/ui/glass/glass_quality.dart';
 import 'package:disciline/ui/glass/liquid/liquid_lens.dart';
+import 'package:disciline/features/insights/logic/insights_controller.dart';
+import 'package:disciline/features/insights/records_screen.dart';
+import 'package:disciline/features/insights/relations_screen.dart';
+import 'package:disciline/features/insights/rhythm_screen.dart';
+import 'package:disciline/features/insights/trend_screen.dart';
+import 'package:disciline/features/reports/week_review_screen.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../test/features/notes/preview_app.dart' show seedNotes;
@@ -49,9 +55,22 @@ Future<void> main() async {
   );
   await glassQuality.start();
   await LiquidLens.load();
-  await _seed(services, clock, arabic: arabic, minutes: minutes);
+  await _seed(services, clock, arabic: arabic, minutes: minutes, tasks: query['tasks'] != null);
   if (query['notes'] != null) await seedNotes(services, clock, arabic: arabic, heavy: false);
-  runApp(DiscilineApp(services: services));
+  final insights = InsightsController(services);
+  runApp(
+    DiscilineApp(
+      services: services,
+      home: switch (query['screen']) {
+        'records' => RecordsScreen(controller: insights),
+        'relations' => RelationsScreen(controller: insights),
+        'rhythm' => RhythmScreen(controller: insights),
+        'trend' => TrendScreen(controller: insights),
+        'review' => WeekReviewScreen(week: LogicalDate(2026, 12, 20), startsAt: ReviewStep.report),
+        _ => null,
+      },
+    ),
+  );
 }
 
 Future<void> _seed(
@@ -59,6 +78,7 @@ Future<void> _seed(
   PreviewClock clock, {
   required bool arabic,
   required int minutes,
+  required bool tasks,
 }) async {
   String t(String en, String ar) => arabic ? ar : en;
   int color(int i) => AppColors.trackerPalette[i].toARGB32();
@@ -194,11 +214,11 @@ Future<void> _seed(
   await app.repositories.entries.saveAll(entries);
 
   final lists = app.tasks.lists;
-  final tasks = app.tasks.tasks;
+  final service = app.tasks.tasks;
   TaskDate on(int days, [double? hour]) =>
       TaskDate(today.addDays(days), minutes: hour == null ? null : (hour * 60).round());
   Future<Task> add(String title, Task Function(Task task) fill) =>
-      tasks.save(fill(tasks.draft(title: title)));
+      service.save(fill(service.draft(title: title)));
 
   clock.base = DateTime(2026, 12, 25, 16);
   final uni = await lists.create(name: t('University', 'الجامعة'), color: color(5));
@@ -207,14 +227,14 @@ Future<void> _seed(
     t('Seminar slides', 'عرض الندوة'),
     (task) => task.copyWith(listId: uni.id, workDate: on(-3, 9), deadline: on(2, 12)),
   );
-  await tasks.reschedule(slides.id, on(-1, 11));
+  await service.reschedule(slides.id, on(-1, 11));
   final landlord = await add(
     t('Call the landlord', 'الاتصال بصاحب البيت'),
     (task) => task.copyWith(listId: home.id, workDate: on(-3)),
   );
   clock.base = DateTime(2026, 12, 27, 16);
-  await tasks.reschedule(slides.id, on(1, 15));
-  await tasks.reschedule(landlord.id, on(-1));
+  await service.reschedule(slides.id, on(1, 15));
+  await service.reschedule(landlord.id, on(-1));
   final report = await add(
     t('Send the report', 'إرسال التقرير'),
     (task) => task.copyWith(listId: uni.id, workDate: on(0, 12)),
@@ -233,6 +253,32 @@ Future<void> _seed(
     t('Water the plants', 'سقاية النباتات'),
     (task) => task.copyWith(listId: home.id, workDate: on(1)),
   );
+  // More of what a task can hold, for the pictures of the tasks.
+  if (tasks) {
+    await service.save(
+      review.copyWith(
+        tags: <String>[t('exam', 'امتحان')],
+        trackerId: 'study',
+        subtasks: <Subtask>[
+          service.newSubtask(t('Chapter 3', 'الفصل الثالث')).copyWith(isDone: true),
+          service.newSubtask(t('Chapter 4', 'الفصل الرابع')),
+          service.newSubtask(t('Old exam questions', 'أسئلة قديمة')),
+        ],
+      ),
+    );
+    await add(
+      t('Renew the passport', 'تجديد جواز السفر'),
+      (task) => task.copyWith(listId: home.id, deadline: on(12), priority: TaskPriority.medium),
+    );
+    await add(
+      t('Weekly shopping', 'تسوّق الأسبوع'),
+      (task) => task.copyWith(
+        listId: home.id,
+        workDate: on(2),
+        recurrence: const Recurrence(unit: RecurrenceUnit.week),
+      ),
+    );
+  }
   Future<void> meet(String title, int days, double hour, int length, int tint, String place) =>
       app.appointments.create(
         AppointmentDetails(
@@ -249,7 +295,7 @@ Future<void> _seed(
   final midnight = DateTime(2026, 12, 28);
   if (minutes > 11.4 * 60) {
     clock.base = midnight.add(const Duration(hours: 11, minutes: 24));
-    await tasks.complete(<String>[report.id]);
+    await service.complete(<String>[report.id]);
   }
   // Two timers at once in the morning, one for the task in the evening.
   if (minutes > 8.6 * 60 && minutes < 11 * 60) {
@@ -260,7 +306,7 @@ Future<void> _seed(
   }
   if (minutes >= 22 * 60) {
     clock.base = midnight.add(const Duration(hours: 20, minutes: 40));
-    await tasks.complete(<String>[review.id]);
+    await service.complete(<String>[review.id]);
   }
   clock.base = now;
 }
