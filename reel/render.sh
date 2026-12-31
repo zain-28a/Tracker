@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the reel: reel/render.sh <out.mp4>. Needs Node with Playwright, ffmpeg, and Python with
+# Renders the reel: reel/render.sh <out.mp4>, in English with REEL_LANG=en. Needs Node with Playwright, ffmpeg, and Python with
 # numpy and scipy (name another Python in $PYTHON). About three minutes on four cores.
 set -euo pipefail
 out=$(realpath -m "$1")

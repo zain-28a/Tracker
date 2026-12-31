@@ -1,4 +1,4 @@
-// The reel: the presentation's line of light, cut to thirty seconds, upright and in Arabic.
+// The reel: the presentation's line of light, cut to thirty seconds, upright, in Arabic or, with ?lang=en, in English.
 // Every frame is a function of its time alone, so frames can be rendered in any order.
 // Lengths are in half pixels of the 1080 by 1920 picture. sound.py follows the same times.
 
@@ -12,9 +12,30 @@ export const LENGTH = 31.2;
 export const T = {
   split: 1.15, merge: 3.3, out: 5.7, back: 7.75, slip: [9.75, 10.55], home: 11.5, done: 12.05,
   phone: 12.95, screens: [13.1, 14.75, 16.2, 17.65, 19.1, 20.55], apart: 22.25, join: 23.7,
-  name: 25.0, fall: 26.35, words: [27.35, 27.85], get: 28.7,
+  name: 25.0, fall: 26.35, words: [27.35, 27.85], credit: 28.7,
 };
-const SCREENS = [
+const ENGLISH = new URLSearchParams(location.search).get('lang') === 'en';
+const TEXT = ENGLISH ? {
+  twice: 'Every day happens twice.', planned: 'As you planned it', went: 'And as it went',
+  one: 'Put them on one line.', day: 'Your day.', year: 'Or a whole year.',
+  slips: 'Nothing slips away.', task: 'Call the landlord', once: 'Postponed once', twiceLate: 'Postponed twice', done: 'Done',
+  now: 'Now', phone: 'Phone', laptop: 'Laptop', offline: 'It works offline.', yours: 'And it stays with you.',
+  see: 'See where your days go.', decide: 'Decide where they go next.',
+} : {
+  twice: 'كل يوم يحدث مرّتين.', planned: 'كما خطّطت له', went: 'وكما مضى',
+  one: 'اجمعهما في خطّ واحد.', day: 'يومك', year: 'أو سنة كاملة.',
+  slips: 'ما تؤجّله لا يختفي.', task: 'الاتصال بصاحب البيت', once: 'تأجلت مرة', twiceLate: 'تأجلت مرتين', done: 'تمّت',
+  now: 'الآن', phone: 'الهاتف', laptop: 'الحاسوب', offline: 'يعمل بلا إنترنت.', yours: 'وبياناتك تبقى معك.',
+  see: 'اعرف أين تمضي أيامك.', decide: 'وقرّر أين تمضي القادمة.',
+};
+const SCREENS = ENGLISH ? [
+  { name: 'day-1210', row: 0.655, says: 'Write it like you say it.', more: 'It reads the day and the time in your words' },
+  { name: 'tasks', row: 0.5, says: 'Tasks, made clear.', more: 'A day to work on it, and a day it is due' },
+  { name: 'day-0920', row: 0.488, says: 'Timers, side by side.', more: 'And the time logs itself' },
+  { name: 'appointment', row: 0.5, says: 'Appointments, too.', more: 'With a reminder before they start' },
+  { name: 'day-1930', row: 0.37, says: 'Write, or draw.', more: 'Text, pictures and a pen in one note' },
+  { name: 'review', row: 0.5, says: 'Your week writes back.', more: 'A report from your own records' },
+] : [
   { name: 'day-1210', row: 0.655, says: 'اكتبها كما تقولها.', more: 'يفهم اليوم والوقت من كلامك' },
   { name: 'tasks', row: 0.5, says: 'مهامّك واضحة.', more: 'يوم للعمل عليها، وموعد نهائي' },
   { name: 'day-0920', row: 0.485, says: 'مؤقّتات تعمل معًا.', more: 'والوقت يُسجَّل وحده' },
@@ -22,6 +43,7 @@ const SCREENS = [
   { name: 'day-1930', row: 0.37, says: 'اكتب، أو ارسم.', more: 'نصّ وصور وقلم في ملاحظة واحدة' },
   { name: 'review', row: 0.5, says: 'وأسبوعك يكتب لك.', more: 'تقرير من سجلّاتك أنت' },
 ];
+const PICTURES = ENGLISH ? '../presentation/assets/screens' : 'screens';
 
 const canvas = document.querySelector('canvas');
 const thread = new Thread(canvas), g = thread.g;
@@ -33,24 +55,29 @@ const across = (u) => lerp(-40, W + 40, u);
 
 // Words
 
-/** Whole words rise one after the other, right to left; they leave together. */
+/** Whole words rise one after the other, as they are read; they leave together. */
 function say(text, t, from, to, y, { size = 42, weight = 750, color = '#fff', gap = 0.075 } = {}) {
   if (t < from || t > to + 0.35) return;
   const out = 1 - smooth(to, to + 0.3, t);
   g.save();
-  g.font = `${weight} ${size}px Vazirmatn`;
-  g.direction = 'rtl';
-  g.textAlign = 'right';
+  // Never wider than the picture leaves room for.
+  g.font = `${weight} ${size}px ${ENGLISH ? 'Figtree' : 'Vazirmatn'}`;
+  size *= Math.min(1, 484 / g.measureText(text).width);
+  g.font = `${weight} ${size}px ${ENGLISH ? 'Figtree' : 'Vazirmatn'}`;
+  g.letterSpacing = ENGLISH ? `${-0.022 * size}px` : '0px';
+  g.direction = ENGLISH ? 'ltr' : 'rtl';
+  g.textAlign = ENGLISH ? 'left' : 'right';
+  const way = ENGLISH ? 1 : -1;
   g.textBaseline = 'alphabetic';
   g.fillStyle = color;
   const words = text.split(' '), space = g.measureText(' ').width;
   const widths = words.map((word) => g.measureText(word).width);
-  let x = W / 2 + (widths.reduce((a, b) => a + b + space, -space)) / 2;
+  let x = W / 2 - way * widths.reduce((a, b) => a + b + space, -space) / 2;
   words.forEach((word, i) => {
     const p = go(t, from + i * gap, 0.95);
     g.globalAlpha = smooth(0, 0.7, p) * out;
     g.fillText(word, x, y + (1 - p) * size * 0.75 - (1 - out) * 10);
-    x -= widths[i] + space;
+    x += way * (widths[i] + space);
   });
   g.restore();
 }
@@ -169,13 +196,13 @@ function camera(t) {
   return { span, scale, x: (h) => NOW + h * scale, time: (x) => (x - NOW) / scale };
 }
 
-const ar = (options) => (date) => date.toLocaleString('ar-u-nu-latn', options);
+const named = (options) => (date) => date.toLocaleString(ENGLISH ? 'en-GB' : 'ar-u-nu-latn', options);
 const TICKS = [
-  { size: 6, name: ar({ hour: 'numeric' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), (Math.floor(d.getHours() / 6) + n) * 6) },
-  { size: 24, name: ar({ weekday: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) },
-  { size: 168, name: ar({ day: 'numeric', month: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay() + 7 * n) },
-  { size: 730, name: ar({ month: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1) },
-  { size: 2190, name: ar({ month: 'long' }), next: (d, n) => new Date(d.getFullYear(), (Math.floor(d.getMonth() / 3) + n) * 3, 1) },
+  { size: 6, name: named({ hour: 'numeric', hour12: true }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), (Math.floor(d.getHours() / 6) + n) * 6) },
+  { size: 24, name: named({ weekday: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) },
+  { size: 168, name: named({ day: 'numeric', month: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay() + 7 * n) },
+  { size: 730, name: named({ month: 'long' }), next: (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1) },
+  { size: 2190, name: named({ month: 'long' }), next: (d, n) => new Date(d.getFullYear(), (Math.floor(d.getMonth() / 3) + n) * 3, 1) },
 ];
 
 function drawTimeline(t) {
@@ -197,7 +224,7 @@ function drawTimeline(t) {
       label(g, tick.name(d), x, axis, { size: 13.5, weight: 500, color: COLORS.muted, align: 'center', alpha: alpha * smooth(26, 50, Math.abs(x - NOW)) });
     }
   }
-  label(g, 'الآن', NOW, axis, { size: 14.5, weight: 700, align: 'center' });
+  label(g, TEXT.now, NOW, axis, { size: 14.5, weight: 700, align: 'center' });
 
   const far = 1 - smooth(48, 95, cam.scale * DAY);
   if (far > 0.01) {
@@ -271,9 +298,9 @@ function drawSlip(t) {
   const pop = 1 + 0.35 * Math.sin(Math.PI * clamp((t - T.done) / 0.35));
   ring(g, x, y, 10 * pop, COLORS.amber, { width: 3, fill: done });
   const up = smooth(0.5, 1, moved) * (1 - smooth(0.05, 0.5, home)), back = smooth(0.6, 1, home);
-  label(g, 'الاتصال بصاحب البيت', NOW + 14, y - 49, { size: 19, weight: 700, align: 'right', alpha: up });
-  label(g, steps[1] > 0.3 ? 'تأجلت مرتين' : 'تأجلت مرة', NOW + 14, y - 26, { size: 15, weight: 450, color: COLORS.muted, align: 'right', alpha: up * smooth(0.12, 0.3, Math.abs(steps[1] - 0.3)) });
-  label(g, 'تمّت', NOW + 22, Y - 30, { size: 20, weight: 700, color: COLORS.amber, alpha: back * done });
+  label(g, TEXT.task, NOW + 14, y - 49, { size: 19, weight: 700, align: 'right', alpha: up });
+  label(g, steps[1] > 0.3 ? TEXT.twiceLate : TEXT.once, NOW + 14, y - 26, { size: 15, weight: 450, color: COLORS.muted, align: 'right', alpha: up * smooth(0.12, 0.3, Math.abs(steps[1] - 0.3)) });
+  label(g, TEXT.done, NOW + 22, Y - 30, { size: 20, weight: 700, color: COLORS.amber, alpha: back * done });
   g.restore();
 }
 
@@ -335,7 +362,7 @@ function drawDevices(t) {
   const p = go(t, T.apart + 0.15, 0.9) * (1 - smooth(T.join, T.join + 0.35, t));
   if (p < 0.01) return;
   const apart = 78 * go(t, T.apart, 1.1) * (1 - go(t, T.join, 1));
-  [['الهاتف', -1, [[90, 60, COLORS.blue], [220, 34, COLORS.green]]], ['الحاسوب', 1, [[300, 52, COLORS.amber], [410, 40, COLORS.coral]]]].forEach(([name, side, marks]) => {
+  [[TEXT.phone, -1, [[90, 60, COLORS.blue], [220, 34, COLORS.green]]], [TEXT.laptop, 1, [[300, 52, COLORS.amber], [410, 40, COLORS.coral]]]].forEach(([name, side, marks]) => {
     const y = Y + side * apart;
     label(g, name, W - 40, y - 30, { size: 17, weight: 650, align: 'right', alpha: p });
     if (t < T.join) marks.forEach(([x, w, color], i) => capsule(g, x, x + w * go(t, T.apart + 0.45 + i * 0.3 + (side > 0 ? 0.15 : 0), 0.5), y, 13, color, p * smooth(0, 0.1, go(t, T.apart + 0.45 + i * 0.3 + (side > 0 ? 0.15 : 0), 0.5))));
@@ -391,24 +418,6 @@ function drawName(t) {
   g.restore();
 }
 
-function drawGet(t) {
-  const p = go(t, T.get, 1);
-  if (p <= 0) return;
-  const y = 668 + (1 - p) * 22, w = 230, h = 56;
-  g.save();
-  g.globalAlpha = smooth(0, 0.6, p);
-  const face = g.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-  face.addColorStop(0, '#fff');
-  face.addColorStop(1, '#c9c9ce');
-  g.fillStyle = face;
-  g.beginPath();
-  g.roundRect(W / 2 - w / 2, y - h / 2, w, h, h / 2);
-  g.fill();
-  label(g, 'حمّله لأندرويد', W / 2, y + 1, { size: 21, weight: 750, color: '#0a0a0b', align: 'center' });
-  label(g, 'zain-28a.github.io/disciline', W / 2, y + 52, { size: 16, weight: 550, color: COLORS.soft, align: 'center', alpha: smooth(0.4, 1, p) });
-  g.restore();
-}
-
 export function frame(t) {
   const inTimeline = t > T.merge + 0.35 && t < T.phone + 0.3;
   const beadOn = smooth(T.merge + 0.35, T.merge + 0.7, t) * (1 - smooth(T.phone - 0.3, T.phone, t));
@@ -430,24 +439,27 @@ export function frame(t) {
   drawDevices(t);
   drawJoined(t);
   drawName(t);
-  drawGet(t);
 
-  say('كل يوم يحدث مرّتين.', t, 0.42, T.merge - 0.35, 262, { size: 52 });
-  say('كما خطّطت له', t, T.split + 0.5, T.merge - 0.35, Y - 66, { size: 19, weight: 450, color: COLORS.soft });
-  say('وكما مضى', t, T.split + 0.8, T.merge - 0.35, Y + 128, { size: 21, weight: 750 });
-  say('اجمعهما في خطّ واحد.', t, T.merge + 0.1, T.out - 0.6, 262, { size: 52 });
-  say('يومك', t, T.out - 0.28, T.out + 0.75, 268, { size: 58 });
-  say('أو سنة كاملة.', t, T.out + 0.98, T.back + 0.3, 268, { size: 52 });
-  say('ما تؤجّله لا يختفي.', t, T.slip[0] - 0.95, T.phone - 0.5, 232, { size: 52 });
+  say(TEXT.twice, t, 0.42, T.merge - 0.35, 262, { size: 52 });
+  say(TEXT.planned, t, T.split + 0.5, T.merge - 0.35, Y - 66, { size: 19, weight: 450, color: COLORS.soft });
+  say(TEXT.went, t, T.split + 0.8, T.merge - 0.35, Y + 128, { size: 21, weight: 750 });
+  say(TEXT.one, t, T.merge + 0.1, T.out - 0.6, 262, { size: 52 });
+  say(TEXT.day, t, T.out - 0.28, T.out + 0.75, 268, { size: 58 });
+  say(TEXT.year, t, T.out + 0.98, T.back + 0.3, 268, { size: 52 });
+  say(TEXT.slips, t, T.slip[0] - 0.95, T.phone - 0.5, 232, { size: 52 });
   SCREENS.forEach(({ says, more }, i) => {
     const end = (T.screens[i + 1] ?? T.apart) - 0.22;
     say(says, t, T.screens[i] + 0.08, end, 138, { size: 41, gap: 0.06 });
     say(more, t, T.screens[i] + 0.24, end, 178, { size: 19.5, weight: 450, color: COLORS.soft, gap: 0.03 });
   });
-  say('يعمل بلا إنترنت.', t, T.apart + 0.2, T.join - 0.2, 232, { size: 52 });
-  say('وبياناتك تبقى معك.', t, T.join + 0.05, T.name - 0.3, 232, { size: 52 });
-  say('اعرف أين تمضي أيامك.', t, T.words[0], 99, 548, { size: 31 });
-  say('وقرّر أين تمضي القادمة.', t, T.words[1], 99, 594, { size: 31 });
+  say(TEXT.offline, t, T.apart + 0.2, T.join - 0.2, 232, { size: 52 });
+  say(TEXT.yours, t, T.join + 0.05, T.name - 0.3, 232, { size: 52 });
+  say(TEXT.see, t, T.words[0], 99, 548, { size: 31 });
+  // Whose work it is, quiet under it all.
+  const credit = go(t, T.credit, 1.2);
+  label(g, 'by', W / 2 - 18, 716 + (1 - credit) * 10, { size: 17, weight: 400, color: COLORS.muted, align: 'right', alpha: credit });
+  label(g, 'Pelier', W / 2 - 12, 716 + (1 - credit) * 10, { size: 17, weight: 700, alpha: credit });
+  say(TEXT.decide, t, T.words[1], 99, 594, { size: 31 });
 
   const dark = smooth(LENGTH - 0.45, LENGTH - 0.05, t);
   if (dark > 0) { g.fillStyle = `rgb(0 0 0 / ${dark})`; g.fillRect(0, 0, W, H); }
@@ -455,8 +467,8 @@ export function frame(t) {
 
 await Promise.all([
   document.fonts.load('800 40px Sora', 'Discipline'), document.fonts.load('700 40px Figtree'),
-  document.fonts.load('750 40px Vazirmatn', 'خط'), document.fonts.load('450 40px Vazirmatn', 'خط'),
-  ...SCREENS.map(async ({ name }) => { const img = new Image(); img.src = `screens/${name}.webp`; await img.decode(); images[name] = img; }),
+  document.fonts.load('750 40px Figtree'), document.fonts.load('450 40px Figtree'), document.fonts.load('750 40px Vazirmatn', 'خط'), document.fonts.load('450 40px Vazirmatn', 'خط'),
+  ...SCREENS.map(async ({ name }) => { const img = new Image(); img.src = `${PICTURES}/${name}.webp`; await img.decode(); images[name] = img; }),
 ]);
 measureName();
 /** One frame as a JPEG, for render.mjs. */

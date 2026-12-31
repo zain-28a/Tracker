@@ -1,5 +1,5 @@
 // Draws frames with Playwright: node render.mjs <address> <folder> <fps> <part> <parts>
-// or stills: node render.mjs <address> <folder> at 1.2,3.4
+// REEL_LANG=en for the English one; or stills: node render.mjs <address> <folder> at 1.2,3.4
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -8,7 +8,7 @@ const [address, folder, fps, first, parts] = process.argv.slice(2);
 const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (error) => { console.error(error.stack); process.exitCode = 1; });
-await page.goto(`${address}/reel/index.html?still`);
+await page.goto(`${address}/reel/index.html?still&lang=${process.env.REEL_LANG ?? 'ar'}`);
 await page.waitForFunction('globalThis.reel');
 const length = await page.evaluate('reel.LENGTH');
 const save = async (t, name) => {

@@ -13,7 +13,7 @@ SR, LENGTH = 48000, 31.2
 SPLIT, MERGE, OUT, BACK = 1.15, 3.3, 5.7, 7.75
 SLIP, HOME, DONE = (9.75, 10.55), 11.5, 12.05
 PHONE, SCREENS = 12.95, (13.1, 14.75, 16.2, 17.65, 19.1, 20.55)
-APART, JOIN, NAME, FALL, WORDS, GET = 22.25, 23.7, 25.0, 26.35, (27.35, 27.85), 28.7
+APART, JOIN, NAME, FALL, WORDS, CREDIT = 22.25, 23.7, 25.0, 26.35, (27.35, 27.85), 28.7
 
 rng = np.random.default_rng(7)
 N = int(SR * LENGTH)
@@ -213,8 +213,7 @@ pad(['D2', 'A2', 'D3', 'F3', 'A3', 'C4'], HIT, LENGTH, 0.42, rise=0.25, fall=2.2
 put(HIT + 0.5, wood(150, 0.22), 0.4, 0, 0.15)
 put(WORDS[0], sweep(0.7, 700, 1500, peak=0.3), 0.07, 0.3, 0.4)
 put(WORDS[1], sweep(0.7, 700, 1500, peak=0.3), 0.07, -0.3, 0.4)
-put(GET, wood(210, 0.2), 0.42, 0, 0.2)
-put(GET + 0.03, glass(HZ['A5'], 1.8) + 0.8 * glass(HZ['D6'], 1.8), 0.09, 0, 0.55)
+put(CREDIT + 0.1, glass(HZ['A5'], 2.4, 0.4) + 0.8 * glass(HZ['D6'], 2.4, 0.4), 0.06, 0, 0.55)
 
 # A dark, wide room.
 t = span(2.9)
