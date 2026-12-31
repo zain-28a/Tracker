@@ -120,7 +120,7 @@ export default {
     // Three words on the parts they name, as heavy as the line is there.
     const word = (text, from, to, weight, color) => {
       g.font = `${weight} ${at.words}px Figtree`;
-      const room = Math.abs(to - from) - g.measureText(text).width - at.words * 1.6;
+      const room = Math.abs(to - from) - g.measureText(text).width - at.words * 3.4;
       label(g, text, (from + to) / 2, at.y - at.up, { size: at.words, weight, color, align: 'center', alpha: smooth(0, at.words, room) });
     };
     word('What happened', 0, x, 700, COLORS.ink);

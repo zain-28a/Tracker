@@ -73,6 +73,7 @@ export function label(g, text, x, y, {
   g.font = `${weight} ${size}px ${font}, Vazirmatn, sans-serif`;
   g.textAlign = align;
   g.textBaseline = 'middle';
+  g.direction = /[\u0600-\u06ff]/.test(text) ? 'rtl' : 'ltr';
   g.fillStyle = color;
   g.fillText(text, x, y);
   g.restore();

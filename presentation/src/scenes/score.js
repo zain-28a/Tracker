@@ -337,7 +337,7 @@ export default {
     for (const end of ENDS) place(`.handle-${end}`, toX(mark(ctx, end).f), box.track);
 
     const reading = ctx.$('.reading');
-    const across = KINDS.reduce((sum, k, i) => sum + weight(ctx, i, 1) * k.figure, 0);
+    const across = KINDS.reduce((sum, k, i) => sum + weight(ctx, i, 1) * (ctx.view.mobile && k.figure ? 1 : k.figure), 0);
     place('.reading', lerp(box.x0, box.x1 - reading.offsetWidth, across), box.base - reading.offsetHeight);
   },
 };
