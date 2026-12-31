@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Disciline reel</title>
+<meta name="viewport" content="width=540">
+<style>
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn.woff2);font-weight:100 900}
+@font-face{font-family:Figtree;src:url(../fonts/Figtree.woff2);font-weight:300 900}
+@font-face{font-family:Sora;src:url(../fonts/Sora.woff2);font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Vazirmatn;overflow:hidden}
+#frame{position:relative;width:540px;height:960px;overflow:hidden;background:#000;perspective:1100px}
+#world{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:270px 480px}
+#line{position:absolute;left:-216px;top:-192px;width:972px;height:1344px}
+.abs{position:absolute}
+.title{position:absolute;left:36px;right:36px;text-align:center;font-weight:800;font-size:47px;line-height:1.32;text-wrap:balance}
+.title span{display:inline-block;will-change:transform}
+.num{font-family:Figtree;font-variant-numeric:tabular-nums;direction:ltr}
+.lab{position:absolute;white-space:nowrap;text-align:center;transform:translate(-50%,-50%);font-weight:600;font-size:18px;line-height:1.4}
+.lab small{display:block;color:#9a9aa2;font-weight:400;font-size:15px}
+.roll{display:inline-flex;overflow:hidden;height:1em;line-height:1;clip-path:inset(0 -10px);direction:ltr}
+.roll i{display:block;font-style:normal;height:1em;width:.62em;text-align:center;white-space:pre-line}
+.roll b{font:inherit;width:.3em;text-align:center}
+.seg{position:absolute;left:60px;width:420px;height:54px;direction:ltr;display:flex;border-radius:18px;background:#000;box-shadow:inset 0 2px 5px #000,inset 0 0 0 1px #ffffff1c,0 1px 0 #ffffff1a}
+.seg i{position:absolute;top:4px;left:4px;width:103px;height:46px;border-radius:14px;background:linear-gradient(#2c2c30,#151517);box-shadow:inset 0 1px 0 #ffffff33,0 2px 6px #000}
+.seg span{flex:1;position:relative;display:grid;place-items:center;font-size:18px}
+.chip{display:inline-block;padding:7px 17px;border-radius:99px;font-size:18px;font-weight:600;background:linear-gradient(#232326,#111113);box-shadow:inset 0 1px 0 #ffffff29}
+.chips{position:absolute;left:20px;right:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:9px}
+#pill{padding:5px 17px;border-radius:99px;background:#fff;color:#0a0a0b;font-weight:700;font-size:21px;white-space:nowrap;transform:translate(-50%,-50%)}
+#say{left:30px;right:30px;text-align:center;font-weight:700;font-size:44px;line-height:2.15}
+#say span{display:inline-block;margin:0 .1em}
+#phone{left:136px;top:222px;width:268px;height:580px;border-radius:40px;overflow:hidden;background:#000}
+#pages{display:flex;direction:ltr;height:100%}
+#pages img{width:268px;height:580px;flex:none;object-fit:cover}
+#wm{left:0;right:0;text-align:center;font:800 96px/1 Sora;letter-spacing:-.035em;direction:ltr}
+#cta{display:inline-block;padding:12px 34px;border-radius:99px;font-weight:700;font-size:25px;color:#0a0a0b;background:linear-gradient(#fff,#c9c9ce);white-space:nowrap}
+#finger{width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffff38;box-shadow:inset 0 0 0 2px #ffffffb0,0 6px 24px #000a}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="world">
+    <canvas id="line"></canvas>
+    <div id="labs"></div>
+    <div class="abs" id="pill"><span id="pilltxt"></span></div>
+    <div class="abs" id="phone"><div id="pages"><img src="../screens/today.jpg"><img src="../screens/timeline.jpg"><img src="../screens/analytics.jpg"><img src="../screens/report.jpg"></div></div>
+  </div>
+  <div id="titles"></div>
+  <div class="seg" id="seg" style="top:742px"><i></i><span>يوم</span><span>أسبوع</span><span>شهر</span><span>سنة</span></div>
+  <div class="abs" id="score" style="left:0;right:0;top:300px;text-align:center"><span class="roll num" style="font-size:176px;font-weight:800;letter-spacing:-.03em"></span></div>
+  <div class="chips" id="goals" style="top:752px"></div>
+  <div class="abs" id="say" style="top:400px"></div>
+  <div class="chips" id="got" style="top:690px"></div>
+  <div class="abs" id="clock" style="left:0;right:0;top:480px;text-align:center"><span class="roll num" style="font-size:47px;font-weight:800"></span><p style="color:#9a9aa2;font-size:20px;margin-top:6px">مراجعة الفيزياء</p></div>
+  <div class="abs" id="wm">Disciline</div>
+  <div class="abs" id="tag" style="left:0;right:0;top:562px;text-align:center;font-weight:700;font-size:38px">ابدأ خطّك اليوم</div>
+  <div class="abs" id="ctaw" style="left:0;right:0;top:640px;text-align:center"><div id="cta">حمّله لأندرويد</div></div>
+  <div class="abs" id="by" style="left:0;right:0;top:722px;text-align:center;direction:ltr;font-size:17px;color:#9a9aa2"><b style="color:#d4d4da;font-weight:600">Zain Alloush</b>&nbsp;&nbsp;·&nbsp;&nbsp;github.com/zain-28a</div>
+  <div class="abs" id="finger"></div>
+</div>
+<script src="../line.js"></script><script src="../scenes.js"></script><script src="reel.js"></script>
+</body></html>
