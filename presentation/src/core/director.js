@@ -83,6 +83,9 @@ export class Director {
     this.leaving = old ?? null;
     this.thread.depart({ forward, instant: instant || this.reduced.matches });
     this.session.enter(scene.id, scene.title);
+    // Parts that belong to a beat also wait until the old scene is out of the way.
+    scene.element.classList.add('arriving');
+    setTimeout(() => scene.element.classList.remove('arriving'), 600);
     this.beat = beat < 0 ? (scene.beats ?? 1) - 1 : beat;
     scene.enter?.(scene.ctx, { forward, from: old?.id ?? null, beat: this.beat });
     this._setBeat(this.beat);

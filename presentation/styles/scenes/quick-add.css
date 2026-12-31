@@ -1,1 +1,38 @@
-/* Say it */
+/* The sentence is drawn by `.mirror`, measured by the script and typed into a clear field over it. */
+.scene-quick-add .ask { position: absolute; left: var(--side); right: var(--side); top: max(28px, 9vh); text-align: center; }
+.scene-quick-add .say { position: absolute; inset: 0; font-weight: 650; letter-spacing: -.03em; }
+.scene-quick-add .say[dir=rtl] { letter-spacing: 0; }
+.scene-quick-add .ruler { position: absolute; visibility: hidden; white-space: pre; font-size: 100px; }
+.scene-quick-add .mirror { position: absolute; text-align: center; white-space: pre-wrap; }
+.scene-quick-add .empty .mirror { color: var(--faint); }
+.scene-quick-add ::highlight(unwritten) { color: transparent; }
+.scene-quick-add .writing { position: absolute; inset: 0; pointer-events: none; }
+.scene-quick-add textarea {
+  position: absolute; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; pointer-events: auto;
+  font: inherit; letter-spacing: inherit; line-height: inherit; text-align: center; color: transparent; caret-color: transparent; user-select: text; -webkit-user-select: text;
+}
+.scene-quick-add textarea::placeholder { color: transparent; }
+.scene-quick-add textarea::selection { background: rgb(255 255 255 / .18); }
+.scene-quick-add .meaning { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: clamp(14px, calc(var(--u) * 1.5), 24px); font-weight: 500; line-height: 1.3; letter-spacing: 0; color: var(--soft); }
+.scene-quick-add .flight, .scene-quick-add .say:not(.flying) .landing { visibility: hidden; }
+.scene-quick-add .flying .flight { visibility: visible; }
+.scene-quick-add .flying .mirror { visibility: hidden; }
+.scene-quick-add .flight span { position: absolute; left: 0; top: 0; line-height: 1; white-space: pre; transform-origin: 0 0; }
+.scene-quick-add .landing { position: absolute; width: max-content; text-align: center; }
+.scene-quick-add .landed { line-height: 1.15; }
+.scene-quick-add .landed.missing { color: var(--muted); }
+.scene-quick-add .details { letter-spacing: 0; font-weight: 450; margin-top: 6px; }
+
+.scene-quick-add .under { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 18px); display: grid; text-align: center; justify-items: center; gap: 14px; }
+.scene-quick-add .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; }
+.scene-quick-add .examples button { min-height: 44px; padding: 6px 2px; border: 0; background: none; color: var(--soft); font-size: clamp(15px, calc(var(--u) * 1.15), 20px); transition: color .2s; }
+.scene-quick-add .examples button:hover { color: #fff; }
+.scene-quick-add .again { position: absolute; bottom: 0; }
+@media (max-width: 719px), (max-height: 599px) {
+  .scene-quick-add .examples { gap: 0 20px; }
+  .scene-quick-add .under { gap: 4px; bottom: calc(var(--foot) + 6px); }
+}
+@media (max-height: 599px) {
+  .scene-quick-add .ask { top: 16px; }
+  .scene-quick-add .under .note { display: none; }
+}

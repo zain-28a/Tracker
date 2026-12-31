@@ -49,6 +49,15 @@ class Shape {
     return this;
   }
 
+  /** Where the line is at `x`, between the two samples beside it. */
+  heightAt(x) {
+    let near = 0;
+    for (let i = 1; i < SAMPLES; i++) if (Math.abs(this.x[i] - x) < Math.abs(this.x[near] - x)) near = i;
+    const next = clamp(near + (x > this.x[near] === this.x[SAMPLES - 1] > this.x[0] ? 1 : -1), 0, SAMPLES - 1);
+    const width = this.x[next] - this.x[near];
+    return width ? lerp(this.y[near], this.y[next], clamp((x - this.x[near]) / width)) : this.y[near];
+  }
+
   mix(a, b, progressAt) {
     for (let i = 0; i < SAMPLES; i++) {
       const p = progressAt(i / (SAMPLES - 1));
@@ -139,6 +148,13 @@ export class Thread {
       // One that was out of sight lights up where it is wanted.
       const start = this.fromBead.alpha < 0.02 && key !== 'alpha' ? value : this.fromBead[key];
       this.bead[key] = lerp(start, value, p);
+    }
+    // While the line bends the bead rides on it, as far above or below as it was and will be.
+    if (moving && goal.alpha !== 0) {
+      const after = goal.y - main.heightAt(goal.x);
+      const before = this.fromBead.alpha < 0.02 ? after
+        : this.fromBead.y - this.from.get('main').heightAt(this.fromBead.x);
+      this.bead.y = next.get('main').heightAt(this.bead.x) + lerp(before, after, p);
     }
   }
 

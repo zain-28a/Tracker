@@ -244,7 +244,7 @@ export default {
       <button type="button" class="btn quiet" data-log="phone">Log on the phone</button>
       <button type="button" class="btn quiet" data-log="laptop">Log on the laptop</button>
     </div>
-    <h2 class="title never" data-beat="1"><span>Sleep, heart rate, the names of the apps you use:</span> shown to you, never kept, never sent.</h2>
+    <h2 class="title never" data-beat="1"><span>Sleep and heart rate from your watch, the names of the apps you use:</span> shown to you, never kept, never sent.</h2>
     <p class="lede export" data-beat="1">The rest you can take with you: <b>your records as JSON, your entries as CSV.</b></p>`,
 
   mount(ctx) {
