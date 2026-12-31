@@ -8,13 +8,13 @@ import { capsule, COLORS, label } from '../core/draw.js';
 // Hours after midnight of Monday; the day goes on past 24 (docs/decisions.md, 9).
 const DAY_START = 5, DAY_END = 29;
 const STOPS = [
-  { at: 5.1, screen: 'day-0506', says: 'The day starts at five, and it starts empty.' },
+  { at: 5.1, screen: 'day-0506', says: 'A new day, and nothing in it yet.' },
   { at: 9 + 1 / 3, screen: 'day-0920', says: 'Studying, with a second timer on the physics review.' },
   { at: 12 + 1 / 6, screen: 'day-1210', says: 'A plan comes to mind. One line puts it on tomorrow.' },
   { at: 16 + 1 / 6, screen: 'day-1610', says: 'Everything so far, on the line where it happened.' },
   { at: 19.5, screen: 'day-1930', says: 'Notes from biology, with the drawing in the text.' },
   { at: 22.25, screen: 'day-2215', says: 'How the day went, hour by hour.' },
-  { at: 25.5, screen: 'day-0130', says: 'Past midnight, and still Monday.' },
+  { at: 25.5, screen: 'day-0130', says: 'Past midnight, and still Monday. You set the hour a day ends.' },
 ];
 const BEATS = [0, 1, 3, 6]; // the stop of each beat
 const FIRST = STOPS[0].at, LAST = STOPS.at(-1).at;

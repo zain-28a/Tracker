@@ -3,8 +3,8 @@
 import { Director } from './core/director.js';
 
 const names = [
-  'open', 'two-lines', 'one-line', 'timeline', 'branch', 'day', 'quick-add',
-  'score', 'letter', 'languages', 'glass', 'yours', 'ahead', 'close',
+  'open', 'two-lines', 'one-line', 'timeline', 'branch', 'day', 'quick-add', 'plan', 'notes',
+  'score', 'letter', 'insights', 'languages', 'glass', 'yours', 'ahead', 'close',
 ];
 
 const style = (name) => new Promise((resolve) => {
