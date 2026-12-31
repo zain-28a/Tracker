@@ -1,0 +1,11 @@
+/* One line */
+.scene-one-line { text-align: center; }
+/* It says one line, so it stays on one. */
+.scene-one-line .display { margin-top: 11vh; white-space: nowrap; font-size: clamp(33px, calc(var(--u) * 7.8), 156px); }
+.scene-one-line .note { position: absolute; left: 0; right: 0; top: 78vh; }
+/* What a finger takes hold of round the bead. The scene moves it. */
+.scene-one-line .now { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; cursor: grab; touch-action: none; }
+.scene-one-line .now.dragging { cursor: grabbing; }
+@media (max-height: 599px) {
+  .scene-one-line .display { margin-top: 0; }
+}
