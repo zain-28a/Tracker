@@ -60,3 +60,15 @@
   #progress { left: 10px; right: 10px; gap: 0; }
   .rail li button { width: 20px; }
 }
+
+/* A walk through pictures (scenes/walk.js): the phone may run out of its window above and below. */
+.walk-window { position: absolute; left: 0; right: 0; top: 0; bottom: var(--foot); overflow: hidden; pointer-events: none; mask-image: linear-gradient(transparent, #000 5%, #000 90%, transparent); }
+.walk .phone { --phone-h: var(--walk-h); position: absolute; left: var(--walk-x); top: 0; }
+.walk-words { position: absolute; left: var(--walk-from); right: var(--walk-to); top: 0; bottom: 0; pointer-events: none; }
+.walk-words .title { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--walk-line) + clamp(18px, 3vh, 34px)); }
+.walk-words .lede { position: absolute; left: 0; right: 0; top: calc(var(--walk-line) + clamp(18px, 3vh, 34px)); max-width: 30em; }
+.walk.tall .walk-words { left: var(--side); right: var(--side); top: max(24px, 4vh); bottom: auto; }
+.walk.tall .walk-words :is(.title, .lede) { position: static; }
+.walk.tall .walk-words .lede { margin-top: .6em; }
+.walk.tall .walk-window { mask-image: linear-gradient(transparent 22%, #000 32%, #000 92%, transparent); }
+@media (max-height: 599px) { .walk-words .title { font-size: 26px; } .walk-words .lede { font-size: 15px; } }
