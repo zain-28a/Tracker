@@ -53,6 +53,7 @@ h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
   transition: opacity var(--slow) var(--spring), transform var(--slow) var(--spring);
 }
 .scene[data-state=current] [data-in]:not([data-beat]) { transition-delay: calc(.38s + var(--turn, 0) * .09s); }
+.scene[data-state=current].arriving [data-beat].on { transition-delay: calc(.38s + var(--turn, 0) * .09s); }
 [data-in="1"] { --turn: 1; } [data-in="2"] { --turn: 2; } [data-in="3"] { --turn: 3; } [data-in="4"] { --turn: 4; }
 [data-in="5"] { --turn: 5; } [data-in="6"] { --turn: 6; }
 

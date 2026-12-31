@@ -16,11 +16,8 @@ const shots = [
   { name: 'day-1930', at: 1170, query: '&notes=1', act: [tab.library, [312, 91], [100, 260]] },
   { name: 'day-2215', at: 1335, act: [tab.analytics, [88, 97]] },
   { name: 'day-0130', at: 1530 },
-  { name: 'timeline-week', at: 970, act: [tab.timeline, [135, 506]] },
-  { name: 'timeline-year', at: 970, act: [tab.timeline, [291, 506]] },
   { name: 'today-en', at: 970 },
   { name: 'today-ar', at: 970, lang: 'ar' },
-  { name: 'today-laptop', at: 970, size: { width: 1280, height: 800 } },
 ].filter(({ name }) => !only || only.split(',').includes(name));
 
 const browser = await chromium.launch();

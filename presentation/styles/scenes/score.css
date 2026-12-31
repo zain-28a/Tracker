@@ -4,7 +4,7 @@
 .scene-score .choice { flex: none; display: grid; justify-items: end; gap: 12px; }
 
 /* The number under the line. Its width stays, whatever it says. */
-.scene-score .reading { --size: clamp(84px, min(17vw, 27vh), 330px); position: absolute; left: 0; top: 0; width: calc(var(--size) * 2.36); pointer-events: none; }
+.scene-score .reading { --size: clamp(84px, min(17vw, 27vh), 330px); position: absolute; left: 0; top: 0; width: calc(var(--size) * 2.36); min-width: max-content; pointer-events: none; }
 .scene-score .figure { display: flex; align-items: baseline; font-size: var(--size); letter-spacing: 0; margin-left: -.05em; }
 .scene-score .figure b { font-size: .52em; font-weight: 650; margin-left: .06em; }
 .scene-score .digit { display: block; width: .6em; height: 1em; overflow: hidden; transition: width .65s cubic-bezier(.215, .61, .355, 1), opacity .3s; }
@@ -26,7 +26,7 @@
 }
 @media (max-width: 719px) and (min-height: 600px) {
   .scene-score .choice, .scene-score .segmented { width: 100%; }
-  .scene-score .reading { --size: clamp(84px, 30vw, 200px); }
+  .scene-score .reading { --size: clamp(72px, 23vw, 160px); }
 }
 @media (max-height: 599px) {
   .scene-score header .lede, .scene-score .choice .note { display: none; }

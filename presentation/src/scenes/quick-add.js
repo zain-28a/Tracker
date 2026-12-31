@@ -3,7 +3,7 @@
 
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { COLORS, diamond, label } from '../core/draw.js';
-import { NOW, dayStart, details, hoursTo, meaning, occurrences, planned, tickText } from './quick-add/words.js';
+import { NOW, dayStart, details, meaning, occurrences, planned, tickText } from './quick-add/words.js';
 
 const SAMPLES = 220;
 const EXAMPLES = [
@@ -200,6 +200,17 @@ function typeOn(ctx, dt) {
   if (ended) understand(ctx);
 }
 
+/** What is still to be typed is there, so that nothing moves, but out of sight. */
+function hideUnwritten() {
+  const node = s.mirror.firstChild;
+  if (!globalThis.Highlight || !node) return;
+  if (!s.typing) { CSS.highlights.delete('unwritten'); return; }
+  const range = new Range();
+  range.setStart(node, Math.min(s.shown, node.length));
+  range.setEnd(node, node.length);
+  CSS.highlights.set('unwritten', new Highlight(range));
+}
+
 // Landing
 
 function prepareLanding(ctx) {
@@ -276,7 +287,7 @@ function route(view, land, i) {
 function drawTime(ctx, g, p) {
   const { view } = ctx, { item } = s, { y, left, perHour } = item, arabic = s.dir < 0;
   const size = view.mobile || view.short ? 13 : 16;
-  const step = [3, 6, 12, 24, 48, 168, 720, 2160, 8760].find((hours) => hours * perHour >= size * 5) ?? 17520;
+  const step = [3, 6, 24, 48, 168, 720, 2160, 8760].find((hours) => hours * perHour >= size * 5) ?? 17520;
   g.save();
   g.globalAlpha *= smooth(0.4, 1, p);
   label(g, arabic ? 'الآن' : 'Now', left, y + 32, { size, align: 'center' });
@@ -454,8 +465,7 @@ export default {
       s.path.x[i] = lerp(s.path.x[i], goal.x, share);
       s.path.y[i] = lerp(s.path.y[i], goal.y, share);
     }
-    s.mirror.style.clipPath = '';
-    if (s.typing) hideUnwritten(); else s.mirror.style.maskImage = '';
+    hideUnwritten();
     for (const [id, token] of s.tokens) {
       const on = token.on.value;
       if (on < 0.004 && token.on.target === 0) { token.element.remove(); s.tokens.delete(id); continue; }
