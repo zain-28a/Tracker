@@ -1,0 +1,23 @@
+/* A band the whole width, as high as the phone, so that the line can be taken anywhere. */
+.scene-day .day-slider { position: absolute; left: 0; right: 0; top: var(--phone-y); height: var(--phone-h); cursor: grab; outline: none; }
+.scene-day .day-slider.dragging { cursor: grabbing; }
+.scene-day .phone { --phone-h: inherit; position: absolute; left: var(--phone-x); top: 0; }
+.scene-day .day-slider:focus-visible .phone { outline: 2px solid #fff; outline-offset: 16px; }
+.scene-day .day-edge { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 18px 1px rgb(255 255 255 / .55); }
+
+.scene-day .day-words { position: absolute; z-index: 1; left: var(--side); bottom: calc(var(--foot) + 26px); width: calc(var(--phone-x) - var(--side) - 5vw); pointer-events: none; }
+.scene-day .day-time { font-size: clamp(60px, min(calc(var(--u) * 11.4), 12.4vw), 224px); letter-spacing: -.045em; white-space: nowrap; margin-left: -.03em; }
+.scene-day .day-time small { font-size: .34em; font-weight: 600; letter-spacing: -.01em; margin-left: .3em; color: var(--muted); }
+.scene-day .day-says { display: grid; margin-top: clamp(10px, 2.2vh, 26px); max-width: 21em; font-size: clamp(17px, calc(var(--u) * 1.9), 36px); }
+.scene-day .day-says p { grid-area: 1 / 1; font-size: inherit; color: var(--soft); opacity: 0; transition: opacity .16s; }
+.scene-day .day-says p.on { opacity: 1; transition: opacity .45s .12s; }
+.scene-day .day-hint { margin-top: clamp(6px, 1.6vh, 18px); transition: opacity .4s; }
+.scene-day.touched .day-hint { opacity: 0; }
+
+.scene-day.tall .day-words { bottom: auto; top: max(20px, 3.4vh); width: auto; right: var(--side); text-align: center; }
+.scene-day.tall .day-says { max-width: none; justify-items: center; font-size: clamp(17px, 2.7vw, 26px); }
+.scene-day.tall .day-time { font-size: clamp(60px, 12vw, 112px); }
+
+.scene-day.cropped .day-slider { height: calc(100% - var(--phone-y) - var(--foot)); overflow: hidden; mask-image: linear-gradient(#000 82%, transparent); }
+.scene-day.cropped .phone { margin-top: 8px; }
+.scene-day.cropped .day-words { bottom: calc(var(--foot) + 6px); }

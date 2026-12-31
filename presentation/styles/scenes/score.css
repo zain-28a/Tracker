@@ -1,0 +1,38 @@
+/* What counts */
+.scene-score header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 40px; }
+.scene-score header .lede { margin-top: .5em; }
+.scene-score .choice { flex: none; display: grid; justify-items: end; gap: 12px; }
+
+/* The number under the line. Its width stays, whatever it says. */
+.scene-score .reading { --size: clamp(84px, min(17vw, 27vh), 330px); position: absolute; left: 0; top: 0; width: calc(var(--size) * 2.36); pointer-events: none; }
+.scene-score .figure { display: flex; align-items: baseline; font-size: var(--size); letter-spacing: 0; margin-left: -.05em; }
+.scene-score .figure b { font-size: .52em; font-weight: 650; margin-left: .06em; }
+.scene-score .digit { display: block; width: .6em; height: 1em; overflow: hidden; transition: width .65s cubic-bezier(.215, .61, .355, 1), opacity .3s; }
+.scene-score .digit > span { display: block; transform: translateY(calc(var(--digit, 0) * -1em)); transition: transform .65s cubic-bezier(.215, .61, .355, 1); }
+.scene-score .digit i { display: block; height: 1em; font-style: normal; text-align: center; }
+.scene-score .digit.none { width: 0; opacity: 0; }
+.scene-score .figure.live :is(.digit, .digit > span) { transition: none; }
+.scene-score .reading .lede { margin-top: .3em; white-space: nowrap; }
+.scene-score .reading .dot { display: inline-block; width: .55em; height: .55em; margin-right: .3em; }
+
+.scene-score .handle { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; cursor: grab; touch-action: none; }
+.scene-score .handle:is(.handle-lower, .handle-upper) { left: -24px; top: -26px; width: 48px; height: 60px; border-radius: 14px; cursor: ew-resize; }
+.scene-score .handle.dragging { cursor: grabbing; }
+.scene-score .handle:focus-visible { outline-offset: -8px; }
+
+@media (max-width: 1100px) and (min-height: 600px) {
+  .scene-score header { flex-direction: column; }
+  .scene-score .choice { justify-items: start; }
+}
+@media (max-width: 719px) and (min-height: 600px) {
+  .scene-score .choice, .scene-score .segmented { width: 100%; }
+  .scene-score .reading { --size: clamp(84px, 30vw, 200px); }
+}
+@media (max-height: 599px) {
+  .scene-score header .lede, .scene-score .choice .note { display: none; }
+  .scene-score .reading { --size: min(26vh, 14vw); }
+  .scene-score .reading .lede { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-score :is(.digit, .digit > span) { transition: none; }
+}
