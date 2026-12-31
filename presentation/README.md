@@ -9,4 +9,4 @@ build and nothing loaded from outside. Serve the folder (`python3 -m http.server
 - `deck.js`: moving about. Right, space or Page Down goes on; left goes back; N shows the notes; F fills the screen.
 - `screens`: real screens of version 1.4.0 over made-up data.
 
-The download link on the last scene names one build. Change it when a newer one is released.
+The button and the QR code on the last scene lead to one build. Change both when a newer one is released.
