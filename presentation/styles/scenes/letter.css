@@ -1,0 +1,56 @@
+/* The letter: the week as a curve on one side, what it says on the other. */
+.scene-letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8vw; }
+.scene-letter .week-side { display: flex; flex-direction: column; min-height: 0; }
+.scene-letter .lede { margin-top: 2.2vh; max-width: 26em; }
+.scene-letter .week { flex: 1; min-height: 0; margin: 4vh 0 0 -10px; display: grid; grid-template-columns: repeat(7, 1fr); }
+.scene-letter .day { display: flex; align-items: flex-end; justify-content: center; cursor: ns-resize; touch-action: none; }
+.scene-letter .day > span { height: 46px; text-align: center; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.scene-letter .day b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
+/* The ring goes round the name of the day: round the whole column it would box in the line. */
+.scene-letter .day:focus-visible { outline: none; }
+.scene-letter .day:focus-visible:not(.dragging) > span { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
+.scene-letter .hint { margin-top: 10px; }
+.scene-letter .dot { display: inline-block; margin-right: 9px; --dot: var(--blue); }
+.scene-letter.fixed .week { pointer-events: none; }
+
+.scene-letter .letter { display: flex; flex-direction: column; min-height: 0; }
+.scene-letter header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; color: var(--muted); font-size: clamp(14px, calc(var(--u) * 1.1), 21px); }
+.scene-letter .overall b { color: var(--ink); font-weight: 650; font-size: 1.7em; letter-spacing: -.02em; }
+.scene-letter .pages { position: relative; flex: 1; min-height: 0; margin: 3vh 0 2vh; }
+.scene-letter .page { position: absolute; inset: 0 0 auto; }
+.scene-letter .page.old { animation: letter-out .28s ease-out both; }
+.scene-letter h3 { font-weight: 650; font-size: clamp(25px, calc(var(--u) * 3.1), 60px); line-height: 1.12; letter-spacing: -.022em; }
+.scene-letter .page p { margin-top: .85em; font-size: clamp(16px, calc(var(--u) * 1.55), 29px); line-height: 1.6; color: var(--soft); }
+.scene-letter h3 b { font-weight: inherit; }
+.scene-letter .page p b { font-weight: 650; color: var(--ink); }
+.scene-letter [lang=ar] h3 { line-height: 1.4; }
+.scene-letter [lang=ar] .page p { line-height: 1.8; }
+.scene-letter .new .word { animation: letter-in .5s ease-out both; }
+@keyframes letter-in { from { opacity: 0; } }
+@keyframes letter-out { to { opacity: 0; } }
+.scene-letter footer { direction: ltr; display: flex; align-items: center; gap: 20px; }
+.scene-letter footer .segmented { flex: none; }
+.scene-letter footer .note { font-family: Figtree, sans-serif; font-size: clamp(13px, calc(var(--u) * .95), 18px); max-width: 24em; }
+
+/* Upright: the week above, the letter below. */
+@media (max-aspect-ratio: 1/1), (max-width: 799px) {
+  .scene-letter { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42fr) minmax(0, 58fr); gap: 3vh; }
+  .scene-letter .week { margin: 2vh 0 0; }
+}
+@media (max-width: 719px) {
+  .scene-letter .lede { display: none; }
+  .scene-letter footer { gap: 14px; }
+  .scene-letter footer .segmented button { padding-inline: 12px; font-size: 15px; }
+}
+/* On its side a phone has room for the headline and the first sentences. */
+@media (max-height: 599px) {
+  .scene-letter { gap: 6vw; padding-top: 18px; padding-bottom: calc(var(--foot) + 4px); }
+  .scene-letter .title { font-size: 25px; }
+  .scene-letter .lede { display: none; }
+  .scene-letter .week { margin-top: 8px; }
+  .scene-letter .hint { margin-top: 2px; font-size: 13px; }
+  .scene-letter .pages { margin: 6px 0; }
+  .scene-letter .page p { margin-top: .5em; line-height: 1.45; }
+  .scene-letter h3 { font-size: 23px; }
+  .scene-letter footer .segmented button { padding-inline: 12px; font-size: 14px; }
+}

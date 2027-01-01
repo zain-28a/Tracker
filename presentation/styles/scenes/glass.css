@@ -1,0 +1,18 @@
+/* Glass */
+.scene-glass .copy { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + max(12px, 2.6vh)); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.scene-glass .title { flex: none; }
+.scene-glass .lede { max-width: 27em; }
+.scene-glass .lens, .scene-glass .lens-glass, .scene-glass .lens-frost { position: absolute; left: 0; top: 0; border-radius: 999px; }
+.scene-glass .lens { cursor: grab; }
+.scene-glass .lens.dragging { cursor: grabbing; }
+.scene-glass .lens-glass { border-radius: 0; pointer-events: none; }
+/* Where the shader cannot run, the app's frosted glass; and its solid glass where nothing can be blurred. */
+.scene-glass .lens-frost { pointer-events: none; background: linear-gradient(#2a2a2e, #1c1c1f); box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), inset 0 0 0 1px rgb(255 255 255 / .08); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .scene-glass .lens-frost { background: rgb(18 18 20 / .6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+}
+.scene-glass [hidden] { display: none; }
+@media (max-width: 719px), (orientation: portrait) {
+  .scene-glass .copy { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+@media (max-height: 599px) { .scene-glass .lede { font-size: 15px; } }
