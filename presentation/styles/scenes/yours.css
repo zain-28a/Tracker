@@ -1,0 +1,31 @@
+/* Beside the lines where there is room, above and under them on a narrow screen. */
+.scene-yours .words { position: absolute; left: var(--side); right: calc(var(--side) + 250px); bottom: calc(var(--foot) + 20px); }
+.scene-yours .display { font-size: clamp(42px, calc(var(--u) * 7.2), 144px); white-space: nowrap; }
+.scene-yours .words .lede { margin-top: .8em; max-width: 34em; }
+.scene-yours .network { position: absolute; right: var(--side); bottom: calc(var(--foot) + 20px); display: grid; justify-items: end; gap: 12px; }
+.scene-yours .state { min-height: 1.45em; white-space: nowrap; color: var(--soft); }
+.scene-yours .logs .btn { position: absolute; left: 0; top: 0; min-width: 178px; white-space: nowrap; transition: opacity .2s; }
+
+.scene-yours .on-line { position: absolute; left: 0; top: 0; height: 60px; cursor: pointer; }
+.scene-yours .link { position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border: 0; background: none; }
+.scene-yours .change { position: absolute; left: 0; top: 0; min-height: 44px; padding: 8px 18px; font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.scene-yours .change.offered { opacity: 1; }
+
+/* The line lies at 62% of the height now: one sentence stands on it. */
+.scene-yours .never { position: absolute; left: var(--side); right: var(--side); bottom: calc(38vh + 48px); max-width: 17em; }
+.scene-yours .never span { color: var(--muted); }
+.scene-yours .export { position: absolute; left: var(--side); right: var(--side); top: calc(62vh + 40px); }
+
+@media (max-width: 819px) {
+  .scene-yours .words { right: var(--side); top: max(28px, 5.5vh); bottom: auto; }
+  .scene-yours .network { left: var(--side); justify-items: center; bottom: calc(var(--foot) + 74px); }
+  .scene-yours .logs { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 14px); display: flex; justify-content: center; gap: 10px; }
+  .scene-yours .logs .btn { position: static; flex: 0 1 220px; min-width: 0; padding: 10px 8px; font-size: 15px; }
+}
+@media (max-height: 599px) {
+  .scene-yours .words { top: 24px; bottom: auto; }
+  .scene-yours .words .lede { display: none; }
+  .scene-yours .network { top: 20px; bottom: auto; gap: 6px; }
+  .scene-yours .never { bottom: calc(38vh + 32px); max-width: 24em; }
+  .scene-yours .export { top: calc(62vh + 24px); }
+}

@@ -1,0 +1,63 @@
+/* The ground everything stands on: the app's black, its type and the way parts come and go. */
+@font-face { font-family: Figtree; src: url(../assets/fonts/Figtree.woff2) format('woff2'); font-weight: 300 900; font-display: block; }
+@font-face { font-family: Vazirmatn; src: url(../assets/fonts/Vazirmatn.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Sora; src: url(../assets/fonts/Sora.woff2) format('woff2'); font-weight: 100 800; font-display: block; }
+
+:root {
+  color-scheme: dark;
+  --ink: #fff; --soft: #d4d4da; --muted: #9a9aa2; --faint: #5a5a62; --hairline: #1c1c1f; --on-white: #0a0a0b;
+  --blue: #7fa2ff; --green: #62d2a2; --pink: #f08fa8; --cyan: #5cc8d9; --amber: #e3b25a; --violet: #b79cff;
+  --spring: cubic-bezier(.22, .9, .3, 1);
+  --slow: .9s; --quick: .32s;
+  /* Grows with the screen, held back by whichever side is short. */
+  --u: min(1vw, 1.7vh);
+  --side: max(20px, 6vw);
+  --foot: 76px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: #000; color: var(--ink); font: 400 17px/1.5 Figtree, Vazirmatn, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 8px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#thread { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#scenes { position: fixed; inset: 0; }
+
+/* Type. A scene uses `display` or `title` once, never both. */
+.display { font-weight: 700; font-size: clamp(44px, calc(var(--u) * 8.4), 168px); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.title { font-weight: 650; font-size: clamp(32px, calc(var(--u) * 4.9), 98px); line-height: 1.04; letter-spacing: -.028em; text-wrap: balance; }
+.lede { font-size: clamp(17px, calc(var(--u) * 1.65), 32px); line-height: 1.42; color: var(--muted); text-wrap: pretty; }
+.lede b { color: var(--ink); font-weight: 600; }
+.note { font-size: clamp(14px, calc(var(--u) * 1.05), 20px); line-height: 1.45; color: var(--muted); }
+.figure { font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.wordmark { font-family: Sora, Figtree, sans-serif; font-weight: 800; letter-spacing: -.022em; line-height: 1; transform: scaleY(1.12); }
+[lang=ar], [dir=rtl] { font-family: Vazirmatn, Figtree, sans-serif; letter-spacing: 0 !important; }
+
+/* Scenes lie over each other. The one that leaves is gone before the next one speaks. */
+.scene { position: absolute; inset: 0; padding: max(28px, 5.5vh) var(--side) calc(var(--foot) + 16px); visibility: hidden; pointer-events: none; transition: visibility 0s .4s; }
+.scene[data-state=current] { visibility: visible; pointer-events: auto; transition: none; }
+
+/* `data-in` rises into place when its scene opens; its value is its turn. `data-beat` waits for a beat. */
+[data-in], [data-beat] { opacity: 0; transition: opacity .3s ease-out, transform .4s ease-out; }
+[data-in] { transform: translate3d(0, 18px, 0); }
+[data-beat] { transform: translate3d(0, 14px, 0); }
+.scene[data-state=before] [data-in] { transform: translate3d(0, -14px, 0); }
+.scene[data-state=current] [data-in]:not([data-beat]), .scene[data-state=current] [data-beat].on {
+  opacity: 1; transform: none;
+  transition: opacity var(--slow) var(--spring), transform var(--slow) var(--spring);
+}
+.scene[data-state=current] [data-in]:not([data-beat]) { transition-delay: calc(.38s + var(--turn, 0) * .09s); }
+.scene[data-state=current].arriving [data-beat].on { transition-delay: calc(.38s + var(--turn, 0) * .09s); }
+[data-in="1"] { --turn: 1; } [data-in="2"] { --turn: 2; } [data-in="3"] { --turn: 3; } [data-in="4"] { --turn: 4; }
+[data-in="5"] { --turn: 5; } [data-in="6"] { --turn: 6; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-in], [data-beat] { transform: none !important; transition-duration: .2s !important; transition-delay: 0s !important; }
+  *, *::before, *::after { animation: none !important; }
+}

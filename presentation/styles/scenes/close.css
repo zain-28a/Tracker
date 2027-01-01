@@ -1,0 +1,14 @@
+/* The last picture is the first one again, with its reason under it. */
+.scene-close .mark { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transform: none; pointer-events: none; transition: opacity .3s; }
+.scene-close:not([data-state=current]) .mark { opacity: 0; }
+.scene-close .mark i, .scene-close .probe { position: absolute; left: 0; top: 0; font-style: normal; white-space: nowrap; }
+.scene-close .probe { visibility: hidden; }
+.scene-close .probe b { display: inline-block; }
+.scene-close .last { position: absolute; left: var(--side); right: var(--side); display: grid; justify-items: center; text-align: center; gap: clamp(12px, 2.4vh, 26px); }
+.scene-close .last .title { font-size: clamp(24px, calc(var(--u) * 3), 60px); line-height: 1.15; }
+.scene-close .btn { min-height: 54px; padding-inline: 30px; font-size: 18px; text-decoration: none; }
+@media (max-height: 599px) {
+  .scene-close .last { gap: 8px; }
+  .scene-close .last .title { font-size: 20px; }
+  .scene-close .btn { min-height: 44px; font-size: 16px; }
+}

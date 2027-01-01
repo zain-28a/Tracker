@@ -1,0 +1,14 @@
+/* The name on the line. The mark ends at the line: whatever is lower is inside it. */
+.scene-open .mark { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transform: none; transition: opacity .3s; }
+.scene-open:not([data-state=current]) .mark { opacity: 0; }
+.scene-open .mark i, .scene-open .probe { position: absolute; left: 0; top: 0; font-style: normal; white-space: nowrap; }
+.scene-open .probe { visibility: hidden; }
+.scene-open .probe b { display: inline-block; }
+.scene-open .under { position: absolute; left: var(--side); right: var(--side); text-align: center; color: var(--ink); }
+.scene-open .hint { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 12px); text-align: center; opacity: 0; transition: opacity .5s; }
+.scene-open[data-beat-now="0"] .hint.wanted.on { opacity: 1; }
+.scene-open .touch { display: none; }
+@media (pointer: coarse) {
+  .scene-open .keys { display: none; }
+  .scene-open .touch { display: inline; }
+}

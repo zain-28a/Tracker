@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Disciline, the presentation</title>
+<meta name="claude:search" content="An interactive product presentation of Disciline, a personal tracker that shows a day as one line. Seventeen connected scenes, moved through with the arrow keys, by scrolling or by swiping: a timeline to zoom, a sentence to type, a goal to drag and a week that writes its own report. White light on black, like a keynote.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/parts.css">
+</head>
+<body>
+<canvas id="thread" aria-hidden="true"></canvas>
+<main id="scenes" aria-live="off"></main>
+<nav id="progress" aria-label="Scenes"></nav>
+<div id="announcer" class="unseen" aria-live="polite"></div>
+<noscript><p class="lede" style="padding:3rem">This presentation needs JavaScript.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

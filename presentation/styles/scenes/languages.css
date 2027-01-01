@@ -1,0 +1,41 @@
+/* English left of the divider (--x), Arabic right of it. The line runs through both at --line. */
+.scene-languages .words { position: absolute; inset: 0; font-size: var(--size); line-height: 1.06; text-wrap: nowrap; }
+.scene-languages .tongue { position: absolute; inset: 0; }
+.scene-languages .tongue.en { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.scene-languages .tongue.ar { clip-path: inset(0 0 0 var(--x)); }
+.scene-languages .tongue > span { position: absolute; }
+.scene-languages .en > span { left: var(--side); }
+.scene-languages .ar > span { right: var(--side); }
+.scene-languages .first { bottom: calc(100% - var(--line) + var(--gap)); }
+.scene-languages .second { top: calc(var(--line) + var(--gap)); }
+.scene-languages.stacked .first { bottom: auto; top: var(--above); }
+.scene-languages.stacked .second { top: calc(var(--above) + var(--size) * 3.18 + var(--gap)); }
+
+/* The phone stands deeper than the floor and is open where the line goes through. */
+.scene-languages .device {
+  --hole: calc(var(--scale) * 12px); --edge: calc(var(--scale) * 15px);
+  position: absolute; inset: 0;
+  mask-image: linear-gradient(#000 calc(var(--line) - var(--edge)), transparent calc(var(--line) - var(--hole)) calc(var(--line) + var(--hole)),
+    #000 calc(var(--line) + var(--edge)) calc(var(--floor) - 110px), transparent calc(var(--floor) - 14px));
+}
+.scene-languages .phone { --phone-h: inherit; position: absolute; left: var(--left); top: var(--phone-top); }
+/* Arabic letters are taller and push the tiles down by 2 px: raised, so that the chart runs on across the divider. */
+.scene-languages .phone img.ar { top: calc(var(--scale) * -2px); clip-path: inset(0 0 0 calc(var(--x) - var(--left))); }
+
+/* The divider lets the line pass. */
+.scene-languages .divider {
+  position: absolute; left: -.5px; top: 0; width: 1px; height: calc(var(--floor) - 30px); background: #fff; transform: translateX(var(--x));
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / .55) 16%, rgb(0 0 0 / .55) calc(var(--line) - 26px), transparent calc(var(--line) - 12px) calc(var(--line) + 12px), rgb(0 0 0 / .55) calc(var(--line) + 26px));
+}
+.scene-languages .grip {
+  position: absolute; left: 0; top: calc(var(--floor) - 54px); display: flex; align-items: center; height: 50px; border-radius: 25px;
+  transform: translateX(calc(var(--grip) - 50%)); background: #050506; cursor: ew-resize; touch-action: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), 0 0 0 6px #000;
+}
+.scene-languages .grip button { width: 92px; height: 50px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--muted); transition: color .3s; }
+.scene-languages .grip:not([data-shows=ar]) [data-side=en], .scene-languages .grip:not([data-shows=en]) [data-side=ar] { color: #fff; }
+.scene-languages .handle { position: relative; width: 44px; height: 50px; }
+.scene-languages .handle::before { content: ''; position: absolute; left: 50%; top: 13px; bottom: 13px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; transition: transform .28s var(--spring); }
+.scene-languages .grip:hover .handle::before, .scene-languages .grip.dragging .handle::before { transform: scaleY(1.25); }
+.scene-languages .handle:focus-visible { outline: 0; }
+.scene-languages .grip:has(.handle:focus-visible) { box-shadow: inset 0 0 0 2px #fff, 0 0 0 6px #000; }

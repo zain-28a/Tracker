@@ -1,0 +1,17 @@
+/* The page is the stage itself; the real note stands beside it. */
+.scene-notes .words { position: relative; max-width: 58%; pointer-events: none; z-index: 1; }
+.scene-notes .lede { margin-top: .6em; max-width: 27em; }
+.scene-notes .paper { position: absolute; left: 0; right: 0; top: 0; bottom: var(--foot); cursor: crosshair; touch-action: none; }
+.scene-notes .shot { position: absolute; right: calc(var(--side) + 3vw); top: 34px; pointer-events: none; }
+.scene-notes .phone { --phone-h: inherit; }
+.scene-notes .tools { position: absolute; left: var(--side); bottom: calc(var(--foot) + 18px); display: flex; align-items: center; gap: 18px; }
+.scene-notes .chip { min-height: 44px; padding-inline: 20px; transition: opacity .2s; }
+.scene-notes .chip:disabled { opacity: 0; }
+.scene-notes.alone .shot { display: none; }
+@media (max-aspect-ratio: 1) { .scene-notes .words { max-width: none; } .scene-notes .paper { top: 34%; } }
+@media (max-height: 599px) {
+  .scene-notes .words { max-width: 40%; }
+  .scene-notes .title { font-size: 28px; }
+  .scene-notes .lede { font-size: 15px; }
+  .scene-notes .tools { bottom: calc(var(--foot) - 6px); }
+}
