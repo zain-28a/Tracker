@@ -43,4 +43,6 @@ flutter test --enable-impeller test/ui/glass/glass_render_test.dart   # the real
 - `shaders`: the liquid glass shader.
 - `tool`: developer scripts.
 - `presentation`: the interactive presentation, a web page of its own.
+- `reel`: a half-minute film of the app and the pictures of its launch, drawn and sounded by code; see
+  `reel/render.sh`.
 - `prototypes`, `design`, `reports`: the approved mock, the logo and sketch, the research.
