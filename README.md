@@ -1,5 +1,9 @@
 # Disciline
 
+![Disciline app screens](https://raw.githubusercontent.com/zain-28a/zain-28a/main/assets/projects/disciline.png)
+
+**[Presentation](https://zain-28a.github.io/disciline/)** · All rights reserved, see [LICENSE](LICENSE).
+
 A personal tracker: you define your own trackers, log entries, run timers (several at once) and see
 how consistent you are. It also has tasks, appointments, notes with drawings and pictures, and
 written reports and a weekly review. Flutter, one codebase for Android, iOS and the web (the laptop
