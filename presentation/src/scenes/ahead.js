@@ -11,14 +11,15 @@ const MARKS = [
   { name: '1.1.0', words: 'Timeline', status: '29 December 2026.', text: 'By now it has the branching timeline, tasks, notes, and timers that run side by side.' },
   { name: '1.2.0', words: 'Written reports', status: '29 December 2026.', text: 'Reports and a weekly review in words. Notes take ink and pictures, and can be saved as PDF.' },
   { name: '1.3.0', words: 'Accounts and sync', status: '30 December 2026.', text: 'An account, if you want one, syncs your devices. Sleep and heart rate come in from the watch.' },
-  { name: '1.4.0', words: 'Screen time', status: 'Now, version 1.4.0.', text: 'Screen time on Android, with a daily limit that counts in your day.' },
+  { name: '1.4.0', words: 'Screen time', status: '30 December 2026.', text: 'Screen time on Android, with a daily limit that counts in your day.' },
+  { name: '1.4.2', words: 'Steadier timeline', status: 'Now, version 1.4.2.', text: 'Lines and names on the timeline hold still, and every branch has a real start.' },
   { name: 'Laptop version', status: 'Decided. Not released.', text: 'The same app in a browser, from the same code.' },
   { name: 'App lock', status: 'Considered. Not built.', text: 'A fingerprint or the screen lock before the app opens.' },
   { name: 'Full encryption', status: 'Considered. Not built.', text: 'End to end, as an option: nobody but you could read the copy in the cloud.' },
   { name: 'Weights', status: 'Considered. Not built.', text: 'You say how much each tracker counts. Today they all count the same.' },
   { name: 'AI reports', status: 'Considered. Not built.', text: 'A language model could write the reports. Today, rules on your device do.' },
 ];
-const NOW = 4, LAST = MARKS.length - 1;
+const NOW = 5, LAST = MARKS.length - 1;
 
 const UP = -1, DOWN = 1;
 /** Ways to place the labels, from the fullest to the one that fits everywhere. */
@@ -105,7 +106,7 @@ export default {
     </div>
     <div class="ahead-line" role="slider" tabindex="0" aria-label="Along the project's line" aria-valuemin="0" aria-valuemax="${LAST}"></div>
     <div class="ahead-ground note" data-in="3">
-      <span>One Flutter codebase</span><span>Scoring rules in pure Dart</span><span>164 test files</span>
+      <span>One Flutter codebase</span><span>Scoring rules in pure Dart</span><span>166 test files</span>
     </div>`,
 
   mount(ctx) {
