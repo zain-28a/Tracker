@@ -11,8 +11,11 @@ import 'light.dart';
 /// Paints the thread: lit and solid up to now, thin and quiet after it, with
 /// logged time in colour and the bead of light between the two.
 class ThreadPainter {
-  /// Creates the painter; it holds no state.
-  const ThreadPainter();
+  /// Creates the painter.
+  const ThreadPainter({this.focus = 1});
+
+  /// How far the selection has taken over, 0 to 1.
+  final double focus;
 
   static const double _core = 4;
   static const double _glowReach = 38;
@@ -99,7 +102,7 @@ class ThreadPainter {
 
   void _paintSpan(Canvas canvas, SpanShape span, double y, double until) {
     final right = math.min(span.right, until);
-    final half = span.isSelected ? 7.0 : 5.0;
+    final half = span.isSelected ? 5 + 2 * focus : 5.0;
     // Neighbours stay apart, and a sliver stays visible.
     final inset = math.min(0.75, (right - span.left) / 4);
     final rect = Rect.fromLTRB(span.left + inset, y - half, right - inset, y + half);
@@ -108,7 +111,9 @@ class ThreadPainter {
       ..drawRRect(
         shape.inflate(2),
         Paint()
-          ..color = span.color.withValues(alpha: (span.isSelected ? 0.85 : 0.5) * span.opacity)
+          ..color = span.color.withValues(
+            alpha: (span.isSelected ? 0.5 + 0.35 * focus : 0.5) * span.opacity,
+          )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       )
       ..drawRRect(
@@ -135,7 +140,7 @@ class ThreadPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = TimelineColors.neutral.withValues(alpha: span.opacity),
+          ..color = TimelineColors.neutral.withValues(alpha: span.opacity * focus),
       );
     }
   }
@@ -192,13 +197,13 @@ class ThreadPainter {
             ],
           ).createShader(tether),
       );
-      if (mark.isSelected) Light.halo(canvas, center, 26, mark.color, 0.4 * alpha);
+      if (mark.isSelected) Light.halo(canvas, center, 26, mark.color, 0.4 * alpha * focus);
       ItemPainter.paintDiamond(
         canvas,
         center,
         mark.color,
         alpha,
-        reach: TimelineMetrics.deadlineReach + (mark.isSelected ? 1.5 : 0),
+        reach: TimelineMetrics.deadlineReach + (mark.isSelected ? 1.5 * focus : 0),
       );
     }
   }

@@ -18,15 +18,19 @@ enum TimelinePointKind { task, appointment, deadline /* without a work date */, 
 class TimelinePoint {
   const TimelinePoint({required String id, required String title, required TimelinePointKind kind,
       required DateTime start, DateTime? end, bool allDay = false, Color? color,
-      DateTime? originalStart, int postponements = 0, DateTime? deadline, DateTime? completedAt});
+      DateTime? originalStart, DateTime? since, int postponements = 0, DateTime? deadline,
+      DateTime? completedAt});
 }
 class TimelineData { const TimelineData({List<TimelineSpan> spans, List<TimelinePoint> points}); }
 ```
 
 - Ids are unique across spans and points. All times are local. Order does not matter.
 - Pass only spans of trackers with "show on timeline" on.
-- `start` of a task is its work date now, `originalStart` the first one it had. Leave tasks without
-  a work date out.
+- `start` of a task is its work date now, `originalStart` the exact instant it has slipped from
+  (`Task.slippedFrom`; the middle of the day without a time), null while it is no later than it ever
+  was. Leave tasks without a work date out.
+- `since` is when the task was made. Its branch begins at `originalStart`, or for an overdue task
+  that was never postponed at `start`, but never before `since`.
 - `allDay` for a date without a time: any instant inside that logical day.
 - Repeating items: pass the occurrences of the range you want, each with its own id.
 - A task is overdue, and its branch open, once its `end`, else its `start` (or its whole day) has
@@ -89,6 +93,15 @@ a fine stem that bends into its line and ends in a drop of light. The time an it
 **sleeve** around the thread, and what was logged runs through it. A task is a ring, a finished one a
 dot, a deadline a **diamond** afloat over its moment. The selected item has two white grips.
 `ItemMark` in the feature draws the same shapes in lists.
+
+A branch ends where the task is planned, where it was finished, or runs on beside now while it is
+overdue. When many are away at once their lanes move closer together; past that, overdue ones fold
+into one with a count, and a postponed one without a lane says how often under its pendant.
+
+**Nothing jumps.** Every line, name and pill is a continuous function of pan and zoom. What is drawn
+is culled by its whole extent, lanes and folding never depend on what is on screen, and a name leaves
+the screen with its branch. Where something runs into a name it fades out, and only then may it appear
+in another place. `test/ui/timeline/continuity_test.dart` sweeps the camera to hold this.
 
 ## Keys and wheel
 

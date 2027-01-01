@@ -228,6 +228,34 @@ void main() {
       expect(lanes.folded, unorderedEquals(<String>['a', 'b']));
     });
 
+    test('two overdue tasks added this moment have a lane each', () {
+      final lanes = assignBranchLanes(const [
+        BranchExtent(id: 'a', fromMs: 10, toMs: 10, postponements: 0, isOpen: true),
+        BranchExtent(id: 'b', fromMs: 10, toMs: 10, postponements: 0, isOpen: true),
+      ], maxLanes: 3);
+      expect(lanes.laneOf, {'a': 1, 'b': 2});
+    });
+
+    test('lanes past the easy ones are used before anything is left out', () {
+      BranchExtent closed(String id, double from, double to, {int times = 1}) =>
+          BranchExtent(id: id, fromMs: from, toMs: to, postponements: times);
+      final few = assignBranchLanes([closed('a', 0, 9, times: 6)], maxLanes: 4, easyLanes: 3);
+      expect(few.count, 3, reason: 'one alone never moves the lanes together');
+      final many = assignBranchLanes(
+        [for (var i = 0; i < 4; i++) closed('$i', 0, 10.0 + i)],
+        maxLanes: 4,
+        easyLanes: 3,
+      );
+      expect(many.laneOf.values, unorderedEquals([1, 2, 3, 4]));
+      // Out of order, in the free lane further in, rather than not at all.
+      final chain = assignBranchLanes([
+        closed('a', 0, 10),
+        closed('b', 5, 20),
+        closed('c', 15, 40),
+      ], maxLanes: 2);
+      expect(chain.laneOf, hasLength(3));
+    });
+
     test('a branch leaves and rejoins along the thread', () {
       for (final width in [1.0, 30.0, 200.0, 5000.0]) {
         final curve = BranchCurve(

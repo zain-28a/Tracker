@@ -63,33 +63,12 @@ class FrameBuilder {
     final id = c.selectedId;
     final at = c.frame.selectedAt;
     final point = id == null ? null : c.index.points[id];
-    if (point == null || c.focus <= 0 || c.drag != null) return;
+    if (point == null || at == null || c.focus <= 0 || c.drag != null) return;
     if (!point.isTask || point.isDone || point.deadline == null) return;
-    // A task off screen still pulls on its thread from where it is.
-    final (x, y) =
-        at ??
-        (
-          c.viewport.xOf(c.index.overdue.contains(point.id) ? c.nowMs : c.index.anchors[point.id]!),
-          c.metrics.threadY,
-        );
+    final (x, y) = at;
     final width = c.viewport.width;
     final deadlineMs = msOf(point.deadline!);
     final endX = c.viewport.xOf(deadlineMs);
-    if (math.max(x, endX) < 0 || math.min(x, endX) > width) return;
-
-    final threadY = c.metrics.threadY;
-    const markTop = TimelineMetrics.deadlineRise + TimelineMetrics.deadlineReach;
-    final endY = threadY - markTop;
-    final CurveSegment curve;
-    if (y < threadY - 1) {
-      // From the tip of an overdue branch: on along its lane, then down.
-      final reach = (endX - x) * 0.75;
-      curve = CurveSegment(x, y, x + reach, y, endX, y + (endY - y) * 0.2, endX, endY);
-    } else {
-      final top = c.metrics.laneY(c.metrics.maxLanes);
-      final rise = math.min(threadY - top, 34 + (endX - x).abs() * 0.24);
-      curve = CurveSegment(x, y - 7, x, y - rise * 1.25, endX, y - rise * 1.25, endX, endY);
-    }
 
     final left = Duration(milliseconds: (deadlineMs - c.nowMs).round());
     final label = TimelineText(
@@ -98,10 +77,28 @@ class FrameBuilder {
     );
     final labelWidth = c.measurer.widthOf(label) + 20;
     final labelHeight = c.measurer.heightOf(TimelineTextRole.pill) + 6;
-    final box = _pillPlace(c, curve, labelWidth, labelHeight, point.id);
+    final reach = labelWidth + 40;
+    if (math.max(x, endX) < -reach || math.min(x, endX) > width + reach) return;
+
+    final threadY = c.metrics.threadY;
+    const markTop = TimelineMetrics.deadlineRise + TimelineMetrics.deadlineReach;
+    final endY = threadY - markTop;
+    final isOverdue = c.index.overdue.contains(point.id);
+    final CurveSegment curve;
+    if (isOverdue) {
+      // From the tip of an overdue branch: on along its lane, then down.
+      final reach = (endX - x) * 0.75;
+      curve = CurveSegment(x, y, x + reach, y, endX, y + (endY - y) * 0.2, endX, endY);
+    } else {
+      final top = c.laneY(c.metrics.easyLanes);
+      final rise = math.min(threadY - top, 34 + (endX - x).abs() * 0.24);
+      curve = CurveSegment(x, y - 7, x, y - rise * 1.25, endX, y - rise * 1.25, endX, endY);
+    }
+
+    final box = _pillPlace(c, curve, labelWidth, labelHeight, isOverdue: isOverdue);
     c.above
-      ..addCubic(curve, owner: 'thread')
-      ..addBox(box, owner: 'thread');
+      ..addCubic(curve, owner: FrameContext.selectionOwner)
+      ..addBox(box, owner: FrameContext.selectionOwner);
     c.frame.deadlineThread = DeadlineThread(
       curve,
       point.color ?? TimelineColors.neutral,
@@ -111,37 +108,50 @@ class FrameBuilder {
     );
   }
 
-  /// Where the time left goes: on the thread, as near as possible to the
-  /// middle of the part on screen, clear of the node, the mark and whatever
-  /// else is there.
+  /// Where the time left goes: on the thread, in the middle of the part on
+  /// screen. It leaves with an end of the thread rather than cover the node or
+  /// the mark there.
+  ///
+  /// It depends on the curve and the view alone. Lines run behind it, and names
+  /// make way for it.
   static Box _pillPlace(
     FrameContext c,
     CurveSegment curve,
     double width,
-    double height,
-    String owner,
-  ) {
+    double height, {
+    required bool isOverdue,
+  }) {
+    const nodeRoom = 16.0, markRoom = 13.0;
     final screen = c.viewport.width;
-    final (from, to) = (math.min(curve.x0, curve.x3), math.max(curve.x0, curve.x3));
-    final wantedX = (math.max(0.0, from) + math.min(screen, to)) / 2;
-    final highest = c.metrics.captionY + height;
-    Box boxAt(double x, double y) => Box.at(
-      (x - width / 2).clamp(8.0, math.max(8.0, screen - width - 8)),
-      math.max(highest, y) - height / 2,
-      width,
-      height,
+    final isBack = curve.x3 < curve.x0;
+    final (from, to) = isBack ? (curve.x3, curve.x0) : (curve.x0, curve.x3);
+    final low = from + (isBack ? markRoom : nodeRoom) + width / 2;
+    final high = to - (isBack ? nodeRoom : markRoom) - width / 2;
+    final middle = (math.max(0.0, from) + math.min(screen, to)) / 2;
+    final edge = math.min(8 + width / 2, screen / 2);
+    final x = heldBetween(
+      middle.clamp(edge, screen - edge),
+      low,
+      high,
+      // A short arc carries it on top. Beside an overdue task it keeps to the
+      // task's far side, as the name is on the near one.
+      otherwise: !isOverdue
+          ? (from + to) / 2
+          : isBack
+          ? high
+          : low,
     );
-    final points = [for (var i = 1; i < 32; i++) curve.at(i / 32)]
-      ..sort((a, b) => (a.$1 - wantedX).abs().compareTo((b.$1 - wantedX).abs()));
-    // On the curve, else resting on top of it, else hanging from it.
-    for (final lift in [0.0, -height / 2 - 2, height / 2 + 2, -height - 6]) {
-      for (final (x, y) in points) {
-        final box = boxAt(x, y + lift);
-        if (c.above.clearance(box) > 2) return box;
-      }
+    final double y;
+    if (isOverdue && isBack) {
+      // The thread runs back along the branch: under it, as the name is on it.
+      y = curve.y0 + height / 2 + 3;
+    } else {
+      // Never so low that it covers a mark.
+      const markTop = TimelineMetrics.deadlineRise + TimelineMetrics.deadlineReach;
+      y = math.min(curve.yAt(x), c.metrics.threadY - markTop - 2 - height / 2);
     }
-    final (x, y) = points.first;
-    return boxAt(x, y - height);
+    final highest = c.metrics.captionY + height;
+    return Box.at(x - width / 2, math.max(highest, y) - height / 2, width, height);
   }
 
   /// The dragged item: a task on the branch that dropping it would make,
@@ -158,14 +168,14 @@ class FrameBuilder {
     BranchCurve? curve;
     if (isTask && drag.grip == TimelineGrip.whole) {
       final origin = c.viewport.xOf(
-        TimelineIndex.anchorOf(point!, c.index.logicalDay, at: point.originalStart ?? point.start),
+        TimelineIndex.branchStartOf(point!, c.index.anchors[point.id]!),
       );
       if (drag.x - origin > 10) {
         curve = BranchCurve(
           startX: origin,
           endX: drag.x,
           threadY: threadY,
-          laneY: c.metrics.laneY(math.min(c.metrics.maxLanes, point.postponements + 1)),
+          laneY: c.laneY(math.min(c.metrics.easyLanes, point.postponements + 1)),
           rejoins: true,
         );
       }

@@ -4,7 +4,9 @@ import '../../../core/time/logical_day.dart';
 import '../engine/axis_ticks.dart';
 import '../engine/geometry.dart';
 import '../engine/timeline_viewport.dart';
+import '../timeline_strings.dart';
 import 'frame_context.dart';
+import 'label_memory.dart';
 import 'timeline_frame.dart';
 import 'timeline_text.dart';
 
@@ -21,6 +23,12 @@ class AxisBuilder {
 
   final Map<(TimelineUnit, bool), double> _widths = {};
 
+  /// How far the pill back to now has taken its place.
+  double _pillWeight = 0;
+
+  /// How far beyond the edges to look for labels: half of a wide one.
+  static const double _reach = 60;
+
   /// The space at the left edge and between headings.
   static const double _margin = 18;
 
@@ -30,6 +38,7 @@ class AxisBuilder {
   /// Adds the axis to the frame.
   void build(FrameContext c) {
     final ppd = c.viewport.pxPerDay;
+    _pillWeight = c.pill == null ? 0 : c.memory.show(LabelMemory.pillKey, 0);
     final clock = smoothRamp(ppd, 120, 176);
     final months = smoothRamp(ppd, 5.4, 4);
     final days = math.max(0.0, 1 - clock - months);
@@ -55,14 +64,19 @@ class AxisBuilder {
   /// marks blend.
   static double _wordsFor(double weight) => smoothRamp(weight, 0.5, 1);
 
+  /// What the chip over now says at [nowMs].
+  static TimelineText chipText(TimelineStrings strings, double nowMs) => TimelineText(
+    TimelineTextRole.chip,
+    strings.now(DateTime.fromMillisecondsSinceEpoch(nowMs.round())),
+  );
+
   void _addNowChip(FrameContext c) {
     c.frame.nowX = c.nowX;
-    // The pill back to now has taken the chip's place.
-    if (c.pill != null) return;
-    final now = DateTime.fromMillisecondsSinceEpoch(c.nowMs.round());
-    final text = TimelineText(TimelineTextRole.chip, c.strings.now(now));
+    final text = chipText(c.strings, c.nowMs);
     final width = c.measurer.widthOf(text) + 16;
-    if (c.nowX < -width / 2 || c.nowX > c.viewport.width + width / 2) return;
+    // Labels at the edge still make way for it when it has just left.
+    final reach = width / 2 + _reach;
+    if (c.nowX < -reach || c.nowX > c.viewport.width + reach) return;
     final height = c.measurer.heightOf(TimelineTextRole.chip) + 5;
     c.frame.nowChip = PlacedLabel(
       text,
@@ -152,8 +166,12 @@ class AxisBuilder {
         c.frame.marks.add(AxisMark(from, weight, isBoundary: true));
       }
       var text = TimelineText(TimelineTextRole.context, c.strings.axisContext(unit, tick.date));
-      if (unit == TimelineUnit.day && to - from < c.measurer.widthOf(text) + 26) {
-        // A long name in a narrow day takes its short form.
+      var change = 1.0;
+      final spare = to - from - c.measurer.widthOf(text) - 24;
+      if (unit == TimelineUnit.day && spare < 0) {
+        // A long name in a narrow day takes its short form. One has faded before
+        // the other comes.
+        change = smoothRamp(-spare, 0, 4);
         text = TimelineText(
           TimelineTextRole.context,
           c.strings.axisLabel(unit, tick.date, compact: false),
@@ -170,7 +188,7 @@ class AxisBuilder {
           PlacedLabel(
             text,
             Box.at(x, c.metrics.contextY - height / 2, width, height),
-            words * room,
+            words * room * change,
           ),
         );
       }
@@ -203,7 +221,8 @@ class AxisBuilder {
   }
 
   List<AxisTick> _ticks(FrameContext c, TimelineUnit unit) =>
-      AxisTicks(c.index.logicalDay).of(unit, c.viewport.startMs, c.viewport.endMs);
+      AxisTicks(c.index.logicalDay)
+          .of(unit, c.viewport.msAt(-_reach), c.viewport.msAt(c.viewport.width + _reach));
 
   TimelineText _text(FrameContext c, TimelineUnit unit, DateTime date, {required bool compact}) =>
       TimelineText(TimelineTextRole.axis, c.strings.axisLabel(unit, date, compact: compact));
@@ -214,8 +233,12 @@ class AxisBuilder {
     if (centerX + width / 2 < 0 || centerX - width / 2 > c.viewport.width) return;
     final height = c.measurer.heightOf(TimelineTextRole.axis);
     final box = Box.at(centerX - width / 2, c.metrics.axisY - height / 2, width, height);
-    final chip = c.frame.nowChip?.box ?? c.pill;
-    final clear = chip == null ? 1.0 : smoothRamp(box.distanceTo(chip), 3, 6);
+    final chip = c.frame.nowChip?.box;
+    final pill = c.pill;
+    var clear = chip == null ? 1.0 : smoothRamp(box.distanceTo(chip), 3, 6);
+    if (pill != null) {
+      clear = math.min(clear, mix(1, smoothRamp(box.distanceTo(pill), 3, 6), _pillWeight));
+    }
     if (clear > 0) c.frame.axis.add(PlacedLabel(text, box, opacity * clear));
   }
 

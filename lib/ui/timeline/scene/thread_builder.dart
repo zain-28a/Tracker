@@ -18,6 +18,12 @@ class ThreadBuilder {
   /// Hours a day that fill a bar to its full reach.
   static const double _fullHours = 9;
 
+  /// How far the light of a logged range reaches beyond its ends.
+  static const double _glow = 24;
+
+  /// How long the caption of a deadline may be, and how far from its mark it is.
+  static const double _maxCaption = 150, _captionInset = 11;
+
   /// Adds logged ranges and bars.
   void buildActivity(FrameContext c) {
     final ppd = c.viewport.pxPerDay;
@@ -35,15 +41,16 @@ class ThreadBuilder {
     final from = lowerBound(
       spans.length,
       (i) => msOf(spans[i].start),
-      c.viewport.startMs - c.index.longestSpanMs,
+      c.viewport.msAt(-_glow) - c.index.longestSpanMs,
     );
+    final endMs = c.viewport.msAt(c.viewport.width + _glow);
     for (var i = from; i < spans.length; i++) {
       final span = spans[i];
       final startMs = msOf(span.start);
-      if (startMs > c.viewport.endMs) break;
+      if (startMs > endMs) break;
       final left = c.viewport.xOf(startMs);
       final right = c.viewport.xOf(span.end == null ? c.nowMs : msOf(span.end!));
-      if (right < 0) continue;
+      if (right < -_glow) continue;
       final opacity = weight * c.presence(span.id) * c.dragPresence(span.id);
       c.frame.spans.add(
         SpanShape(
@@ -99,17 +106,13 @@ class ThreadBuilder {
     // Ranges may lie over each other. Names that are there go first, and a new
     // one needs more room to come than an old one to stay; otherwise two that
     // compete for a place would take turns.
-    final shown = <SpanShape>[];
-    final fresh = <SpanShape>[];
+    final shown = <(SpanShape, TimelineText, TimelineText, bool)>[];
+    final fresh = <(SpanShape, TimelineText, TimelineText, bool)>[];
+    (double, double) visible(SpanShape shape) =>
+        (math.max(shape.left, 10.0), math.min(shape.right, c.viewport.width - 10));
     for (final shape in c.frame.spans) {
-      final isShown = shape.isSelected || c.memory.slotOf(shape.id) != null;
-      (isShown ? shown : fresh).add(shape);
-    }
-    for (final shape in [...shown, ...fresh]) {
       final span = c.index.spansById[shape.id]!;
       final end = span.end ?? DateTime.fromMillisecondsSinceEpoch(c.nowMs.round());
-      final left = math.max(shape.left, 10.0);
-      final right = math.min(shape.right, c.viewport.width - 10);
       final full = TimelineText(
         TimelineTextRole.span,
         span.title,
@@ -117,47 +120,58 @@ class ThreadBuilder {
         color: span.color,
       );
       final short = TimelineText(TimelineTextRole.span, span.title, color: span.color);
-      for (final (slot, text) in [(0, full), (1, short)]) {
-        final width = c.measurer.widthOf(text);
-        final room = right - left - width;
-        final before = c.memory.slotOf(shape.id);
-        // From the long form to the short one is a step back, not an arrival.
-        final comes = before == null || before > slot;
-        final needed = comes ? 6 : 0;
-        if (room < needed && !shape.isSelected) continue;
-        final x = shape.isSelected
-            ? ((left + right - width) / 2).clamp(8.0, math.max(8.0, c.viewport.width - width - 8))
-            : (left + right - width) / 2;
-        final box = Box.at(x.toDouble(), top, width, height);
-        final clearance = c.below.clearance(box);
-        final least = comes ? 4 : (slot == 0 ? 1 : 0);
-        if (clearance <= least) continue;
-        c.below.place(box);
-        c.frame.labels.add(
-          PlacedLabel(
-            text,
-            box,
-            shape.opacity *
-                LabelField.opacityFor(clearance) *
-                (shape.isSelected || slot == 0 ? 1 : smoothRamp(room, 0, 3)) *
-                c.memory.show(shape.id, slot),
-            ownerId: shape.id,
-          ),
-        );
-        break;
-      }
+      final (left, right) = visible(shape);
+      // The long form has faded before the short one comes, and that one before
+      // the range is too narrow for it. Each comes as a name of its own.
+      final isFull = shape.isSelected || right - left - c.measurer.widthOf(full) > 3;
+      final isShown = shape.isSelected || c.memory.slotOf(shape.id) == (isFull ? 0 : 1);
+      (isShown ? shown : fresh).add((shape, full, short, isFull));
+    }
+    for (final (index, (shape, full, short, isFull)) in [...shown, ...fresh].indexed) {
+      final (left, right) = visible(shape);
+      final room = right - left - c.measurer.widthOf(full);
+      final text = isFull ? full : short;
+      final width = c.measurer.widthOf(text);
+      final fits = isFull
+          ? mix(smoothRamp(room, 3, 6), 1, shape.isSelected ? c.focus : 0)
+          : smoothRamp(room, 3, 0) * smoothRamp(right - left - width, 0, 3);
+      if (fits <= 0) continue;
+      final middle = (left + right - width) / 2;
+      final x = shape.isSelected
+          // Whole while its range is on screen, and gone with it.
+          ? middle
+                .clamp(8.0, math.max(8.0, c.viewport.width - width - 8))
+                .clamp(
+                  math.min(shape.left, shape.right - width),
+                  math.max(shape.left, shape.right - width),
+                )
+          : middle;
+      final box = Box.at(x.toDouble(), top, width, height);
+      final clearance = c.below.clearance(box);
+      if (clearance <= (index < shown.length ? LabelField.gone : LabelField.arrival)) continue;
+      final opacity =
+          shape.opacity *
+          LabelField.opacityFor(clearance) *
+          fits *
+          c.memory.show(shape.id, isFull ? 0 : 1);
+      c.below.place(box);
+      c.frame.labels.add(PlacedLabel(text, box, opacity, ownerId: shape.id));
     }
   }
 
-  /// Adds deadline marks.
+  /// Adds deadline marks, also those of which only the caption is on screen.
   void buildDeadlines(FrameContext c) {
     final marks = c.index.deadlines;
-    final from = lowerBound(marks.length, (i) => msOf(marks[i].deadline!), c.viewport.startMs);
+    final from = lowerBound(
+      marks.length,
+      (i) => msOf(marks[i].deadline!),
+      c.viewport.msAt(-_captionInset - _maxCaption),
+    );
     final y = c.metrics.threadY;
     for (var i = from; i < marks.length; i++) {
       final point = marks[i];
       final x = c.viewport.xOf(msOf(point.deadline!));
-      if (x > c.viewport.width + 10) break;
+      if (x > c.viewport.width + _glow) break;
       c.frame.deadlines.add(
         DeadlineShape(
           point.id,
@@ -179,26 +193,39 @@ class ThreadBuilder {
     final detail = smoothRamp(c.viewport.pxPerDay, 32, 38);
     if (detail <= 0) return;
     final height = c.measurer.heightOf(TimelineTextRole.meta);
-    for (final mark in c.frame.deadlines) {
-      // The selected task's mark is named by its thread.
-      if (mark.isSelected) continue;
+    bool isShown(DeadlineShape mark) => c.memory.slotOf('deadline:${mark.id}') != null;
+    for (final mark in [
+      ...c.frame.deadlines.where(isShown),
+      ...c.frame.deadlines.where((mark) => !isShown(mark)),
+    ]) {
       final point = c.index.points[mark.id]!;
-      final text = TimelineText(TimelineTextRole.meta, c.strings.deadlineOf(point), maxWidth: 150);
+      final text = TimelineText(
+        TimelineTextRole.meta,
+        c.strings.deadlineOf(point),
+        maxWidth: _maxCaption,
+      );
       final width = c.measurer.widthOf(text);
       final id = 'deadline:${point.id}';
-      final box = Box.at(mark.x + 11, c.metrics.threadY - 17 - height / 2, width, height);
-      if (box.right > c.viewport.width - 4 || box.left < 4) continue;
-      final clearance = c.above.clearance(box, owner: id);
-      if (clearance <= (c.memory.slotOf(id) == null ? 2 : 0)) continue;
-      c.above.place(box);
-      c.frame.labels.add(
-        PlacedLabel(
-          text,
-          box,
-          mark.opacity * detail * LabelField.opacityFor(clearance) * c.memory.show(id, 0),
-          ownerId: point.id,
-        ),
+      final box = Box.at(
+        mark.x + _captionInset,
+        c.metrics.threadY - 17 - height / 2,
+        width,
+        height,
       );
+      final clearance = c.roomIn(box, owner: id);
+      if (clearance <= (isShown(mark) ? LabelField.gone : LabelField.arrival)) continue;
+      final opacity =
+          mark.opacity *
+          detail *
+          c.visibilityOf(box, clearance, owner: id) *
+          c.memory.show(id, 0) *
+          // The selected task's mark is named by its thread.
+          (mark.isSelected ? 1 - c.focus : 1);
+      if (opacity <= 0) continue;
+      c.above.place(box);
+      if (c.isInView(box)) {
+        c.frame.labels.add(PlacedLabel(text, box, opacity, ownerId: point.id));
+      }
     }
   }
 }

@@ -20,6 +20,7 @@ import 'engine/timeline_index.dart';
 import 'engine/timeline_viewport.dart';
 import 'paint/text_cache.dart';
 import 'paint/timeline_painter.dart';
+import 'scene/axis_builder.dart';
 import 'scene/timeline_metrics.dart';
 import 'scene/timeline_scene.dart';
 import 'scene/timeline_text.dart';
@@ -272,9 +273,11 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
   void _updateNowSide() {
     final viewport = _camera!.viewport;
     final x = viewport.xOf(_nowMs);
-    _nowSide.value = x < -8
+    // Once the chip over now is gone, so that the two take turns.
+    final reach = (_texts!.widthOf(AxisBuilder.chipText(widget.strings, _nowMs)) + 16) / 2;
+    _nowSide.value = x < -reach
         ? -1
-        : x > viewport.width + 8
+        : x > viewport.width + reach
         ? 1
         : 0;
   }
@@ -325,7 +328,8 @@ class _TimelineViewState extends State<TimelineView> with TickerProviderStateMix
     );
     final camera = _camera!;
     final (viewport, opacity) = camera.shown;
-    final focus = _focus.value.clamp(0.0, 1.0);
+    // A spring rests close to its target, not on it.
+    final focus = (_focus.isAnimating ? _focus.value : _focus.target).clamp(0.0, 1.0);
     final frame = _scene.build(
       viewport: viewport,
       nowMs: _nowMs,
