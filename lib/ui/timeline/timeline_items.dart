@@ -81,6 +81,7 @@ class TimelinePoint {
     this.allDay = false,
     this.color,
     this.originalStart,
+    this.since,
     this.postponements = 0,
     this.deadline,
     this.completedAt,
@@ -109,8 +110,13 @@ class TimelinePoint {
   /// The colour of its list or calendar, or null for white.
   final Color? color;
 
-  /// Where the task was first planned, when it has been moved since.
+  /// Where the task was planned before it was postponed, as an exact instant also
+  /// with [allDay]. Null when it is no later than it ever was.
   final DateTime? originalStart;
+
+  /// When the item came to be: no branch begins before it. Null when that is not
+  /// known.
+  final DateTime? since;
 
   /// How many times the task was postponed.
   final int postponements;
@@ -144,6 +150,7 @@ class TimelinePoint {
       other.allDay == allDay &&
       other.color == color &&
       other.originalStart == originalStart &&
+      other.since == since &&
       other.postponements == postponements &&
       other.deadline == deadline &&
       other.completedAt == completedAt;
@@ -158,6 +165,7 @@ class TimelinePoint {
     allDay,
     color,
     originalStart,
+    since,
     postponements,
     deadline,
     completedAt,

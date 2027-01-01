@@ -13,10 +13,14 @@ import 'text_cache.dart';
 /// a deadline and the task under the finger.
 class ItemPainter {
   /// Paints with text from [texts].
-  const ItemPainter(this.texts);
+  const ItemPainter(this.texts, {this.focus = 1});
 
   /// Laid out text.
   final TimelineTextCache texts;
+
+  /// How far the selection has taken over, 0 to 1: what marks the selected item
+  /// comes and goes with it.
+  final double focus;
 
   /// Branches, outermost first, each with a dark edge so that two that cross
   /// read as one passing over the other.
@@ -39,7 +43,7 @@ class ItemPainter {
           ..shader = _edge(m, alpha),
       );
       final width = branch.isSelected
-          ? 3.0
+          ? 2.25 + 0.75 * focus
           : branch.isDone
           ? 1.5
           : 2.25;
@@ -50,7 +54,7 @@ class ItemPainter {
         width: width,
         opacity: alpha * (branch.isDone ? 0.5 : 1),
         shader: _along(branch, frame.nowX),
-        glow: branch.isDone ? 0 : (branch.isSelected ? 1.8 : 1),
+        glow: branch.isDone ? 0 : (branch.isSelected ? 1 + 0.8 * focus : 1),
       );
       if (branch.isOpen) _paintOpenEnd(canvas, curve, branch.color, alpha, width);
     }
@@ -139,7 +143,7 @@ class ItemPainter {
         ..color = color.withValues(alpha: color.a * alpha);
 
       if (bead.isSelected && !_hasSleeve(frame, bead.id)) {
-        Light.halo(canvas, center, 30, bead.color, 0.55 * alpha);
+        Light.halo(canvas, center, 30, bead.color, 0.55 * alpha * focus);
       }
       switch (bead.kind) {
         case BeadKind.group:
@@ -186,7 +190,11 @@ class ItemPainter {
       }
       if (bead.isSelected && !_hasSleeve(frame, bead.id)) {
         final radius = bead.kind == BeadKind.group ? 14.5 : 11.0;
-        canvas.drawCircle(center, radius, ring(TimelineColors.neutral, 1.5));
+        canvas.drawCircle(
+          center,
+          radius,
+          ring(TimelineColors.neutral.withValues(alpha: focus), 1.5),
+        );
       }
     }
   }
@@ -205,18 +213,11 @@ class ItemPainter {
 
   static void _paintStem(Canvas canvas, PendantShape p, TimelineMetrics m, double alpha) {
     final top = m.threadY + 9;
-    final end = p.stemX + p.side * 11;
+    final end = p.stemX + 11;
     final path = Path()
       ..moveTo(p.stemX, top)
       ..lineTo(p.stemX, p.jointY - _bend)
-      ..cubicTo(
-        p.stemX,
-        p.jointY - _bend * 0.4,
-        p.stemX + p.side * _bend * 0.4,
-        p.jointY,
-        end,
-        p.jointY,
-      );
+      ..cubicTo(p.stemX, p.jointY - _bend * 0.4, p.stemX + _bend * 0.4, p.jointY, end, p.jointY);
     canvas.drawPath(
       path,
       Paint()
@@ -255,7 +256,7 @@ class ItemPainter {
         block.color,
         alpha,
         quiet: block.isPast ? 0.55 : 1,
-        width: block.isSelected ? 2 : 1.5,
+        width: block.isSelected ? 1.5 + 0.5 * focus : 1.5,
       );
     }
   }

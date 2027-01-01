@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../engine/branch_lanes.dart';
 import '../engine/geometry.dart';
 import '../engine/label_field.dart';
 import '../engine/timeline_index.dart';
@@ -154,12 +155,44 @@ class FrameContext {
   /// The result.
   final TimelineFrame frame = TimelineFrame();
 
-  /// The place for [text] about [x] in the row that is kept free of lines.
+  /// The place for [text] about [x] in the row that is kept free of lines. It
+  /// stays whole while [x] is on screen and leaves with it.
   Box captionBox(TimelineText text, double x) {
     final width = measurer.widthOf(text);
     final height = measurer.heightOf(text.role);
-    final left = (x - width / 2).clamp(8.0, math.max(8.0, viewport.width - width - 8));
+    final inView = (x - width / 2).clamp(8.0, math.max(8.0, viewport.width - width - 8));
+    final left = inView.clamp(x - width - 8, x + 8);
     return Box.at(left.toDouble(), metrics.captionY - height / 2, width, height);
+  }
+
+  /// The height of [lane] above the thread.
+  double laneY(int lane) => metrics.laneY(lane, count: lanes.count);
+
+  /// The lanes of the branches.
+  late final BranchLanes lanes = index.lanes(metrics.maxLanes, easyLanes: metrics.easyLanes);
+
+  /// Whether any of [box] is on screen.
+  bool isInView(Box box) => box.right > 0 && box.left < viewport.width;
+
+  /// The owner in [above] of what only a selection brings: the thread to the
+  /// deadline, its pill and the caption.
+  static const String selectionOwner = 'selection';
+
+  /// How far a selection has pushed aside what is in its way, 0 to 1.
+  double get _selectionArrived => smoothRamp(focus, 0, 0.6);
+
+  /// The clearance in [above] that decides whether a label has a place in [box].
+  /// What a selection brings does not count until it is there.
+  double roomIn(Box box, {Object? owner}) =>
+      above.clearance(box, owner: owner, ignoring: _selectionArrived < 1 ? selectionOwner : null);
+
+  /// How visible a label above the thread is in [box], where [roomIn] is [room].
+  /// What a selection covers leaves as it arrives.
+  double visibilityOf(Box box, double room, {Object? owner}) {
+    final before = LabelField.opacityFor(room);
+    final arrived = _selectionArrived;
+    if (before <= 0 || arrived <= 0 || arrived >= 1) return before;
+    return mix(before, LabelField.opacityFor(above.clearance(box, owner: owner)), arrived);
   }
 
   /// Whether [id] is the selected item and still holds the selection.

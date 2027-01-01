@@ -22,8 +22,7 @@ class LabelField {
   final List<(Box, Object?)> _boxes = [];
   final List<_Line> _lines = [];
 
-  /// The labels placed so far.
-  final List<Box> placed = [];
+  final List<(Box, Object?)> _placed = [];
 
   /// The gap at which a label is fully visible.
   static const double comfortable = 7;
@@ -68,8 +67,8 @@ class LabelField {
   /// when it touches anything at all.
   ///
   /// Things of the same [owner] still block, but may be close: a branch's
-  /// own label sits right on top of it.
-  double clearance(Box box, {Object? owner}) {
+  /// own label sits right on top of it. What belongs to [ignoring] is left out.
+  double clearance(Box box, {Object? owner, Object? ignoring}) {
     var best = comfortable;
     void meet(double gap, Object? by) {
       final counted = owner != null && by == owner ? gap * 4 : gap;
@@ -78,14 +77,17 @@ class LabelField {
 
     final reach = box.inflate(comfortable);
     for (final (other, by) in _boxes) {
+      if (ignoring != null && by == ignoring) continue;
       if (reach.overlaps(other)) meet(box.distanceTo(other), by);
       if (best <= 0) return 0;
     }
-    for (final other in placed) {
+    for (final (other, by) in _placed) {
+      if (ignoring != null && by == ignoring) continue;
       if (reach.overlaps(other)) meet(box.distanceTo(other), null);
       if (best <= 0) return 0;
     }
     for (final line in _lines) {
+      if (ignoring != null && line.owner == ignoring) continue;
       final pad = comfortable + line.half;
       if ((line.x0 < box.left - pad && line.x1 < box.left - pad) ||
           (line.x0 > box.right + pad && line.x1 > box.right + pad) ||
@@ -99,9 +101,18 @@ class LabelField {
     return best;
   }
 
-  /// How visible a label with [clearance] is.
-  static double opacityFor(double clearance) => smoothRamp(clearance, 0.5, 3.5);
+  /// The clearance a label needs to take a place. It keeps the place until it has
+  /// faded out there, so it never leaves one while it can be seen.
+  static const double arrival = comfortable / 2;
 
-  /// Enters a placed label.
-  void place(Box box) => placed.add(box);
+  /// At this clearance a label has faded out. It gives up its place, and has to
+  /// find one again like a new label.
+  static const double gone = 0.5;
+
+  /// How visible a label with [clearance] is.
+  static double opacityFor(double clearance) => smoothRamp(clearance, gone, 3.5);
+
+  /// Enters a placed label. It blocks everything alike; [owner] only matters for
+  /// what a clearance ignores.
+  void place(Box box, {Object? owner}) => _placed.add((box, owner));
 }

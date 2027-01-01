@@ -256,7 +256,6 @@ class PendantShape {
     required this.top,
     required this.bottom,
     required this.jointY,
-    required this.side,
     required this.color,
     required this.opacity,
     required this.showsStem,
@@ -273,9 +272,6 @@ class PendantShape {
 
   /// The middle of the title, where the stem ends.
   final double jointY;
-
-  /// Which way the stem bends to its text: 1 right, -1 left.
-  final double side;
 
   /// The item's colour.
   final Color color;
@@ -438,6 +434,7 @@ class TimelineFrame {
   /// What can be tapped.
   final List<TimelineTarget> targets = [];
 
-  /// Where the selected item is, or null when it is off screen.
+  /// Where the selected item is, on screen or off it. Null when nothing is
+  /// selected, and for a logged range that is off screen.
   (double, double)? selectedAt;
 }

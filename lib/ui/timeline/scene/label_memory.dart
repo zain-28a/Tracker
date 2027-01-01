@@ -1,8 +1,8 @@
 /// What the last frame showed, so that text neither jumps nor pops.
 ///
-/// Positions are sticky: a label is offered its last place first. New labels
-/// fade in over a moment. Labels leave at once: a label is dropped because
-/// something needs its place, so it must never linger over it.
+/// Positions are sticky: a label keeps its place until it has faded out there
+/// by running out of room. New labels fade in over a moment. What is there is
+/// laid out before what is new, so nothing new pushes a label away.
 class LabelMemory {
   /// Creates an empty memory. Labels take [fadeSeconds] to appear.
   LabelMemory({this.fadeSeconds = 0.15});
@@ -34,6 +34,12 @@ class LabelMemory {
 
   /// The key of the label on the branch that overdue tasks are folded into.
   static const String foldKey = 'fold';
+
+  /// The key of the name of the selected item in the caption row.
+  static const String captionKey = 'caption';
+
+  /// The key of the pill back to now.
+  static const String pillKey = 'pill';
 
   /// The slot [id] had in the last frame.
   int? slotOf(String id) => _before[id]?.$1;

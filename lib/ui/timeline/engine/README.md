@@ -10,7 +10,8 @@ The maths of the timeline. No widgets, no canvas.
   the week and daylight saving time.
 - `cluster_tree.dart`: `ClusterTree`. Groups are decided once, in time; a zoom only chooses how
   deep to look, so nothing can flicker.
-- `branch_lanes.dart`: `assignBranchLanes`, lanes above the thread and folding when they run out.
+- `branch_lanes.dart`: `assignBranchLanes`, lanes above the thread, closer together
+  and then folded when they run out.
 - `pendant_rows.dart`: `PendantRows`, rows under the thread, no stem through any text.
 - `label_field.dart`: `LabelField`, the obstacle map that keeps labels clear of lines.
 - `geometry.dart`: `Box`, `CurveSegment`, `BranchCurve`.

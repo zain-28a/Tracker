@@ -23,7 +23,8 @@ class Task implements StoredRecord {
   TaskOccurrence? occurrence;  List<Postponement> postponements;  TaskCompletion? completion;
 
   bool get isDone, isOpen;  int get postponementCount, doneSubtaskCount;
-  TaskDate? get firstPlannedFor;                   // where the timeline branch leaves the thread
+  TaskDate? get firstPlannedFor;                   // before any postponement
+  TaskDate? get slippedFrom;                       // where the timeline branch leaves the thread
   bool isPlannedFor(LogicalDate day);  bool isLeftOver(LogicalDate today);
   bool isPastDeadline(DateTime now, LogicalDay rule);
   Duration? timeToDeadline(DateTime now, LogicalDay rule);
@@ -54,7 +55,8 @@ Rules worth knowing:
 - **The work date is the plan.** A task is in the plan of the day its work date names.
 - **A postponement** is a move to a later day than the one planned. An earlier day, another time on
   the same day or a first plan is not. `to` is `null` when a task was taken out of the plan after
-  its day had passed.
+  its day had passed. A task brought back to where it was or earlier has slipped from nowhere, though
+  its postponements are still counted.
 - **Adherence**: a task put off once its day had begun still counts for that day; one replanned
   ahead of its day does not. Finished means finished by the end of that day.
 - **Repeating**: one occurrence is open at a time. The next falls on the first date of the rule

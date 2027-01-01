@@ -25,12 +25,11 @@ class TimelineMetrics {
     final threadY = (lanesTop + available * 0.5).roundToDouble();
 
     final labelHeight = 24 * textScale;
-    final laneRoom = threadY - _firstLane - labelHeight - lanesTop;
-    final minSpacing = 34 * textScale;
-    final maxLanes = (laneRoom / minSpacing).floor().clamp(0, 6) + 1;
-    final laneSpacing = maxLanes == 1
-        ? minSpacing
-        : (laneRoom / (maxLanes - 1)).clamp(minSpacing, 50 * textScale);
+    final laneRoom = threadY - labelHeight - lanesTop;
+    int lanesIn(double first, double spacing) =>
+        ((laneRoom - first) / (spacing * textScale)).floor().clamp(0, 6) + 1;
+    final easyLanes = lanesIn(_firstLane, _easySpacing);
+    final maxLanes = math.max(easyLanes, lanesIn(_firstTightLane, _tightSpacing));
 
     final pendantTop = threadY + _barReach + 24 * textScale;
     final minRow = 42 * textScale;
@@ -49,7 +48,8 @@ class TimelineMetrics {
       captionY: captionY,
       threadY: threadY,
       maxLanes: maxLanes,
-      laneSpacing: laneSpacing.toDouble(),
+      easyLanes: easyLanes,
+      laneRoom: laneRoom,
       pendantTop: pendantTop,
       pendantRows: pendantRows,
       rowHeight: rowHeight.toDouble(),
@@ -66,14 +66,19 @@ class TimelineMetrics {
     required this.captionY,
     required this.threadY,
     required this.maxLanes,
-    required this.laneSpacing,
+    required this.easyLanes,
+    required this.laneRoom,
     required this.pendantTop,
     required this.pendantRows,
     required this.rowHeight,
     required this.bottom,
   });
 
-  static const double _firstLane = 46;
+  /// The height of the first lane and the least distance between two, with room to
+  /// spare and when many lanes are needed.
+  static const double _firstLane = 46, _firstTightLane = 38;
+  static const double _easySpacing = 34, _tightSpacing = 30;
+
   static const double _barReach = 22;
 
   /// The size of the view.
@@ -94,11 +99,14 @@ class TimelineMetrics {
   /// The thread.
   final double threadY;
 
-  /// How many lanes there are above the thread.
+  /// How many lanes there can be above the thread.
   final int maxLanes;
 
-  /// The distance between two lanes.
-  final double laneSpacing;
+  /// How many there are without moving them closer together.
+  final int easyLanes;
+
+  /// The height there is for them.
+  final double laneRoom;
 
   /// The top of the first row of pendants.
   final double pendantTop;
@@ -124,8 +132,18 @@ class TimelineMetrics {
   /// How far a deadline mark reaches from its middle.
   static const double deadlineReach = 7;
 
-  /// The height of [lane]; lane 1 is next to the thread.
-  double laneY(int lane) => threadY - _firstLane - (lane - 1) * laneSpacing;
+  /// The height of [lane] when [count] are in use; lane 1 is next to the thread.
+  /// Lanes move closer together only when more are in use than fit easily.
+  double laneY(int lane, {int count = 1}) {
+    final isTight = count > easyLanes;
+    final lanes = isTight ? maxLanes : easyLanes;
+    final first = isTight ? _firstTightLane : _firstLane;
+    final least = (isTight ? _tightSpacing : _easySpacing) * textScale;
+    final spacing = lanes == 1
+        ? least
+        : ((laneRoom - first) / (lanes - 1)).clamp(least, 50 * textScale);
+    return threadY - first - (lane - 1) * spacing;
+  }
 
   /// The top of [row] of pendants, from 0.
   double rowY(int row) => pendantTop + row * rowHeight;

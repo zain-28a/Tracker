@@ -55,15 +55,13 @@ class TimelineIndex {
       final isOverdue = due <= nowMs;
       if (due > nowMs) nextChange = math.min(nextChange, due);
       final anchor = anchors[point.id]!;
-      final original = point.originalStart == null
-          ? null
-          : anchorOf(point, logicalDay, at: point.originalStart);
+      final left = branchStartOf(point, anchor);
       if (isOverdue) {
         overdue.add(point.id);
         branches.add(
           BranchExtent(
             id: point.id,
-            fromMs: math.min(original ?? anchor, anchor),
+            fromMs: math.min(left, nowMs),
             toMs: nowMs,
             postponements: math.max(1, point.postponements),
             isOpen: true,
@@ -72,11 +70,11 @@ class TimelineIndex {
         continue;
       }
       onThread.add(point);
-      if (point.isTask && original != null && original < anchor) {
+      if (point.isTask && left < anchor) {
         branches.add(
           BranchExtent(
             id: point.id,
-            fromMs: original,
+            fromMs: left,
             toMs: anchor,
             postponements: math.max(1, point.postponements),
           ),
@@ -173,14 +171,21 @@ class TimelineIndex {
   /// The next instant a task becomes overdue.
   final double nextChangeMs;
 
-  BranchLanes? _lanes;
-  int _lanesFor = 0;
+  /// Where each point is in [onThread].
+  late final Map<String, int> placeOnThread = {
+    for (var i = 0; i < onThread.length; i++) onThread[i].id: i,
+  };
 
-  /// The branches' lanes when there is room for [maxLanes].
-  BranchLanes lanes(int maxLanes) {
-    if (_lanes == null || _lanesFor != maxLanes) {
-      _lanes = assignBranchLanes(branches, maxLanes: maxLanes);
-      _lanesFor = maxLanes;
+  BranchLanes? _lanes;
+  (int, int)? _lanesFor;
+
+  /// The branches' lanes when there is room for [maxLanes], and for [easyLanes]
+  /// of them without moving closer together.
+  BranchLanes lanes(int maxLanes, {int? easyLanes}) {
+    final wanted = (maxLanes, easyLanes ?? maxLanes);
+    if (_lanes == null || _lanesFor != wanted) {
+      _lanes = assignBranchLanes(branches, maxLanes: maxLanes, easyLanes: easyLanes);
+      _lanesFor = wanted;
     }
     return _lanes!;
   }
@@ -189,13 +194,21 @@ class TimelineIndex {
   bool isStaleAt(double nowMs) => nowMs >= nextChangeMs;
 
   /// Where [point] sits: when it was done, the middle of the day when only
-  /// the date matters, else its start. [at] asks for another of its dates.
+  /// the date matters, else its start. [at] asks for another start.
   static double anchorOf(TimelinePoint point, LogicalDay logicalDay, {DateTime? at}) {
     if (at == null && point.completedAt != null) return msOf(point.completedAt!);
     final instant = at ?? point.start;
     if (!point.allDay) return msOf(instant);
     final date = logicalDay.dateOf(instant);
     return (msOf(logicalDay.startOf(date)) + msOf(logicalDay.endOf(date))) / 2;
+  }
+
+  /// Where the branch of [point] leaves the thread for [anchor]: where it was
+  /// planned before, and never before the task was there.
+  static double branchStartOf(TimelinePoint point, double anchor) {
+    final original = point.originalStart;
+    final planned = original == null ? anchor : math.min(msOf(original), anchor);
+    return point.since == null ? planned : math.max(planned, msOf(point.since!));
   }
 
   /// When [point] becomes overdue: infinity for one that never does.

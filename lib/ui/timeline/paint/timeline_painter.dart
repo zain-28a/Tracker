@@ -72,8 +72,8 @@ class TimelinePainter extends CustomPainter {
     final flare = 1 + 0.5 * (1 - (2 * smoothRamp(arrival, 0.55, 1) - 1).abs());
     final dim = 1 - 0.5 * picture.focus;
 
-    const thread = ThreadPainter();
-    final items = ItemPainter(texts);
+    final thread = ThreadPainter(focus: picture.focus);
+    final items = ItemPainter(texts, focus: picture.focus);
     _paintAxis(canvas, frame, m, rest);
     thread
       ..paintGlow(canvas, frame, m, until, dim)

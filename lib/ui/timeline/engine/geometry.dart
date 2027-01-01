@@ -103,6 +103,16 @@ class Box {
   String toString() => 'Box($left, $top, $right, $bottom)';
 }
 
+/// [wanted], held between [low] and [high]: how something stays in view while
+/// what it belongs to has room for it, and leaves with its end. Without any room
+/// between the two it goes to [otherwise]. Continuous in everything when
+/// [otherwise] lies between the two.
+double heldBetween(double wanted, double low, double high, {required double otherwise}) =>
+    low <= high ? wanted.clamp(low, high) : otherwise;
+
+/// From [a] to [b] as [t] goes from 0 to 1.
+double mix(double a, double b, double t) => a + (b - a) * t;
+
 /// A cubic Bézier segment.
 class CurveSegment {
   /// Creates a segment from its four control points.
@@ -116,6 +126,23 @@ class CurveSegment {
     final u = 1 - t;
     final a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
     return (a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3);
+  }
+
+  /// The height above [x], for a segment that never turns back sideways. Beyond
+  /// an end it is the height of that end.
+  double yAt(double x) {
+    final isForward = x3 >= x0;
+    var low = 0.0;
+    var high = 1.0;
+    for (var i = 0; i < 40; i++) {
+      final middle = (low + high) / 2;
+      if ((at(middle).$1 < x) == isForward) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    return at((low + high) / 2).$2;
   }
 }
 

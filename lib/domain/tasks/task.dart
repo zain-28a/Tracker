@@ -162,9 +162,23 @@ class Task implements StoredRecord {
   /// How many steps are ticked.
   int get doneSubtaskCount => subtasks.where((step) => step.isDone).length;
 
-  /// When the task was first planned for, before any postponement: where its
-  /// branch leaves the timeline.
+  /// When the task was first planned for, before any postponement.
   TaskDate? get firstPlannedFor => postponements.isEmpty ? workDate : postponements.first.from;
+
+  /// The day the task has slipped from: where its branch leaves the timeline.
+  /// Null while it is planned no later than it ever was.
+  ///
+  /// A task that was brought back to an earlier day starts afresh there, so what
+  /// it slipped from before that no longer counts.
+  TaskDate? get slippedFrom {
+    TaskDate? origin;
+    for (final slip in postponements) {
+      if (origin == null || slip.from.date.isBefore(origin.date)) origin = slip.from;
+    }
+    final now = workDate;
+    if (origin == null || (now != null && !now.date.isAfter(origin.date))) return null;
+    return origin;
+  }
 
   /// Whether the task is in the plan of [day].
   bool isPlannedFor(LogicalDate day) => workDate?.date == day;

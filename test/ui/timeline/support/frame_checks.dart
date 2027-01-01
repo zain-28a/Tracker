@@ -69,7 +69,7 @@ List<String> clashesIn(TimelineFrame frame, TimelineMetrics m) {
     if (pendant.showsStem && pendant.opacity > 0.02) {
       final joint = pendant.jointY;
       line('stem ${pendant.id}', pendant.stemX, m.threadY + 8, pendant.stemX, joint);
-      line('stem ${pendant.id}', pendant.stemX, joint, pendant.stemX + pendant.side * 13, joint);
+      line('stem ${pendant.id}', pendant.stemX, joint, pendant.stemX + 13, joint);
     }
   }
   for (final block in frame.blocks) {

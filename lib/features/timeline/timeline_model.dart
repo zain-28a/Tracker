@@ -291,6 +291,12 @@ class TimelineModel {
     );
   }
 
+  /// Where the thread puts what has a date and no time.
+  static DateTime _middleOf(LogicalDate day, LogicalDay rule) {
+    final start = rule.startOf(day);
+    return start.add(rule.endOf(day).difference(start) ~/ 2);
+  }
+
   static TimelinePoint? _task(TaskItem item, LogicalDay rule, TimelinePreview? preview) {
     final task = item.task;
     final work = task.workDate;
@@ -314,8 +320,10 @@ class TimelineModel {
     }
     final start = preview?.start ?? work?.startIn(rule) ?? completedAt!;
     final hasTime = work?.hasTime ?? true;
-    final first = task.firstPlannedFor;
-    final wasMoved = first != null && (task.postponementCount > 0) && first != work;
+    final shown = preview == null || work == null
+        ? task
+        : task.copyWith(workDate: TaskDate(rule.dateOf(start), minutes: work.minutes));
+    final origin = shown.slippedFrom;
     return TimelinePoint(
       id: item.id,
       title: item.title,
@@ -328,7 +336,12 @@ class TimelineModel {
               ? start.add(task.estimate!)
               : null),
       allDay: !hasTime,
-      originalStart: wasMoved ? first.startIn(rule) : null,
+      originalStart: origin == null
+          ? null
+          : origin.hasTime
+          ? origin.startIn(rule)
+          : _middleOf(origin.date, rule),
+      since: task.createdAt.toLocal(),
       postponements: task.postponementCount,
       deadline: due,
       completedAt: completedAt,
