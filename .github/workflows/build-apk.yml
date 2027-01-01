@@ -1,4 +1,4 @@
-# Builds a release-mode arm64 APK for testing and publishes it as a pre-release,
+# Builds a release-mode arm64 APK for testing and publishes it as a release,
 # so it can be downloaded on a phone from a plain link.
 # Started on demand: from the Actions tab or through the API.
 name: Build test APK
@@ -117,16 +117,26 @@ jobs:
           name: disciline-arm64-${{ github.run_number }}
           path: dist
 
-      - name: Publish as a pre-release
+      # A build signed with the private key becomes the latest release, and carries a copy
+      # under a name that never changes, so one link always gives the newest app:
+      # releases/latest/download/Disciline-arm64.apk
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           LABEL: ${{ inputs.label }}
           SIGNED_WITH: ${{ inputs.public_test_key && 'the public test key, for tests only' || 'the private key' }}
+          TEST_KEY: ${{ inputs.public_test_key }}
         run: |
           SUM=$(sha256sum dist/*.apk | cut -d' ' -f1)
+          if [ "$TEST_KEY" = true ]; then
+            KIND=--prerelease
+          else
+            KIND=--latest
+            cp dist/*.apk dist/Disciline-arm64.apk
+          fi
           gh release create "build-${{ github.run_number }}" dist/*.apk \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Test build ${{ github.run_number }}" \
             --notes "$(printf '%s\n\nSigned with %s.\nSHA-256 of the APK: `%s`' "$LABEL" "$SIGNED_WITH" "$SUM")" \
-            --prerelease
+            "$KIND"
