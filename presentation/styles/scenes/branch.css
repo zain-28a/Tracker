@@ -1,0 +1,14 @@
+/* The words keep to the upper left; the branch climbs away from them. */
+.scene-branch .words { max-width: min(40vw, 620px); display: grid; gap: clamp(14px, 2.4vh, 28px); }
+.scene-branch .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+@media (max-width: 1000px) and (min-height: 600px) {
+  .scene-branch .words { max-width: 560px; }
+  .scene-branch .actions { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 24px); justify-content: center; }
+}
+@media (max-width: 719px) { .scene-branch .btn { padding-inline: 16px; font-size: 15px; } }
+@media (max-height: 599px) {
+  .scene-branch .words { max-width: 44vw; gap: 8px; }
+  .scene-branch .title { font-size: 26px; }
+  .scene-branch .lede { font-size: 14px; }
+  .scene-branch .actions { position: absolute; left: var(--side); bottom: calc(var(--foot) - 8px); margin: 0; }
+}

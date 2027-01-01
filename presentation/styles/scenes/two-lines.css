@@ -1,0 +1,10 @@
+/* Two days */
+.scene-two-lines .display { max-width: 7.6em; }
+.scene-two-lines .says { display: grid; margin-top: clamp(8px, 2.2vh, 26px); }
+.scene-two-lines .says .lede { grid-area: 1 / 1; max-width: 35em; }
+/* What a finger takes hold of: the hairline from its top to its foot. The scene moves it. */
+.scene-two-lines .hour { position: absolute; left: -32px; top: 0; width: 64px; height: 38vh; cursor: ew-resize; touch-action: none; }
+@media (max-height: 599px) {
+  .scene-two-lines .display { max-width: none; font-size: 38px; }
+  .scene-two-lines .says .lede { max-width: none; font-size: 16px; }
+}

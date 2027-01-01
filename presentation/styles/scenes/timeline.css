@@ -1,0 +1,14 @@
+/* The canvas is the picture; this is what can be touched over it. */
+.scene-timeline .title { position: relative; pointer-events: none; }
+.scene-timeline .surface { position: absolute; left: 0; right: 0; top: 24%; bottom: 25%; cursor: grab; touch-action: none; }
+.scene-timeline .surface:active { cursor: grabbing; }
+.scene-timeline .surface:focus-visible { outline-offset: -6px; }
+.scene-timeline .levels { position: absolute; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 20px); display: grid; justify-items: center; gap: 12px; }
+.scene-timeline .back { position: absolute; left: 50%; bottom: 26%; min-height: 44px; padding-inline: 22px; transform: translateX(-50%); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.scene-timeline[data-state=current] .back.on { opacity: 1; visibility: visible; }
+@media (max-height: 599px) {
+  .scene-timeline .title { font-size: 24px; }
+  .scene-timeline .title br, .scene-timeline .levels .note { display: none; }
+  .scene-timeline .title { position: absolute; top: 14px; }
+  .scene-timeline .levels { left: auto; bottom: auto; top: 8px; }
+}
