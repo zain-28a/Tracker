@@ -3,7 +3,8 @@
 import { lerp } from '../core/motion.js';
 import { Letters, Surface, stage } from './on-the-line.js';
 
-const DOWNLOAD = 'https://github.com/zain-28a/disciline/releases/download/build-10/Disciline-arm64-10.apk';
+// Always the newest build: the workflow gives every release a file of this name.
+const DOWNLOAD = 'https://github.com/zain-28a/disciline/releases/latest/download/Disciline-arm64.apk';
 
 const surface = new Surface();
 let word, wordX, place;
@@ -24,7 +25,7 @@ export default {
     <div class="last">
       <p class="title" data-in="2">See where your days go.<br>Decide where they go next.</p>
       <a class="btn" data-in="4" href="${DOWNLOAD}" target="_blank" rel="noopener">Download for Android</a>
-      <p class="note" data-in="5">Version 1.4.0, a test build for 64-bit phones, 26 MB. No account needed.</p>
+      <p class="note" data-in="5">The newest test build, for 64-bit phones. No account needed.</p>
     </div>`,
 
   mount(ctx) {
