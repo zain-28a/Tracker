@@ -4,7 +4,7 @@ Use cases that stamp dates, take snapshots or span repositories. Get them from
 `AppScope.of(context)`.
 
 - `tracker_service.dart`: save, duplicate, archive, delete with undo, reorder, purge.
-- `entry_service.dart`: log with a snapshot, edit, delete with undo, skip a day.
+- `entry_service.dart`: log with a snapshot, edit, delete with undo, skip a day, fill a linked tracker.
 - `timer_service.dart`: start, pause, resume, finish into an entry, discard.
 - `category_service.dart`: create, rename, delete with undo, reorder.
 - `backup_service.dart`: JSON export and import, CSV export.

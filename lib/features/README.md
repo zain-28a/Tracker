@@ -21,6 +21,7 @@ One folder per screen. These are the entry points; each folder's README lists it
 - `settings/settings_page.dart`: `SettingsPage()`, the settings as a pushed page.
 - `health/`: sleep and heart rate from Health Connect, under Analytics.
 - `screen_time/`: time in apps and its daily limit (Android).
+- `auto_fill/`: trackers that fill themselves from screen time or from the watch's sleep.
 - `account/`: the account and its sync, in a build that has a cloud service.
 - `insights/`: the tiles under Analytics and their pages.
 - `reports/`: the reports archive, a report, and the weekly review with its offer on Today.

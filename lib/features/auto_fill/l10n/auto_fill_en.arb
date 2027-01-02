@@ -1,0 +1,45 @@
+{
+  "autoFillTitle": "Fill automatically",
+  "autoFillScreenTime": "From screen time",
+  "autoFillScreenTimeHint": "How long you used apps on this phone, every day",
+  "autoFillSleep": "From your watch’s sleep",
+  "autoFillSleepHint": "The sleep your watch sends to Health Connect",
+  "autoFillPrivacyScreenTime": "The daily total becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. App names are never saved. What you log yourself always comes first.",
+  "autoFillPrivacySleep": "Your sleep becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. What you log yourself always comes first.",
+  "autoFillOfferScreenTime": "“{name}” can count your phone time by itself",
+  "@autoFillOfferScreenTime": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillOfferSleep": "“{name}” can take your sleep from your watch by itself",
+  "@autoFillOfferSleep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillTurnOn": "Fill automatically",
+  "autoFillNotNow": "Not now",
+  "autoFillStopped": "“{name}” is not filling automatically",
+  "@autoFillStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillOffScreenTime": "Reading screen time is off on this device.",
+  "autoFillOffSleep": "Reading from Health Connect is off on this device.",
+  "autoFillTurnReadingOn": "Turn on",
+  "autoFillElsewhere": "Your Android phone fills this tracker. This device cannot.",
+  "autoFillEmptyScreenTime": "Android has not recorded any app use yet. Use the phone for a while, then come back.",
+  "autoFillEmptySleep": "Health Connect is connected, but it holds no sleep from the last 4 weeks. In Mi Fitness, turn on syncing to Health Connect and allow sleep. Then open Health Connect and check that your sleep shows there.",
+  "autoFillReadyScreenTime": "It is updated every time you open the app.",
+  "autoFillReadySleep": "It is updated every time you open the app. A sleep counts for the day it began on.",
+  "autoFillFailed": "The values were read but could not be saved.",
+  "autoFillEntry": "Filled automatically"
+}

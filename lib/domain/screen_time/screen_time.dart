@@ -1,4 +1,5 @@
 import '../../core/time/logical_day.dart';
+import '../models/auto_fill.dart';
 import '../models/entry.dart';
 import '../models/field.dart';
 import '../models/field_value.dart';
@@ -154,6 +155,14 @@ List<LimitChange> withLimit(List<LimitChange> changes, LogicalDate today, Durati
   return <LimitChange>[...before, if (limitOn(before, today) != limit) LimitChange(today, limit)];
 }
 
+bool _countsScreenTime(TrackerScorer scorer, LogicalDate day) {
+  bool isFilled() =>
+      scorer.entriesOn(day).any((entry) => entry.filled?.source == AutoFillSource.screenTime);
+  if (scorer.tracker.autoFill != AutoFillSource.screenTime && !isFilled()) return false;
+  final result = scorer.on(day);
+  return result.isScheduled && result.hasData;
+}
+
 const String _id = '@screen-time';
 
 /// The days with a limit, scored as an "at most" goal is, to stand beside the
@@ -162,10 +171,17 @@ const String _id = '@screen-time';
 /// It is not a tracker the user has: add it to `Adherence`, never to a list of
 /// trackers. A day with no record, or no limit, is untracked and counts
 /// neither way.
-TrackerScorer? screenScorer(Iterable<ScreenDay> days) {
+///
+/// [beside] are the trackers it will stand with. On a day when one of them
+/// was scored for the time in apps, the limit steps back: the same time must
+/// not count twice, and the user's own tracker says more.
+TrackerScorer? screenScorer(
+  Iterable<ScreenDay> days, {
+  Iterable<TrackerScorer> beside = const <TrackerScorer>[],
+}) {
   final limited = <ScreenDay>[
     for (final day in days)
-      if (day.limit != null) day,
+      if (day.limit != null && !beside.any((scorer) => _countsScreenTime(scorer, day.day))) day,
   ];
   if (limited.isEmpty) return null;
   final untimed = DateTime.utc(1970);

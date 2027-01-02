@@ -1,4 +1,5 @@
 import '../../core/time/logical_day.dart';
+import 'auto_fill.dart';
 import 'field.dart';
 import 'field_value.dart';
 import 'json.dart';
@@ -30,6 +31,7 @@ class Entry implements StoredRecord {
     this.kind = EntryKind.log,
     this.values = const <String, FieldValue>{},
     this.snapshot,
+    this.filled,
     this.deletedAt,
   });
 
@@ -48,6 +50,7 @@ class Entry implements StoredRecord {
           e.key: FieldValue.fromJson(JsonReader.of(e.value, '$path.values.${e.key}')),
       },
       snapshot: snapshot == null ? null : ScoringConfig.fromJson(snapshot),
+      filled: AutoFilled.fromJson(json.optObject('filled')),
       createdAt: json.instant('createdAt'),
       updatedAt: json.instant('updatedAt'),
       deletedAt: json.optInstant('deletedAt'),
@@ -78,6 +81,10 @@ class Entry implements StoredRecord {
   /// this, never from the tracker's present configuration.
   final ScoringConfig? snapshot;
 
+  /// Which value was filled in by itself, or `null` when the user logged it
+  /// or has changed it since.
+  final AutoFilled? filled;
+
   @override
   final DateTime createdAt;
 
@@ -100,6 +107,7 @@ class Entry implements StoredRecord {
     DateTime? loggedAt,
     Map<String, FieldValue>? values,
     Object? snapshot = unset,
+    Object? filled = unset,
     DateTime? updatedAt,
     Object? deletedAt = unset,
   }) => Entry(
@@ -110,9 +118,17 @@ class Entry implements StoredRecord {
     loggedAt: loggedAt ?? this.loggedAt,
     values: values ?? this.values,
     snapshot: identical(snapshot, unset) ? this.snapshot : snapshot as ScoringConfig?,
+    filled: identical(filled, unset) ? this.filled : filled as AutoFilled?,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: identical(deletedAt, unset) ? this.deletedAt : deletedAt as DateTime?,
+  );
+
+  /// A copy with [next] as its values. The mark of a value that was filled in
+  /// by itself stays only while that value does.
+  Entry withValues(Map<String, FieldValue> next) => copyWith(
+    values: next,
+    filled: filled != null && next[filled!.fieldId] == values[filled!.fieldId] ? filled : null,
   );
 
   @override
@@ -124,6 +140,7 @@ class Entry implements StoredRecord {
     'loggedAt': instantToJson(loggedAt),
     'values': <String, Object?>{for (final e in values.entries) e.key: e.value.toJson()},
     if (snapshot != null) 'snapshot': snapshot!.toJson(),
+    if (filled != null) 'filled': filled!.toJson(),
     'createdAt': instantToJson(createdAt),
     'updatedAt': instantToJson(updatedAt),
     'deletedAt': instantToJson(deletedAt),
@@ -139,6 +156,7 @@ class Entry implements StoredRecord {
       sameInstant(other.loggedAt, loggedAt) &&
       _sameValues(other.values, values) &&
       other.snapshot == snapshot &&
+      other.filled == filled &&
       sameInstant(other.createdAt, createdAt) &&
       sameInstant(other.updatedAt, updatedAt) &&
       sameInstant(other.deletedAt, deletedAt);
@@ -153,6 +171,18 @@ class Entry implements StoredRecord {
     }
     return true;
   }
+}
+
+/// Whether [ours] stay when both sides logged one day of a "once a day"
+/// tracker: what the user logged goes before what filled itself in, then the
+/// latest change wins. On a tie ours stay when [oursOnTie].
+bool keepsOurs(List<Entry> ours, List<Entry> theirs, {required bool oursOnTie}) {
+  bool isFilled(List<Entry> side) => side.every((entry) => entry.filled != null);
+  if (isFilled(ours) != isFilled(theirs)) return isFilled(theirs);
+  DateTime latest(List<Entry> side) =>
+      side.map((e) => e.updatedAt).reduce((a, b) => b.isAfter(a) ? b : a);
+  final order = latest(ours).compareTo(latest(theirs));
+  return order == 0 ? oursOnTie : order > 0;
 }
 
 /// Why a set of values cannot be logged for a tracker.

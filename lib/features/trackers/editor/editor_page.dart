@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +17,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../ui/controls/controls.dart';
 import '../../../ui/glass/glass.dart';
 import '../../shell/shell_metrics.dart';
+import 'details/auto_fill_section.dart';
 import 'details/details_section.dart';
 import 'editor_controller.dart';
 import 'editor_draft.dart';
@@ -81,8 +84,17 @@ class _EditorPageState extends State<EditorPage> {
     if (template == null) return;
     // Before the first build, so the form appears filled in.
     _template = template;
-    _templateDraft = template.fill(_blank, context.l10n, _controller.ids);
+    _templateDraft = _fill(template);
     _controller.draft = _templateDraft!;
+  }
+
+  /// The form with [template] in it. The link to a source that this device
+  /// does not have is left out.
+  EditorDraft _fill(EditorTemplate template) {
+    final filled = template.fill(_blank, context.l10n, _controller.ids);
+    final source = template.source;
+    if (source == null || AppScope.of(context).autoFill.isSupported(source)) return filled;
+    return filled.copyWith(tracker: filled.tracker.copyWith(autoFill: null));
   }
 
   @override
@@ -130,7 +142,7 @@ class _EditorPageState extends State<EditorPage> {
       _controller.draft = _blank;
       return;
     }
-    final filled = template.fill(_blank, l10n, _controller.ids);
+    final filled = _fill(template);
     _markTemplate(template, filled);
     _controller.draft = filled;
     if (untouched) return;
@@ -144,11 +156,19 @@ class _EditorPageState extends State<EditorPage> {
   Future<void> _save() async {
     if (!_controller.validate()) return _refuse();
     final navigator = Navigator.of(context);
-    final feedback = AppScope.of(context).feedback;
+    final app = AppScope.of(context);
+    final feedback = app.feedback;
+    final linkedBefore = _controller.original?.autoFill;
     FocusScope.of(context).unfocus();
     try {
       final saved = await _controller.save();
-      if (saved == null || !mounted) return;
+      if (saved == null) return;
+      if (saved.autoFill case final source? when source != linkedBefore) {
+        // An example comes with its link: what is still missing is asked for
+        // now, and said on Today when it needs a page of the system.
+        unawaited(app.autoFill.connect(source, openPages: false));
+      }
+      if (!mounted) return;
       feedback.play(FeedbackToken.success);
       navigator.pop(saved.id);
     } on Object {
@@ -323,6 +343,7 @@ class _EditorPageState extends State<EditorPage> {
                 ],
               ),
       ),
+      AutoFillSection(controller: _controller),
       DetailsSection(controller: _controller),
     ];
     final wide = MediaQuery.sizeOf(context).width >= 900;

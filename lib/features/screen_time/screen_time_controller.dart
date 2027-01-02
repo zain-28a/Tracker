@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
+import '../../core/error_detail.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/time/clock.dart';
 import '../../core/time/logical_day.dart';
@@ -74,6 +75,11 @@ class ScreenTimeController extends ChangeNotifier {
   /// The state of the reading.
   ScreenTimeStatus get status => _status;
 
+  /// What kind of error stopped the reading or opening a page of the system,
+  /// for the user to pass on.
+  String? get errorDetails => _error;
+  String? _error;
+
   /// The last [dayCount] days that have a record, oldest first.
   List<ScreenDay> get recent => _days;
 
@@ -138,7 +144,10 @@ class ScreenTimeController extends ChangeNotifier {
     try {
       await page();
     } catch (error) {
-      debugPrint('Opening a system page failed: ${error.runtimeType}');
+      debugPrint('Opening a system page failed: ${errorDetail(error)}');
+      if (_disposed) return;
+      _error = errorDetail(error);
+      notifyListeners();
     }
   }
 
@@ -206,8 +215,8 @@ class ScreenTimeController extends ChangeNotifier {
       );
     } catch (error) {
       // Only the kind of error: its message could name an app.
-      debugPrint('Reading screen time failed: ${error.runtimeType}');
-      _show(ScreenTimeStatus.failed);
+      debugPrint('Reading screen time failed: ${errorDetail(error)}');
+      _show(ScreenTimeStatus.failed, error: errorDetail(error));
     }
   }
 
@@ -231,9 +240,11 @@ class ScreenTimeController extends ChangeNotifier {
     ScreenTimeStatus status, {
     List<ScreenDay> days = const <ScreenDay>[],
     List<AppUsage> apps = const <AppUsage>[],
+    String? error,
   }) {
     if (_disposed) return;
     _status = status;
+    _error = error;
     _days = days;
     _apps = apps;
     notifyListeners();

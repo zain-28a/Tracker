@@ -193,7 +193,10 @@ class EditorDraft {
       final implied = original != null && original.schedule == null;
       chosen = implied && schedule.type == ScheduleType.daily ? null : schedule.build();
     }
+    final source = tracker.autoFill;
     return tracker.copyWith(
+      // A link that no field can take any more goes.
+      autoFill: source != null && tracker.fieldFor(source) != null ? source : null,
       name: tracker.name.trim(),
       fields: <FieldDefinition>[
         for (final field in tracker.fields)

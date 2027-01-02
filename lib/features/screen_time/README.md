@@ -18,6 +18,7 @@ in the overall adherence with the weight of one tracker: on Today, in analytics,
 reports. It is not a tracker: it is in no list, category or per-tracker streak.
 
 - A day with no record or no limit counts neither way.
+- Nor does a day on which a tracker linked to screen time was scored: the tracker counts instead.
 - The limit of a day is the one in force then. A change holds from today; past days keep theirs.
 - A day is read for the last time after it ends, and only if the history still reaches its start.
   Android keeps events for a few days, so a day not read in time keeps what was last read, or nothing.
@@ -27,3 +28,4 @@ reports. It is not a tracker: it is in no list, category or per-tracker streak.
 
 Which apps were used is never stored, exported, synced or logged. The daily totals are in
 `screen_time.db` on the device, which Android's backup leaves out. The limit is an ordinary setting.
+In a tracker the user links to screen time (`auto_fill/`), the daily total is an ordinary entry.

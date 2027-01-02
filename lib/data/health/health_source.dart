@@ -17,7 +17,8 @@ enum HealthAvailability {
 typedef HealthGrant = ({bool sleep, bool heart});
 
 /// The device's health store, read only. Sleep and heart rate, nothing else
-/// (the owner's request). Nothing read through it is stored or sent anywhere.
+/// (the owner's request). What is read through it is stored only
+/// when the user links a tracker to it.
 abstract interface class HealthSource {
   /// Whether this platform has one at all. When `false` the app shows nothing
   /// about health, and nothing else here is called.
@@ -30,7 +31,12 @@ abstract interface class HealthSource {
   Future<HealthGrant> granted();
 
   /// Shows the system's permission screen for reading sleep and heart rate.
-  Future<void> requestAccess();
+  /// `false` when nothing may be read afterwards, also because Android no
+  /// longer shows the screen: it stops after the second refusal.
+  Future<bool> requestAccess();
+
+  /// Opens the page of the system where reading can be allowed by hand.
+  Future<void> openSettings();
 
   /// Opens the store's page to install or update Health Connect.
   Future<void> install();
@@ -57,7 +63,10 @@ class NoHealth implements HealthSource {
   Future<HealthGrant> granted() async => (sleep: false, heart: false);
 
   @override
-  Future<void> requestAccess() async {}
+  Future<bool> requestAccess() async => false;
+
+  @override
+  Future<void> openSettings() async {}
 
   @override
   Future<void> install() async {}

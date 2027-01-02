@@ -809,6 +809,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String get arrangeTrackersHint => 'اسحب لإعادة الترتيب. تتبع المكتبة الترتيب نفسه.';
 
   @override
+  String get autoFillTitle => 'التعبئة التلقائية';
+
+  @override
+  String get autoFillScreenTime => 'من وقت الشاشة';
+
+  @override
+  String get autoFillScreenTimeHint => 'مدة استخدامك للتطبيقات على هذا الهاتف كل يوم';
+
+  @override
+  String get autoFillSleep => 'من نوم ساعتك';
+
+  @override
+  String get autoFillSleepHint => 'النوم الذي ترسله ساعتك إلى Health Connect';
+
+  @override
+  String get autoFillPrivacyScreenTime =>
+      'يصبح مجموع اليوم تسجيلًا عاديًا في هذا المتتبع: يُحفظ ويُصدَّر ويُزامَن مع حسابك إن كان لديك حساب. أما أسماء التطبيقات فلا تُحفظ أبدًا. وما تسجّله بنفسك له الأولوية دائمًا.';
+
+  @override
+  String get autoFillPrivacySleep =>
+      'يصبح نومك تسجيلًا عاديًا في هذا المتتبع: يُحفظ ويُصدَّر ويُزامَن مع حسابك إن كان لديك حساب. وما تسجّله بنفسك له الأولوية دائمًا.';
+
+  @override
+  String autoFillOfferScreenTime(String name) {
+    return 'يمكن للمتتبع «$name» أن يحسب وقت هاتفك تلقائيًا';
+  }
+
+  @override
+  String autoFillOfferSleep(String name) {
+    return 'يمكن للمتتبع «$name» أن يأخذ نومك من ساعتك تلقائيًا';
+  }
+
+  @override
+  String get autoFillTurnOn => 'تفعيل التعبئة التلقائية';
+
+  @override
+  String get autoFillNotNow => 'ليس الآن';
+
+  @override
+  String autoFillStopped(String name) {
+    return 'التعبئة التلقائية للمتتبع «$name» لا تعمل';
+  }
+
+  @override
+  String get autoFillOffScreenTime => 'قراءة وقت الشاشة متوقفة على هذا الجهاز.';
+
+  @override
+  String get autoFillOffSleep => 'القراءة من Health Connect متوقفة على هذا الجهاز.';
+
+  @override
+  String get autoFillTurnReadingOn => 'تفعيل';
+
+  @override
+  String get autoFillElsewhere => 'يعبّئ هاتفك الأندرويد هذا المتتبع، ولا يستطيع هذا الجهاز ذلك.';
+
+  @override
+  String get autoFillEmptyScreenTime =>
+      'لم يسجّل أندرويد أي استخدام للتطبيقات بعد. استخدم الهاتف قليلًا ثم عُد إلى هنا.';
+
+  @override
+  String get autoFillEmptySleep =>
+      'تم الربط مع Health Connect، لكن لا يوجد فيه نوم من آخر 4 أسابيع. في تطبيق Mi Fitness فعّل المزامنة مع Health Connect واسمح بالنوم، ثم افتح Health Connect وتأكد من ظهور نومك فيه.';
+
+  @override
+  String get autoFillReadyScreenTime => 'تُحدَّث القيمة كلما فتحت التطبيق.';
+
+  @override
+  String get autoFillReadySleep =>
+      'تُحدَّث القيمة كلما فتحت التطبيق. ويُحسب النوم لليوم الذي بدأ فيه.';
+
+  @override
+  String get autoFillFailed => 'قُرئت القيم لكن تعذّر حفظها.';
+
+  @override
+  String get autoFillEntry => 'تعبئة تلقائية';
+
+  @override
   String get entryPreviousDay => 'اليوم السابق';
 
   @override
@@ -1095,7 +1172,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthExplanation =>
-      'يقرأ Disciline النوم ونبض القلب فقط من Health Connect، ليعرضهما لك في التحليلات. لا يكتب فيه شيئًا، وتبقى هذه البيانات على جهازك: لا تُحفظ ولا تُصدَّر ولا تُزامَن. إن كانت ساعتك Redmi ففعّل المزامنة مع Health Connect في تطبيق Mi Fitness. ولسحب الإذن افتح Health Connect.';
+      'يقرأ Disciline النوم ونبض القلب فقط من Health Connect، ليعرضهما لك في التحليلات. لا يكتب فيه شيئًا، وتبقى هذه البيانات على جهازك: لا تُحفظ ولا تُصدَّر ولا تُزامَن، إلا نوم متتبع اخترت أن يُعبَّأ من ساعتك. إن كانت ساعتك Redmi ففعّل المزامنة مع Health Connect في تطبيق Mi Fitness. ولسحب الإذن افتح Health Connect.';
 
   @override
   String get healthConnected => 'تم الربط.';
@@ -1109,6 +1186,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthNeedsPermission =>
       'القراءة غير مسموحة. إن لم تظهر شاشة الإذن فافتح Health Connect واسمح لتطبيق Disciline من هناك.';
+
+  @override
+  String get healthRefused =>
+      'ما زالت القراءة غير مسموحة، وقد لا يسألك أندرويد مرة أخرى. افتح Health Connect، واختر Disciline من أذونات التطبيقات، واسمح بقراءة النوم ونبض القلب.';
+
+  @override
+  String get healthOpenSettings => 'فتح Health Connect';
 
   @override
   String get healthFailed => 'تعذّرت قراءة البيانات.';
@@ -2760,7 +2844,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get screenTimeExplanation =>
-      'يقرأ Disciline من أندرويد مدة ظهور كل تطبيق على الشاشة ليعرضها لك. أسماء التطبيقات لا تُحفظ ولا تُصدَّر ولا تُرسل. يُحفظ مجموع كل يوم فقط، على هذا الجهاز. فعّل العرض ثم اسمح لتطبيق Disciline بالوصول إلى بيانات الاستخدام.';
+      'يقرأ Disciline من أندرويد مدة ظهور كل تطبيق على الشاشة ليعرضها لك. أسماء التطبيقات لا تُحفظ ولا تُصدَّر ولا تُرسل. يُحفظ مجموع كل يوم فقط، على هذا الجهاز، إلا إن اخترت متتبعًا يُعبَّأ منه. فعّل العرض ثم اسمح لتطبيق Disciline بالوصول إلى بيانات الاستخدام.';
 
   @override
   String get screenTimeLimit => 'الحد اليومي';

@@ -126,7 +126,7 @@ class SyncSettling {
             if (_read(record.value, Entry.fromJson) case final entry? when !entry.isSkip) entry,
       ];
       if (theirs.isEmpty) continue;
-      final losers = _latest(mine).isAfter(_latest(theirs)) ? theirs : mine;
+      final losers = keepsOurs(mine, theirs, oursOnTie: false) ? theirs : mine;
       final now = instantToJson(_clock.now());
       for (final entry in losers) {
         await entries.record(entry.id).update(txn, <String, Object?>{
@@ -136,9 +136,6 @@ class SyncSettling {
       }
     }
   }
-
-  static DateTime _latest(List<Entry> entries) =>
-      entries.map((e) => e.updatedAt).reduce((a, b) => b.isAfter(a) ? b : a);
 
   /// Both sides closed the same occurrence of a repeating task, and each created
   /// the next one. The one nobody has touched goes.

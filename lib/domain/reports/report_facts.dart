@@ -33,17 +33,21 @@ class ReportFacts {
     required LogicalDay rule,
     Iterable<ScreenDay> screenDays = const <ScreenDay>[],
   }) {
+    final histories = TrackerHistory.all(
+      trackers,
+      entries.where((entry) => !entry.day.isAfter(span.last)),
+    );
     final gatherer = _Gatherer(
       kind: kind,
       span: span,
-      histories: TrackerHistory.all(
-        trackers,
-        entries.where((entry) => !entry.day.isAfter(span.last)),
-      ),
+      histories: histories,
       tasks: tasks.where((task) => !task.isDeleted).toList(),
       sessions: sessions.where((session) => !session.day.isAfter(span.last)).toList(),
       rule: rule,
-      screen: screenScorer(screenDays.where((day) => !day.day.isAfter(span.last))),
+      screen: screenScorer(
+        screenDays.where((day) => !day.day.isAfter(span.last)),
+        beside: histories.map((h) => h.scorer),
+      ),
     )..run();
     if (!gatherer.facts.any((fact) => fact.kind.role == ReportRole.opening)) return null;
     return ReportFacts._(

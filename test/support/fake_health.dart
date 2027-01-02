@@ -23,6 +23,9 @@ class FakeHealth implements HealthSource {
   /// Thrown by the reads when set.
   Object? failure;
 
+  /// Thrown by reading the sleep alone when set.
+  Object? sleepFailure;
+
   /// How often the permission screen was shown.
   int requests = 0;
 
@@ -42,10 +45,17 @@ class FakeHealth implements HealthSource {
   Future<HealthGrant> granted() async => grant;
 
   @override
-  Future<void> requestAccess() async {
+  Future<bool> requestAccess() async {
     requests++;
     grant = onRequest;
+    return grant.sleep || grant.heart;
   }
+
+  /// How often the page of the system was opened.
+  int settingsPages = 0;
+
+  @override
+  Future<void> openSettings() async => settingsPages++;
 
   @override
   Future<void> install() async => installs++;
@@ -53,7 +63,7 @@ class FakeHealth implements HealthSource {
   @override
   Future<SleepData> sleep(DateTime from, DateTime to) async {
     reads++;
-    if (failure case final failure?) throw failure;
+    if (sleepFailure ?? failure case final failure?) throw failure;
     return recordedSleep;
   }
 

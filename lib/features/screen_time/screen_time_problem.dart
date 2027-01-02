@@ -27,6 +27,7 @@ class ScreenTimeProblem extends StatelessWidget {
       children: <Widget>[
         HealthNote(
           text.problem(controller.status)!,
+          detail: controller.errorDetails,
           action: denied ? l10n.screenTimeAllow : l10n.screenTimeRetry,
           onAction: denied ? controller.openAccessSettings : controller.refresh,
         ),

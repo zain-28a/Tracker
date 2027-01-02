@@ -108,7 +108,7 @@ class _HealthScreenState extends State<HealthScreen> {
     final text = HealthText(context);
     // The switch may be turned off while the page stays open.
     final ready = _health.status == HealthStatus.ready;
-    final problem = text.problem(_health.status);
+    final problem = text.problem(_health);
     return AnalyticsLayout(
       controller: _scroll,
       inShell: false,
@@ -117,7 +117,8 @@ class _HealthScreenState extends State<HealthScreen> {
           : DepthTile(
               child: HealthNote(
                 problem,
-                action: text.action(_health.status),
+                detail: _health.errorDetails,
+                action: text.action(_health),
                 onAction: _health.connect,
               ),
             ),
@@ -139,7 +140,8 @@ class _HealthScreenState extends State<HealthScreen> {
     if (withSleep.isEmpty) {
       return _Empty(
         title: l10n.healthSleep,
-        message: _health.grant.sleep ? l10n.healthNoSleep : l10n.healthSleepDenied,
+        message: text.noSleep(_health),
+        detail: _health.unread.sleep ? _health.errorDetails : null,
       );
     }
     return _Block(
@@ -176,7 +178,8 @@ class _HealthScreenState extends State<HealthScreen> {
     if (withHeart.isEmpty) {
       return _Empty(
         title: l10n.healthHeart,
-        message: _health.grant.heart ? l10n.healthNoHeart : l10n.healthHeartDenied,
+        message: text.noHeart(_health),
+        detail: _health.unread.heart ? _health.errorDetails : null,
       );
     }
     return _Block(
@@ -245,10 +248,11 @@ class _Block extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.title, required this.message});
+  const _Empty({required this.title, required this.message, this.detail});
 
   final String title;
   final String message;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) => DepthTile(
@@ -257,7 +261,7 @@ class _Empty extends StatelessWidget {
       children: <Widget>[
         Semantics(header: true, child: Text(title, style: AppText.caption)),
         const SizedBox(height: AppSpacing.sm),
-        HealthNote(message),
+        HealthNote(message, detail: detail),
       ],
     ),
   );

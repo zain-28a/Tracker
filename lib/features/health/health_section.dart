@@ -49,10 +49,11 @@ class _HealthSectionState extends State<HealthSection> {
         final grant = _health.grant;
         final partial = status == HealthStatus.ready && !(grant.sleep && grant.heart);
         final state =
-            text.problem(status) ??
+            (on ? text.problem(_health) : null) ??
             switch (status) {
               HealthStatus.ready when !grant.sleep => l10n.healthSleepDenied,
               HealthStatus.ready when !grant.heart => l10n.healthHeartDenied,
+              HealthStatus.ready when _health.errorDetails != null => l10n.healthFailed,
               HealthStatus.ready => l10n.healthConnected,
               _ => null,
             };
@@ -74,7 +75,8 @@ class _HealthSectionState extends State<HealthSection> {
                 padding: const EdgeInsets.all(AppSpacing.tilePadding),
                 child: HealthNote(
                   state,
-                  action: text.action(status) ?? (partial ? l10n.healthAllow : null),
+                  detail: _health.errorDetails,
+                  action: text.action(_health) ?? (partial ? text.allow(_health) : null),
                   onAction: _health.connect,
                 ),
               ),

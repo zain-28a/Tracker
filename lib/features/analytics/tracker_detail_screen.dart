@@ -12,6 +12,7 @@ import '../../domain/models/models.dart';
 import '../../domain/notes/note.dart' show NoteLink;
 import '../../ui/controls/controls.dart';
 import '../../ui/glass/glass.dart';
+import '../auto_fill/auto_fill_notices.dart';
 import '../shell/shell_metrics.dart';
 import '../slots/notes_slot.dart';
 import '../trackers/tracker_editor_screen.dart';
@@ -168,7 +169,14 @@ class _TrackerDetailScreenState extends State<TrackerDetailScreen> {
     return AnalyticsLayout(
       controller: _scroll,
       inShell: false,
-      top: PeriodBar(controller: _controller),
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          AutoFillNotices.of(widget.trackerId),
+          PeriodBar(controller: _controller),
+        ],
+      ),
       main: <Widget>[
         if (report != null) ...<Widget>[
           TrackerHero(report: report, onPick: (bucket) => _pick(bucket?.first, bucket?.last)),

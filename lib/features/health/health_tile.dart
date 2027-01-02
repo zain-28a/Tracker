@@ -38,7 +38,7 @@ class _HealthTileState extends State<HealthTile> {
     builder: (context, _) {
       final text = HealthText(context);
       final ready = _health.status == HealthStatus.ready;
-      final problem = text.problem(_health.status);
+      final problem = text.problem(_health);
       return DepthTile(
         onPressed: ready
             ? () => unawaited(pushPage<void>(Navigator.of(context), (_) => const HealthScreen()))
@@ -50,7 +50,12 @@ class _HealthTileState extends State<HealthTile> {
             Semantics(header: true, child: Text(text.l10n.healthTitle, style: AppText.caption)),
             const SizedBox(height: AppSpacing.sm),
             if (problem != null)
-              HealthNote(problem, action: text.action(_health.status), onAction: _health.connect),
+              HealthNote(
+                problem,
+                detail: _health.errorDetails,
+                action: text.action(_health),
+                onAction: _health.connect,
+              ),
             if (ready) ...<Widget>[
               _sleep(text),
               const SizedBox(height: AppSpacing.md),
@@ -68,9 +73,7 @@ class _HealthTileState extends State<HealthTile> {
     return _Figure(
       label: day == null ? l10n.healthSleep : l10n.healthSleepOn(text.day(day)),
       figure: day == null ? null : text.duration(day.asleep),
-      detail: day == null
-          ? (_health.grant.sleep ? l10n.healthNoSleep : l10n.healthSleepDenied)
-          : text.times(day),
+      detail: day == null ? text.noSleep(_health) : text.times(day),
     );
   }
 
@@ -81,9 +84,7 @@ class _HealthTileState extends State<HealthTile> {
     return _Figure(
       label: day == null ? l10n.healthHeart : l10n.healthHeartOn(text.day(day)),
       figure: heart == null ? null : text.bpm(heart.average),
-      detail: heart == null
-          ? (_health.grant.heart ? l10n.healthNoHeart : l10n.healthHeartDenied)
-          : text.extremes(heart),
+      detail: heart == null ? text.noHeart(_health) : text.extremes(heart),
       trailing: heart == null
           ? null
           : Sparkline(

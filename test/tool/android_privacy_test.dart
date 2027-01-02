@@ -35,6 +35,38 @@ void main() {
     expect('requireFlags="clientSideEncryption"'.allMatches(older), hasLength(1));
   });
 
+  test('the channels have the same names on both sides, and are registered', () {
+    const kotlin = '$main/kotlin/com/disciline/disciline';
+    final activity = File('$kotlin/MainActivity.kt').readAsStringSync();
+    expect(activity, contains(': FlutterFragmentActivity()'));
+    for (final (name, plugin, dart) in <(String, String, String)>[
+      (
+        'disciline/screen_time',
+        'screentime/ScreenTimePlugin',
+        'lib/data/screen_time/android_screen_time_source.dart',
+      ),
+      (
+        'disciline/health',
+        'health/HealthSettingsPlugin',
+        'lib/data/health/health_connect_source.dart',
+      ),
+    ]) {
+      expect(File('$kotlin/$plugin.kt').readAsStringSync(), contains('"$name"'));
+      expect(File(dart).readAsStringSync(), contains("MethodChannel('$name')"));
+      expect(activity, contains('plugins.add(${plugin.split('/').last}())'));
+    }
+  });
+
+  test('Health Connect is asked for what is read, and can show why', () {
+    final asked = RegExp(r'android\.permission\.health\.(\w+)')
+        .allMatches(manifest)
+        .map((m) => m[1]);
+    expect(asked, <String>['READ_SLEEP', 'READ_HEART_RATE']);
+    expect(manifest, contains('androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE'));
+    expect(manifest, contains('android.intent.action.VIEW_PERMISSION_USAGE'));
+    expect(manifest, contains('android.intent.category.HEALTH_PERMISSIONS'));
+  });
+
   test('screen time is never backed up, and not every package is seen', () {
     const file = '<exclude domain="file" path="screen_time.db" />';
     final rules = File('$main/res/xml/data_extraction_rules.xml').readAsStringSync();

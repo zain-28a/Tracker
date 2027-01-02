@@ -153,9 +153,12 @@ class _EntryRow extends StatelessWidget {
     final isText = main is TextValue;
     final details = <String>[
       if (isText) day,
+      if (entry.filled != null) l10n.autoFillEntry,
       if (main is TimeRangeValue)
         text.clockRange(main)
-      else if (tracker.entryMode == EntryMode.many && _loggedOnItsDay(context))
+      else if (entry.filled == null &&
+          tracker.entryMode == EntryMode.many &&
+          _loggedOnItsDay(context))
         text.clock(_minutes(entry.loggedAt)),
       for (final field in tracker.fields)
         if (field.id != primary?.id)

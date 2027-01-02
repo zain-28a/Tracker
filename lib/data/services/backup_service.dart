@@ -269,15 +269,12 @@ class BackupService {
       return days;
     }
 
-    DateTime latest(List<Entry> entries) =>
-        entries.map((e) => e.updatedAt).reduce((a, b) => b.isAfter(a) ? b : a);
-
     final here = onlyIn(stored, incoming);
     final there = onlyIn(incoming, stored);
     final losers = <String>[
       for (final MapEntry(key: day, value: ours) in here.entries)
         if (there[day] case final theirs?)
-          for (final entry in latest(theirs).isAfter(latest(ours)) ? ours : theirs) entry.id,
+          for (final entry in keepsOurs(ours, theirs, oursOnTie: true) ? theirs : ours) entry.id,
     ];
     if (losers.isNotEmpty) await repositories.entries.softDelete(losers, _context.now());
   }

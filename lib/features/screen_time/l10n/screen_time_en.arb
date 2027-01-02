@@ -1,7 +1,7 @@
 {
   "screenTimeTitle": "Screen time",
   "screenTimeSwitch": "Show screen time",
-  "screenTimeExplanation": "Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.",
+  "screenTimeExplanation": "Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device, unless you set a tracker to fill from it. Turn it on, then allow usage access for Disciline.",
   "screenTimeLimit": "Daily limit",
   "screenTimeLimitHint": "Going over it lowers that day’s adherence, like an upper-limit goal. A change does not affect past days.",
   "screenTimeLimitLess": "Shorten the limit",

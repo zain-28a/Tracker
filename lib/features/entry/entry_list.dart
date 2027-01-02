@@ -68,6 +68,7 @@ class EntryList extends StatelessWidget {
         ? text.duration(value.duration)
         : (primary == null ? null : write(primary));
     final details = <String>[
+      if (entry.filled != null) text.l10n.autoFillEntry,
       if (value is TimeRangeValue) write(primary!)!,
       for (final field in tracker.fields)
         if (field.id != tracker.primaryFieldId) ?write(field),
@@ -78,7 +79,9 @@ class EntryList extends StatelessWidget {
       leading: ColorDot(color: Color(tracker.color)),
       title: title ?? details.firstOrNull ?? text.time(entry.loggedAt),
       subtitle: details.isEmpty ? null : details.join(' · '),
-      value: onDay && value is! TimeRangeValue ? text.time(entry.loggedAt) : null,
+      value: onDay && entry.filled == null && value is! TimeRangeValue
+          ? text.time(entry.loggedAt)
+          : null,
       showChevron: true,
       semanticLabel: text.l10n.entryEditRow(<String>[?title, ...details].join(', ')),
       onPressed: () => form.edit(entry),

@@ -170,6 +170,8 @@ class TrackerService {
       ],
       primaryFieldId: fieldIds[source.primaryFieldId] ?? '',
       history: const <ConfigRevision>[],
+      // Two trackers that fill themselves from one source would count it twice.
+      autoFill: null,
     );
     return _save(copy);
   }

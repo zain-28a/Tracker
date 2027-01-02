@@ -56,6 +56,7 @@ AppServices testServices({
     timerNotifications: timerNotifications,
   );
   if (screenTime.isSupported) addTearDown(() => services.screenTime.dispose());
+  if (screenTime.isSupported || health.isSupported) addTearDown(() => services.autoFill.dispose());
   return services;
 }
 

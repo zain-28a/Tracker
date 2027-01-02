@@ -17,14 +17,31 @@ class InsightsData {
   InsightsData({
     required List<Tracker> trackers,
     required Iterable<Entry> entries,
+    required List<Task> tasks,
+    required List<TaskSession> sessions,
+    required LogicalDate today,
+    required DateTime now,
+    required LogicalDay rule,
+    Iterable<ScreenDay> screenDays = const <ScreenDay>[],
+  }) : this._(
+         TrackerHistory.all(trackers, entries),
+         tasks: tasks,
+         sessions: sessions,
+         today: today,
+         now: now,
+         rule: rule,
+         screenDays: screenDays,
+       );
+
+  InsightsData._(
+    this.histories, {
     required this.tasks,
     required this.sessions,
     required this.today,
     required this.now,
     required this.rule,
-    Iterable<ScreenDay> screenDays = const <ScreenDay>[],
-  }) : histories = TrackerHistory.all(trackers, entries),
-       screen = screenScorer(screenDays);
+    required Iterable<ScreenDay> screenDays,
+  }) : screen = screenScorer(screenDays, beside: histories.map((h) => h.scorer));
 
   /// Each tracker with its entries.
   final List<TrackerHistory> histories;

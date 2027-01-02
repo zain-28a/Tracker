@@ -113,6 +113,24 @@ void main() {
     expect(find.textContaining('70'), findsOneWidget);
   });
 
+  testWidgets('a failed sleep reading leaves the heart rate, and says what failed', (tester) async {
+    final health = filled()..sleepFailure = StateError('no');
+    await pump(tester, const HealthScreen(), health);
+    expect(find.text('The data could not be read.'), findsOneWidget);
+    expect(find.textContaining('sleep: StateError'), findsOneWidget);
+    expect(find.textContaining('70'), findsWidgets);
+  });
+
+  testWidgets('after asking in vain the button opens the page of the system', (tester) async {
+    final health = FakeHealth()..onRequest = (sleep: false, heart: false);
+    await pump(tester, scrolled(const HealthTile()), health);
+    await tester.tap(find.text('Allow reading'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Health Connect'));
+    await tester.pumpAndSettle();
+    expect((health.requests, health.settingsPages), (1, 1));
+  });
+
   testWidgets('no data is said as such', (tester) async {
     await pump(tester, const HealthScreen(), FakeHealth()..grant = (sleep: true, heart: true));
     expect(find.text('No sleep recorded in the last 7 days.'), findsOneWidget);

@@ -15,6 +15,7 @@ import '../../ui/charts/charts.dart';
 import '../../ui/controls/controls.dart';
 import '../arrange/arrange_list.dart';
 import '../arrange/arrange_trigger.dart';
+import '../auto_fill/auto_fill_notices.dart';
 import '../entry/add_sheet.dart';
 import '../entry/entry_sheet.dart';
 import '../entry/timer/timer_flow.dart';
@@ -417,7 +418,12 @@ class _TodayScreenState extends State<TodayScreen> with SingleTickerProviderStat
     );
   }
 
-  Widget _trackers(BuildContext context, TodaySnapshot snapshot) {
+  Widget _trackers(BuildContext context, TodaySnapshot snapshot) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[const AutoFillNotices(), _trackerList(context, snapshot)],
+  );
+
+  Widget _trackerList(BuildContext context, TodaySnapshot snapshot) {
     if (snapshot.items.isEmpty) {
       return DepthTile(
         child: EmptyState(

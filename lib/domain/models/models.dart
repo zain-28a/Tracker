@@ -3,6 +3,7 @@ library;
 
 export '../../core/time/logical_day.dart' show LogicalDate, LogicalDay;
 export '../timer/timer_state.dart';
+export 'auto_fill.dart';
 export 'category.dart';
 export 'entry.dart';
 export 'field.dart';

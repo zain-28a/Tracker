@@ -56,19 +56,38 @@ class HealthText {
       l10n.healthMinMax(AppFormat.ltr('${heart.min}'), AppFormat.ltr('${heart.max}'));
 
   /// What to say instead of figures, or `null` when there is nothing to say.
-  String? problem(HealthStatus status) => switch (status) {
+  String? problem(HealthController health) => switch (health.status) {
     HealthStatus.unavailable => l10n.healthUnavailable,
     HealthStatus.needsInstall => l10n.healthNeedsInstall,
-    HealthStatus.needsPermission => l10n.healthNeedsPermission,
+    HealthStatus.needsPermission =>
+      health.needsSettings ? l10n.healthRefused : l10n.healthNeedsPermission,
     HealthStatus.failed => l10n.healthFailed,
     HealthStatus.off || HealthStatus.checking || HealthStatus.ready => null,
   };
 
   /// What the button under [problem] says, or `null` for no button.
-  String? action(HealthStatus status) => switch (status) {
+  String? action(HealthController health) => switch (health.status) {
     HealthStatus.needsInstall => l10n.healthInstall,
-    HealthStatus.needsPermission => l10n.healthAllow,
+    HealthStatus.needsPermission => allow(health),
     HealthStatus.failed => l10n.healthRetry,
     _ => null,
   };
+
+  /// What the button that leads to the permission says.
+  String allow(HealthController health) =>
+      health.needsSettings ? l10n.healthOpenSettings : l10n.healthAllow;
+
+  /// Why there is no sleep to show.
+  String noSleep(HealthController health) => !health.grant.sleep
+      ? l10n.healthSleepDenied
+      : health.unread.sleep
+      ? l10n.healthFailed
+      : l10n.healthNoSleep;
+
+  /// Why there is no heart rate to show.
+  String noHeart(HealthController health) => !health.grant.heart
+      ? l10n.healthHeartDenied
+      : health.unread.heart
+      ? l10n.healthFailed
+      : l10n.healthNoHeart;
 }

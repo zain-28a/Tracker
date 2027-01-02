@@ -60,6 +60,8 @@ class TodayItem {
     if (field == null || isSkipped) return QuickAction.open;
     if (field.type == FieldType.yesNo) return QuickAction.toggle;
     if (field.type == FieldType.number && _isCount(field)) return QuickAction.addOne;
+    // One that fills itself is not timed by hand.
+    if (tracker.autoFill != null) return QuickAction.open;
     if (field.type.isTimed && timer == null) {
       // In a "once a day" tracker a session would replace the day's value:
       // that is a choice for the entry sheet, not for a quick tap.
@@ -138,7 +140,7 @@ class TodaySnapshot {
             ),
       ],
       week: Adherence.series(
-        <TrackerScorer>[...scorers, ?screenScorer(screenDays)],
+        <TrackerScorer>[...scorers, ?screenScorer(screenDays, beside: scorers)],
         date.addDays(1 - chartDays),
         date,
       ),

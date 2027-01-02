@@ -12,6 +12,6 @@ The form behind `TrackerEditorScreen`. Nothing is stored before the user saves.
 - `fields/`: the field list, the nine types, the settings of a field, the choices of a select.
 - `goal/`: main field, goal type, values, preview.
 - `schedule/`: schedule types, weekdays, interval and its first day.
-- `details/`: entries per day, category, timeline.
+- `details/`: filling by itself, entries per day, category, timeline.
 - `widgets/`: `Reveal`, `ReorderRows`, `SelectMark`, `EditorSection` and its small parts.
 - `l10n/`: the strings, keys starting with `editor`.

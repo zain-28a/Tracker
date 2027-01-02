@@ -308,7 +308,7 @@ A `watch...` stream emits the current value on listen and again after each chang
 ### Models
 
 - `Tracker`: `name`, `icon` (a key), `color` (ARGB int), `categoryId?`, `fields`,
-  `primaryFieldId`, `entryMode` (`once` | `many`), `goal`, `schedule?`, `showOnTimeline`,
+  `primaryFieldId`, `entryMode` (`once` | `many`), `goal`, `schedule?`, `showOnTimeline`, `autoFill?` (`screenTime` | `sleep`),
   `archivedAt?`, `sortOrder`; helpers `primaryField`, `timerField`, `field(id)`, `isArchived`.
 - `FieldDefinition.timeRange / timeOfDay / duration / number(unit:) / yesNo / rating(max:) /
   singleSelect(options:) / multiSelect(options:) / text`, each with `id` and `name`.

@@ -3,7 +3,6 @@ package com.disciline.disciline.screentime
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -105,7 +104,8 @@ internal class ScreenTimePlugin : FlutterPlugin {
         try {
             // Many devices go straight to this app's switch when it is named.
             context.startActivity(Intent(list).setData(own(context)))
-        } catch (_: ActivityNotFoundException) {
+        } catch (_: RuntimeException) {
+            // Not there, or not for other apps: the list of all apps always is.
             context.startActivity(list)
         }
         return null

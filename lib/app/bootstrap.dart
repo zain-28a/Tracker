@@ -79,6 +79,7 @@ Future<AppServices> bootstrap() async {
   if (cloud != null) unawaited(cloud.start());
   TimerNotifier(services).start();
   unawaited(services.screenTime.start());
+  services.autoFill.start();
   return services;
 }
 

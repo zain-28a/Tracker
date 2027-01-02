@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:health/health.dart';
 
 import '../../domain/health/health_data.dart';
@@ -10,6 +11,9 @@ class HealthConnectSource implements HealthSource {
   HealthConnectSource() : _health = Health();
 
   final Health _health;
+
+  /// `HealthSettingsPlugin`.
+  static const MethodChannel _channel = MethodChannel('disciline/health');
 
   static const List<HealthDataType> _types = <HealthDataType>[
     HealthDataType.SLEEP_SESSION,
@@ -48,12 +52,13 @@ class HealthConnectSource implements HealthSource {
   );
 
   @override
-  Future<void> requestAccess() async {
-    await _health.requestAuthorization(
-      _types,
-      permissions: <HealthDataAccess>[for (final _ in _types) HealthDataAccess.READ],
-    );
-  }
+  Future<bool> requestAccess() => _health.requestAuthorization(
+    _types,
+    permissions: <HealthDataAccess>[for (final _ in _types) HealthDataAccess.READ],
+  );
+
+  @override
+  Future<void> openSettings() => _channel.invokeMethod<void>('openSettings');
 
   @override
   Future<void> install() => _health.installHealthConnect();

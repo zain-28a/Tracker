@@ -23,6 +23,7 @@ import '../data/services/services.dart';
 import '../data/tasks/task_services.dart';
 import '../domain/ids.dart';
 import '../features/account/cloud_account.dart';
+import '../features/auto_fill/auto_filler.dart';
 import '../features/reminders/reminder_gateway.dart';
 import '../features/screen_time/screen_time_controller.dart';
 import '../features/tasks/timer/live_timer.dart';
@@ -105,6 +106,10 @@ class AppServices {
     settings: settings,
     clock: clock,
   );
+
+  /// Fills the trackers that are linked to the phone or the watch; one for
+  /// the app.
+  late final AutoFiller autoFill = AutoFiller(this);
 
   /// The device's notifications of running timers; `TimerNotifier` fills them.
   final TimerNotificationGateway timerNotifications;

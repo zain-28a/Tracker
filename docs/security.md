@@ -2,12 +2,22 @@
 
 What the app holds: notes with pictures and drawings, tasks, habits, appointments; an email address and a
 session when there is an account. Sleep and heart rate are read from Health Connect to be shown, and are
-never stored, exported or sent. Screen time (Android, off until switched on) is read from the usage
+not stored, exported or sent. Screen time (Android, off until switched on) is read from the usage
 history: which app was used for how long is held in memory to be shown, and is never stored, exported,
 synced or logged. Only the total of each day, with the limit in force then, is kept, in a database of its
 own that stays on the device: not exported, not synced, and left out of Android's backup and transfer.
 The limit itself is a setting, and is exported with the others. The app sees only the names of apps that
 have an icon and of launchers (no `QUERY_ALL_PACKAGES`).
+
+The exception is a tracker that the user links to the phone or the watch (owner decision 74). The screen time
+of a day, or the sleep that began on it with its times, then becomes an ordinary entry of that tracker:
+stored, exported, synced with the account when there is one, and in Android's backup. The screen says so where
+the link is made. It is off for every tracker until then, except that the two examples "sleep" and "phone time"
+come with it switched on in the form, with the same sentence, before anything is saved. Heart rate and the names
+of apps never become entries. Switching the link off keeps the entries there are; they can be deleted.
+
+When a reading fails, the screen shows the code and the class of the error, never its message, which could hold
+data. Nothing of it is sent.
 
 Measured against OWASP MASVS (storage, authentication, network, platform, code, privacy), the guidance of
 Supabase on row-level security and the Data API, and Android's on backups.

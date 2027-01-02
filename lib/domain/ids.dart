@@ -8,6 +8,12 @@ abstract interface class IdGenerator {
   String newId();
 }
 
+/// The id of the entry that fills itself for [day] (as `yyyy-MM-dd`) of a
+/// tracker. The same on every device, so that two that fill the same day write
+/// one record.
+String filledEntryId(String trackerId, String day) =>
+    const Uuid().v5(Namespace.url.value, 'disciline:filled:$trackerId:$day');
+
 /// Random version 4 UUIDs: unique without a server, which is what later
 /// sync between devices needs.
 class UuidGenerator implements IdGenerator {

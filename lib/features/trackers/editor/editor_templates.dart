@@ -108,10 +108,18 @@ enum EditorTemplate {
         entryMode: once ? EntryMode.once : EntryMode.many,
         // Sleep stays off the line of the day (owner decision 25).
         showOnTimeline: this == study,
+        autoFill: source,
       ),
       goals: <String, GoalDraft>{id: _goal},
     );
   }
+
+  /// What it fills itself from, where the device has it.
+  AutoFillSource? get source => switch (this) {
+    sleep => AutoFillSource.sleep,
+    phone => AutoFillSource.screenTime,
+    study || water || protein => null,
+  };
 
   /// Its key in the icon set.
   String get icon => switch (this) {

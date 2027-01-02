@@ -1,4 +1,7 @@
 import '../../core/time/logical_day.dart';
+import '../../domain/health/sleep_fill.dart';
+import '../../domain/ids.dart';
+import '../../domain/models/auto_fill.dart';
 import '../../domain/models/entry.dart';
 import '../../domain/models/field_value.dart';
 import '../../domain/models/scoring_config.dart';
@@ -72,12 +75,9 @@ class EntryService {
     final snapshot = _snapshotFor(tracker, onDay, logs);
     if (tracker.entryMode == EntryMode.once && logs.isNotEmpty) {
       final existing = logs.last;
-      final merged = existing.copyWith(
-        values: <String, FieldValue>{...existing.values, ...values},
-        loggedAt: loggedAt,
-        snapshot: snapshot,
-        updatedAt: now,
-      );
+      final merged = existing
+          .withValues(<String, FieldValue>{...existing.values, ...values})
+          .copyWith(loggedAt: loggedAt, snapshot: snapshot, updatedAt: now);
       await entries.save(merged);
       return merged;
     }
@@ -113,18 +113,118 @@ class EntryService {
       for (final e in values.entries)
         if (entry.values[e.key] != e.value) e.key: e.value,
     });
-    final updated = entry.copyWith(
-      values: Map<String, FieldValue>.unmodifiable(<String, FieldValue>{
-        for (final e in entry.values.entries)
-          if (tracker.field(e.key) == null) e.key: e.value,
-        ...values,
-      }),
-      loggedAt: at?.toUtc(),
-      updatedAt: _context.now(),
-    );
+    final updated = entry
+        .withValues(
+          Map<String, FieldValue>.unmodifiable(<String, FieldValue>{
+            for (final e in entry.values.entries)
+              if (tracker.field(e.key) == null) e.key: e.value,
+            ...values,
+          }),
+        )
+        .copyWith(loggedAt: at?.toUtc(), updatedAt: _context.now());
     await entries.save(updated);
     return updated;
   }
+
+  /// Fills [days] of the tracker [trackerId] with what [source] measured and
+  /// returns how many entries changed. Running it again changes nothing.
+  ///
+  /// Each day has one such entry, under an id that is the same on every
+  /// device. What the user did comes first:
+  /// * a day with an entry of theirs for the field, and one they skipped, are
+  ///   left alone; an automatic entry that was there before theirs goes;
+  /// * so is a night they logged themselves on a neighbouring day;
+  /// * an automatic entry they changed is theirs, and one they deleted stays
+  ///   deleted.
+  ///
+  /// Does nothing when the tracker is gone, archived or no longer linked to
+  /// [source]. A day that is not in [days] is not touched.
+  Future<int> fill(String trackerId, AutoFillSource source, Map<LogicalDate, FillAmount> days) =>
+      _context.inLane(ServiceLane.entries, () => _fill(trackerId, source, days));
+
+  Future<int> _fill(
+    String trackerId,
+    AutoFillSource source,
+    Map<LogicalDate, FillAmount> days,
+  ) async {
+    final tracker = await _context.repositories.trackers.get(trackerId);
+    final field = tracker?.fieldFor(source);
+    if (tracker == null || tracker.isDeleted || tracker.isArchived || field == null) return 0;
+    if (tracker.autoFill != source || days.isEmpty) return 0;
+    final entries = _context.repositories.entries;
+    final now = _context.now();
+    final dates = days.keys.toList()..sort();
+    final around = await entries.inRange(
+      dates.first.previous,
+      dates.last.next,
+      trackerId: trackerId,
+    );
+    final toSave = <Entry>[];
+    final toDelete = <String>[];
+    for (final day in dates) {
+      final amount = days[day]!;
+      final value = amount.valueFor(field.type);
+      if (value == null) continue;
+      final id = filledEntryId(trackerId, '$day');
+      final stored = await entries.get(id);
+      final onDay = around.where((entry) => entry.day == day);
+      if (onDay.any((entry) => entry.isSkip)) continue;
+      final others = onDay.where(
+        (entry) =>
+            entry.id != id &&
+            (tracker.entryMode == EntryMode.once || entry.values.containsKey(field.id)),
+      );
+      final sameNight = around.where(
+        (entry) => entry.filled == null && _overlap(entry.values[field.id], value),
+      );
+      if (others.isNotEmpty || sameNight.any((entry) => entry.id != id)) {
+        if (stored != null && !stored.isDeleted && stored.filled != null) toDelete.add(id);
+        continue;
+      }
+      if (stored != null && (stored.isDeleted || stored.filled == null)) continue;
+      final old = stored?.values[field.id];
+      if (old == value) continue;
+      // The time in apps only grows during a day. A second phone with less of
+      // it must not take it back.
+      if (source == AutoFillSource.screenTime && old is DurationValue && value is DurationValue) {
+        if (old.duration >= value.duration) continue;
+      }
+      final end = _context.logicalDay.endOf(day).subtract(const Duration(seconds: 1)).toUtc();
+      final at = (amount.end ?? (now.isBefore(end) ? now : end)).toUtc();
+      final filled = AutoFilled(source, field.id);
+      toSave.add(
+        stored?.copyWith(
+              values: Map<String, FieldValue>.unmodifiable(<String, FieldValue>{
+                ...stored.values,
+                field.id: value,
+              }),
+              loggedAt: at,
+              filled: filled,
+              updatedAt: now,
+            ) ??
+            Entry(
+              id: id,
+              trackerId: trackerId,
+              day: day,
+              loggedAt: at,
+              values: Map<String, FieldValue>.unmodifiable(<String, FieldValue>{field.id: value}),
+              snapshot: _snapshotFor(tracker, day, const <Entry>[]),
+              filled: filled,
+              createdAt: now,
+              updatedAt: now,
+            ),
+      );
+    }
+    if (toDelete.isNotEmpty) await entries.softDelete(toDelete, now);
+    if (toSave.isNotEmpty) await entries.saveAll(toSave);
+    return toDelete.length + toSave.length;
+  }
+
+  static bool _overlap(FieldValue? a, FieldValue b) =>
+      a is TimeRangeValue &&
+      b is TimeRangeValue &&
+      a.start.isBefore(b.end) &&
+      b.start.isBefore(a.end);
 
   /// Soft-deletes the entry and returns the token that undoes it.
   Future<UndoToken> delete(String entryId) async {

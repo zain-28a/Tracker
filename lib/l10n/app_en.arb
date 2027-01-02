@@ -749,6 +749,49 @@
   "@arrangeTrackersHint": {
     "description": "arrange: arrangeTrackersHint."
   },
+  "autoFillTitle": "Fill automatically",
+  "autoFillScreenTime": "From screen time",
+  "autoFillScreenTimeHint": "How long you used apps on this phone, every day",
+  "autoFillSleep": "From your watch’s sleep",
+  "autoFillSleepHint": "The sleep your watch sends to Health Connect",
+  "autoFillPrivacyScreenTime": "The daily total becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. App names are never saved. What you log yourself always comes first.",
+  "autoFillPrivacySleep": "Your sleep becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. What you log yourself always comes first.",
+  "autoFillOfferScreenTime": "“{name}” can count your phone time by itself",
+  "@autoFillOfferScreenTime": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillOfferSleep": "“{name}” can take your sleep from your watch by itself",
+  "@autoFillOfferSleep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillTurnOn": "Fill automatically",
+  "autoFillNotNow": "Not now",
+  "autoFillStopped": "“{name}” is not filling automatically",
+  "@autoFillStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFillOffScreenTime": "Reading screen time is off on this device.",
+  "autoFillOffSleep": "Reading from Health Connect is off on this device.",
+  "autoFillTurnReadingOn": "Turn on",
+  "autoFillElsewhere": "Your Android phone fills this tracker. This device cannot.",
+  "autoFillEmptyScreenTime": "Android has not recorded any app use yet. Use the phone for a while, then come back.",
+  "autoFillEmptySleep": "Health Connect is connected, but it holds no sleep from the last 4 weeks. In Mi Fitness, turn on syncing to Health Connect and allow sleep. Then open Health Connect and check that your sleep shows there.",
+  "autoFillReadyScreenTime": "It is updated every time you open the app.",
+  "autoFillReadySleep": "It is updated every time you open the app. A sleep counts for the day it began on.",
+  "autoFillFailed": "The values were read but could not be saved.",
+  "autoFillEntry": "Filled automatically",
   "entryPreviousDay": "Previous day",
   "entryNextDay": "Next day",
   "entryPickDay": "Choose a day",
@@ -989,11 +1032,13 @@
   "healthHeart": "Heart rate",
   "healthSwitch": "Read from Health Connect",
   "healthSwitchHint": "Data from your watch",
-  "healthExplanation": "Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.",
+  "healthExplanation": "Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced, except the sleep of a tracker that you set to fill from your watch. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.",
   "healthConnected": "Connected.",
   "healthUnavailable": "Health Connect cannot be used on this device.",
   "healthNeedsInstall": "Health Connect needs to be installed or updated first.",
   "healthNeedsPermission": "Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.",
+  "healthRefused": "Reading is still not allowed, and Android may not ask again. Open Health Connect, choose Disciline under app permissions, and allow reading sleep and heart rate.",
+  "healthOpenSettings": "Open Health Connect",
   "healthFailed": "The data could not be read.",
   "healthSleepDenied": "Reading sleep is not allowed.",
   "healthHeartDenied": "Reading heart rate is not allowed.",
@@ -2159,7 +2204,7 @@
   "reviewDismissed": "Review dismissed",
   "screenTimeTitle": "Screen time",
   "screenTimeSwitch": "Show screen time",
-  "screenTimeExplanation": "Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.",
+  "screenTimeExplanation": "Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device, unless you set a tracker to fill from it. Turn it on, then allow usage access for Disciline.",
   "screenTimeLimit": "Daily limit",
   "screenTimeLimitHint": "Going over it lowers that day’s adherence, like an upper-limit goal. A change does not affect past days.",
   "screenTimeLimitLess": "Shorten the limit",

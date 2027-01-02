@@ -116,6 +116,21 @@ List<HealthSpan> mergeSpans(Iterable<HealthSpan> spans) {
   return merged;
 }
 
+/// The time in [spans] that is not in any of [awake].
+Duration asleepIn(List<HealthSpan> spans, List<HealthSpan> awake) {
+  final gaps = mergeSpans(awake);
+  var total = Duration.zero;
+  for (final span in spans) {
+    total += span.length;
+    for (final gap in gaps) {
+      final from = gap.start.isAfter(span.start) ? gap.start : span.start;
+      final to = gap.end.isBefore(span.end) ? gap.end : span.end;
+      if (to.isAfter(from)) total -= to.difference(from);
+    }
+  }
+  return total;
+}
+
 /// The figures of each of [dates]. A sleep belongs to the logical day it began
 /// on, as a whole; a heart reading to the day it was taken in.
 List<HealthDay> healthDays(
@@ -128,24 +143,10 @@ List<HealthDay> healthDays(
   for (final span in mergeSpans(sleep.sessions)) {
     (nights[day.dateOf(span.start)] ??= <HealthSpan>[]).add(span);
   }
-  final awake = mergeSpans(sleep.awake);
   final beats = <LogicalDate, List<double>>{};
   for (final sample in heart) {
     if (!sample.bpm.isFinite || sample.bpm <= 0) continue;
     (beats[day.dateOf(sample.time)] ??= <double>[]).add(sample.bpm);
-  }
-
-  Duration asleep(List<HealthSpan> spans) {
-    var total = Duration.zero;
-    for (final span in spans) {
-      total += span.length;
-      for (final gap in awake) {
-        final from = gap.start.isAfter(span.start) ? gap.start : span.start;
-        final to = gap.end.isBefore(span.end) ? gap.end : span.end;
-        if (to.isAfter(from)) total -= to.difference(from);
-      }
-    }
-    return total;
   }
 
   HeartDay? figures(List<double>? values) {
@@ -162,7 +163,7 @@ List<HealthDay> healthDays(
       HealthDay(
         date: date,
         sleeps: nights[date] ?? const <HealthSpan>[],
-        asleep: asleep(nights[date] ?? const <HealthSpan>[]),
+        asleep: asleepIn(nights[date] ?? const <HealthSpan>[], sleep.awake),
         heart: figures(beats[date]),
       ),
   ];

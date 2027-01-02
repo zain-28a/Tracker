@@ -1,4 +1,5 @@
 import '../../core/time/logical_day.dart';
+import 'auto_fill.dart';
 import 'field.dart';
 import 'goal.dart';
 import 'json.dart';
@@ -35,6 +36,7 @@ class Tracker implements StoredRecord {
     this.goal = const Goal.none(),
     this.schedule,
     this.showOnTimeline = true,
+    this.autoFill,
     this.archivedAt,
     this.sortOrder = 0,
     this.history = const <ConfigRevision>[],
@@ -60,6 +62,7 @@ class Tracker implements StoredRecord {
       goal: goal == null ? const Goal.none() : Goal.fromJson(goal),
       schedule: schedule == null ? null : Schedule.fromJson(schedule),
       showOnTimeline: json.optBoolean('showOnTimeline') ?? true,
+      autoFill: AutoFillSource.named(json.optString('autoFill')),
       archivedAt: json.optInstant('archivedAt'),
       sortOrder: json.optInteger('sortOrder') ?? 0,
       history: json.objects('history', ConfigRevision.fromJson)
@@ -110,6 +113,10 @@ class Tracker implements StoredRecord {
   /// Whether the tracker's time ranges are drawn on the day strip.
   final bool showOnTimeline;
 
+  /// Where the values come from by themselves, or `null` when the user logs
+  /// them. Only devices that have the source, and may read it, fill.
+  final AutoFillSource? autoFill;
+
   /// When the tracker was archived, or `null` while it is in use. Archiving
   /// also pauses [history], so the tracker is not scheduled while archived
   /// and its past stays as it was.
@@ -157,6 +164,14 @@ class Tracker implements StoredRecord {
     return null;
   }
 
+  /// The field that [source] would fill: the primary one if it can, else the
+  /// first that can; `null` when none can.
+  FieldDefinition? fieldFor(AutoFillSource source) {
+    final primary = primaryField;
+    if (primary != null && source.fits(primary.type)) return primary;
+    return fields.where((field) => source.fits(field.type)).firstOrNull;
+  }
+
   /// The scoring rules as they are now, for a day that starts at
   /// [dayStartHour]. This is what an entry logged now takes as its snapshot.
   ScoringConfig currentConfig({required int dayStartHour}) {
@@ -183,7 +198,7 @@ class Tracker implements StoredRecord {
   }
 
   /// A copy with some values replaced. Pass `null` for [categoryId],
-  /// [schedule], [archivedAt] or [deletedAt] to clear them.
+  /// [schedule], [autoFill], [archivedAt] or [deletedAt] to clear them.
   Tracker copyWith({
     String? id,
     String? name,
@@ -196,6 +211,7 @@ class Tracker implements StoredRecord {
     Goal? goal,
     Object? schedule = unset,
     bool? showOnTimeline,
+    Object? autoFill = unset,
     Object? archivedAt = unset,
     int? sortOrder,
     List<ConfigRevision>? history,
@@ -214,6 +230,7 @@ class Tracker implements StoredRecord {
     goal: goal ?? this.goal,
     schedule: identical(schedule, unset) ? this.schedule : schedule as Schedule?,
     showOnTimeline: showOnTimeline ?? this.showOnTimeline,
+    autoFill: identical(autoFill, unset) ? this.autoFill : autoFill as AutoFillSource?,
     archivedAt: identical(archivedAt, unset) ? this.archivedAt : archivedAt as DateTime?,
     sortOrder: sortOrder ?? this.sortOrder,
     history: history ?? this.history,
@@ -235,6 +252,7 @@ class Tracker implements StoredRecord {
     'goal': goal.toJson(),
     if (schedule != null) 'schedule': schedule!.toJson(),
     'showOnTimeline': showOnTimeline,
+    if (autoFill != null) 'autoFill': autoFill!.name,
     'archivedAt': instantToJson(archivedAt),
     'sortOrder': sortOrder,
     'history': <Object?>[for (final revision in history) revision.toJson()],
@@ -257,6 +275,7 @@ class Tracker implements StoredRecord {
       other.goal == goal &&
       other.schedule == schedule &&
       other.showOnTimeline == showOnTimeline &&
+      other.autoFill == autoFill &&
       sameInstant(other.archivedAt, archivedAt) &&
       other.sortOrder == sortOrder &&
       sameItems(other.history, history) &&

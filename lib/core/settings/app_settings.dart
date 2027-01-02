@@ -76,6 +76,7 @@ class AppSettings {
     this.healthEnabled = false,
     this.screenTimeEnabled = false,
     this.screenTimeLimitMinutes,
+    this.autoFillDeclined = const <String>[],
   }) : assert(dayStartHour >= 0 && dayStartHour < 24);
 
   /// Reads settings written by [toMap]. Unknown or damaged values fall back
@@ -88,6 +89,7 @@ class AppSettings {
     final icons = map['recentIcons'];
     final introSeen = map['introSeen'];
     final celebrated = map['celebratedStreaks'];
+    final declined = map['autoFillDeclined'];
     final screenLimit = map['screenTimeLimitMinutes'];
     return AppSettings(
       languageCode: language is String && supportedLanguageCodes.contains(language)
@@ -119,6 +121,9 @@ class AppSettings {
       screenTimeLimitMinutes: screenLimit is int && screenLimit > 0 && screenLimit <= 24 * 60
           ? screenLimit
           : null,
+      autoFillDeclined: declined is List
+          ? declined.whereType<String>().toList()
+          : defaults.autoFillDeclined,
     );
   }
 
@@ -188,6 +193,10 @@ class AppSettings {
   /// The daily screen time limit, or `null` for none.
   final int? screenTimeLimitMinutes;
 
+  /// The trackers (by id) whose notice about filling by themselves was sent
+  /// away on this device.
+  final List<String> autoFillDeclined;
+
   /// The logical-day rule for [dayStartHour].
   LogicalDay get logicalDay => LogicalDay(startHour: dayStartHour);
 
@@ -212,6 +221,7 @@ class AppSettings {
     bool? screenTimeEnabled,
     int? screenTimeLimitMinutes,
     bool noScreenTimeLimit = false,
+    List<String>? autoFillDeclined,
   }) => AppSettings(
     languageCode: followDeviceLanguage ? null : languageCode ?? this.languageCode,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -231,6 +241,7 @@ class AppSettings {
     screenTimeLimitMinutes: noScreenTimeLimit
         ? null
         : screenTimeLimitMinutes ?? this.screenTimeLimitMinutes,
+    autoFillDeclined: autoFillDeclined ?? this.autoFillDeclined,
   );
 
   /// These settings, read from a file, as this device takes them over: what
@@ -240,6 +251,7 @@ class AppSettings {
     celebratedStreaks: current.celebratedStreaks,
     healthEnabled: current.healthEnabled,
     screenTimeEnabled: current.screenTimeEnabled,
+    autoFillDeclined: current.autoFillDeclined,
   );
 
   /// A JSON-safe map, for storage and export.
@@ -260,6 +272,7 @@ class AppSettings {
     'healthEnabled': healthEnabled,
     'screenTimeEnabled': screenTimeEnabled,
     'screenTimeLimitMinutes': screenTimeLimitMinutes,
+    'autoFillDeclined': autoFillDeclined,
   };
 
   static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
@@ -287,7 +300,8 @@ class AppSettings {
       mapEquals(other.celebratedStreaks, celebratedStreaks) &&
       other.healthEnabled == healthEnabled &&
       other.screenTimeEnabled == screenTimeEnabled &&
-      other.screenTimeLimitMinutes == screenTimeLimitMinutes;
+      other.screenTimeLimitMinutes == screenTimeLimitMinutes &&
+      listEquals(other.autoFillDeclined, autoFillDeclined);
 
   @override
   int get hashCode => Object.hash(
@@ -307,5 +321,6 @@ class AppSettings {
     healthEnabled,
     screenTimeEnabled,
     screenTimeLimitMinutes,
+    Object.hashAll(autoFillDeclined),
   );
 }

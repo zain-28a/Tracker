@@ -109,7 +109,7 @@ class AnalyticsReport {
         TrackerScorer(tracker: tracker, entries: byTracker[tracker.id] ?? const <Entry>[]),
     ];
     // Counts in the overall figures, not under any category or tracker.
-    final screen = screenScorer(screenDays);
+    final screen = screenScorer(screenDays, beside: scorers);
     final overall = <TrackerScorer>[...scorers, ?screen];
     final end = period.lastUpTo(today);
     final before = period.previous;

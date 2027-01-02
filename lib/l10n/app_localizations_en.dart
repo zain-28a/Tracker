@@ -758,6 +758,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arrangeTrackersHint => 'Drag to reorder. The Library follows the same order.';
 
   @override
+  String get autoFillTitle => 'Fill automatically';
+
+  @override
+  String get autoFillScreenTime => 'From screen time';
+
+  @override
+  String get autoFillScreenTimeHint => 'How long you used apps on this phone, every day';
+
+  @override
+  String get autoFillSleep => 'From your watch’s sleep';
+
+  @override
+  String get autoFillSleepHint => 'The sleep your watch sends to Health Connect';
+
+  @override
+  String get autoFillPrivacyScreenTime =>
+      'The daily total becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. App names are never saved. What you log yourself always comes first.';
+
+  @override
+  String get autoFillPrivacySleep =>
+      'Your sleep becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. What you log yourself always comes first.';
+
+  @override
+  String autoFillOfferScreenTime(String name) {
+    return '“$name” can count your phone time by itself';
+  }
+
+  @override
+  String autoFillOfferSleep(String name) {
+    return '“$name” can take your sleep from your watch by itself';
+  }
+
+  @override
+  String get autoFillTurnOn => 'Fill automatically';
+
+  @override
+  String get autoFillNotNow => 'Not now';
+
+  @override
+  String autoFillStopped(String name) {
+    return '“$name” is not filling automatically';
+  }
+
+  @override
+  String get autoFillOffScreenTime => 'Reading screen time is off on this device.';
+
+  @override
+  String get autoFillOffSleep => 'Reading from Health Connect is off on this device.';
+
+  @override
+  String get autoFillTurnReadingOn => 'Turn on';
+
+  @override
+  String get autoFillElsewhere => 'Your Android phone fills this tracker. This device cannot.';
+
+  @override
+  String get autoFillEmptyScreenTime =>
+      'Android has not recorded any app use yet. Use the phone for a while, then come back.';
+
+  @override
+  String get autoFillEmptySleep =>
+      'Health Connect is connected, but it holds no sleep from the last 4 weeks. In Mi Fitness, turn on syncing to Health Connect and allow sleep. Then open Health Connect and check that your sleep shows there.';
+
+  @override
+  String get autoFillReadyScreenTime => 'It is updated every time you open the app.';
+
+  @override
+  String get autoFillReadySleep =>
+      'It is updated every time you open the app. A sleep counts for the day it began on.';
+
+  @override
+  String get autoFillFailed => 'The values were read but could not be saved.';
+
+  @override
+  String get autoFillEntry => 'Filled automatically';
+
+  @override
   String get entryPreviousDay => 'Previous day';
 
   @override
@@ -1044,7 +1121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthExplanation =>
-      'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.';
+      'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced, except the sleep of a tracker that you set to fill from your watch. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.';
 
   @override
   String get healthConnected => 'Connected.';
@@ -1058,6 +1135,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthNeedsPermission =>
       'Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.';
+
+  @override
+  String get healthRefused =>
+      'Reading is still not allowed, and Android may not ask again. Open Health Connect, choose Disciline under app permissions, and allow reading sleep and heart rate.';
+
+  @override
+  String get healthOpenSettings => 'Open Health Connect';
 
   @override
   String get healthFailed => 'The data could not be read.';
@@ -2622,7 +2706,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenTimeExplanation =>
-      'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.';
+      'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device, unless you set a tracker to fill from it. Turn it on, then allow usage access for Disciline.';
 
   @override
   String get screenTimeLimit => 'Daily limit';

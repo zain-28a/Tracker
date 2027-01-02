@@ -1251,6 +1251,138 @@ abstract class AppLocalizations {
   /// **'Drag to reorder. The Library follows the same order.'**
   String get arrangeTrackersHint;
 
+  /// No description provided for @autoFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill automatically'**
+  String get autoFillTitle;
+
+  /// No description provided for @autoFillScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'From screen time'**
+  String get autoFillScreenTime;
+
+  /// No description provided for @autoFillScreenTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you used apps on this phone, every day'**
+  String get autoFillScreenTimeHint;
+
+  /// No description provided for @autoFillSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'From your watch’s sleep'**
+  String get autoFillSleep;
+
+  /// No description provided for @autoFillSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sleep your watch sends to Health Connect'**
+  String get autoFillSleepHint;
+
+  /// No description provided for @autoFillPrivacyScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily total becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. App names are never saved. What you log yourself always comes first.'**
+  String get autoFillPrivacyScreenTime;
+
+  /// No description provided for @autoFillPrivacySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sleep becomes an ordinary entry of this tracker: it is saved, exported, and synced with your account if you have one. What you log yourself always comes first.'**
+  String get autoFillPrivacySleep;
+
+  /// No description provided for @autoFillOfferScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” can count your phone time by itself'**
+  String autoFillOfferScreenTime(String name);
+
+  /// No description provided for @autoFillOfferSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” can take your sleep from your watch by itself'**
+  String autoFillOfferSleep(String name);
+
+  /// No description provided for @autoFillTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill automatically'**
+  String get autoFillTurnOn;
+
+  /// No description provided for @autoFillNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get autoFillNotNow;
+
+  /// No description provided for @autoFillStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is not filling automatically'**
+  String autoFillStopped(String name);
+
+  /// No description provided for @autoFillOffScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading screen time is off on this device.'**
+  String get autoFillOffScreenTime;
+
+  /// No description provided for @autoFillOffSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading from Health Connect is off on this device.'**
+  String get autoFillOffSleep;
+
+  /// No description provided for @autoFillTurnReadingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get autoFillTurnReadingOn;
+
+  /// No description provided for @autoFillElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Android phone fills this tracker. This device cannot.'**
+  String get autoFillElsewhere;
+
+  /// No description provided for @autoFillEmptyScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has not recorded any app use yet. Use the phone for a while, then come back.'**
+  String get autoFillEmptyScreenTime;
+
+  /// No description provided for @autoFillEmptySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is connected, but it holds no sleep from the last 4 weeks. In Mi Fitness, turn on syncing to Health Connect and allow sleep. Then open Health Connect and check that your sleep shows there.'**
+  String get autoFillEmptySleep;
+
+  /// No description provided for @autoFillReadyScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'It is updated every time you open the app.'**
+  String get autoFillReadyScreenTime;
+
+  /// No description provided for @autoFillReadySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'It is updated every time you open the app. A sleep counts for the day it began on.'**
+  String get autoFillReadySleep;
+
+  /// No description provided for @autoFillFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The values were read but could not be saved.'**
+  String get autoFillFailed;
+
+  /// No description provided for @autoFillEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled automatically'**
+  String get autoFillEntry;
+
   /// No description provided for @entryPreviousDay.
   ///
   /// In en, this message translates to:
@@ -1740,7 +1872,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.'**
+  /// **'Disciline only reads sleep and heart rate from Health Connect, to show them to you under Analytics. It writes nothing there, and this data stays on your device: it is not saved, exported or synced, except the sleep of a tracker that you set to fill from your watch. For a Redmi watch, turn on syncing to Health Connect in Mi Fitness. To withdraw the permission, open Health Connect.'**
   String get healthExplanation;
 
   /// No description provided for @healthConnected.
@@ -1766,6 +1898,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading is not allowed. If no permission screen appears, open Health Connect and allow Disciline there.'**
   String get healthNeedsPermission;
+
+  /// No description provided for @healthRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading is still not allowed, and Android may not ask again. Open Health Connect, choose Disciline under app permissions, and allow reading sleep and heart rate.'**
+  String get healthRefused;
+
+  /// No description provided for @healthOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Health Connect'**
+  String get healthOpenSettings;
 
   /// No description provided for @healthFailed.
   ///
@@ -4116,7 +4260,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenTimeExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device. Turn it on, then allow usage access for Disciline.'**
+  /// **'Disciline reads from Android how long each app was on screen, to show it to you. App names are never saved, exported or sent. Only the total of each day is kept, on this device, unless you set a tracker to fill from it. Turn it on, then allow usage access for Disciline.'**
   String get screenTimeExplanation;
 
   /// No description provided for @screenTimeLimit.
