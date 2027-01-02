@@ -292,7 +292,114 @@ const LINES = ENGLISH ? [
 const WORD = 0.34, LAND = 2.5, PLACES = ENGLISH ? [150, 290, 420] : [150, 290, 420];
 const TONES = [COLORS.pink, COLORS.violet, COLORS.amber];
 
+// One day on a real phone. The photograph has a hole for a screen; its line is the thread's.
+
+const HOURS = [
+  { at: 1.9, hour: 9 + 1 / 3, screen: 'day-0920', says: 'Two timers, one morning.' },
+  { at: 3.75, hour: 12 + 1 / 6, screen: 'day-1210', says: 'A plan, written in a line.' },
+  { at: 5.6, hour: 16 + 1 / 6, screen: 'day-1610', says: 'Everything so far.' },
+  { at: 7.45, hour: 19.5, screen: 'day-1930', says: 'A note, drawn by hand.' },
+  { at: 9.3, hour: 22.25, screen: 'day-2215', says: 'How the day went.' },
+];
+const photo = {};
+const SHOT = { f: 0.815, x: 308, y: 253, w: 279, h: 616, line: 559.5, r: 27 }; // the screen in the photograph
+function clockAt(hour) {
+  const minutes = Math.round(hour * 60), h = Math.floor(minutes / 60) % 24;
+  return [`${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')}`, h < 12 ? 'AM' : 'PM'];
+}
+
+/** The phone in its room, showing the day at `t`. `lit` is how much of the room the light has reached. */
+function room(t, lit, zoom, leave = 0) {
+  const { f, x, y, w, h, line, r } = SHOT;
+  g.save();
+  g.translate(W / 2, CM);
+  g.scale(f * zoom, f * zoom);
+  g.translate(-447.5, -line);
+  const on = go(t, HOURS[0].at - 0.35, 0.8) * (1 - smooth(0, 0.45, leave));
+  g.fillStyle = '#000';
+  g.fillRect(x - 6, y - 6, w + 12, h + 12);
+  if (on > 0) {
+    g.save();
+    g.beginPath();
+    g.roundRect(x - 1, y - 1, w + 2, h + 2, r);
+    g.clip();
+    g.globalAlpha = on;
+    g.imageSmoothingQuality = 'high';
+    const at = Math.max(0, HOURS.findLastIndex((stop) => t >= stop.at - 0.05)), p = at ? go(t, HOURS[at].at, 0.95) : 1;
+    const wide = h * 390 / 844 + 2, left = x + w / 2 - wide / 2;
+    if (p < 1) {
+      g.drawImage(photo[HOURS[at - 1].screen], left - w * 0.28 * p, y - 1, wide, h + 2);
+      g.fillStyle = `rgb(0 0 0 / ${0.6 * p})`;
+      g.fillRect(x - 2, y - 2, w + 4, h + 4);
+    }
+    g.drawImage(photo[HOURS[at].screen], left + wide * (1 - p), y - 1, wide, h + 2);
+    g.restore();
+  }
+  g.drawImage(photo.phone, 0, 0);
+  g.restore();
+  const end = (CM + 560 * f * zoom) / TALL;
+  // The light comes in from the left, and the photograph ends in the dark above and below.
+  const veil = (gradient, stops) => { stops.forEach(([at, a]) => gradient.addColorStop(clamp(at), `rgb(0 0 0 / ${a})`)); g.fillStyle = gradient; g.fillRect(0, 0, W, TALL); };
+  if (lit < 1) veil(g.createLinearGradient(0, 0, W, 0), [[lit * 1.5 - 0.5, 0], [lit * 1.5, 1]]);
+  veil(g.createLinearGradient(0, 0, 0, TALL), [[0, 1], [0.1, 0.55], [0.22, 0], [end - 0.17, 0], [end - 0.02, 1]]);
+  if (leave) { g.fillStyle = `rgb(0 0 0 / ${leave})`; g.fillRect(0, 0, W, TALL); }
+}
+/** The clock, in the sky over the phone. */
+function hour(t, alpha) {
+  let at = HOURS[0].hour - 2.4 * (1 - go(t, HOURS[0].at - 0.3, 1.2));
+  for (let i = 1; i < HOURS.length; i++) at = lerp(at, HOURS[i].hour, go(t, HOURS[i].at, 1.05));
+  const [time, half] = clockAt(at);
+  g.save();
+  g.font = '750 84px Figtree';
+  const wide = g.measureText(time).width;
+  g.restore();
+  const left = W / 2 - (wide + 52) / 2;
+  label(g, time, left, 104, { size: 84, weight: 750, alpha });
+  label(g, half, left + wide + 11, 125, { size: 28, weight: 600, color: COLORS.muted, alpha });
+}
+
+Object.assign(PICTURES, {
+  'phone-post'() { // for the feed, 4 by 5, on the same line as all the others
+    light(H, [flat(M, 0, 0)]);
+    g.save();
+    g.translate(0, M - CM);
+    room(HOURS[2].at + 1.5, 1, 0.82);
+    g.restore();
+  },
+  'cover-4-day'() {
+    light(TALL, [flat(CM, 0, 0)]);
+    room(HOURS[2].at + 1.5, 1, 0.8);
+    write(['One whole day.'], 196, { size: 56 });
+  },
+});
+
 const FILMS = {
+  day: {
+    length: 15.4,
+    frame(t) {
+      const end = 11.7, leave = smooth(end - 0.75, end - 0.15, t), full = go(t, end - 0.35, 1);
+      light(TALL, [{
+        at(u, out) { out.x = across(u); out.y = CM; out.l = 1; out.w = lerp(5, 15, full); if (t < 1.2) lit(t, out, out.x); },
+      }]);
+      const seen = smooth(0.2, 1.25, t);
+      if (leave < 1) {
+        g.save();
+        // The thread hands over to the line of the photograph, and takes it back at the end.
+        g.globalAlpha = smooth(0.15, 0.7, t) * (1 - leave);
+        if (g.globalAlpha > 0) room(t, seen, 1 + 0.07 * smooth(0, end, t));
+        g.restore();
+      }
+      write('This is one day.', 142, { size: 56, t, from: 0.25, to: 1.45 });
+      hour(t, smooth(1.65, 2.05, t) * (1 - smooth(end - 0.8, end - 0.5, t)));
+      HOURS.forEach(({ at, says }, i) => write(says, 184, { size: 25, weight: 500, color: COLORS.soft, t, from: at + 0.12, to: (HOURS[i + 1]?.at ?? end - 0.6) - 0.2 }));
+      if (t > end) {
+        name(CM - 7, t, end);
+        write(['See where your days go.', 'Decide where they go next.'], CM + 88, { size: 31, lead: 1.45, t, from: end + 0.75 });
+        credit(726, go(t, end + 1.3, 1.2));
+      }
+      dark(t, 15.4);
+    },
+  },
   say: {
     length: 15.6,
     frame(t) {
@@ -412,6 +519,12 @@ const FILMS = {
 };
 
 await Promise.all(['800 40px Sora', '750 40px Figtree', '450 40px Figtree', '750 40px Vazirmatn', '450 40px Vazirmatn'].map((font) => document.fonts.load(font, 'Aخط')));
+await Promise.all(['phone', ...HOURS.map(({ screen }) => screen)].map(async (name) => {
+  const img = new Image();
+  img.src = name === 'phone' ? 'photos/phone.webp' : `../presentation/assets/screens/${name}.webp`;
+  await img.decode();
+  photo[name] = img;
+}));
 globalThis.reel = {
   names: Object.keys(PICTURES),
   lengthOf: (film) => FILMS[film].length,

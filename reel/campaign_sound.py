@@ -1,4 +1,4 @@
-"""The sound of the two short films: python3 campaign_sound.py say|slips <out.wav>. Times as in campaign.js."""
+"""The sound of the short films: python3 campaign_sound.py say|slips|day <out.wav>. Times as in campaign.js."""
 import sys
 import numpy as np
 from instruments import *
@@ -32,6 +32,27 @@ if film == 'say':
         put(at + 2.45, sweep(0.6, 1900, 420, peak=0.45), 0.22, 0, 0.3)
         put(at + 2.95, wood(180, 0.2), 0.42, 0, 0.15)
         put(at + 2.97, glass(HZ[land], 1.8), 0.14, 0, 0.5)
+    ending(END, LENGTH)
+elif film == 'day':
+    LENGTH, END = 15.4, 11.7
+    stage(LENGTH)
+    pad(['D2', 'A2', 'D3'], 0.4, 4.4, 0.15)
+    pad(['Bb1', 'F3', 'D3', 'A3'], 3.5, 8.2, 0.15, cut=1200)
+    pad(['G2', 'D3', 'F3', 'C4'], 7.3, 11.8, 0.15, cut=1200)
+    ignite()
+    put(1.55, sweep(0.5, 300, 1400, peak=0.5), 0.2, 0, 0.3)
+    for i, (at, note) in enumerate(((1.9, 'A4'), (3.75, 'C5'), (5.6, 'D5'), (7.45, 'F5'), (9.3, 'A5'))):
+        # The hours run by under the slide of the screen, and it clicks into its place.
+        for k in range(11):
+            x = k / 10
+            put(at - 0.02 + 0.62 * x ** 1.5, wood(480 + 150 * np.sin(np.pi * x), 0.05), 0.05 + 0.1 * np.sin(np.pi * x), 0.5 - x, 0.12)
+        if i:
+            put(at - 0.03, sweep(0.5, 1500, 560, peak=0.35), 0.24, np.linspace(0.7, -0.4, int(SR * 0.5)), 0.22)
+        put(at + 0.62, wood((165, 185, 175, 196, 147)[i], 0.2), 0.46, 0, 0.15)
+        put(at + 0.64, glass(HZ[note], 1.7, 0.6), 0.13, 0.1, 0.5)
+    t = span(0.7)  # the pen of the evening
+    stroke = band(noise(len(t)), 1300, 3600) * np.abs(np.sin(2 * np.pi * 2.6 * t)) ** 0.7 * smooth(0, .05, t) * (1 - smooth(.55, .7, t))
+    put(8.25, stroke, 0.05, 0.3 * np.sin(2 * np.pi * 1.3 * t), 0.15)
     ending(END, LENGTH)
 else:
     LENGTH, END = 14.6, 11.2
