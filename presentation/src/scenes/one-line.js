@@ -1,6 +1,7 @@
 // The plan and the record on one line. Now is the bead: ahead of it things are outlines where
 // they were planned, and as it passes they fill where they happened.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { arrowSteps, draggable } from '../core/parts.js';
 import { COLORS, capsule, label } from '../core/draw.js';
@@ -12,7 +13,7 @@ const TRAVEL = 4.6; // seconds now takes on its own
 
 // The night before runs in from the left; then all of the day that takes time.
 const ITEMS = [
-  { name: 'Sleep', color: COLORS.violet, plan: [0, 7], real: [0, 7 + 20 / 60] },
+  { name: tr('Sleep', 'النوم'), color: COLORS.violet, plan: [0, 7], real: [0, 7 + 20 / 60] },
   ...DAY.filter(({ plan, real }) => real && plan.length === 2),
 ];
 
@@ -41,11 +42,11 @@ function aim(ctx, hour) {
 
 export default {
   id: 'one-line',
-  title: 'One line',
+  title: tr('One line', 'خط واحد'),
   html: `
-    <h2 class="display" data-in="0">Put them on one line.</h2>
-    <p class="note" data-in="4">Drag now through the day.</p>
-    <div class="now" role="slider" tabindex="0" aria-label="Now" aria-valuemin="${FIRST}" aria-valuemax="${LAST}"></div>`,
+    <h2 class="display" data-in="0">${tr('Put them on one line.', 'اجمعهما على خطّ واحد.')}</h2>
+    <p class="note" data-in="4">${tr('Drag now through the day.', 'اسحب «الآن» عبر اليوم.')}</p>
+    <div class="now" role="slider" tabindex="0" aria-label="${tr('Now', 'الآن')}" aria-valuemin="${FIRST}" aria-valuemax="${LAST}"></div>`,
 
   mount(ctx) {
     ctx.spring('now', EVENING, { response: 0.3 });
@@ -119,13 +120,13 @@ export default {
 
     // Three words on the parts they name, as heavy as the line is there.
     const word = (text, from, to, weight, color) => {
-      g.font = `${weight} ${at.words}px Figtree`;
+      g.font = `${weight} ${at.words}px Figtree, Vazirmatn`;
       const room = Math.abs(to - from) - g.measureText(text).width - at.words * 3.4;
       label(g, text, (from + to) / 2, at.y - at.up, { size: at.words, weight, color, align: 'center', alpha: smooth(0, at.words, room) });
     };
-    word('What happened', 0, x, 700, COLORS.ink);
-    label(g, 'Now', x, at.y - at.up, { size: at.words, weight: 700, align: 'center' });
-    word('What you planned', x, w, 350, COLORS.soft);
+    word(tr('What happened', 'ما حدث'), 0, x, 700, COLORS.ink);
+    label(g, tr('Now', 'الآن'), x, at.y - at.up, { size: at.words, weight: 700, align: 'center' });
+    word(tr('What you planned', 'ما خطّطت له'), x, w, 350, COLORS.soft);
   },
 
   frame(ctx, t, dt) {

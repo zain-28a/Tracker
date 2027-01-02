@@ -1,6 +1,7 @@
 // The app's timeline over a made-up year, on the whole stage. One camera from hours to a year;
 // what is drawn changes with the distance, in cross-fades that the zoom itself drives.
 
+import { AR, LOCALE, tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { segmented, segmentedHtml } from '../core/parts.js';
 import { COLORS, capsule, diamond, label, ring, rgb } from '../core/draw.js';
@@ -15,7 +16,7 @@ let level, tour = null;
 const fingers = new Map();
 let grab = null;
 
-const text = (options) => (date) => date.toLocaleString('en-US', options);
+const text = (options) => (date) => date.toLocaleString(LOCALE, options);
 const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const everyHours = (n) => ({
   size: n, name: text({ hour: 'numeric' }),
@@ -34,7 +35,7 @@ const TICKS = [
   { size: 2190, name: text({ month: 'short' }), first: (d) => new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1), next: (d) => new Date(d.getFullYear(), d.getMonth() + 3, 1) },
 ];
 const CONTEXT = [
-  { ...TICKS[3], until: 3 * DAY, name: (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') },
+  { ...TICKS[3], until: 3 * DAY, name: (d) => d.toLocaleDateString(AR ? LOCALE : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') },
   { ...TICKS[5], until: 70 * DAY, name: text({ month: 'long', year: 'numeric' }) },
   { until: Infinity, name: text({ year: 'numeric' }), first: (d) => new Date(d.getFullYear(), 0, 1), next: (d) => new Date(d.getFullYear() + 1, 0, 1) },
 ];
@@ -171,7 +172,7 @@ function drawAxis(g, cam) {
     for (let d = context.first(dateAt(cam.time(0))); ;) {
       const x = cam.x(hoursAt(d)), next = context.next(d), end = cam.x(hoursAt(next));
       if (x > w) break;
-      g.font = `650 ${size}px Figtree`;
+      g.font = `650 ${size}px Figtree, Vazirmatn`;
       const name = context.name(d), width = g.measureText(name).width, edge = small ? 20 : w * 0.06;
       const left = Math.min(Math.max(x + 12, edge), end - width - 16);
       if (left > 4) label(g, name, left, axis - size * 2.1, { size, weight: 650, alpha });
@@ -183,7 +184,7 @@ function drawAxis(g, cam) {
   g.beginPath();
   g.roundRect(now - pill, axis - size, pill * 2, size * 2, size);
   g.fill();
-  label(g, '4:10 PM', now, axis, { size: size * 0.92, weight: 650, color: '#000', align: 'center' });
+  label(g, tr('4:10 PM', '4:10 م'), now, axis, { size: size * 0.92, weight: 650, color: '#000', align: 'center' });
 }
 
 /** Far away, a day or a week is one bar: hours of study, with those of running on its ends. */
@@ -275,7 +276,7 @@ function drawItems(ctx, g, cam) {
 
     // Its name hangs from it, below those of all the later ones it would reach, so that no
     // thread crosses a name. Without room it has none.
-    g.font = `600 ${cam.size}px Figtree`;
+    g.font = `600 ${cam.size}px Figtree, Vazirmatn`;
     const width = Math.max(g.measureText(item.name).width, cam.size * 8) + 40, foot = x + (wide ? height * 0.55 : 0);
     const row = 1 + Math.max(-1, ...placed.filter((other) => other.foot < foot + width).map((other) => other.row));
     if (row >= rows || foot < 10 || foot + width - 20 > cam.w) continue;
@@ -300,7 +301,7 @@ function drawItems(ctx, g, cam) {
     g.quadraticCurveTo(x, y, x + 8, y);
     g.stroke();
     label(g, item.name, x + 16, y, { size: cam.size });
-    const time = (hours) => dateAt(hours).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const time = (hours) => dateAt(hours).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
     label(g, item.to > item.from ? `${time(item.from)} – ${time(item.to)}` : time(item.from), x + 16, y + cam.size * 1.35, { size: Math.max(13, cam.size * 0.84), weight: 450, color: COLORS.muted });
     g.restore();
   });
@@ -311,9 +312,9 @@ function drawBranches(g, cam) {
     const y = cam.y - cam.lane * (lane + 0.35), now = cam.x(0);
     if (to === null) ring(g, now, y, cam.small ? 6 : 8, color, { width: 2.5 });
     const a = Math.max(20, cam.x(from) + cam.lane), b = Math.min(cam.w - 20, to === null ? now - 16 : cam.x(to) - cam.lane);
-    g.font = `650 ${cam.size}px Figtree`;
+    g.font = `650 ${cam.size}px Figtree, Vazirmatn`;
     const main = g.measureText(name).width;
-    g.font = `450 ${cam.size * 0.92}px Figtree`;
+    g.font = `450 ${cam.size * 0.92}px Figtree, Vazirmatn`;
     const width = main + 8 + g.measureText(count).width;
     const alpha = smooth(width, width * 1.2, b - a);
     const left = clamp(now - width - 40, a, Math.max(a, b - width));
@@ -324,14 +325,14 @@ function drawBranches(g, cam) {
 
 export default {
   id: 'timeline',
-  title: 'The timeline',
+  title: tr('The timeline', 'الخط الزمني'),
   html: `
-    <h2 class="title" data-in="0">A day or a year. <br>The same line.</h2>
-    <div class="surface" tabindex="0" role="application" aria-label="Timeline. Arrow keys move, plus and minus zoom, zero returns to now."></div>
-    <button type="button" class="chip back">Now</button>
+    <h2 class="title" data-in="0">${tr('A day or a year. <br>The same line.', 'يوم أو سنة. <br>الخط نفسه.')}</h2>
+    <div class="surface" tabindex="0" role="application" aria-label="${tr('Timeline. Arrow keys move, plus and minus zoom, zero returns to now.', 'الخط الزمني. الأسهم للتنقل، وزائد وناقص للتكبير، وصفر للعودة إلى الآن.')}"></div>
+    <button type="button" class="chip back">${tr('Now', 'الآن')}</button>
     <div class="levels" data-in="4">
-      ${segmentedHtml('level', 'Zoom', [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']], 'day')}
-      <p class="note">Drag to travel. Pinch, or Ctrl and scroll, to zoom.</p>
+      ${segmentedHtml('level', tr('Zoom', 'التكبير'), [['day', tr('Day', 'يوم')], ['week', tr('Week', 'أسبوع')], ['month', tr('Month', 'شهر')], ['year', tr('Year', 'سنة')]], 'day')}
+      <p class="note">${tr('Drag to travel. Pinch, or Ctrl and scroll, to zoom.', 'اسحب للتنقل. قرّب بإصبعين، أو Ctrl مع التمرير.')}</p>
     </div>`,
 
   mount(ctx) {

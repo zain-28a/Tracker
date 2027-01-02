@@ -1,6 +1,7 @@
 // The line becomes a pen. It draws the leaf cell of the note in the picture, and then the
 // audience has it.
 
+import { tr, screen } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { draggable, phoneHtml } from '../core/parts.js';
 
@@ -33,15 +34,15 @@ function pen(u, w) {
 
 export default {
   id: 'notes',
-  title: 'Notes',
+  title: tr('Notes', 'الملاحظات'),
   html: `
     <div class="words">
-      <h2 class="title" data-in="0">Write it. Or draw it.</h2>
-      <p class="lede" data-in="1">Text, checklists, pictures and a pen in one note. In folders, easy to search, and out as a PDF.</p>
+      <h2 class="title" data-in="0">${tr('Write it. Or draw it.', 'اكتبها. أو ارسمها.')}</h2>
+      <p class="lede" data-in="1">${tr('Text, checklists, pictures and a pen in one note. In folders, easy to search, and out as a PDF.', 'نص وقوائم وصور وقلم في ملاحظة واحدة. في مجلدات، سهلة البحث، وتُصدَّر PDF.')}</p>
     </div>
     <div class="paper" aria-hidden="true"></div>
-    <div class="shot" data-in="2">${phoneHtml('<img src="assets/screens/day-1930.webp" alt="A note with a drawing in the app" draggable="false">')}</div>
-    <div class="tools" data-in="4"><p class="note">The pen is yours. Draw on the page.</p><button type="button" class="chip">Clear</button></div>`,
+    <div class="shot" data-in="2">${phoneHtml(`<img src="${screen('day-1930')}" alt="${tr('A note with a drawing in the app', 'ملاحظة فيها رسم داخل التطبيق')}" draggable="false">`)}</div>
+    <div class="tools" data-in="4"><p class="note">${tr('The pen is yours. Draw on the page.', 'القلم لك. ارسم على الصفحة.')}</p><button type="button" class="chip">${tr('Clear', 'امسح')}</button></div>`,
 
   mount(ctx) {
     measure(ctx);

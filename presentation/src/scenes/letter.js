@@ -1,3 +1,4 @@
+import { LANG, tr } from '../core/lang.js';
 import { clamp, lerp } from '../core/motion.js';
 import { draggable, arrowSteps, segmentedHtml, segmented } from '../core/parts.js';
 import { rgb, COLORS } from '../core/draw.js';
@@ -7,6 +8,7 @@ const WEEK = [95, 130, 80, 125, 60, 0, 45];
 const LIFTED = { day: 5, minutes: 170 }; // what the unseen hand does on entry
 const MOST = 240;
 const RHYTHM = 750; // the letter is written again at most this often, in ms
+const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const DATES = { en: '20 to 26 December', ar: '20 إلى 26 ديسمبر' };
 const OVERALL = { en: 'overall', ar: 'في المجمل' };
 
@@ -62,24 +64,24 @@ const clock = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).p
 
 export default {
   id: 'letter',
-  title: 'The letter',
+  title: tr('The letter', 'الرسالة'),
   html: `
     <div class="week-side">
-      <h2 class="title" data-in>Your week writes you a letter.</h2>
-      <p class="lede" data-in="1">Every sentence rests on your own records. It never claims a cause.</p>
+      <h2 class="title" data-in>${tr('Your week writes you a letter.', 'أسبوعك يكتب لك رسالة.')}</h2>
+      <p class="lede" data-in="1">${tr('Every sentence rests on your own records. It never claims a cause.', 'كل جملة تستند إلى سجلّاتك. ولا تدّعي سببًا أبدًا.')}</p>
       <div class="week">
         ${DAYS.map((day, i) => `<div class="day" role="slider" tabindex="0" data-day="${i}" aria-orientation="vertical"
           aria-label="Study on ${day}" aria-valuemin="0" aria-valuemax="${MOST}">
-          <span data-in="2">${day.slice(0, 3)}<b></b></span></div>`).join('')}
+          <span data-in="2">${tr(day.slice(0, 3), WEEKDAYS[i])}<b></b></span></div>`).join('')}
       </div>
-      <p class="note hint" data-in="3"><i class="dot"></i>Study, at least 2 hours a day. Drag any day.</p>
+      <p class="note hint" data-in="3"><i class="dot"></i>${tr('Study, at least 2 hours a day. Drag any day.', 'الدراسة، ساعتان على الأقل يوميًا. اسحب أي يوم.')}</p>
     </div>
     <article class="letter" data-in="2" aria-label="The letter">
       <header><span class="dates"></span><span class="overall"><b></b> <span></span></span></header>
       <div class="pages"></div>
       <footer>
-        ${segmentedHtml('language', 'Language of the letter', [['en', 'English'], ['ar', 'العربية']], 'en')}
-        <p class="note">The app’s own report code, compiled for this page. The week is made up.</p>
+        ${segmentedHtml('language', tr('Language of the letter', 'لغة الرسالة'), [['en', 'English'], ['ar', 'العربية']], LANG)}
+        <p class="note">${tr('The app’s own report code, compiled for this page. The week is made up.', 'كود التقرير من التطبيق نفسه، مُترجمًا لهذه الصفحة. والأسبوع افتراضي.')}</p>
       </footer>
     </article>`,
 
@@ -87,7 +89,7 @@ export default {
     this.pages = ctx.$('.pages');
     this.days = ctx.$$('.day');
     this.minutes = [...WEEK];
-    this.language = 'en';
+    this.language = LANG;
     this.control = segmented(ctx.$('.segmented'), (language) => {
       this.language = language;
       this.hush();
@@ -118,8 +120,8 @@ export default {
     if (!forward) this.minutes[LIFTED.day] = LIFTED.minutes;
     this.measure(ctx);
     this.days.forEach((_, i) => this.set(ctx, i, this.minutes[i], { jump: true }));
-    this.language = 'en';
-    this.control.set('en', { silent: true });
+    this.language = LANG;
+    this.control.set(LANG, { silent: true });
     this.report = null;
     this.write(ctx, { still: true });
     ctx.loadEngine().then((engine) => {
@@ -156,7 +158,7 @@ export default {
     if (jump) spring.jump(minutes); else spring.to(minutes);
     const element = this.days[day];
     element.ariaValueNow = minutes;
-    element.ariaValueText = `${Math.floor(minutes / 60)} hours ${minutes % 60} minutes`;
+    element.ariaValueText = tr(`${Math.floor(minutes / 60)} hours ${minutes % 60} minutes`, `${Math.floor(minutes / 60)} ساعة و${minutes % 60} دقيقة`);
     element.querySelector('b').textContent = clock(minutes);
     if (this.minutes[day] === minutes) return;
     this.minutes[day] = minutes;

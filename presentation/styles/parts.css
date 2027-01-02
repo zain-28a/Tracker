@@ -72,3 +72,12 @@
 .walk.tall .walk-words .lede { margin-top: .6em; }
 .walk.tall .walk-window { mask-image: linear-gradient(transparent 22%, #000 32%, #000 92%, transparent); }
 @media (max-height: 599px) { .walk-words .title { font-size: 26px; } .walk-words .lede { font-size: 15px; } }
+
+/* Arabic: the words run from the right, the layout and the line stay as they are. */
+#progress .step.language { font-size: 14px; font-weight: 600; }
+:root[lang=ar] *:not(.wordmark) { letter-spacing: 0 !important; }
+:root[lang=ar] :is(h1, h2, h3, p, .note, .lede, .title, .display, .btn, .chip) { direction: rtl; }
+:root[lang=ar] .scene:not(.scene-languages) :is(.display, .title) { line-height: 1.3; }
+:root[lang=ar] .scene-languages .tongue.en { font-family: Figtree, sans-serif; letter-spacing: -.035em; }
+:root[lang=ar] .scene-languages .tongue.en, :root[lang=ar] .scene-languages .tongue.en * { direction: ltr; }
+:root[lang=ar] .scene-score .figure { direction: ltr; }

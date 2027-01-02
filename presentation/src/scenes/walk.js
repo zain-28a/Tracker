@@ -1,6 +1,7 @@
 // A walk through pictures of the app. The line runs through the phone at the very row that is
 // being spoken of, out of it as a bead, and under the words. The phone moves, the line stays.
 
+import { screen } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { phoneHtml } from '../core/parts.js';
 
@@ -17,7 +18,7 @@ export function walk({ id, title, side, steps }) {
     title,
     beats: steps.length,
     html: `
-      <div class="walk-window" data-in="1">${phoneHtml(steps.map(({ screen }) => `<img src="assets/screens/${screen}.webp" alt="" draggable="false">`).join(''))}</div>
+      <div class="walk-window" data-in="1">${phoneHtml(steps.map(({ screen: file }) => `<img src="${screen(file)}" alt="" draggable="false">`).join(''))}</div>
       ${steps.map(({ says, more }, i) => `<div class="walk-words" data-beat="${i}-${i}"><h2 class="title">${says}</h2><p class="lede">${more}</p></div>`).join('')}`,
 
     mount(ctx) {

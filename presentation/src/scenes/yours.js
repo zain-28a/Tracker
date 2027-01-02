@@ -1,12 +1,13 @@
 // Two devices, each with a line of its own. The network joins them or it does not;
 // neither ever waits for it. In the end they are one line again.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { capsule, label, COLORS, rgb } from '../core/draw.js';
 import { segmented, segmentedHtml } from '../core/parts.js';
 
 const KINDS = [
-  ['Study', COLORS.blue, 60], ['Run', COLORS.green, 40], ['Reading', COLORS.amber, 20], ['Walk', COLORS.coral, 40],
+  [tr('Study', 'الدراسة'), COLORS.blue, 60], [tr('Run', 'الجري'), COLORS.green, 40], [tr('Reading', 'القراءة'), COLORS.amber, 20], [tr('Walk', 'المشي'), COLORS.coral, 40],
 ];
 const SIDES = ['phone', 'laptop'];
 const KEPT = 12; // entries remembered; older ones are off the screen by then
@@ -14,7 +15,7 @@ const other = (side) => (side === 'phone' ? 'laptop' : 'phone');
 
 const time = (min) => {
   const h = Math.floor(min / 60), m = min % 60;
-  return [h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ');
+  return [h && `${h} ${tr('h', 'س')}`, m && `${m} ${tr('min', 'د')}`].filter(Boolean).join(' ');
 };
 
 let entries, now, online, conflict, queue, control;
@@ -82,7 +83,7 @@ function change(ctx) {
   entry.laptop *= 0.75;
   entry.lost = 0;
   part(ctx, entry, 'aside').jump(0);
-  say(ctx, 'Changed on both.');
+  say(ctx, tr('Changed on both.', 'تغيّر على الجهازين.'));
 }
 
 /** The rule: what one side lacks is taken over; changed on both, the later one holds. */
@@ -92,7 +93,7 @@ function settleEntry(ctx, entry) {
     entry.lost = entry.phone;
     entry.phone = entry.laptop;
     part(ctx, entry, 'aside', 0, 0.9).jump(0).to(1);
-    say(ctx, 'The later change wins.');
+    say(ctx, tr('The later change wins.', 'التغيير الأحدث يفوز.'));
     return;
   }
   const side = SIDES.find((s) => entry[s] === null);
@@ -121,7 +122,7 @@ function connect(ctx, on) {
   belly(ctx).to(on ? p.joined : p.apart);
   ends(ctx).to(on ? p.joined : p.apart);
   conflict = on ? null : entries.findLast((e) => e.phone && e.laptop) ?? null;
-  say(ctx, on ? 'Both hold the same.' : 'No network. Nothing waits.');
+  say(ctx, on ? tr('Both hold the same.', 'الجهازان متطابقان.') : tr('No network. Nothing waits.', 'لا شبكة. ولا شيء ينتظر.'));
 }
 
 function say(ctx, text) { ctx.$('.state').textContent = text; }
@@ -162,7 +163,7 @@ function drawEntry(ctx, g, p, entry) {
     g.roundRect(left, y - r, length(entry.lost), p.thick, r);
     g.stroke();
     label(g, time(entry.lost), left, y - r - p.size * 2.1, { size: p.size, alpha: aside * seen });
-    label(g, 'Kept for 30 days', left, y - r - p.size * 0.85, { size: p.size, weight: 450, color: COLORS.muted, alpha: aside * seen });
+    label(g, tr('Kept for 30 days', 'تُحفظ 30 يومًا'), left, y - r - p.size * 0.85, { size: p.size, weight: 450, color: COLORS.muted, alpha: aside * seen });
     g.restore();
   }
 
@@ -189,7 +190,7 @@ function drawEntry(ctx, g, p, entry) {
   words(entry.phone ?? entry.laptop, two ? ', earlier' : '', top - p.thick / 2 - p.size * 2.1, seen * above);
   const below = part(ctx, entry, 'below').to(two || !entry.phone ? 1 : 0).value;
   if (entry.laptop) {
-    words(entry.laptop, two ? ', later' : '', lineY(ctx, p, 'laptop', left) + p.thick / 2 + p.size * 0.95, seen * below);
+    words(entry.laptop, two ? tr(', later', '، الأحدث') : '', lineY(ctx, p, 'laptop', left) + p.thick / 2 + p.size * 0.95, seen * below);
   }
 }
 
@@ -223,29 +224,29 @@ function drawDevices(ctx, g, p) {
 
 export default {
   id: 'yours',
-  title: 'Yours',
+  title: tr('Yours', 'لك'),
   beats: 2,
   html: `
     <div class="touch" data-beat="0-0">
       <div class="on-line" data-side="phone"></div>
       <div class="on-line" data-side="laptop"></div>
       <button type="button" class="link" tabindex="-1" aria-hidden="true"></button>
-      <button type="button" class="btn quiet change">Change it on both</button>
+      <button type="button" class="btn quiet change">${tr('Change it on both', 'غيّره على الجهازين')}</button>
     </div>
     <div class="words" data-beat="0-0">
-      <h2 class="display">It stays with you.</h2>
-      <p class="lede">Written on the device, no account needed. Sign in, and a copy in the cloud keeps your devices in step.</p>
+      <h2 class="display">${tr('It stays with you.', 'تبقى معك.')}</h2>
+      <p class="lede">${tr('Written on the device, no account needed. Sign in, and a copy in the cloud keeps your devices in step.', 'تُكتب على الجهاز، بلا حساب. وإن سجّلت الدخول، تبقي نسخة سحابية أجهزتك متطابقة.')}</p>
     </div>
     <div class="network" data-beat="0-0">
-      ${segmentedHtml('network', 'Network', [['on', 'Online'], ['off', 'Offline']], 'on')}
+      ${segmentedHtml('network', tr('Network', 'الشبكة'), [['on', tr('Online', 'متصل')], ['off', tr('Offline', 'غير متصل')]], 'on')}
       <p class="note state" aria-live="polite"></p>
     </div>
     <div class="logs" data-beat="0-0">
-      <button type="button" class="btn quiet" data-log="phone">Log on the phone</button>
-      <button type="button" class="btn quiet" data-log="laptop">Log on the laptop</button>
+      <button type="button" class="btn quiet" data-log="phone">${tr('Log on the phone', 'سجّل على الهاتف')}</button>
+      <button type="button" class="btn quiet" data-log="laptop">${tr('Log on the laptop', 'سجّل على الحاسوب')}</button>
     </div>
-    <h2 class="title never" data-beat="1"><span>Sleep and heart rate from your watch, the names of the apps you use:</span> shown to you, never kept, never sent.</h2>
-    <p class="lede export" data-beat="1">The rest you can take with you: <b>your records as JSON, your entries as CSV.</b></p>`,
+    <h2 class="title never" data-beat="1"><span>${tr('Sleep and heart rate from your watch, the names of the apps you use:', 'النوم ونبض القلب من ساعتك، وأسماء التطبيقات التي تستخدمها:')}</span> ${tr('shown to you, never kept, never sent.', 'تُعرض لك، ولا تُحفظ ولا تُرسل.')}</h2>
+    <p class="lede export" data-beat="1">${tr('The rest you can take with you: <b>your records as JSON, your entries as CSV.</b>', 'والباقي تأخذه معك: <b>بياناتك بصيغة JSON، وسجلّاتك بصيغة CSV.</b>')}</p>`,
 
   mount(ctx) {
     control = segmented(ctx.$('.segmented'), (value) => act(ctx, () => connect(ctx, value === 'on')));

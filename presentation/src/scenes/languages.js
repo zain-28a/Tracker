@@ -1,3 +1,4 @@
+import { tr } from '../core/lang.js';
 import { capsule, COLORS } from '../core/draw.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { arrowSteps, draggable, phoneHtml } from '../core/parts.js';
@@ -37,7 +38,7 @@ function letGo(ctx, response) {
 
 export default {
   id: 'languages',
-  title: 'Two languages',
+  title: tr('Two languages', 'لغتان'),
   html: `
     <h2 class="display words" data-in="0">
       <span class="tongue en"><span class="first">The words<br>change<br>direction.</span>

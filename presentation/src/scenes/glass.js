@@ -1,5 +1,6 @@
 // A lens over the line. The shader is the app's own, shaders/liquid_glass.frag.
 
+import { tr } from '../core/lang.js';
 import { draggable } from '../core/parts.js';
 import { capsule, COLORS, ring } from '../core/draw.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
@@ -271,7 +272,7 @@ function moveTo(ctx, x, y, response) {
   const across = Math.round((s.x.target / at.w) * 100);
   const lens = ctx.$('.lens');
   lens.setAttribute('aria-valuenow', across);
-  lens.setAttribute('aria-valuetext', `${across}% across, ${Math.round((s.y.target / at.low) * 100)}% down`);
+  lens.setAttribute('aria-valuetext', tr(`${across}% across, ${Math.round((s.y.target / at.low) * 100)}% down`, `${across}% أفقيًا، ${Math.round((s.y.target / at.low) * 100)}% عموديًا`));
 }
 
 function paintLens(ctx) {
@@ -320,15 +321,15 @@ function paintLens(ctx) {
 
 export default {
   id: 'glass',
-  title: 'Glass',
+  title: tr('Glass', 'الزجاج'),
   html: `
     <div class="copy">
-      <h2 class="title" data-in="1">Glass that bends light.</h2>
-      <p class="lede" data-in="2">The app works out every ray at the rim with Snell’s law, from the curve of the edge. Drag the lens.</p>
+      <h2 class="title" data-in="1">${tr('Glass that bends light.', 'زجاج يكسر الضوء.')}</h2>
+      <p class="lede" data-in="2">${tr('The app works out every ray at the rim with Snell’s law, from the curve of the edge. Drag the lens.', 'يحسب التطبيق كل شعاع عند الحافة بقانون سنيل، من انحناء الحافة نفسها. اسحب العدسة.')}</p>
     </div>
     <canvas class="lens-glass" aria-hidden="true"></canvas>
     <div class="lens-frost" aria-hidden="true" hidden></div>
-    <div class="lens" role="slider" tabindex="0" aria-label="Glass lens, moved with the arrow keys" aria-valuemin="0" aria-valuemax="100"></div>`,
+    <div class="lens" role="slider" tabindex="0" aria-label="${tr('Glass lens, moved with the arrow keys', 'عدسة زجاجية، تتحرك بالأسهم')}" aria-valuemin="0" aria-valuemax="100"></div>`,
 
   mount(ctx) {
     const canvas = ctx.$('.lens-glass'), lens = ctx.$('.lens');

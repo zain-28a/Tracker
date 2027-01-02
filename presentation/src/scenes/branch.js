@@ -1,5 +1,6 @@
 // One task that slips. Each postponement takes it a lane further from the line, in the open.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { COLORS, capsule, diamond, label, rgb, ring } from '../core/draw.js';
 
@@ -7,7 +8,8 @@ const AMBER = rgb(COLORS.amber);
 const LANES = 4;
 // Days from now: when it was put off, how long a bend takes, when it is due.
 const SLIPS = [-3, -2.15, -1.35, -0.62], BEND = 0.5, DUE = 1.2, TONIGHT = 0.3;
-const COUNT = ['Planned for Friday', 'Postponed once', 'Postponed twice', 'Postponed 3 times', 'Postponed 4 times'];
+const COUNT = tr(['Planned for Friday', 'Postponed once', 'Postponed twice', 'Postponed 3 times', 'Postponed 4 times'],
+  ['مخطّطة يوم الجمعة', 'تأجلت مرة', 'تأجلت مرتين', 'تأجلت 3 مرات', 'تأجلت 4 مرات']);
 
 const state = { count: 0, back: false, done: false };
 let play = null; // seconds into the first postponement, which happens by itself
@@ -38,21 +40,21 @@ function apply(ctx) {
   const [postpone, back, complete] = ctx.$$('.actions button');
   postpone.disabled = state.done || (state.count === LANES && !state.back);
   back.disabled = state.done || state.back || state.count === 0;
-  complete.textContent = state.done ? 'Reopen' : 'Complete';
-  ctx.$('.count').textContent = state.done ? `Done. ${COUNT[state.count]}.` : `${COUNT[state.count]}${state.back ? ', planned for tonight' : ''}.`;
+  complete.textContent = state.done ? tr('Reopen', 'أعِد فتحها') : tr('Complete', 'أنجزت');
+  ctx.$('.count').textContent = state.done ? `${tr('Done.', 'أُنجزت.')} ${COUNT[state.count]}.` : `${COUNT[state.count]}${state.back ? tr(', planned for tonight', '، ومخطّطة الليلة') : ''}.`;
 }
 
 export default {
   id: 'branch',
-  title: 'What slips',
+  title: tr('What slips', 'ما يتأجل'),
   html: `
     <div class="words">
-      <h2 class="title" data-in="0">Nothing slips in silence.</h2>
-      <p class="lede" data-in="1">A postponed task leaves the line, one lane further out each time. It is never moved on without asking you.</p>
+      <h2 class="title" data-in="0">${tr('Nothing slips in silence.', 'لا شيء يتأجل بصمت.')}</h2>
+      <p class="lede" data-in="1">${tr('A postponed task leaves the line, one lane further out each time. It is never moved on without asking you.', 'المهمة المؤجلة تخرج عن الخط، وتبتعد مسارًا مع كل تأجيل. ولا تُرحَّل أبدًا دون سؤالك.')}</p>
       <div class="actions" data-in="3">
-        <button type="button" class="btn quiet" data-do="postpone">Postpone</button>
-        <button type="button" class="btn quiet" data-do="back">Bring back</button>
-        <button type="button" class="btn" data-do="complete">Complete</button>
+        <button type="button" class="btn quiet" data-do="postpone">${tr('Postpone', 'أجّل')}</button>
+        <button type="button" class="btn quiet" data-do="back">${tr('Bring back', 'أعِدها')}</button>
+        <button type="button" class="btn" data-do="complete">${tr('Complete', 'أنجزت')}</button>
       </div>
       <p class="unseen count" role="status"></p>
     </div>`,
@@ -114,7 +116,7 @@ export default {
     const done = ctx.spring('done').value, home = ctx.spring('back').value * (1 - done);
     const gone = smooth(0, 0.3, ctx.spring('lane0').value);
 
-    ['Fri 25', 'Sat 26', 'Sun 27', 'Now', 'Tue 29'].forEach((name, i) => {
+    tr(['Fri 25', 'Sat 26', 'Sun 27', 'Now', 'Tue 29'], ['الجمعة 25', 'السبت 26', 'الأحد 27', 'الآن', 'الثلاثاء 29']).forEach((name, i) => {
       const x = at.x(i - 3), isNow = i === 3;
       if (x < 24 || x > w - 24) return;
       if (!isNow) { g.fillStyle = COLORS.faint; g.fillRect(x - 0.5, at.y + 11, 1, 7); }
@@ -144,19 +146,19 @@ export default {
       g.restore();
     }
     diamond(g, due, at.y, at.small ? 5 : 7.5, COLORS.amber, lerp(0.35, 1, open));
-    label(g, 'Due', due, at.y - at.ring * 1.9, { size: at.size * 0.95, color: COLORS.amber, align: due > w - 50 ? 'right' : 'center', alpha: open * (1 - home) });
+    label(g, tr('Due', 'الموعد'), due, at.y - at.ring * 1.9, { size: at.size * 0.95, color: COLORS.amber, align: due > w - 50 ? 'right' : 'center', alpha: open * (1 - home) });
 
     if (done > 0.02) capsule(g, x - at.ring * 1.8 * done, x, at.y, at.ring * 1.5, COLORS.amber, done);
     ring(g, x, y, at.ring, COLORS.amber, { width: at.small ? 2.5 : 3.5, fill: done, alpha: gone });
 
-    const words = state.done ? 'Complete' : COUNT[state.count];
+    const words = state.done ? tr('Complete', 'أُنجزت') : COUNT[state.count];
     // Over the end of the branch; back on the line, on the free side of now.
     const down = Math.max(home, done), side = gone < 0.5 || down > 0.5;
     const align = side && !(down > 0.5 && ctx.view.mobile) ? 'left' : 'right';
     const tx = !side ? x + at.ring : down <= 0.5 ? x + at.ring * 2 : align === 'left' ? at.now + at.ring * 1.6 : w - 16;
     const ty = y - at.ring - at.size * 1.2;
     const seen = Math.abs(gone - 0.5) * Math.abs(down - 0.5) * 4;
-    label(g, 'Call the landlord', tx, ty - at.size * 1.35, { size: at.size * 1.25, weight: 650, align, alpha: seen });
+    label(g, tr('Call the landlord', 'الاتصال بصاحب البيت'), tx, ty - at.size * 1.35, { size: at.size * 1.25, weight: 650, align, alpha: seen });
     label(g, words, tx, ty, { size: at.size, weight: 450, color: COLORS.muted, align, alpha: seen });
   },
 

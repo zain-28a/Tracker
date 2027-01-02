@@ -1,5 +1,6 @@
 // The name on the line as at the opening, what the app is for, and where to get it.
 
+import { tr } from '../core/lang.js';
 import { lerp } from '../core/motion.js';
 import { Letters, Surface, stage } from './on-the-line.js';
 
@@ -19,13 +20,13 @@ function measure({ view, $ }) {
 
 export default {
   id: 'close',
-  title: 'Get it',
+  title: tr('Get it', 'حمّله'),
   html: `
     <h2 class="mark wordmark" role="img" aria-label="Disciline"></h2>
     <div class="last">
-      <p class="title" data-in="2">See where your days go.<br>Decide where they go next.</p>
-      <a class="btn" data-in="4" href="${DOWNLOAD}" target="_blank" rel="noopener">Download for Android</a>
-      <p class="note" data-in="5">The newest test build, for 64-bit phones. No account needed.</p>
+      <p class="title" data-in="2">${tr('See where your days go.<br>Decide where they go next.', 'اعرف أين تمضي أيامك.<br>وقرّر أين تمضي القادمة.')}</p>
+      <a class="btn" data-in="4" href="${DOWNLOAD}" target="_blank" rel="noopener">${tr('Download for Android', 'حمّله لأندرويد')}</a>
+      <p class="note" data-in="5">${tr('The newest test build, for 64-bit phones. No account needed.', 'أحدث نسخة تجريبية، لهواتف 64-bit. بلا حساب.')}</p>
     </div>`,
 
   mount(ctx) {

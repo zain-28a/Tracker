@@ -2,22 +2,23 @@
 // documents consider, open rings on a thread that gets thinner the less is decided.
 // Sources: git log, pubspec.yaml, docs/decisions.md, docs/security.md.
 
+import { tr } from '../core/lang.js';
 import { arrowSteps, draggable } from '../core/parts.js';
 import { COLORS, label, ring } from '../core/draw.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 
 const MARKS = [
-  { name: '28 December', words: 'First decisions', status: '28 December 2026.', text: 'The first decisions are written down. One of them: no code before the product is agreed.' },
-  { name: '1.1.0', words: 'Timeline', status: '29 December 2026.', text: 'By now it has the branching timeline, tasks, notes, and timers that run side by side.' },
-  { name: '1.2.0', words: 'Written reports', status: '29 December 2026.', text: 'Reports and a weekly review in words. Notes take ink and pictures, and can be saved as PDF.' },
-  { name: '1.3.0', words: 'Accounts and sync', status: '30 December 2026.', text: 'An account, if you want one, syncs your devices. Sleep and heart rate come in from the watch.' },
-  { name: '1.4.0', words: 'Screen time', status: '30 December 2026.', text: 'Screen time on Android, with a daily limit that counts in your day.' },
-  { name: '1.4.2', words: 'Steadier timeline', status: 'Now, version 1.4.2.', text: 'Lines and names on the timeline hold still, and every branch has a real start.' },
-  { name: 'Laptop version', status: 'Decided. Not released.', text: 'The same app in a browser, from the same code.' },
-  { name: 'App lock', status: 'Considered. Not built.', text: 'A fingerprint or the screen lock before the app opens.' },
-  { name: 'Full encryption', status: 'Considered. Not built.', text: 'End to end, as an option: nobody but you could read the copy in the cloud.' },
-  { name: 'Weights', status: 'Considered. Not built.', text: 'You say how much each tracker counts. Today they all count the same.' },
-  { name: 'AI reports', status: 'Considered. Not built.', text: 'A language model could write the reports. Today, rules on your device do.' },
+  { name: tr('28 December', '28 كانون الأول'), words: tr('First decisions', 'أول القرارات'), status: tr('28 December 2026.', '28 كانون الأول 2026.'), text: tr('The first decisions are written down. One of them: no code before the product is agreed.', 'كُتبت أول القرارات. ومنها: لا كود قبل الاتفاق على المنتج.') },
+  { name: '1.1.0', words: tr('Timeline', 'الخط الزمني'), status: tr('29 December 2026.', '29 كانون الأول 2026.'), text: tr('By now it has the branching timeline, tasks, notes, and timers that run side by side.', 'صار فيه الخط الزمني المتفرّع، والمهام، والملاحظات، ومؤقّتات تعمل معًا.') },
+  { name: '1.2.0', words: tr('Written reports', 'التقارير المكتوبة'), status: tr('29 December 2026.', '29 كانون الأول 2026.'), text: tr('Reports and a weekly review in words. Notes take ink and pictures, and can be saved as PDF.', 'تقارير ومراجعة أسبوعية بالكلمات. والملاحظات تقبل القلم والصور، وتُحفظ PDF.') },
+  { name: '1.3.0', words: tr('Accounts and sync', 'الحسابات والمزامنة'), status: tr('30 December 2026.', '30 كانون الأول 2026.'), text: tr('An account, if you want one, syncs your devices. Sleep and heart rate come in from the watch.', 'حساب لمن يريد، يزامن أجهزتك. ويصل النوم ونبض القلب من الساعة.') },
+  { name: '1.4.0', words: tr('Screen time', 'وقت الشاشة'), status: tr('30 December 2026.', '30 كانون الأول 2026.'), text: tr('Screen time on Android, with a daily limit that counts in your day.', 'وقت الشاشة على أندرويد، بحد يومي يُحتسب في يومك.') },
+  { name: '1.4.2', words: tr('Steadier timeline', 'خط زمني أثبت'), status: tr('Now, version 1.4.2.', 'الآن، النسخة 1.4.2.'), text: tr('Lines and names on the timeline hold still, and every branch has a real start.', 'خطوط وأسماء الخط الزمني ثابتة، ولكل فرع بداية حقيقية.') },
+  { name: tr('Laptop version', 'نسخة اللابتوب'), status: tr('Decided. Not released.', 'مقرّرة. لم تُطلق.'), text: tr('The same app in a browser, from the same code.', 'التطبيق نفسه في المتصفح، من الكود نفسه.') },
+  { name: tr('App lock', 'قفل التطبيق'), status: tr('Considered. Not built.', 'قيد التفكير. لم تُبنَ.'), text: tr('A fingerprint or the screen lock before the app opens.', 'بصمة أو قفل الشاشة قبل فتح التطبيق.') },
+  { name: tr('Full encryption', 'تشفير كامل'), status: tr('Considered. Not built.', 'قيد التفكير. لم تُبنَ.'), text: tr('End to end, as an option: nobody but you could read the copy in the cloud.', 'من طرف إلى طرف، كخيار: لا يقرأ النسخة السحابية أحد سواك.') },
+  { name: tr('Weights', 'الأوزان'), status: tr('Considered. Not built.', 'قيد التفكير. لم تُبنَ.'), text: tr('You say how much each tracker counts. Today they all count the same.', 'أنت تحدد وزن كل متتبّع. واليوم كلها متساوية.') },
+  { name: tr('AI reports', 'تقارير ذكية'), status: tr('Considered. Not built.', 'قيد التفكير. لم تُبنَ.'), text: tr('A language model could write the reports. Today, rules on your device do.', 'قد يكتب نموذج لغوي التقارير. واليوم تكتبها قواعد على جهازك.') },
 ];
 const NOW = 5, LAST = MARKS.length - 1;
 
@@ -96,17 +97,17 @@ function open(ctx, value, response = 0.5) {
 
 export default {
   id: 'ahead',
-  title: 'Ahead',
+  title: tr('Ahead', 'القادم'),
   html: `
     <div class="ahead-words">
-      <h2 class="title" data-in="0">Our own line.</h2>
+      <h2 class="title" data-in="0">${tr('Our own line.', 'خطّنا نحن.')}</h2>
       <div class="ahead-open lede" data-in="1" aria-hidden="true">
         ${MARKS.map(({ status, text }) => `<p><b>${status}</b> ${text}</p>`).join('')}
       </div>
     </div>
     <div class="ahead-line" role="slider" tabindex="0" aria-label="Along the project's line" aria-valuemin="0" aria-valuemax="${LAST}"></div>
     <div class="ahead-ground note" data-in="3">
-      <span>One Flutter codebase</span><span>Scoring rules in pure Dart</span><span>166 test files</span>
+      <span>${tr('One Flutter codebase', 'كود Flutter واحد')}</span><span>${tr('Scoring rules in pure Dart', 'قواعد الحساب بلغة Dart الخالصة')}</span><span>${tr('166 test files', '166 ملف اختبار')}</span>
     </div>`,
 
   mount(ctx) {

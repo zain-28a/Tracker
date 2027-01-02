@@ -1,26 +1,27 @@
 // Every day twice: a straight thin strand is the plan, a thick wandering one is the day as it
 // went. How far they are apart at any hour is how late the day runs, taken from DAY.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { arrowSteps, draggable } from '../core/parts.js';
 import { COLORS, label, ring } from '../core/draw.js';
 
 /** One sample day, in hours: [start, end] or [start]. `real: null` was not done. */
 export const DAY = [
-  { name: 'Wake up', color: COLORS.violet, plan: [7], real: [7 + 20 / 60] },
-  { name: 'Study', color: COLORS.blue, plan: [9, 11], real: [9 + 40 / 60, 11 + 40 / 60] },
-  { name: 'Lunch', color: COLORS.coral, plan: [13, 13.75], real: [13 + 25 / 60, 14 + 5 / 60] },
-  { name: 'Call the landlord', color: COLORS.amber, plan: [15], real: null },
-  { name: 'Run', color: COLORS.green, plan: [18, 18.5], real: [18 + 50 / 60, 19 + 10 / 60] },
-  { name: 'Read', color: COLORS.cyan, plan: [21, 22], real: [21.5, 22 + 10 / 60] },
-  { name: 'Sleep', color: COLORS.violet, plan: [23, 31], real: [23 + 50 / 60, 31] },
+  { name: tr('Wake up', 'الاستيقاظ'), color: COLORS.violet, plan: [7], real: [7 + 20 / 60] },
+  { name: tr('Study', 'الدراسة'), color: COLORS.blue, plan: [9, 11], real: [9 + 40 / 60, 11 + 40 / 60] },
+  { name: tr('Lunch', 'الغداء'), color: COLORS.coral, plan: [13, 13.75], real: [13 + 25 / 60, 14 + 5 / 60] },
+  { name: tr('Call the landlord', 'الاتصال بصاحب البيت'), color: COLORS.amber, plan: [15], real: null },
+  { name: tr('Run', 'الجري'), color: COLORS.green, plan: [18, 18.5], real: [18 + 50 / 60, 19 + 10 / 60] },
+  { name: tr('Read', 'القراءة'), color: COLORS.cyan, plan: [21, 22], real: [21.5, 22 + 10 / 60] },
+  { name: tr('Sleep', 'النوم'), color: COLORS.violet, plan: [23, 31], real: [23 + 50 / 60, 31] },
 ];
 
 /** 9.5 as "9:30 AM". */
 export function clock(hour) {
   const minutes = Math.round(hour * 60);
   const h = Math.floor(minutes / 60) % 24;
-  return `${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${h < 12 ? tr('AM', 'ص') : tr('PM', 'م')}`;
 }
 
 const START = 6, SPAN = 18.5; // hours between the margins
@@ -64,21 +65,21 @@ function aim(ctx, hour) {
 }
 
 function widthOf(g, text, size, weight) {
-  g.font = `${weight} ${size}px Figtree`;
+  g.font = `${weight} ${size}px Figtree, Vazirmatn`;
   return g.measureText(text).width;
 }
 
 export default {
   id: 'two-lines',
-  title: 'Two days',
+  title: tr('Two days', 'يومان'),
   beats: 2,
   html: `
-    <h2 class="display" data-in="0">Every day happens twice.</h2>
+    <h2 class="display" data-in="0">${tr('Every day happens twice.', 'كل يوم يحدث مرّتين.')}</h2>
     <div class="says" data-in="1">
-      <p class="lede" data-beat="0-0">Once as planned, and once as it went.</p>
-      <p class="lede" data-beat="1">The plan is kept in one place, the record in another. The distance between them shows in neither.</p>
+      <p class="lede" data-beat="0-0">${tr('Once as planned, and once as it went.', 'مرة كما خطّطت له، ومرة كما مضى.')}</p>
+      <p class="lede" data-beat="1">${tr('The plan is kept in one place, the record in another. The distance between them shows in neither.', 'الخطة محفوظة في مكان، والسجلّ في مكان آخر. والمسافة بينهما لا تظهر في أيٍّ منهما.')}</p>
     </div>
-    <div class="hour" role="slider" tabindex="0" aria-label="Hour of the day" aria-valuemin="${FIRST}" aria-valuemax="${LAST}"></div>`,
+    <div class="hour" role="slider" tabindex="0" aria-label="${tr('Hour of the day', 'ساعة اليوم')}" aria-valuemin="${FIRST}" aria-valuemax="${LAST}"></div>`,
 
   mount(ctx) {
     ctx.spring('hour', FIRST, { response: 0.4 });
@@ -147,8 +148,8 @@ export default {
       if (on < 0.01) return;
 
       // The words beside the hairline, on the side that has room for as long as the item lasts.
-      const planned = `Planned for ${clock(plan[0])}`;
-      const happened = real ? `Happened at ${clock(real[0])}` : 'Still open at midnight';
+      const planned = `${tr('Planned for', 'مخطّط عند')} ${clock(plan[0])}`;
+      const happened = real ? `${tr('Happened at', 'حدث عند')} ${clock(real[0])}` : tr('Still open at midnight', 'لم يُنجز حتى منتصف الليل');
       const wide = Math.max(
         widthOf(g, name, at.name, 700), widthOf(g, planned, at.sub, 450), widthOf(g, happened, at.sub, 450));
       const flip = at.xOf(DAY[i + 1]?.plan[0] ?? LAST) + 16 + wide > at.right;
@@ -162,7 +163,7 @@ export default {
       const small = { weight: 450, color: COLORS.muted };
       words(name, at.head + at.name / 2, at.name, { weight: 350, color: COLORS.soft });
       words(planned, at.head + at.name + at.sub * 0.8, at.sub, small);
-      words(real ? name : 'Not today', top + at.name / 2, at.name, { weight: 700 });
+      words(real ? name : tr('Not today', 'ليس اليوم'), top + at.name / 2, at.name, { weight: 700 });
       words(happened, top + at.name + at.sub * 0.8, at.sub, small);
     });
 
@@ -192,7 +193,7 @@ export default {
     const slider = ctx.$('.hour'), at = layout(ctx.view);
     slider.style.transform = `translate(${at.xOf(hour.value)}px, ${at.head}px)`;
     const { name, plan, real } = DAY[now];
-    const text = `${clock(hour.value)}. ${name}, planned for ${clock(plan[0])}, ${real ? `happened at ${clock(real[0])}` : 'not done'}`;
+    const text = `${clock(hour.value)}. ${name}, ${tr('planned for', 'مخطّط عند')} ${clock(plan[0])}, ${real ? `${tr('happened at', 'حدث عند')} ${clock(real[0])}` : tr('not done', 'لم يُنجز')}`;
     if (hour.resting && slider.getAttribute('aria-valuetext') !== text) {
       slider.setAttribute('aria-valuenow', hour.value.toFixed(2));
       slider.setAttribute('aria-valuetext', text);

@@ -8,7 +8,8 @@ cd presentation && python3 -m http.server 8000     # then open http://localhost:
 ```
 
 Next and back: arrow keys, Space, Page Up and Down, the wheel, a swipe, or the line at the bottom.
-Home and End go to the ends, F is full screen, and `#score` in the address opens that scene.
+The button beside them switches between English and Arabic (`?lang=ar`); the words of both sit
+side by side in the scenes, in `tr('English', 'العربية')`. Home and End go to the ends, F is full screen, and `#score` in the address opens that scene.
 
 - `src/main.js`: the order of the scenes.
 - `src/scenes/`: one module a scene, with its style sheet in `styles/scenes/`. The timeline's sample year

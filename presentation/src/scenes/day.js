@@ -1,6 +1,7 @@
 // One day of the real app. The phone stands at now and the line of the day runs through it, at the
 // height of the day strip on its Today screen. Drag, and the hours pass: the phone shows the moment.
 
+import { tr, screen } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { arrowSteps, draggable, phoneHtml } from '../core/parts.js';
 import { capsule, COLORS, label } from '../core/draw.js';
@@ -8,21 +9,21 @@ import { capsule, COLORS, label } from '../core/draw.js';
 // Hours after midnight of Monday; the day goes on past 24 (docs/decisions.md, 9).
 const DAY_START = 5, DAY_END = 29;
 const STOPS = [
-  { at: 5.1, screen: 'day-0506', says: 'A new day, and nothing in it yet.' },
-  { at: 9 + 1 / 3, screen: 'day-0920', says: 'Studying, with a second timer on the physics review.' },
-  { at: 12 + 1 / 6, screen: 'day-1210', says: 'A plan comes to mind. One line puts it on tomorrow.' },
-  { at: 16 + 1 / 6, screen: 'day-1610', says: 'Everything so far, on the line where it happened.' },
-  { at: 19.5, screen: 'day-1930', says: 'Notes from biology, with the drawing in the text.' },
-  { at: 22.25, screen: 'day-2215', says: 'How the day went, hour by hour.' },
-  { at: 25.5, screen: 'day-0130', says: 'Past midnight, and still Monday. You set the hour a day ends.' },
+  { at: 5.1, screen: 'day-0506', says: tr('A new day, and nothing in it yet.', 'يوم جديد، وليس فيه شيء بعد.') },
+  { at: 9 + 1 / 3, screen: 'day-0920', says: tr('Studying, with a second timer on the physics review.', 'دراسة، ومؤقّت ثانٍ لمراجعة الفيزياء.') },
+  { at: 12 + 1 / 6, screen: 'day-1210', says: tr('A plan comes to mind. One line puts it on tomorrow.', 'خطرت خطة. سطر واحد يضعها في الغد.') },
+  { at: 16 + 1 / 6, screen: 'day-1610', says: tr('Everything so far, on the line where it happened.', 'كل ما مضى، على الخط حيث حدث.') },
+  { at: 19.5, screen: 'day-1930', says: tr('Notes from biology, with the drawing in the text.', 'ملاحظات الأحياء، والرسم داخل النص.') },
+  { at: 22.25, screen: 'day-2215', says: tr('How the day went, hour by hour.', 'كيف مضى اليوم، ساعة بساعة.') },
+  { at: 25.5, screen: 'day-0130', says: tr('Past midnight, and still Monday. You set the hour a day ends.', 'بعد منتصف الليل، وما زال الاثنين. أنت تحدد متى ينتهي اليوم.') },
 ];
 const BEATS = [0, 1, 3, 6]; // the stop of each beat
 const FIRST = STOPS[0].at, LAST = STOPS.at(-1).at;
 // What the pictures show as logged.
 const LOGGED = [
-  { from: 6.5, to: 7.25, name: 'Run', color: COLORS.green },
-  { from: 8.6, to: 11, name: 'Study', color: COLORS.blue },
-  { from: 13.4, to: 14.6, name: 'Study', color: COLORS.blue },
+  { from: 6.5, to: 7.25, name: tr('Run', 'الجري'), color: COLORS.green },
+  { from: 8.6, to: 11, name: tr('Study', 'الدراسة'), color: COLORS.blue },
+  { from: 13.4, to: 14.6, name: tr('Study', 'الدراسة'), color: COLORS.blue },
 ];
 const STRIP = 208 / 1688; // height of the day strip in the pictures
 
@@ -32,7 +33,7 @@ const stopNear = (hour) => STOPS.findLastIndex((_, i) => i === 0 || hour >= chan
 
 function clock(hour) {
   const minutes = Math.round(hour * 60), h = Math.floor(minutes / 60) % 24;
-  return [`${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')}`, h < 12 ? 'AM' : 'PM'];
+  return [`${h % 12 || 12}:${String(minutes % 60).padStart(2, '0')}`, h < 12 ? tr('AM', 'ص') : tr('PM', 'م')];
 }
 
 const place = { x: 0, y: 0, w: 0, line: 0, scale: 100 }; // the phone, the line, pixels an hour
@@ -63,17 +64,17 @@ function magnetic(hour) {
 
 export default {
   id: 'day',
-  title: 'A day',
+  title: tr('A day', 'يوم واحد'),
   beats: BEATS.length,
   html: `
-    <h2 class="unseen">One day in the app</h2>
+    <h2 class="unseen">${tr('One day in the app', 'يوم في التطبيق')}</h2>
     <div class="day-words" data-in="1">
       <p class="figure day-time" aria-hidden="true"><span></span><small></small></p>
       <div class="day-says" aria-hidden="true">${STOPS.map(({ says }) => `<p class="lede">${says}</p>`).join('')}</div>
-      <p class="note day-hint">Drag the day through the phone.</p>
+      <p class="note day-hint">${tr('Drag the day through the phone.', 'اسحب اليوم عبر الهاتف.')}</p>
     </div>
-    <div class="day-slider" data-in="0" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="${STOPS.length - 1}">
-      ${phoneHtml(`${STOPS.map(({ screen }) => `<img src="assets/screens/${screen}.webp" alt="" draggable="false">`).join('')}<i class="day-edge"></i>`)}
+    <div class="day-slider" data-in="0" role="slider" tabindex="0" aria-label="${tr('Time of day', 'وقت اليوم')}" aria-valuemin="0" aria-valuemax="${STOPS.length - 1}">
+      ${phoneHtml(`${STOPS.map(({ screen: file }) => `<img src="${screen(file)}" alt="" draggable="false">`).join('')}<i class="day-edge"></i>`)}
     </div>`,
 
   mount(ctx) {
@@ -186,10 +187,10 @@ export default {
       g.fillStyle = turn ? '#fff' : '#6d6d75';
       const up = turn ? thick * 2.2 : 0;
       g.fillRect(x(at) - 0.75, y + (turn ? -up : 9), 1.5, turn ? up + 15 : 6);
-      label(g, `${at % 12 || 12} ${(at + 24) % 24 < 12 ? 'AM' : 'PM'}`, x(at), y + 15 + small, {
+      label(g, `${((at % 12) + 12) % 12 || 12} ${(at + 24) % 24 < 12 ? tr('AM', 'ص') : tr('PM', 'م')}`, x(at), y + 15 + small, {
         size: small, weight: turn ? 650 : 500, align: 'center', color: turn ? COLORS.ink : COLORS.muted, alpha: inside ? 1 : 0.6,
       });
-      if (turn) label(g, at === DAY_START ? 'Monday' : 'Tuesday', x(at) + 9, y - up + small * 0.4, { size: small });
+      if (turn) label(g, at === DAY_START ? tr('Monday', 'الاثنين') : tr('Tuesday', 'الثلاثاء'), x(at) + 9, y - up + small * 0.4, { size: small });
     }
     // What happened comes out of now, and grows as long as it lasts.
     for (const { from, to, name, color } of LOGGED) {

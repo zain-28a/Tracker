@@ -1,19 +1,26 @@
 // A line written the way it would be said. The thread is the underline of the field, the
 // bead its caret. What the app's parser understands lights up; then the line lands in time.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { COLORS, diamond, label } from '../core/draw.js';
 import { NOW, dayStart, details, meaning, occurrences, planned, tickText } from './quick-add/words.js';
 
 const SAMPLES = 220;
-const EXAMPLES = [
+const EXAMPLES = tr([
   'Gym tomorrow at 6pm for an hour',
   'بكرا 5 المسا مراجعة فيزياء #جامعة',
   'Finish essay by Thursday, high priority',
   'Water plants every 3 days',
   'Call mum',
-];
-const HINT = 'Physics review tomorrow 5 pm #uni';
+], [
+  'بكرا 5 المسا مراجعة فيزياء #جامعة',
+  'موعد الأسنان بكرا 5 المسا',
+  'تسليم المشروع قبل الأحد',
+  'مراجعة فيزياء كل خميس #جامعة',
+  'Gym tomorrow at 6pm for an hour',
+]);
+const HINT = tr('Physics review tomorrow 5 pm #uni', 'مراجعة فيزياء بكرا 5 المسا #جامعة');
 const isArabic = (text) => /^[^A-Za-z\u0600-\u06ff]*[\u0600-\u06ff]/.test(text);
 const wordsOf = (text) => [...text.matchAll(/\S+/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
 
@@ -226,7 +233,7 @@ function prepareLanding(ctx) {
   s.landed.textContent = title || (arabic ? 'اكتب عنوانًا' : 'Write what it is about');
   s.landed.classList.toggle('missing', !title);
   s.details.textContent = read ? details(read, arabic) : '';
-  s.verdict.textContent = !read || at ? 'It takes its place on the line.' : 'No day yet. It goes to the tasks not planned.';
+  s.verdict.textContent = !read || at ? tr('It takes its place on the line.', 'تأخذ مكانها على الخط.') : tr('No day yet. It goes to the tasks not planned.', 'بلا يوم بعد. تذهب إلى المهام غير المخطّطة.');
 
   const room = view.w - 2 * view.side;
   s.landing.style.maxWidth = `${room}px`;
@@ -320,10 +327,10 @@ function drawTime(ctx, g, p) {
 
 export default {
   id: 'quick-add',
-  title: 'Say it',
+  title: tr('Say it', 'قلها'),
   beats: 2,
   html: `
-    <h2 class="lede ask" data-beat="0-0">Write it the way you would say it.</h2>
+    <h2 class="lede ask" data-beat="0-0">${tr('Write it the way you would say it.', 'اكتبها كما تقولها.')}</h2>
     <p class="lede ask verdict" data-beat="1"></p>
     <div class="say" data-in="1">
       <span class="ruler" aria-hidden="true"></span>
@@ -331,14 +338,14 @@ export default {
       <div class="meanings" aria-hidden="true"></div>
       <div class="flight" aria-hidden="true"></div>
       <div class="landing"><p class="landed"></p><p class="note details"></p></div>
-      <div class="writing" data-beat="0-0"><textarea rows="1" maxlength="90" aria-label="Write a task or an appointment"
+      <div class="writing" data-beat="0-0"><textarea rows="1" maxlength="90" aria-label="${tr('Write a task or an appointment', 'اكتب مهمة أو موعدًا')}"
         placeholder="${HINT}" spellcheck="false" autocomplete="off" enterkeyhint="done"></textarea></div>
     </div>
     <div class="unseen" role="status"></div>
     <div class="under">
       <div class="examples" data-beat="0-0">${EXAMPLES.map((text) => `<button type="button"${isArabic(text) ? ' lang="ar" dir="rtl"' : ''}>${text}</button>`).join('')}</div>
-      <p class="note" data-beat="0-0">Type your own, then press Enter. The app’s own parser reads it, compiled for this page.</p>
-      <div class="examples again" data-beat="1"><button type="button">Write another</button></div>
+      <p class="note" data-beat="0-0">${tr('Type your own, then press Enter. The app’s own parser reads it, compiled for this page.', 'اكتب جملتك ثم اضغط Enter. يقرؤها محلّل التطبيق نفسه، مُترجمًا لهذه الصفحة.')}</p>
+      <div class="examples again" data-beat="1"><button type="button">${tr('Write another', 'اكتب أخرى')}</button></div>
     </div>`,
 
   mount(ctx) {

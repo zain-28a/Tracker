@@ -1,6 +1,7 @@
 // The line is the score itself: across, the total of a day; upwards, what that day counts.
 // Another kind of goal bends it, moving the goal mark moves its corner.
 
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { capsule, label, COLORS, rgb } from '../core/draw.js';
 import { segmentedHtml, segmented, draggable, arrowSteps } from '../core/parts.js';
@@ -8,19 +9,19 @@ import { segmentedHtml, segmented, draggable, arrowSteps } from '../core/parts.j
 // Hours. `span` is what fits across the stage, `figure` where the number stands under the line (0 left, 1 right).
 const KINDS = [
   {
-    type: 'atLeast', option: 'At least', tracker: 'Study', color: COLORS.blue, span: 5, step: 1 / 12, total: 2,
+    type: 'atLeast', option: tr('At least', 'على الأقل'), tracker: tr('Study', 'الدراسة'), color: COLORS.blue, span: 5, step: 1 / 12, total: 2,
     goal: { lower: 2 }, room: { lower: [1, 3] }, figure: 0.92,
-    words: (total, { lower }) => `${total} of ${lower}`,
+    words: (total, { lower }) => `${total} ${tr('of', 'من')} ${lower}`,
   },
   {
-    type: 'atMost', option: 'At most', tracker: 'Phone', color: COLORS.amber, span: 5, step: 1 / 12, total: 3,
+    type: 'atMost', option: tr('At most', 'على الأكثر'), tracker: tr('Phone', 'الهاتف'), color: COLORS.amber, span: 5, step: 1 / 12, total: 3,
     goal: { upper: 2 }, room: { upper: [1.5, 4] }, figure: 0,
-    words: (total, { upper }) => `${total}, limit ${upper}`,
+    words: (total, { upper }) => `${total}${tr(', limit', '، الحد')} ${upper}`,
   },
   {
-    type: 'between', option: 'Between', tracker: 'Sleep', color: COLORS.violet, span: 12, step: 0.25, total: 6,
+    type: 'between', option: tr('Between', 'بين حدّين'), tracker: tr('Sleep', 'النوم'), color: COLORS.violet, span: 12, step: 0.25, total: 6,
     goal: { lower: 7, upper: 9 }, room: { lower: [5, 8], upper: [8, 11] }, figure: 0.6,
-    words: (total, { lower, upper }) => `${total}, between ${lower} and ${upper}`,
+    words: (total, { lower, upper }) => tr(`${total}, between ${lower} and ${upper}`, `${total}، بين ${lower} و${upper}`),
   },
 ];
 const ENDS = ['lower', 'upper'];
@@ -33,7 +34,7 @@ let scoreOf = ({ lower = 0, upper = Infinity }, total) =>
 const round = (value, step) => Math.round(value / step) * step;
 const duration = (hours) => {
   const minutes = Math.round(hours * 60), h = Math.floor(minutes / 60), m = minutes % 60;
-  return [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(' ');
+  return [h && `${h} ${tr('h', 'س')}`, (m || !h) && `${m} ${tr('min', 'د')}`].filter(Boolean).join(' ');
 };
 
 let kind, totals, goals, demo, held, box;
@@ -100,10 +101,10 @@ function tell(ctx, { roll = true } = {}) {
   ctx.element.style.setProperty('--dot', k.color);
 
   const bead = ctx.$('.handle-bead');
-  bead.ariaLabel = `${k.tracker}, total of the day`;
+  bead.ariaLabel = `${k.tracker}${tr(', total of the day', '، مجموع اليوم')}`;
   bead.ariaValueMax = k.span;
   bead.ariaValueNow = total.toFixed(2);
-  bead.ariaValueText = `${duration(total)}, counts ${percent}%`;
+  bead.ariaValueText = `${duration(total)}${tr(', counts', '، يُحتسب')} ${percent}%`;
   for (const end of ENDS) {
     const handle = ctx.$(`.handle-${end}`), there = end in goal;
     handle.hidden = !there;
@@ -169,25 +170,25 @@ function measure(ctx) {
 
 export default {
   id: 'score',
-  title: 'What counts',
+  title: tr('What counts', 'ما يُحتسب'),
   beats: KINDS.length,
   html: `
     <header>
       <div>
-        <h2 class="title" data-in>You decide what counts.</h2>
-        <p class="lede" data-in="1">Part of a goal counts as part of a day.</p>
+        <h2 class="title" data-in>${tr('You decide what counts.', 'أنت تقرر ما يُحتسب.')}</h2>
+        <p class="lede" data-in="1">${tr('Part of a goal counts as part of a day.', 'جزء من الهدف يُحتسب جزءًا من اليوم.')}</p>
       </div>
       <div class="choice" data-in="2">
-        ${segmentedHtml('goal', 'Kind of goal', KINDS.map((k) => [k.type, k.option]), KINDS[0].type)}
-        <p class="note">Drag the bead, or the goal below it.</p>
+        ${segmentedHtml('goal', tr('Kind of goal', 'نوع الهدف'), KINDS.map((k) => [k.type, k.option]), KINDS[0].type)}
+        <p class="note">${tr('Drag the bead, or the goal below it.', 'اسحب النقطة، أو الهدف تحتها.')}</p>
       </div>
     </header>
     <div class="reading"><div data-in="3">
       <p class="figure" aria-hidden="true">${`<span class="digit"><span>${[...'0123456789'].map((n) => `<i>${n}</i>`).join('')}</span></span>`.repeat(3)}<b>%</b></p>
       <p class="lede"><span class="dot"></span><b class="tracker"></b> <span class="words"></span></p>
     </div></div>
-    <div class="handle handle-lower" role="slider" tabindex="0" aria-label="Goal, from"></div>
-    <div class="handle handle-upper" role="slider" tabindex="0" aria-label="Goal, up to"></div>
+    <div class="handle handle-lower" role="slider" tabindex="0" aria-label="${tr('Goal, from', 'الهدف، من')}"></div>
+    <div class="handle handle-upper" role="slider" tabindex="0" aria-label="${tr('Goal, up to', 'الهدف، حتى')}"></div>
     <div class="handle handle-bead" role="slider" tabindex="0" aria-valuemin="0"></div>`,
 
   mount(ctx) {
@@ -300,7 +301,7 @@ export default {
       const room = h % 2 ? smooth(44, 62, hour) : 1;
       const clear = marks.reduce((a, m) => a * (1 - m.alpha * (1 - smooth(34, 58, Math.abs(toX(m.f) - at)))), 1);
       if (room * clear > 0.01) {
-        label(g, h ? `${h} h` : '0', at, row, { size, weight: 500, color: COLORS.muted, align: h ? 'center' : 'left', alpha: room * clear });
+        label(g, h ? `${h} ${tr('h', 'س')}` : '0', at, row, { size, weight: 500, color: COLORS.muted, align: h ? 'center' : 'left', alpha: room * clear });
       }
     }
 

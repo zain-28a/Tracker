@@ -24,7 +24,13 @@ const shots = [
   { name: 'review', at: 970, query: '&screen=review' },
   { name: 'today-en', at: 970 },
   { name: 'today-ar', at: 970, lang: 'ar' },
-].filter(({ name }) => !only || only.split(',').includes(name));
+];
+
+// The same pictures of the Arabic app, named with -ar, for the Arabic presentation.
+const arabic = shots.filter(({ name }) => !name.startsWith('today-')).map((shot) => ({
+  ...shot, name: `${shot.name}-ar`, lang: 'ar',
+  act: shot.act?.map((step) => (step.type ? { type: 'مراجعة فيزياء بكرا 5 المسا' } : step)),
+}));
 
 const browser = await chromium.launch();
 
@@ -51,7 +57,7 @@ async function take({ name, at, lang = 'en', query = '', size = phone, act = [] 
 }
 
 // Few at a time: more of them starve each other and miss their clicks.
-const queue = [...shots];
+const queue = [...shots, ...arabic].filter(({ name }) => !only || only.split(',').includes(name));
 await Promise.all([0, 1, 2].map(async () => {
   while (queue.length) await take(queue.shift());
 }));

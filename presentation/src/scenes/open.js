@@ -1,3 +1,4 @@
+import { tr } from '../core/lang.js';
 import { clamp, lerp, smooth } from '../core/motion.js';
 import { Letters, Surface, stage } from './on-the-line.js';
 
@@ -49,8 +50,8 @@ export default {
   beats: 2,
   html: `
     <h1 class="mark wordmark" role="img" aria-label="Disciline"></h1>
-    <p class="lede under" data-beat="1">Discipline, drawn as one line.</p>
-    <p class="note hint"><span class="keys">Arrow keys or scroll to move on</span><span class="touch">Swipe to move on</span></p>`,
+    <p class="lede under" data-beat="1">${tr('Discipline, drawn as one line.', 'الانضباط، مرسومًا في خطّ واحد.')}</p>
+    <p class="note hint"><span class="keys">${tr('Arrow keys or scroll to move on', 'تابع بالأسهم أو بالتمرير')}</span><span class="touch">${tr('Swipe to move on', 'اسحب للمتابعة')}</span></p>`,
 
   mount(ctx) {
     word = new Letters(ctx.$('.mark'), 'Discipline');
