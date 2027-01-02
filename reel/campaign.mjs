@@ -1,6 +1,6 @@
 // The launch: node campaign.mjs <address> <folder> pictures            every picture as PNG
-//             node campaign.mjs <address> <folder> say|slips <part> <parts>   a film's frames
-//             node campaign.mjs <address> <folder> say|slips at 1.2,3.4       stills of it
+//             node campaign.mjs <address> <folder> say|slips|day <part> <parts>   a film's frames
+//             node campaign.mjs <address> <folder> say|slips|day at 1.2,3.4       stills of it
 // REEL_LANG=en for English.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
